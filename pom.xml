@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+		http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>net.imagej</groupId>
+		<artifactId>pom-imagej</artifactId>
+		<version>2.37</version>
+		<relativePath />
+	</parent>
+
+	<groupId>ah.frap</groupId>
+	<version>1.0.0</version>
+
+	<name>plugins/AutoFRAP_ERES.jar</name>
+	<description>A Maven project for the offline image analysis of FRAP with ERES</description>
+
+	<dependencies>
+		<dependency>
+			<groupId>sc.fiji</groupId>
+			<artifactId>Auto_Threshold</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>sc.fiji</groupId>
+			<artifactId>fiji-scripting</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>loci</groupId>
+			<artifactId>bio-formats</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>loci</groupId>
+			<artifactId>loci_plugins</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.github.lucarosellini.rJava</groupId>
+			<artifactId>JRI</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.github.lucarosellini.rJava</groupId>
+			<artifactId>JRIEngine</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.jfree</groupId>
+			<artifactId>jfreechart</artifactId>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<resources>
+			<resource>
+				<directory>${basedir}/src/main/resources</directory>
+			</resource>
+			<resource>
+				<directory>${project.build.sourceDirectory}</directory>
+			</resource>
+		</resources>
+		<testResources>
+			<testResource>
+				<directory>${basedir}/src/test/resources</directory>
+			</testResource>
+			<testResource>
+				<directory>${project.build.testSourceDirectory}</directory>
+			</testResource>
+		</testResources>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>java</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<mainClass>Process_Pixels</mainClass>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+	<developers>
+		<developer>
+			<id>dscho</id>
+			<name>Johannes Schindelin</name>
+			<email>johannes.schindelin@gmx.de</email>
+			<url>http://loci.wisc.edu/people/johannes-schindelin</url>
+			<organization>UW-Madison LOCI</organization>
+			<organizationUrl>http://loci.wisc.edu/</organizationUrl>
+			<roles>
+				<role>architect</role>
+				<role>developer</role>
+			</roles>
+			<timezone>-6</timezone>
+		</developer>
+	</developers>
+	
+	<repositories>
+  		<repository>
+    		<id>imagej.public</id>
+    		<url>http://maven.imagej.net/content/groups/public</url>
+  		</repository>
+	</repositories>
+
+
+	<artifactId>AutoFRAP_ERES</artifactId>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>sc.fiji</groupId>
+				<artifactId>Auto_Threshold</artifactId>
+				<version>1.16-SNAPSHOT</version>
+			</dependency>
+			<dependency>
+				<groupId>commons-io</groupId>
+				<artifactId>commons-io</artifactId>
+				<version>2.4</version>
+			</dependency>
+			<dependency>
+				<groupId>sc.fiji</groupId>
+				<artifactId>fiji-scripting</artifactId>
+				<version>2.0.0-SNAPSHOT</version>
+			</dependency>
+			<dependency>
+				<groupId>loci</groupId>
+				<artifactId>bio-formats</artifactId>
+				<version>4.4.9</version>
+			</dependency>
+			<dependency>
+				<groupId>loci</groupId>
+				<artifactId>loci_plugins</artifactId>
+				<version>4.4.9</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.lucarosellini.rJava</groupId>
+				<artifactId>JRI</artifactId>
+				<version>0.9-7</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.lucarosellini.rJava</groupId>
+				<artifactId>JRIEngine</artifactId>
+				<version>0.9-7</version>
+			</dependency>
+			<dependency>
+				<groupId>org.jfree</groupId>
+				<artifactId>jfreechart</artifactId>
+				<version>1.0.19</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+</project>

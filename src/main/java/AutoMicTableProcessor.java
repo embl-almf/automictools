@@ -1,0 +1,134 @@
+
+import ij.ImagePlus;
+import ij.gui.Roi;
+
+import java.lang.Exception;
+import java.util.HashMap;
+import java.util.Map;
+import java.io.File;
+
+
+@SuppressWarnings("serial")
+public class AutoMicTableProcessor extends AutoMicTableModel {
+//	private static boolean DEBUG=true;
+	
+	class FileRecord{
+		public String type;
+		public String dirNm;
+		public String dirApth;
+		public File dirFl;
+		
+		public FileRecord(String _type,String _dirName){
+			type=_type;
+			dirNm=_dirName;
+			dirFl=new File(getRootPath(),dirNm);
+			dirApth=dirFl.getAbsolutePath();
+		}
+		
+		public void CreateFldIfNew(){
+			if (dirFl.exists())return;
+			dirFl.mkdir();
+		}
+	};
+	
+	private Map<String, FileRecord> AdImgMap;
+	private Map<String, FileRecord> AdRoiMap;
+	private Map<String, FileRecord> AdTxtMap;
+
+	
+	public AutoMicTableProcessor(File _fl, String[] _adImgs, String [] _adRois, String [] _adTxts,String[] _adNums, String[] _adBools, String[] _adFacts, String[] _adFields)throws Exception{
+		super(_fl);
+
+		AdImgMap=(_adImgs==null)?new HashMap<String, FileRecord>(0):new HashMap<String, FileRecord>(_adImgs.length);
+		AdRoiMap=(_adRois==null)?new HashMap<String, FileRecord>(0):new HashMap<String, FileRecord>(_adRois.length);
+		AdTxtMap=(_adTxts==null)?new HashMap<String, FileRecord>(0):new HashMap<String, FileRecord>(_adTxts.length);
+		
+		FileRecord frec;
+		
+		if (_adImgs!=null)	
+			for (String tg:_adImgs){
+				frec=new FileRecord("IMG",tg);
+				frec.CreateFldIfNew();
+				AdImgMap.put(tg, frec);
+				AddCol(tg,"IMG");
+			}
+
+		if (_adRois!=null)	
+			for (String tg:_adRois){
+				frec=new FileRecord("ROI",tg);
+				frec.CreateFldIfNew();
+				AdRoiMap.put(tg, frec);
+				AddCol(tg,"ROI");
+			}
+		
+		if (_adTxts!=null)	
+			for (String tg:_adTxts){
+				frec=new FileRecord("TXT",tg);
+				frec.CreateFldIfNew();
+				AdTxtMap.put(tg, frec);
+				AddCol(tg,"TXT");
+			}
+
+		if (_adNums!=null)
+			for (String nm:_adNums)
+				AddCol(nm,"NUM");
+
+		if (_adBools!=null)
+			for (String nm:_adBools)
+				AddCol(nm,"BOOL");
+
+		if (_adFacts!=null)
+			for (String nm:_adFacts)
+				AddCol(nm,"FACT");
+
+		if (_adFields!=null)
+			for (String nm:_adFields)
+				AddCol(nm,"NULL");
+	}
+	
+	protected void svImgTbl(int _dind, ImagePlus _img,String _imgTag, String _fnmNoExt)throws Exception{
+		if(_img==null)return;
+		FileRecord iRec=AdImgMap.get(_imgTag);
+		if (iRec==null) throw new Exception("AutoMicTableProcessor.svImgTbl: wrond Image tag");
+		File iFl=new File(iRec.dirApth,_fnmNoExt+".tif");
+		AH_TIFprocessor.SaveTIF(_img, iFl, true);
+//		//Add record to the table
+		setFileApth(_dind, iFl, _imgTag, "IMG");
+	}
+	
+	protected void svRoiTbl(int _dind, Roi _r,String _roiTag, String _fnmNoExt)throws Exception{
+		if(_r==null)return;
+		Roi[] RoiSv=new Roi[1];
+		RoiSv[0]=_r;
+		this.svRoisTbl(_dind, RoiSv, _roiTag,_fnmNoExt);
+	}
+	
+	protected void svRoisTbl(int _dind, Roi[] _rs,String _roiTag, String _fnmNoExt)throws Exception{
+		if (_rs==null) return;
+		FileRecord rRec=AdRoiMap.get(_roiTag);
+		if (rRec==null) throw new Exception("AutoMicTableProcessor.svRoisTbl: wrond Roi tag");
+		AH_ROIManipulator.svRoisToFl(rRec.dirApth, _fnmNoExt, _rs);
+//		//Add record to the table
+		setFileApth(_dind, new File(rRec.dirFl,_fnmNoExt+".zip"), _roiTag, "ROI");
+	}
+	
+	protected void svSubTblToTbl(int _dind, AutoMicTableModel _subTbl,String _recTag, String _fnmNoExt)throws Exception{
+		if (_subTbl==null) return;
+		FileRecord sRec=AdTxtMap.get(_recTag);
+		if (sRec==null) throw new Exception("AutoMicTableProcessor.svSubTblToTbl: wrond File record tag");
+		File tFl=new File(sRec.dirApth,_fnmNoExt+".txt");
+		_subTbl.WriteNew(tFl, true);
+//		//Add record to the table
+		setFileApth(_dind, tFl, _recTag, "TXT");
+	}
+
+	/**
+	 * Main method for debugging.
+	 *
+	 * For debugging, it is convenient to have a method that starts ImageJ, loads an
+	 * image and calls the plugin, e.g. after setting breakpoints.
+	 *
+	 * @param args unused
+	 */
+	public static void main(String[] args) {}
+}

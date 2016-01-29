@@ -1,0 +1,251 @@
+import ij.IJ;
+import ij.ImageJ;
+import ij.ImagePlus;
+import ij.gui.ImageWindow;
+import ij.gui.Roi;
+import ij.plugin.frame.RoiManager;
+import ij.process.ImageProcessor;
+
+import java.io.File;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import mcib3d.utils.ThreadUtil;
+
+
+public class NaiveTests {
+	private static final DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+	
+	
+	
+	public static void nullArraysandLists(){
+    	String[] ss={"a","b",null};	//{};		//null;		//{"a","b"};
+    	String ts=null;
+    	
+    	List<String> ls=Arrays.asList(ss);
+    	System.out.println("Number of elements in the list "+ls.size());
+    	for (String s:ls){
+    		System.out.println(s);
+    	}
+    	
+    	if (ls.contains(ts))
+    		System.out.println("List contains test string");
+    	else
+    		System.out.println("List does not contain test string");
+    	
+    	System.out.println("Index of test string in the list is "+ ls.indexOf(ts));
+    	
+	}
+	
+	public static void underScorePattern(){
+		String rgx="[a-zA-Z0-9]+";//"(\\w[^_])+";
+		String testStr="afff";
+		Pattern pt=Pattern.compile(rgx);
+		Matcher mt=pt.matcher(testStr);
+		System.out.println(mt.matches());
+	}
+	
+	public static void imagesAndWindows(){
+		String pth1="C:\\Halavatyi_Work\\temp_data\\14042015_Sec23_repFRAPtest_newMacro\\exp10_DE_W0001_P0001\\exp10_DE_3_W0001_P0001_T0001.lsm";
+		String pth2="C:\\Halavatyi_Work\\temp_data\\14042015_Sec23_repFRAPtest_newMacro\\exp15_DE_W0001_P0001\\exp15_DE_3_W0001_P0001_T0001.lsm";
+		
+		ImagePlus img1=null;
+		ImagePlus img2=null;
+		
+		try{
+			img1=AH_LSMprocessor.OpenLSM(pth1);
+			img2=AH_LSMprocessor.OpenLSM(pth2);
+		}catch(Exception ex){
+			System.out.println("unable to open test images");
+			return;
+		}
+
+		ImageWindow wnd=img1.getWindow();
+		
+		ImageWindow.setNextLocation(2,2);
+		img1.show();
+		//ImageWindow.setNextLocation(602,2);
+		//img2.show();
+		wnd=img1.getWindow();
+		
+		wnd.setImage(img2);
+		//ImageWindow oldWnd=img1.getWindow();
+		System.out.println(img1.isVisible());
+		img1.close();
+		img2.close();
+		
+		img1.show();
+		img2.show();
+	}
+	
+	public static void listManipulation(){
+		String[] arr={"s1","s2"};
+		List<String> ls=new ArrayList<String>(Arrays.asList(arr));
+		ls.add("s3");
+	}
+	
+	public static void nullIterator(String [] _ss){
+		
+		for (String s:_ss){
+			System.out.println(s);
+		}
+	}
+	
+	
+	public static void EDMtest()throws Exception{
+		int width=10;
+		int height=10;
+	
+//		ImageProcessor epr=AH_ROIManipulator.makeEDMProcessor(width, height, 2,2);
+		ImageProcessor epr=AH_ROIManipulator.makeEDMProcessor(width, height, new Roi(1,1,2,2));
+
+//		Roi [] rs=new Roi[2];
+//		rs[0]=new Roi(1,1,2,2);
+//		rs[1]=new Roi(8,9,2,1);
+//		ImageProcessor epr=AH_ROIManipulator.makeEDMProcessor(width, height, rs);
+
+		ImagePlus img=new ImagePlus("EDM test image",epr);
+		IJ.run(img, "Enhance Contrast", "saturated=0.01");
+		img.show();
+	}
+	
+	public static void NanTest()throws Exception{
+		double dd=5;//Double.NaN;
+		System.out.println(dd);
+		System.out.println(Double.isNaN(dd));
+		
+	}
+	
+	public static void TrackTest()throws Exception{
+		ParticleTracker Pt=new ParticleTracker("C:\\tempDat\\track test out",10,true);
+		ImagePlus simg=AH_TIFprocessor.OpenTIF("C:\\tempDat\\track test.tif");
+		simg.show();
+		Pt.matchstack(simg, "");
+		simg.updateAndRepaintWindow();
+		
+		ImagePlus simg_link=simg.duplicate();
+		Pt.LinkTracks(simg_link,3,10);
+		simg_link.show();
+		
+		
+	}
+	
+	public static void AutoSegTest()throws Exception{
+		int well_min=2, well_max=8, pos_min=20, pos_max=49;
+		int tdelay=15000;
+		String tag1,tag2,in_pth,in_fnm;
+		ImagePlus img;
+		
+		String root_pth="C:\\tempDat\\2colExp\\01122015-AutoFRAP-2col-control";
+		String exp_name="gr1";
+		
+		for (int w=well_min;w<=well_max;w++){
+			for (int p=pos_min;p<=pos_max;p++){
+				AH_ROIManipulator.getEmptyRm();
+				
+				tag1="_W"+String.format("%04d", w);
+				tag2=tag1+"_P"+String.format("%04d", p);
+				in_pth=root_pth+"\\"+exp_name+"_DE"+tag1+"\\"+exp_name+"_DE"+tag2;
+				in_fnm=exp_name+"_DE_2"+tag2+"_T0001.lsm";
+				img=AH_LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
+				img.show();
+				img.setOverlay(AH_ROIManipulator.roisToOverlay(Job_FRAPCellSegm.SegmCellsRed_Stack(img, 1)));
+				
+				TimeUnit.MILLISECONDS.sleep(tdelay);
+				
+				img.changes=false;img.close();
+				
+			}
+		}
+	}
+	
+	public static void SaveOpenRoi(){
+		//String filePth="C:\\Halavatyi_Work\\temp_data\\tst-delete";
+		//String fnmNoExt="roi_fl";
+		
+		ImagePlus img = IJ.createImage("HyperStack", "8-bit grayscale-mode", 400, 400, 2, 3, 1);
+		img.show();
+		//img.setRoi(new Roi(100,100,100,200));
+		Roi testr=new Roi(100,100,100,200);
+		
+		
+		testr.setPosition(0);
+		testr.setPosition(1,2,3);
+		
+		System.out.println(testr.getPosition());
+		System.out.println(testr.getCPosition());
+		System.out.println(testr.getZPosition());
+		System.out.println(testr.getTPosition());
+		System.out.println("");
+		//Overlay o=new Overlay(testr);
+		//img.setOverlay(o);
+		//AH_ROIManipulator.svOvlToFl(filePth, fnmNoExt, o);
+		RoiManager rm=AH_ROIManipulator.getEmptyRm();
+		rm.addRoi(testr);
+		Roi testr2=rm.getRoisAsArray()[0];
+		System.out.println(testr2.getPosition());
+		System.out.println(testr2.getCPosition());
+		System.out.println(testr2.getZPosition());
+		System.out.println(testr2.getTPosition());
+		System.out.println("");
+		System.out.println(testr2.getPosition());
+		System.out.println(testr2.getCPosition());
+		System.out.println(testr2.getZPosition());
+		System.out.println(testr2.getTPosition());
+		System.out.println("");
+		
+		rm.runCommand("Remove Channel Info");
+		rm.runCommand("Remove Slice Info");
+		rm.runCommand("Remove Frame Info");
+		Roi testr3=rm.getRoisAsArray()[0];
+		System.out.println(testr3.getPosition());
+		System.out.println(testr3.getCPosition());
+		System.out.println(testr3.getZPosition());
+		System.out.println(testr3.getTPosition());
+		
+		//testr.setPosition(0);
+		//testr.setPosition(1,2,0);
+		//Roi [] rs=new Roi[1];
+		//rs[0]=testr;
+		//AH_ROIManipulator.svRoisToFl(filePth, fnmNoExt, rs);
+ 
+	}
+	
+	public static void MCIB_Test(){
+		System.out.println(ThreadUtil.getNbCpus());
+	}
+	
+	public static void main (String[] args){//function for the test
+		
+		System.out.println("Test start "+dateFormat.format(new Date()));
+		new ImageJ();
+		try{		
+			//underScorePattern();
+			//imagesAndWindows();
+			//listManipulation();
+			//nullIterator(null);
+			//EDMtest();
+			//NanTest();
+			//TrackTest();
+			//AutoSegTest();
+			//SaveOpenRoi();
+			MCIB_Test();
+			
+		}catch(Exception ex){
+			AH_Utils.generErrMsg("Exception generated by the test", ex);
+		}
+		
+    	System.out.println("Test end "+dateFormat.format(new Date()));
+
+	}
+	
+	
+	
+
+}
