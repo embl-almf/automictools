@@ -15,7 +15,7 @@
 	<groupId>ah.frap</groupId>
 	<version>1.0.0</version>
 
-	<name>plugins/AutoFRAP_ERES.jar</name>
+	<name>plugins/AutoFRAP_JavaTools.jar</name>
 	<description>A Maven project for the offline image analysis of FRAP with ERES</description>
 
 	<dependencies>
@@ -112,7 +112,7 @@
 	</repositories>
 
 
-	<artifactId>AutoFRAP_ERES</artifactId>
+	<artifactId>AutoFRAP_JavaTools</artifactId>
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
