@@ -26,12 +26,11 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import org.rosuda.JRI.Rengine;
 
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
-import ij.gui.GenericDialog;
+//import ij.gui.GenericDialog;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 import ij.gui.Roi;
@@ -113,8 +112,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 	private static RoiManager rMan;
 
 	private AutoMicTableModel tbModel;
-    private Rengine re=null;
-    private	double[]  xv,yv;
+//    private	double[]  xv,yv;
     
     private boolean fitImg=false;
     private boolean repaintImg=false;
@@ -471,63 +469,64 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     class PlotListener implements ActionListener {
         boolean active=false;
     	public void actionPerformed(ActionEvent e) {
-			int xind,yind;
-    		if (!Rengine.versionCheck()) {
-			    IJ.error("** Version mismatch - Java files don't match library version.");
-			    return;
-			}
-    		//show or hide plot
-    		if(active){//hide plot
-    			plotIdButton.setEnabled(false);
-    			plotButton.setText(plotString_on);
-    			re.eval("dev.off()");
-		        //re.end();
-		        //re=null;
-    		}else{//show plot
-    			String [] cnams=tbModel.getValTags("NUM");
-    			GenericDialog gd_plot=new GenericDialog("Plot settings");
-    			gd_plot.addChoice("X values", cnams, cnams[0]);
-    			gd_plot.addChoice("Y values", cnams, cnams[0]);
-    			
-    			gd_plot.showDialog();
-    			if (gd_plot.wasCanceled()){
-    				IJ.showMessage("Plotting was aborted by user.");
-    				return;
-    			}
-    			xind=gd_plot.getNextChoiceIndex();
-    			yind=gd_plot.getNextChoiceIndex();
-    			try{
-    				xv=tbModel.getDoubColumn(cnams[xind]);
-    				yv=tbModel.getDoubColumn(cnams[yind]);
-    			}catch (Exception ex){
-    				IJ.error("Selected columns do not contain numeric valuess");
-    				return;
-    			}
-    			
-    			IJ.log("Trying to create a plot");
-    			plotButton.setText(plotString_off);
-    			if(re==null){	
-    				re=new Rengine(new String[0], false, null);
-    				if (!re.waitForR()) {
-    					IJ.error("Cannot load R");
-    					return;
-    				}
-    			}
-    		    plotIdButton.setEnabled(true);
-    		        
-    		    try{
-    		     	//re.eval("library(JavaGD)");
-    		     	//re.eval("JavaGD()");
-    		     	re.eval("windows()");
-    		       	re.assign("xv", xv);
-    		       	re.assign("yv", yv);
-    		       	re.eval("plot(xv,yv,xlab='"+tbModel.getColumnName(xind)+"',ylab='"+tbModel.getColumnName(yind)+"')");
-    		    }catch (Exception ex){
-    		       	IJ.error("Failed to plot");
-    		        return;
-    		    }
-    		}
-    		active=!active;
+    		/* TO DO: reimplement plot listener with JFreeChart*/
+//			int xind,yind;
+//    		if (!Rengine.versionCheck()) {
+//			    IJ.error("** Version mismatch - Java files don't match library version.");
+//			    return;
+//			}
+//    		//show or hide plot
+//    		if(active){//hide plot
+//    			plotIdButton.setEnabled(false);
+//    			plotButton.setText(plotString_on);
+//    			re.eval("dev.off()");
+//		        //re.end();
+//		        //re=null;
+//    		}else{//show plot
+//    			String [] cnams=tbModel.getValTags("NUM");
+//    			GenericDialog gd_plot=new GenericDialog("Plot settings");
+//    			gd_plot.addChoice("X values", cnams, cnams[0]);
+//    			gd_plot.addChoice("Y values", cnams, cnams[0]);
+//    			
+//    			gd_plot.showDialog();
+//    			if (gd_plot.wasCanceled()){
+//    				IJ.showMessage("Plotting was aborted by user.");
+//    				return;
+//    			}
+//    			xind=gd_plot.getNextChoiceIndex();
+//    			yind=gd_plot.getNextChoiceIndex();
+//    			try{
+//    				xv=tbModel.getDoubColumn(cnams[xind]);
+//    				yv=tbModel.getDoubColumn(cnams[yind]);
+//    			}catch (Exception ex){
+//    				IJ.error("Selected columns do not contain numeric valuess");
+//    				return;
+//    			}
+//    			
+//    			IJ.log("Trying to create a plot");
+//    			plotButton.setText(plotString_off);
+//    			if(re==null){	
+//    				re=new Rengine(new String[0], false, null);
+//    				if (!re.waitForR()) {
+//    					IJ.error("Cannot load R");
+//    					return;
+//    				}
+//    			}
+//    		    plotIdButton.setEnabled(true);
+//    		        
+//    		    try{
+//    		     	//re.eval("library(JavaGD)");
+//    		     	//re.eval("JavaGD()");
+//    		     	re.eval("windows()");
+//    		       	re.assign("xv", xv);
+//    		       	re.assign("yv", yv);
+//    		       	re.eval("plot(xv,yv,xlab='"+tbModel.getColumnName(xind)+"',ylab='"+tbModel.getColumnName(yind)+"')");
+//    		    }catch (Exception ex){
+//    		       	IJ.error("Failed to plot");
+//    		        return;
+//    		    }
+//    		}
+//    		active=!active;
         }
     }
 
@@ -535,9 +534,10 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
         int ind;
     	public void actionPerformed(ActionEvent e) {
     		//identify point
-	       	ind=re.eval("identify(xv,yv,n=1,plot=F)").asInt();
-	       	IJ.log("Point index is "+ind);
-	       	dsets.setRowSelectionInterval(ind-1,ind-1);
+    		/*reimplement Identifying point with JFreeChart */
+//	       	ind=re.eval("identify(xv,yv,n=1,plot=F)").asInt();
+//	       	IJ.log("Point index is "+ind);
+//	       	dsets.setRowSelectionInterval(ind-1,ind-1);
         	
         }
     }
