@@ -197,7 +197,7 @@ public class Job_ERESSegm_3D implements PlugIn {
 		ImagePlus segImg=new ImagePlus("Segmentation results", SegSpots.getLabelImage().getImageStack());
 		ShowDebug(segImg);
 		
-		 RoiManager3D_2 roimanager = new RoiManager3D_2();
+		 //RoiManager3D_2 roimanager = new RoiManager3D_2();
          //roimanager.addObjects3D(Objects);
          
 		//return SegFiltERES(_img,stInd);
@@ -229,7 +229,8 @@ public class Job_ERESSegm_3D implements PlugIn {
 	public static void testFileName()throws Exception{
 		File targFl=null;
 		String[] extensions = {"lsm"};
-		String dirPth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA";
+		final String dirPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-control";
+		//String dirPth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA";
 		String imFnm="gr1_TR1_1_W0001_P0133_T0001.lsm";
 		
 		Collection<File> files = FileUtils.listFiles(new File(dirPth), extensions,true);
@@ -248,6 +249,7 @@ public class Job_ERESSegm_3D implements PlugIn {
 	}
 	
 	public static void testMicTable()throws Exception{
+		
 		final String tblAPth="C:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA/Analysis Dec2015/summary_gr1_mov_HZRois.txt";
 		final String imgTag="HZ.YFP";
 		final String fileNm="gr1_TR1_1_W0001_P0001_T0001.lsm";
