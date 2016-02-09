@@ -11,11 +11,11 @@ public abstract class AH_Utils {
 		final Pattern patT=Pattern.compile("_T\\d\\d\\d\\d");
 
 		Matcher match;
-		if (Character.compare('W', _tag)==0)
+		if (_tag=='W')//(Character.compare('W', _tag)==0)
 			match=patW.matcher(_fnm);
-		else if (Character.compare('P', _tag)==0)
+		else if (_tag=='P')
 			match=patP.matcher(_fnm);
-		else if (Character.compare('T', _tag)==0)
+		else if (_tag=='T')
 			match=patT.matcher(_fnm);
 		else
 			throw new Exception("No match for the file name");

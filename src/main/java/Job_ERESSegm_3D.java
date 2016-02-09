@@ -121,7 +121,7 @@ public class Job_ERESSegm_3D implements PlugIn {
 //	}
 	
 	protected static void ShowDebug(ImagePlus _img){
-		final int zoom=300;
+		final int zoomIter=3;
 		int inX=10;
 		int inY=10;
 		int windPerCol=2;
@@ -133,16 +133,15 @@ public class Job_ERESSegm_3D implements PlugIn {
 		_img.resetDisplayRange();
 		if (_img.getWindow()==null){
 			_img.show();
-
 		}else{
 			//_img.updateAndRepaintWindow();
 		}
-		IJ.run(_img,"Set... ", "zoom=150 x=0 y=0");
+		
+		for(int i=0;i<zoomIter;i++)
+			IJ.run(_img,"In [+]", "");
 		_img.updateAndRepaintWindow();
 		wind=_img.getWindow();
-		canv=wind.getCanvas();
-		//wind.setLocation(inX+(visInd / windPerCol)*w,inY+(visInd % windPerCol)*h);
-		//IJ.run(_img,"Set... ", "zoom="+zoom+" x="+_img.getWidth()/2+" y="+_img.getWidth()/2);
+		wind.setLocation(inX+(visInd / windPerCol)*w,inY+(visInd % windPerCol)*h);
 		
 		
 		if(visInd==0){
@@ -197,9 +196,14 @@ public class Job_ERESSegm_3D implements PlugIn {
 		ImagePlus segImg=new ImagePlus("Segmentation results", SegSpots.getLabelImage().getImageStack());
 		ShowDebug(segImg);
 		
-		 //RoiManager3D_2 roimanager = new RoiManager3D_2();
+		 RoiManager3D_2 roimanager = new RoiManager3D_2();
          //roimanager.addObjects3D(Objects);
+		 roimanager.setVisible(false);
          
+		 for (Object3D obj:Objects)
+			 roimanager.addObject3D(obj);
+
+		 roimanager.setVisible(true);
 		//return SegFiltERES(_img,stInd);
 	}
 	
@@ -229,8 +233,8 @@ public class Job_ERESSegm_3D implements PlugIn {
 	public static void testFileName()throws Exception{
 		File targFl=null;
 		String[] extensions = {"lsm"};
-		final String dirPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-control";
-		//String dirPth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA";
+		//final String dirPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-control";
+		final String dirPth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA";
 		String imFnm="gr1_TR1_1_W0001_P0133_T0001.lsm";
 		
 		Collection<File> files = FileUtils.listFiles(new File(dirPth), extensions,true);
