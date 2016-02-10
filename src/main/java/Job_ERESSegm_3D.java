@@ -154,7 +154,7 @@ public class Job_ERESSegm_3D implements PlugIn {
 		visInd++;
 	}
 	
-	public static void Seg3D(ImagePlus _img) throws Exception{
+	public static ArrayList<Object3D> Seg3D(ImagePlus _img) throws Exception{
 		int ncpu=ThreadUtil.getNbCpus();
 		
 		int ndim=_img.getNDimensions();
@@ -204,7 +204,11 @@ public class Job_ERESSegm_3D implements PlugIn {
 			 roimanager.addObject3D(obj);
 
 		 roimanager.setVisible(true);
-		//return SegFiltERES(_img,stInd);
+		 return Objects;
+	}
+	
+	public static void Measure_3D(){
+		
 	}
 	
 
