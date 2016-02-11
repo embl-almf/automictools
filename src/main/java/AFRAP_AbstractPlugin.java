@@ -4,6 +4,9 @@ import ij.plugin.PlugIn;
 import ij.plugin.frame.RoiManager;
 
 import java.lang.Exception;
+
+import ah.utils.Utils;
+
 import java.io.File;
 
 public abstract class AFRAP_AbstractPlugin implements PlugIn {
@@ -32,7 +35,7 @@ public abstract class AFRAP_AbstractPlugin implements PlugIn {
 		try{
 			ProcessData();
 		}catch (Exception ex){
-			AH_Utils.generErrMsg("AFRAP_GetCellData:Data Processing Raised an expression", ex);
+			Utils.generErrMsg("AFRAP_GetCellData:Data Processing Raised an expression", ex);
 		}
 		IJ.log("Plugin finished");
 		IJ.log("Processing time = "+(System.currentTimeMillis()-startT)/1000F+" s");

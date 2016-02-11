@@ -4,11 +4,13 @@ import ij.ImagePlus;
 import ij.gui.Overlay;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
-
-
+import ij.plugin.filter.ThresholdToSelection;
+import ij.process.ByteProcessor;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 
+import java.awt.Color;
+import java.awt.Rectangle;
 import java.io.File;
 
 
@@ -21,7 +23,7 @@ import java.io.File;
 public class AH_ROIManipulator3D {
 	final static String fileExt=".zip";
 	
-	public static Objects3DPopulation flToRois(String _pth, String _fileNmNoExt){
+	public static Objects3DPopulation flToPopul(String _pth, String _fileNmNoExt){
 		Objects3DPopulation r3pop=new Objects3DPopulation();
 		r3pop.loadObjects( new File(_pth,_fileNmNoExt+fileExt).getAbsolutePath());
 		return r3pop;
@@ -32,27 +34,28 @@ public class AH_ROIManipulator3D {
 	 * @param _pth
 	 * @param _fileNmNoExt
 	 */
-	public static Overlay flToOvl(String _pth, String _fileNmNoExt){
+	public static Overlay populToOvl(Objects3DPopulation _r3pop, int [] _selInd, Color _col/*, int _width, int _height*/){
 		Overlay ovl=new Overlay();
-		Objects3DPopulation r3pop=flToRois(_pth, _fileNmNoExt);
-		if (r3pop==null||r3pop.getNbObjects()<1) return ovl;
+		if (_r3pop==null||_r3pop.getNbObjects()<1) return ovl;
 
 		//Object3D[] objs=r3pop.getObjectsArray();
-		int nObj=r3pop.getNbObjects();//objs.length;
+		int nObj=_r3pop.getNbObjects();//objs.length;
 		
-		int zmin=Integer.MAX_VALUE;
-		int zmax=0;
+		int zmin,zmax;
 		
 		Object3D tempObj;
-		int tempMin,tempMax;
+		Roi tempRoi=null;
 		for (int i=0;i<nObj;i++){
-			tempObj=r3pop.getObject(i);//objs[i];
-			tempMin=tempObj.getZmin();
-			if(tempMin<zmin)
-				zmin=tempMin;
-			tempMax=tempObj.getZmax();
-			if(tempMax<zmax)
-				zmax=tempMax;
+			tempObj=_r3pop.getObject(i);//objs[i];
+			zmin=tempObj.getZmin();
+			zmax=tempObj.getZmax();
+			for (int z=zmin;z<=zmax;z++){
+				tempRoi=createRoi(tempObj,z);//tempObj.createRoi(z+1);
+				tempRoi.setPosition(0, z+1, 0);
+				tempRoi.setPosition(z+1);
+				tempRoi.setColor(_col);
+				ovl.add(tempRoi);
+			}
 		}
 			
 				
@@ -60,8 +63,47 @@ public class AH_ROIManipulator3D {
 		return ovl;
 	}
 	
+	/**
+	 * copied from Object3DVoxels and modified. Code in mcib seems to be outdated for this function
+	 * @param z
+	 * @return
+	 */
+    public static Roi createRoi(Object3D _obj,int _z) {
+        // IJ.write("create roi " + z);
+        int sx =_obj.getXmax()+1;// _obj.getXmax() - _obj.getXmin() + 1;
+        int sy =_obj.getYmax()+1;//  _obj.getYmax() -_obj.getYmin() + 1;
+        ByteProcessor mask = new ByteProcessor(sx, sy);
+        // object black on white
+        //mask.invert();
+        _obj.draw(mask, _z, 255);
+        if (mask.getStatistics().max<2) return null;
+        mask.setThreshold(1, 255, mask.getLutUpdateMode());
+        ImagePlus maskPlus = new ImagePlus("mask " + _z, mask);
+        //maskPlus.show();
+        //IJ.run("Create Selection");
+       
+        ThresholdToSelection tts = new ThresholdToSelection();
+        tts.setup("", maskPlus);
+        tts.run(mask);
+        //maskPlus.updateAndDraw();
+        // IJ.write("sel=" + maskPlus.getRoi());
+        //maskPlus.hide();
+        Roi roi = maskPlus.getRoi();
+        //Rectangle rect = roi.getBounds();
+        //rect.x += _obj.getXmin();
+        //rect.y += _obj.getYmin();
+        
+        
+        
+        
+        
+        return roi;
+    }
 	
-	public static void toisToFl(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
+	
+	
+	
+	public static void RoisToFl(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
 		_r3pop.saveObjects(new File(_pth,_fileNmNoExt+fileExt).getAbsolutePath());
 		
 	}
@@ -91,10 +133,18 @@ public class AH_ROIManipulator3D {
 			return;
 		}
 		imgMask.show();
+		
+		
+		System.out.println(imgMask.getNChannels());
+		System.out.println(imgMask.getNSlices());
+		System.out.println(imgMask.getNFrames());
+		
 		IJ.resetMinAndMax(imgMask);
 		
-		Overlay ovl=flToOvl(pth, inRoi3Fnm);
+		Overlay ovl=populToOvl(flToPopul(pth, inRoi3Fnm),null,Color.WHITE/*, imgMask.getWidth(),imgMask.getHeight()*/);
 		imgMask.setOverlay(ovl);
+		
+		
 		
 //		try{
 //			SaveTIF(img,new File(pth,out_fnm));

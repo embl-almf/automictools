@@ -1,10 +1,12 @@
+package ah.utils;
+
 import ij.IJ;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 
-public abstract class AH_Utils {
+public abstract class Utils {
 	public static int getNumTag(String _fnm,char _tag)throws Exception{
 		final Pattern patW=Pattern.compile("_W\\d\\d\\d\\d");
 		final Pattern patP=Pattern.compile("_P\\d\\d\\d\\d");

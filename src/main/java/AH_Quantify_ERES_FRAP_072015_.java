@@ -24,6 +24,8 @@ import java.io.File;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.ArrayUtils;
 
+import ah.utils.Utils;
+
 
 public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
 
@@ -260,9 +262,9 @@ public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
 			
 			succ=0;
 			an_rec=new AnalysisRecord();
-			an_rec.wellNum=AH_Utils.getNumTag(out_table.getFileName(0, "AQ"), 'W');
-			an_rec.posNum=AH_Utils.getNumTag(out_table.getFileName(0, "AQ"), 'P');
-			an_rec.subPosNum=AH_Utils.getNumTag(out_table.getFileName(0, "TR1"), 'P');
+			an_rec.wellNum=Utils.getNumTag(out_table.getFileName(0, "AQ"), 'W');
+			an_rec.posNum=Utils.getNumTag(out_table.getFileName(0, "AQ"), 'P');
+			an_rec.subPosNum=Utils.getNumTag(out_table.getFileName(0, "TR1"), 'P');
 			
 			if (exp_table.getSuccess(i)>0){// process successful acquisitions
 				IJ.freeMemory();

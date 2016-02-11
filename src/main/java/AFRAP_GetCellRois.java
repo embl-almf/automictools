@@ -6,6 +6,9 @@ import ij.gui.Roi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.Utils;
+
 import java.io.File;
 
 
@@ -41,7 +44,7 @@ public class AFRAP_GetCellRois implements PlugIn {
 		try{
 			ProcessData();
 		}catch (Exception ex){
-			AH_Utils.generErrMsg("AFRAP_GetCellRois:Data Processing Raised an expression", ex);
+			Utils.generErrMsg("AFRAP_GetCellRois:Data Processing Raised an expression", ex);
 		}
 		IJ.log("Plugin finished");
 	}

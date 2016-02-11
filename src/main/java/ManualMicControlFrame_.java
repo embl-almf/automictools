@@ -26,7 +26,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-
+import ah.utils.Utils;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -595,7 +595,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     				try{
     					chbUseful.setSelected(tbModel.getBoolVal(cur_ind, successWord));
     				}catch (Exception ex){
-    					AH_Utils.generErrMsg("ManualMicControlFrame_.ListHandler:Problem with accessing data usability flag",ex);
+    					Utils.generErrMsg("ManualMicControlFrame_.ListHandler:Problem with accessing data usability flag",ex);
     				}
     				prevButton.setEnabled(cur_ind>0);
     				nextButton.setEnabled(cur_ind<(tbModel.getRowCount()-1));
@@ -610,7 +610,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     		try{
     			tbModel.setBoolVal((e.getStateChange()==ItemEvent.SELECTED),cur_ind, successWord);
     		}catch (Exception ex){
-				AH_Utils.generErrMsg("ManualMicControlFrame_.ChbUseListener:Unable to change success flag",ex);
+				Utils.generErrMsg("ManualMicControlFrame_.ChbUseListener:Unable to change success flag",ex);
 			}
     	}
     }
@@ -692,7 +692,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     				try{
     					AH_ROIManipulator.addOvlToOvl(imOvl,PostOvls[i]);
     				}catch(Exception ex){
-    					AH_Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
+    					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
     				}
     		if (VisRoi[j][nPostRoi]&&(Img[j]!=null)){
     			experOvl=this.getExpOverlay(j);
@@ -700,7 +700,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     				try{
     					AH_ROIManipulator.addOvlToOvl(imOvl,experOvl);
     				}catch(Exception ex){
-    					AH_Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
+    					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
     				}
     			}
 
@@ -736,7 +736,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 				try{
 					AH_ROIManipulator.addOvlToOvl(imOvl,experOvl);
 				}catch(Exception ex){
-					AH_Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
+					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
 				}
     	}
    		Img[_imgInd].setOverlay(imOvl);

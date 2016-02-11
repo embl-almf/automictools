@@ -15,6 +15,8 @@ import java.awt.Color;
 import java.io.File;
 import java.lang.Exception;
 
+import ah.utils.Utils;
+
 public class Job_GolgiSegm implements PlugIn {
 	private static double roll_rad=20.0;
 	private static double sm_width=0.5;
@@ -161,7 +163,7 @@ public class Job_GolgiSegm implements PlugIn {
 		try{
 			r=AH_ROIManipulator.flsToRois(roi_pth, roi_fnm_noext)[roi_ind];
 		}catch (Exception ex){
-			AH_Utils.generErrMsg("Job_GolgiSegm.main", ex);
+			Utils.generErrMsg("Job_GolgiSegm.main", ex);
 			return;
 		}
 		img.setRoi(r);

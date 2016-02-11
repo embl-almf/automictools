@@ -16,6 +16,8 @@ import javax.swing.table.AbstractTableModel;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import ah.utils.Utils;
+
 /**
  * A class to store and manipulate summary tables from the datasets for Automated Microscopy experiments.
  * Based on AutoFRAPTableModel class
@@ -728,7 +730,7 @@ public class AutoMicTableModel extends AbstractTableModel {
     	try{
     		tb=new AutoMicTableModel(new File(pth));
     	}catch (Exception ex){
-    		AH_Utils.generErrMsg("AutoMicTableModel: exception in the test", ex);
+    		Utils.generErrMsg("AutoMicTableModel: exception in the test", ex);
     		return;
     	}
     	String [] itags=tb.getFileTags("IMG");

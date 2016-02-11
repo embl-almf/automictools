@@ -11,6 +11,9 @@ import java.awt.Color;
 import java.lang.Exception;
 import java.util.ArrayList;
 import java.util.List;
+
+import ah.utils.Utils;
+
 import java.io.File;
 
 public class AFRAP1_GetZoomRois implements PlugIn {
@@ -60,7 +63,7 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 		try{
 			ProcessData();
 		}catch (Exception ex){
-			AH_Utils.generErrMsg("AFRAP_GetCellRois:Data Processing Raised an expression", ex);
+			Utils.generErrMsg("AFRAP_GetCellRois:Data Processing Raised an expression", ex);
 		}
 		IJ.log("Plugin finished");
 	}

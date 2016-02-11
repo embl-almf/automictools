@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import ah.utils.Utils;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -214,7 +215,7 @@ public class Job_CellFlFilt implements PlugIn{
 		try{
 			rs=AH_ROIManipulator.flsToRois(r_pth, r_fnm);
 		}catch (Exception ex){
-			AH_Utils.generErrMsg("Job_CellFlFilt.main", ex);
+			Utils.generErrMsg("Job_CellFlFilt.main", ex);
 			return;
 		}
 		

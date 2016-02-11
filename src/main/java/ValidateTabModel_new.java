@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
+import ah.utils.Utils;
+
 
 public class ValidateTabModel_new implements PlugIn {
 
@@ -38,7 +40,7 @@ public class ValidateTabModel_new implements PlugIn {
 		try{
 			Validate(sumFl,imgFld);
 		}catch (Exception ex){
-			AH_Utils.generErrMsg("ValidateTabModel_new method exception", ex);
+			Utils.generErrMsg("ValidateTabModel_new method exception", ex);
 		}
 	}
 	

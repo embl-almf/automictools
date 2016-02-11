@@ -12,6 +12,9 @@ import ij.io.OpenDialog;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.Utils;
+
 import java.io.File;
 
 public class OpenAndPlotFRAP implements PlugIn {
@@ -43,7 +46,7 @@ public class OpenAndPlotFRAP implements PlugIn {
 		try{
 			visualise(new File(imPth,imFnm));
 		}catch (Exception ex){
-			AH_Utils.generErrMsg("", ex);
+			Utils.generErrMsg("", ex);
 		}
 		IJ.log("Plugin finished");
 	}

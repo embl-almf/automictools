@@ -18,6 +18,9 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.Utils;
+
 import java.io.File;
 
 public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
@@ -189,7 +192,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		//outTbl.setFileApth(0, inTbl.getFile(_ind, "AL"), "AL");
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "TR1"), "TR1");
 		String inRoiFnm=AH_ROIManipulator.cutExt(outTbl.getFileName(0, "TR1"));
-		int wnum=AH_Utils.getNumTag(inRoiFnm, 'W');
+		int wnum=Utils.getNumTag(inRoiFnm, 'W');
 		outTbl.setStringValue(CondNms[wnum-1], "Condition", 0);
 		//create and write TR2 image
 		inImg=AH_TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));

@@ -1,5 +1,6 @@
 import java.io.File;
 
+import ah.utils.Utils;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -203,7 +204,7 @@ public class ParticleQuantifier{
 		try{
 			rs=AH_ROIManipulator.flsToRois(cellr_pth, cellr_fnm);
 		}catch (Exception ex){
-			AH_Utils.generErrMsg("ParticleQuantifier.main", ex);
+			Utils.generErrMsg("ParticleQuantifier.main", ex);
 			return;
 		}
 		
@@ -214,7 +215,7 @@ public class ParticleQuantifier{
 		try{
 			spot_rs=AH_ROIManipulator.flsToRois(sr_pth, sr_fnm);
 		}catch (Exception ex){
-			AH_Utils.generErrMsg("ParticleQuantifier.main", ex);
+			Utils.generErrMsg("ParticleQuantifier.main", ex);
 			return;
 		}
 		
