@@ -8,6 +8,9 @@ import ij.gui.Roi;
 
 import java.lang.Exception;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+
 public class AFRAP1_GetBlRois extends AFRAP_AbstractPlugin implements PlugIn {
 
 //	private static boolean DEBUG=false;
@@ -38,9 +41,9 @@ public class AFRAP1_GetBlRois extends AFRAP_AbstractPlugin implements PlugIn {
 		Roi blRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=AH_ROIManipulator.getEmptyRm();
+		rm=ROIManipulator.getEmptyRm();
 		
-		ImagePlus frImg=AH_LSMprocessor.OpenLSM(tbl.getFile(_ind, frImgTag, "IMG"), true, false);
+		ImagePlus frImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, frImgTag, "IMG"), true, false);
 		frImg.close();
 		blRoi=rm.getRoi(0);
 		

@@ -1,3 +1,4 @@
+package automic.table;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -26,11 +27,14 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
 import ah.utils.Utils;
+
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
-//import ij.gui.GenericDialog;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 import ij.gui.Roi;
@@ -225,7 +229,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 				VisRoi[i][j]=false;
 		}
 		
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 		rMan.setLocation(RMAN_X, RMAN_Y);
 
 		generateGUI();
@@ -569,7 +573,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 		}
 		//remove position tags if required
 		if (this.chbRemRoiPos.isSelected())
-			AH_ROIManipulator.remSliceInfo(Rs);
+			ROIManipulator.remSliceInfo(Rs);
 		
 		String fnmNoExt=null;
 		File rfl=null;
@@ -581,7 +585,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 		}while (rfl.exists());
 		
 		tbModel.setFileApth(cur_ind, rfl, outRoiTg, "ROI");
-		AH_ROIManipulator.svRoisToFl(outRoiApth, fnmNoExt, Rs);
+		ROIManipulator.svRoisToFl(outRoiApth, fnmNoExt, Rs);
 		rMan.runCommand("Reset");
     }
     
@@ -671,7 +675,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     	for (int i=0;i<nPostRoi;i++){
     		if(needOvls[i]){
     			try{
-    				PostOvls[i]=AH_ROIManipulator.flsToOverlay(tbModel.getFile(cur_ind, PostRoiTags[i], "ROI"));
+    				PostOvls[i]=ROIManipulator.flsToOverlay(tbModel.getFile(cur_ind, PostRoiTags[i], "ROI"));
     			}catch(Exception ex){
     				PostOvls[i]=new Overlay();
     			}
@@ -690,7 +694,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     		for (int i=0;i<nPostRoi;i++)
     			if(VisRoi[j][i])
     				try{
-    					AH_ROIManipulator.addOvlToOvl(imOvl,PostOvls[i]);
+    					ROIManipulator.addOvlToOvl(imOvl,PostOvls[i]);
     				}catch(Exception ex){
     					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
     				}
@@ -698,7 +702,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     			experOvl=this.getExpOverlay(j);
     			if (experOvl!=null){
     				try{
-    					AH_ROIManipulator.addOvlToOvl(imOvl,experOvl);
+    					ROIManipulator.addOvlToOvl(imOvl,experOvl);
     				}catch(Exception ex){
     					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
     				}
@@ -727,14 +731,14 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     	for (int i=0;i<nPostRoi;i++)
     		if(VisRoi[_imgInd][i])
     			try{
-    				postOvl=AH_ROIManipulator.flsToOverlay(tbModel.getFile(cur_ind, PostRoiTags[i], "ROI"));
-    				AH_ROIManipulator.addOvlToOvl(imOvl,postOvl);
+    				postOvl=ROIManipulator.flsToOverlay(tbModel.getFile(cur_ind, PostRoiTags[i], "ROI"));
+    				ROIManipulator.addOvlToOvl(imOvl,postOvl);
     			}catch(Exception ex){}
     	if (VisRoi[_imgInd][nPostRoi]){
     		experOvl=this.getExpOverlay(_imgInd);
     		if (experOvl!=null)
 				try{
-					AH_ROIManipulator.addOvlToOvl(imOvl,experOvl);
+					ROIManipulator.addOvlToOvl(imOvl,experOvl);
 				}catch(Exception ex){
 					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
 				}
@@ -758,7 +762,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     	
     	try{
     		fl=tbModel.getFile(cur_ind, ImgTags[_imInd], "IMG");
-    		o=AH_ROIManipulator.flsToOverlay(fl.getParent(), AH_ROIManipulator.cutExt(fl.getName()));
+    		o=ROIManipulator.flsToOverlay(fl.getParent(), ROIManipulator.cutExt(fl.getName()));
     	}catch(Exception ex){
     			//AH_Utils.generErrMsg("ManualMicControlFrame_.getExpOverlay: problem with getting correct path", ex);
     	}
@@ -827,9 +831,9 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     	
     	ImagePlus img=null;
     	if(ext.equals(".lsm")){
-    		img=AH_LSMprocessor.OpenLSM(fl,_withRois,_autoscale);
+    		img=LSMprocessor.OpenLSM(fl,_withRois,_autoscale);
     	}else if(ext.equals(".tif")){
-    		img=AH_TIFprocessor.OpenTIF(fl);
+    		img=TIFprocessor.OpenTIF(fl);
     	}else
     		throw new Exception("Unknown image type");
     	
@@ -916,10 +920,10 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 		//Debug.run(plugin, parameters);
 		//new WaitForUserDialog("test Maven project").show();
 		
-		//IJ.runPlugIn(clazz.getName(),"");
+		IJ.runPlugIn(clazz.getName(),"");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
-		IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA/Analysis Jan2016/summary_gr1_mov_HZRois_cellSel.txt");
+		//IJ.runPlugIn(clazz.getName(),"C:/tempDat/VSVG experiments/12022016--AutoFRAP--Sec23--cargo/summary_d2-1p1_.txt");
 	}
 }

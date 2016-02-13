@@ -11,6 +11,10 @@ import ij.gui.Roi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+
 import java.io.File;
 
 public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements PlugIn {
@@ -66,13 +70,13 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		Roi blRoi,eLZoomRoi, zoomRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=AH_ROIManipulator.getEmptyRm();
+		rm=ROIManipulator.getEmptyRm();
 		
-		lZImg=AH_LSMprocessor.OpenLSM(tbl.getFile(_ind, "Z1.YFP", "IMG"));
+		lZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "Z1.YFP", "IMG"));
 		File hZImgFl=tbl.getFile(_ind, "FRAP.YFP", "IMG");
 		if(hZImgFl==null)
 			return;
-		hZImg=AH_LSMprocessor.OpenLSM(hZImgFl, true, false);
+		hZImg=LSMprocessor.OpenLSM(hZImgFl, true, false);
 		blRoi=rm.getRoi(1);
 		
 		
@@ -87,10 +91,10 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		ZWidth=hZImg.getWidth()/pixRatio;
 		ZHeight=hZImg.getWidth()/pixRatio;
 		
-		zoomRoi=AH_ROIManipulator.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
+		zoomRoi=ROIManipulator.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
 		
 		//calculate bleach position on low zoom image 
-		eresLPos=AH_ROIManipulator.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
+		eresLPos=ROIManipulator.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
 		eLZoomRoi=new PointRoi(eresLPos[0],eresLPos[1]);
 		eLZoomRoi.setStrokeColor(Color.red);
 		eLZoomRoi.setStrokeWidth(2);
@@ -112,8 +116,8 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		imgFl2=tbl.getFile(_ind, "Z1.YFP", "IMG");
 		if((imgFl1==null)||(imgFl1==null)) return;
 		if((!imgFl1.isFile())||(!imgFl1.isFile())) return;
-		rawImg1=AH_LSMprocessor.OpenLSM(imgFl1);
-		rawImg2=AH_LSMprocessor.OpenLSM(imgFl2);
+		rawImg1=LSMprocessor.OpenLSM(imgFl1);
+		rawImg2=LSMprocessor.OpenLSM(imgFl2);
 		mergeImg=getMergeImg(rawImg1,rawImg2);
 		tbl.svImgTbl(_ind, mergeImg, "Z1.Merge", cellNm);
 		imgFl1=tbl.getFile(_ind, "HZ.CFP", "IMG");
@@ -121,8 +125,8 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		
 		if((imgFl1==null)||(imgFl1==null)) return;
 		if((!imgFl1.isFile())||(!imgFl1.isFile())) return;
-		rawImg1=AH_LSMprocessor.OpenLSM(imgFl1);
-		rawImg2=AH_LSMprocessor.OpenLSM(imgFl2);
+		rawImg1=LSMprocessor.OpenLSM(imgFl1);
+		rawImg2=LSMprocessor.OpenLSM(imgFl2);
 		mergeImg=getMergeImg(rawImg1,rawImg2);
 		tbl.svImgTbl(_ind, mergeImg, "HZ.Merge", cellNm);
 		

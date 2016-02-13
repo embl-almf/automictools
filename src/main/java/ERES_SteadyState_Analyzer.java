@@ -19,6 +19,10 @@ import ij.io.OpenDialog;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -220,7 +224,7 @@ public class ERES_SteadyState_Analyzer implements PlugIn {
 		ImagePlus th_im=ps.getTopHatImg(proj_im, tophat_rad);
 		if(Debug)
 			th_im.show();
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator.getEmptyRm();
 		//IJ.run("Threshold...", "");
 		//IJ.setThreshold(th_im, low_thr, th_im.getStatistics().max);
 		//IJ.setAutoThreshold(th_im, "Mean dark");
@@ -251,7 +255,7 @@ public class ERES_SteadyState_Analyzer implements PlugIn {
 		double i1,i2,a1,a2;
 		ImageStatistics stat;
 		//ImageProcessor proc=_img.getProcessor();
-		Roi tr=AH_ROIManipulator.RoiUnion(_rois);
+		Roi tr=ROIManipulator.RoiUnion(_rois);
 		_img.setRoi(tr);
 		stat=_img.getStatistics(ImageStatistics.AREA|ImageStatistics.MEAN);
 		a1=stat.area;
@@ -313,7 +317,7 @@ public class ERES_SteadyState_Analyzer implements PlugIn {
 		
 		ImagePlus img=null;
 		try{
-			img=AH_LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
+			img=LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

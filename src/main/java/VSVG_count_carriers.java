@@ -18,6 +18,10 @@ import ij.io.DirectoryChooser;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
+
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -199,7 +203,7 @@ public class VSVG_count_carriers implements PlugIn {
 		ImagePlus th_im=ps.getTopHatImg(_img, tophat_rad);
 		if(Debug)
 			th_im.show();
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator.getEmptyRm();
 		//IJ.run("Threshold...", "");
 		//IJ.setThreshold(th_im, low_thr, th_im.getStatistics().max);
 		//IJ.setAutoThreshold(th_im, "Mean dark");
@@ -267,7 +271,7 @@ public class VSVG_count_carriers implements PlugIn {
 		
 		ImagePlus img=null;
 		try{
-			img=AH_TIFprocessor.OpenTIF(new File(in_pth,in_fnm));
+			img=TIFprocessor.OpenTIF(new File(in_pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

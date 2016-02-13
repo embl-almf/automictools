@@ -12,6 +12,10 @@ import ij.gui.ShapeRoi;
 import java.io.File;
 import java.lang.Exception;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import automic.table.AutoMicTableModel;
+
 
 public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 
@@ -121,10 +125,10 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 		final String quant_nm="QFRAP"+(_dind+1);
 		
 		File fl=tbl.getFile(_dind,FRAPImgTag, "IMG");
-		ImagePlus fimg=AH_LSMprocessor.OpenLSM(fl);
+		ImagePlus fimg=LSMprocessor.OpenLSM(fl);
 		if (fimg==null) return AnalysisResult.NO_EXP_FILE;
 		if (fimg.getNDimensions()!=3)return AnalysisResult.WRONG_EXP_DIM; //expect time stack with one channel
-		Roi blRoi=AH_ROIManipulator.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];
+		Roi blRoi=ROIManipulator.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];
 		if (blRoi==null) return AnalysisResult.NO_BROI;
 
 		Roi[] trRois=trackBEres(fimg, blRoi);
@@ -199,7 +203,7 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 		double [] intens=new double[n_fr];
 		//get time tags
 		try{
-			AH_LSMprocessor.getTimeTags(_ifl.getAbsolutePath(), time);
+			LSMprocessor.getTimeTags(_ifl.getAbsolutePath(), time);
 		}catch (Exception e){
 			AnRes=AnalysisResult.TIME_TAGS_ERR;
 			return null;

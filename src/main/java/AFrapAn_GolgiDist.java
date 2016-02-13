@@ -16,6 +16,9 @@ import java.io.File;
 import java.io.FileWriter;
 import java.lang.Exception;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+
 
 
 public class AFrapAn_GolgiDist implements PlugIn {
@@ -183,7 +186,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 				continue;
 			fnm_TR2=InTbl.getFileName(i, "TR2");
 			// read experimental cell ROIs
-			InCells=AH_ROIManipulator.flsToRois(expRoiAPth, AH_ROIManipulator.cutExt(InTbl.getFileName(i, "AQ")));
+			InCells=ROIManipulator.flsToRois(expRoiAPth, ROIManipulator.cutExt(InTbl.getFileName(i, "AQ")));
 			if(InCells==null)
 				continue;
 			
@@ -200,7 +203,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 			if(targCell==null)
 				continue;
 			try{
-				img_AL=AH_LSMprocessor.OpenLSM(InTbl.getFile(i, "AL"));
+				img_AL=LSMprocessor.OpenLSM(InTbl.getFile(i, "AL"));
 			}catch (Exception ex){
 				continue;
 			}
@@ -216,7 +219,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 			
 			gst=analGolgi(img_AL, eres_pos[0], eres_pos[1], gFragms);//ERES position is considered
 			gst.addRecordToGFl(golgiCalcFl, fnm_TR2);
-			AH_ROIManipulator.svRoisToFl(postRoiAPth, AH_ROIManipulator.cutExt(fnm_TR2), gFragms);
+			ROIManipulator.svRoisToFl(postRoiAPth, ROIManipulator.cutExt(fnm_TR2), gFragms);
 
 			img_AL.changes=false;
 			img_AL.close();
@@ -226,14 +229,14 @@ public class AFrapAn_GolgiDist implements PlugIn {
 	}
 	
 	private double[] calcERESPos(double _xZoom,double _yZoom,ImagePlus _lZoomImg, File _frapFile)throws Exception{
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();
-		ImagePlus frapImg=AH_LSMprocessor.OpenLSM(_frapFile, true, false);
+		RoiManager rm=ROIManipulator.getEmptyRm();
+		ImagePlus frapImg=LSMprocessor.OpenLSM(_frapFile, true, false);
 		
 		double pixRatio=_lZoomImg.getCalibration().pixelWidth/frapImg.getCalibration().pixelWidth;
 		double ZWidth=_lZoomImg.getWidth()/pixRatio;
 		double ZHeight=frapImg.getWidth()/pixRatio;
 
-		return AH_ROIManipulator.calcERESPos(_xZoom, _yZoom, rm.getRoi(1), ZWidth, ZHeight, pixRatio);
+		return ROIManipulator.calcERESPos(_xZoom, _yZoom, rm.getRoi(1), ZWidth, ZHeight, pixRatio);
 	}
 	
 

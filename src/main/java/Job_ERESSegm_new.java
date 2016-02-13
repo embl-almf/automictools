@@ -20,6 +20,10 @@ import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import automic.table.AutoMicTableModel;
+
 
 public class Job_ERESSegm_new implements PlugIn {
 	private static double tophat_rad=4.0;
@@ -62,7 +66,7 @@ public class Job_ERESSegm_new implements PlugIn {
 			IJ.error("ERES segmentation: exception raised", msg);
 		}
 		
-		rm=AH_ROIManipulator.getEmptyRm();
+		rm=ROIManipulator.getEmptyRm();
 		if (ERES_rois==null){
 			IJ.showMessage("No ERES were found");
 		}
@@ -175,7 +179,7 @@ public class Job_ERESSegm_new implements PlugIn {
 		ImagePlus th_im=ps.getTopHatImg(init, tophat_rad);
 		if (Debug)
 			th_im.show();
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();		
+		RoiManager rm=ROIManipulator.getEmptyRm();		
 		ps.SegSliceThreshold(th_im, ParticleAnalyzer.SHOW_NONE, true, low_thr);
 		Roi [] sRois=rm.getRoisAsArray();
 		
@@ -320,7 +324,7 @@ public class Job_ERESSegm_new implements PlugIn {
 		ImagePlus th_im=ps.getTopHatImg(im_cent, tophat_rad);
 		if (Debug)
 			th_im.show();
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator.getEmptyRm();
 		ps.SegSliceThreshold(th_im, ParticleAnalyzer.SHOW_NONE, true, low_thr);
 		Roi [] sRois=rm.getRoisAsArray();
 
@@ -406,7 +410,7 @@ public class Job_ERESSegm_new implements PlugIn {
 	public static void testFile(File _Fl){
 		ImagePlus img=null;
 		try{
-			img=AH_LSMprocessor.OpenLSM(_Fl,true,false);
+			img=LSMprocessor.OpenLSM(_Fl,true,false);
 		}catch (Exception ex){
 			IJ.error("Can not open test image");
 			return;

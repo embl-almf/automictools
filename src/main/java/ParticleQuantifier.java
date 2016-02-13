@@ -1,5 +1,7 @@
 import java.io.File;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 import ij.IJ;
 import ij.ImageJ;
@@ -187,7 +189,7 @@ public class ParticleQuantifier{
 		
 		ImagePlus img=null;
 		try{
-			img=AH_LSMprocessor.OpenLSM(new File(im_pth,im_fnm));
+			img=LSMprocessor.OpenLSM(new File(im_pth,im_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;
@@ -202,7 +204,7 @@ public class ParticleQuantifier{
 		
 		Roi [] rs=null;
 		try{
-			rs=AH_ROIManipulator.flsToRois(cellr_pth, cellr_fnm);
+			rs=ROIManipulator.flsToRois(cellr_pth, cellr_fnm);
 		}catch (Exception ex){
 			Utils.generErrMsg("ParticleQuantifier.main", ex);
 			return;
@@ -213,13 +215,13 @@ public class ParticleQuantifier{
 		
 		Roi [] spot_rs=null;
 		try{
-			spot_rs=AH_ROIManipulator.flsToRois(sr_pth, sr_fnm);
+			spot_rs=ROIManipulator.flsToRois(sr_pth, sr_fnm);
 		}catch (Exception ex){
 			Utils.generErrMsg("ParticleQuantifier.main", ex);
 			return;
 		}
 		
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator.getEmptyRm();
 		for (int i=0;i<spot_rs.length;i++){
 			spot_rs[i].setName("Spot"+(i+1));
 			rm.addRoi(spot_rs[i]);
@@ -230,7 +232,7 @@ public class ParticleQuantifier{
 		double[] res=null;
 		ParticleQuantifier pq=new ParticleQuantifier(1,3);
 		try{
-			Roi allRoi=AH_ROIManipulator.RoiUnion(spot_rs);
+			Roi allRoi=ROIManipulator.RoiUnion(spot_rs);
 			res=pq.MeasureMultPart(projImg.getProcessor(),spot_rs,new ShapeRoi(allRoi), new ShapeRoi(cell_roi));
 		}catch (Exception ex){
 			IJ.error("Exception raised when running quantification procedure");

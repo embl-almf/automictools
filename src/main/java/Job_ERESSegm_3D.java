@@ -32,6 +32,9 @@ import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 
+import ah.utils.LSMprocessor;
+import automic.table.AutoMicTableModel;
+
 
 public class Job_ERESSegm_3D implements PlugIn {
 	private static boolean Debug=false;
@@ -218,7 +221,7 @@ public class Job_ERESSegm_3D implements PlugIn {
 	public static void testFile(File _Fl){
 		ImagePlus img=null;
 		try{
-			img=AH_LSMprocessor.OpenLSM(_Fl,true,false);
+			img=LSMprocessor.OpenLSM(_Fl,true,false);
 		}catch (Exception ex){
 			IJ.error("Can not open test image");
 			return;

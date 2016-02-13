@@ -17,6 +17,9 @@ import java.io.File;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
+
 public class VSVG_timecourse_QuantPredefinedROIs_m implements PlugIn {
 
 //	private static boolean DEBUG=false;
@@ -117,12 +120,12 @@ public class VSVG_timecourse_QuantPredefinedROIs_m implements PlugIn {
 		}
 
 		//get ROIs
-		segRois=AH_ROIManipulator.flsToRois(postRoisDirFl.getAbsolutePath(), inTbl.getStringValue("Dataset", _ind));
+		segRois=ROIManipulator.flsToRois(postRoisDirFl.getAbsolutePath(), inTbl.getStringValue("Dataset", _ind));
 		sliceNum=segRois[0].getPosition();
 		outTbl.setStringValue(Integer.toString(sliceNum), "SliceNum", 0);
 		
 		//process stack with Max Projections
-		inImg=AH_TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
+		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
 		sliceProc=inImg.getStack().getProcessor(sliceNum);
 		sliceProc.setRoi(segRois[0]);
 		stat=sliceProc.getStatistics();
@@ -138,7 +141,7 @@ public class VSVG_timecourse_QuantPredefinedROIs_m implements PlugIn {
 		inImg.close();
 		
 		//process stack with Avg Projections
-		inImg=AH_TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));
+		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));
 		sliceProc=inImg.getStack().getProcessor(sliceNum);
 		sliceProc.setRoi(segRois[0]);
 		stat=sliceProc.getStatistics();

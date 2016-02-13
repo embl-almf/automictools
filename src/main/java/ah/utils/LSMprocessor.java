@@ -1,3 +1,4 @@
+package ah.utils;
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.frame.RoiManager;
@@ -11,10 +12,10 @@ import loci.plugins.in.ImporterOptions;
 import java.lang.Exception;
 import java.io.File;
 
-public class AH_LSMprocessor {
+public class LSMprocessor {
 	private static RoiManager rMan;
 	
-	public AH_LSMprocessor(){}
+	public LSMprocessor(){}
 	
 	/**
 	 *  Opens the image and returns corresponding ImagePlus.

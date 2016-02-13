@@ -24,6 +24,8 @@ import java.io.File;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.ArrayUtils;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 
 
@@ -195,7 +197,7 @@ public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
 		IJ.setForegroundColor(255, 255, 255);
 		IJ.setBackgroundColor(0, 0, 0);
 		Roi.setColor(Color.ORANGE);
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 		
 		
 		// create output folder
@@ -301,7 +303,7 @@ public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
 		rMan.runCommand("Reset");
 		ImagePlus init=null;
 		try{
-			init=AH_LSMprocessor.OpenLSM(_in_file, true,false);
+			init=LSMprocessor.OpenLSM(_in_file, true,false);
 		}catch (Exception e){
 			return AnalysisRecord.NO_EXP_FILE_CODE;
 		}
@@ -341,7 +343,7 @@ public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
 				
 		//get time tags
 		try{
-			AH_LSMprocessor.getTimeTags(_in_file, time);
+			LSMprocessor.getTimeTags(_in_file, time);
 		}catch (Exception e){
 			init.changes=false;
 			init.close();

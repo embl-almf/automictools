@@ -13,7 +13,10 @@ import java.lang.Exception;
 import java.util.ArrayList;
 import java.util.List;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
 import ah.utils.Utils;
+import automic.table.AutoMicTableModel;
 
 import java.io.File;
 
@@ -113,10 +116,10 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 		Roi blRoi,eLZoomRoi, zoomRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=AH_ROIManipulator.getEmptyRm();
+		rm=ROIManipulator.getEmptyRm();
 		
-		lZImg=AH_LSMprocessor.OpenLSM(tbl.getFile(_ind, "AL", "IMG"));
-		hZImg=AH_LSMprocessor.OpenLSM(tbl.getFile(_ind, "TR2", "IMG"), true, false);
+		lZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "AL", "IMG"));
+		hZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "TR2", "IMG"), true, false);
 		blRoi=rm.getRoi(1);
 		
 		if (blRoi==null)
@@ -158,7 +161,7 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 	
 	private void svRoisTbl(int _dind, Roi[] _rs,RoiRecord _rRec, String _fnmNoExt)throws Exception{
 		if (_rs==null) return;
-		AH_ROIManipulator.svRoisToFl(_rRec.dirApth, _fnmNoExt, _rs);
+		ROIManipulator.svRoisToFl(_rRec.dirApth, _fnmNoExt, _rs);
 //		//Add record to the table
 		tbl.setFileApth(_dind, new File(_rRec.dirFl,_fnmNoExt+".zip"), _rRec.dirNm, "ROI");
 	}

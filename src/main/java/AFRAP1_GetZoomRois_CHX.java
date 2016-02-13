@@ -10,6 +10,10 @@ import ij.gui.Roi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+
 import java.io.File;
 
 public class AFRAP1_GetZoomRois_CHX extends AFRAP_AbstractPlugin implements PlugIn {
@@ -64,10 +68,10 @@ public class AFRAP1_GetZoomRois_CHX extends AFRAP_AbstractPlugin implements Plug
 		Roi blRoi,eLZoomRoi, zoomRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=AH_ROIManipulator.getEmptyRm();
+		rm=ROIManipulator.getEmptyRm();
 		
-		lZImg=AH_LSMprocessor.OpenLSM(tbl.getFile(_ind, "YFPz1", "IMG"));
-		hZImg=AH_LSMprocessor.OpenLSM(tbl.getFile(_ind, "FRAP", "IMG"), true, false);
+		lZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "YFPz1", "IMG"));
+		hZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "FRAP", "IMG"), true, false);
 		blRoi=rm.getRoi(1);
 		
 		if (blRoi==null)
@@ -80,10 +84,10 @@ public class AFRAP1_GetZoomRois_CHX extends AFRAP_AbstractPlugin implements Plug
 		ZWidth=hZImg.getWidth()/pixRatio;
 		ZHeight=hZImg.getWidth()/pixRatio;
 		
-		zoomRoi=AH_ROIManipulator.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
+		zoomRoi=ROIManipulator.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
 		
 		//calculate bleach position on low zoom image 
-		eresLPos=AH_ROIManipulator.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
+		eresLPos=ROIManipulator.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
 		eLZoomRoi=new PointRoi(eresLPos[0],eresLPos[1]);
 		eLZoomRoi.setStrokeColor(Color.red);
 		eLZoomRoi.setStrokeWidth(2);
@@ -104,14 +108,14 @@ public class AFRAP1_GetZoomRois_CHX extends AFRAP_AbstractPlugin implements Plug
 		imgFl=tbl.getFile(_ind, "YFPz1", "IMG");
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
-		rawImg=AH_LSMprocessor.OpenLSM(imgFl);
+		rawImg=LSMprocessor.OpenLSM(imgFl);
 		maxImg=getMaxImgProj(rawImg);
 		tbl.svImgTbl(_ind, maxImg, "YFPz1-Max", cellNm);
 
 		imgFl=tbl.getFile(_ind, "SState", "IMG");
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
-		rawImg=AH_LSMprocessor.OpenLSM(imgFl);
+		rawImg=LSMprocessor.OpenLSM(imgFl);
 		maxImg=getMaxImgProj(rawImg);
 		tbl.svImgTbl(_ind, maxImg, "SState-Max", cellNm);
 		

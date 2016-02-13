@@ -1,4 +1,4 @@
-package OnlineJobs;
+package automic.onlinejobs;
 
 public interface JobInterface {
 

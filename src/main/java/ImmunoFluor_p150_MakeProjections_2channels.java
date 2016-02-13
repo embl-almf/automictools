@@ -11,6 +11,10 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.TIFprocessor;
+
 import java.io.File;
 
 public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
@@ -92,7 +96,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		int nZ;
 		
 		//open A568
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
 		nZ=rawImg.getNSlices();
 		if (DEBUG)
 			rawImg.show();
@@ -121,7 +125,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		rawImg.close();
 		
 		//process DAPI image
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
 		ConvertIm32(rawImg);
 		if (DEBUG)
 			rawImg.show();
@@ -154,7 +158,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		//
 		resImgFnm=inTbl.getStringValue("Dataset", _ind)+".tif";		//name to store new file
 		File resImgFl=new File(MaxImgDirFl,resImgFnm);
-		AH_TIFprocessor.SaveTIF(resImg, resImgFl,true);
+		TIFprocessor.SaveTIF(resImg, resImgFl,true);
 		inTbl.setFileApth(_ind, resImgFl, "TR2");
 		
 		resImg.changes=false;
@@ -172,7 +176,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		int nZ;
 		
 		//open A568
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
 		nZ=rawImg.getNSlices();
 		if (DEBUG)
 			rawImg.show();
@@ -200,7 +204,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		IJ.run(chanImg, "Red", "");
 		resImgFnm=inTbl.getStringValue("Dataset", _ind)+".tif";		//name to store new file
 		File resImgFl=new File(AvgImgDirFl,resImgFnm);
-		AH_TIFprocessor.SaveTIF(chanImg, resImgFl,true);
+		TIFprocessor.SaveTIF(chanImg, resImgFl,true);
 		inTbl.setFileApth(_ind, resImgFl, "TR1");
 		
 		chanImg.changes=false;

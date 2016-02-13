@@ -1,3 +1,4 @@
+package ah.utils;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.plugin.filter.EDM;
@@ -22,11 +23,11 @@ import java.util.Random;
 
 
 
-public class AH_ROIManipulator {
+public class ROIManipulator {
 	private static EDM Edm=null;
 	private static Random rndGen=null;
 	
-	public AH_ROIManipulator(){}
+	public ROIManipulator(){}
 	
 	public static RoiManager getEmptyRm(){
 		RoiManager rm=RoiManager.getInstance();

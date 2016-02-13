@@ -15,6 +15,11 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
+
 import java.io.File;
 
 public class ERES_ImmunoFluorAnalyser implements PlugIn {
@@ -160,7 +165,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		int nZ;
 		
 		//open raw Image
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
 		nZ=rawImg.getNSlices();
 		if (DEBUG)
 			rawImg.show();
@@ -187,7 +192,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		if (DEBUG)
 			chanImg.show();
 		resStack.addSlice("DAPI",chanImg.getProcessor().duplicate());
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 
 		ParticleSegmentor nucSegm=new ParticleSegmentor(nucMinSize);
 		ImagePlus nucMaskImg=nucSegm.SegSliceThreshold(chanImg, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
@@ -201,7 +206,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		IJ.run(chanImg, "8-bit", "");
 		ImageProcessor chanProc=chanImg.getProcessor();
 		if(nucRois!=null){
-			Roi allNuc=AH_ROIManipulator.RoiUnion(nucRois);
+			Roi allNuc=ROIManipulator.RoiUnion(nucRois);
 			chanProc.setColor(Color.BLACK);
 			chanProc.fillOutside(allNuc);
 		}
@@ -290,7 +295,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		rawImg.close();
 
 		//process YFP image
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
 		if (DEBUG)
 			rawImg.show();
 		
@@ -313,7 +318,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "AQ"), "AQ");
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "AL"), "AL");
 		File resImgFl=new File(postImgDirFl,resImgFnm);
-		AH_TIFprocessor.SaveTIF(resImg, resImgFl);
+		TIFprocessor.SaveTIF(resImg, resImgFl);
 		outTbl.setFileApth(0, resImgFl, "TR1");
 		outTbl.setSuccess(0, inTbl.getSuccess(_ind));
 		
@@ -321,7 +326,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		resImg.close();
 		//save ROIs
 		if(finNucRois!=null)
-			AH_ROIManipulator.svRoisToFl(expRoisDirFl.getAbsolutePath(), AH_ROIManipulator.cutExt(resImgFnm), finNucRois);
+			ROIManipulator.svRoisToFl(expRoisDirFl.getAbsolutePath(), ROIManipulator.cutExt(resImgFnm), finNucRois);
 
 	
 	}

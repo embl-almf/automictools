@@ -23,6 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import automic.table.AutoMicTableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 //import WindowsRegistry;
@@ -220,7 +223,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		
 
 		if (imgTp.isNeeded()){		
-			img=AH_LSMprocessor.OpenLSM(imgFile);
+			img=LSMprocessor.OpenLSM(imgFile);
 			ovl=new Overlay();
 		}else{
 			img=null;
@@ -256,7 +259,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		if (showDemo&&imgTp.isNeeded())	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			AH_ROIManipulator.svOvlToFl(imgFile.getParent(), AH_ROIManipulator.cutExt(curImgFnm), ovl);
+			ROIManipulator.svOvlToFl(imgFile.getParent(), ROIManipulator.cutExt(curImgFnm), ovl);
 	}
 	
 	
@@ -307,7 +310,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		if (cell_sort!=null)
 			cell_sort=Job_CellFlFilt.SelectCellFluorMaxPr(img, cell_sort, 1, 30);// .SelectCellYFP(img, cell_sort);
 		
-		ImagePlus imgCFP=AH_LSMprocessor.OpenLSM(outTbl.getFile(0, "Z1-CFP", "IMG"));
+		ImagePlus imgCFP=LSMprocessor.OpenLSM(outTbl.getFile(0, "Z1-CFP", "IMG"));
 		IJ.run(imgCFP, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		imgCFP.show();
 		if (cell_sort!=null)
@@ -319,8 +322,8 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 				ovl.add(cell_sort[i]);
 			}
 			
-			Roi cellUnion=AH_ROIManipulator.RoiUnion(cell_sort);
-			Job_ERESSegm.SetParams(1,4,10,5,25,17,254,0);
+			Roi cellUnion=ROIManipulator.RoiUnion(cell_sort);
+			Job_ERESSegm.SetParams(1,4,10,10,100,17,254,15);//.SetParams(1,4,10,5,25,17,254,0);
 			Roi[] spots=Job_ERESSegm.SegFiltERES(imgCFP, 2);
 			
 			ParticleFilterer pf=new ParticleFilterer(imgCFP.getProcessor(),spots);
@@ -339,7 +342,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 				xstr=Double.toString(x);
 				ystr=Double.toString(y);
 				for (int i=0;i<cell_sort.length;i++){
-					if (AH_ROIManipulator.isParticleInside(cell_sort[i], best_spot)){
+					if (ROIManipulator.isParticleInside(cell_sort[i], best_spot)){
 						best_cell=cell_sort[i];
 						best_cell.setStrokeColor(Color.yellow);
 						break;
@@ -405,7 +408,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 	}
 	
 	private void ProcessZoomImg()throws Exception{
-		ImagePlus imgCFP=AH_LSMprocessor.OpenLSM(outTbl.getFile(0, "HZ-CFP", "IMG"));
+		ImagePlus imgCFP=LSMprocessor.OpenLSM(outTbl.getFile(0, "HZ-CFP", "IMG"));
 		IJ.run(imgCFP, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		imgCFP.show();
 		best_eres=null;

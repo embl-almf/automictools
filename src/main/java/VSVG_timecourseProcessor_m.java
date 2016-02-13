@@ -11,6 +11,10 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.TIFprocessor;
+
 import java.io.File;
 
 public class VSVG_timecourseProcessor_m implements PlugIn {
@@ -97,26 +101,26 @@ public class VSVG_timecourseProcessor_m implements PlugIn {
 		String outImgFnm;
 		for (int i=0;i<ndat;i++){
 			IJ.log("i="+i);
-			inImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(i, "AQ"));
+			inImg=LSMprocessor.OpenLSM(inTbl.getFile(i, "AQ"));
 			outImgFnm=inTbl.getStringValue("Dataset", i)+".tif";
 			
 			outImg=GetSmoothStack(inImg);
 			outImgFl=new File(postImgDFlStk,outImgFnm);
-			AH_TIFprocessor.SaveTIF(outImg, outImgFl,true);
+			TIFprocessor.SaveTIF(outImg, outImgFl,true);
 			inTbl.setFileApth(i, outImgFl, "AL");
 			outImg.changes=false;
 			outImg.close();
 			
 			outImg=GetAvgProject(inImg);
 			outImgFl=new File(postImgDFlAvg,outImgFnm);
-			AH_TIFprocessor.SaveTIF(outImg, outImgFl,true);
+			TIFprocessor.SaveTIF(outImg, outImgFl,true);
 			inTbl.setFileApth(i, outImgFl, "TR1");
 			outImg.changes=false;
 			outImg.close();
 			
 			outImg=GetMaxProject(inImg);
 			outImgFl=new File(postImgDFlMax,outImgFnm);
-			AH_TIFprocessor.SaveTIF(outImg, outImgFl,true);
+			TIFprocessor.SaveTIF(outImg, outImgFl,true);
 			inTbl.setFileApth(i, outImgFl, "TR2");
 			outImg.changes=false;
 			outImg.close();

@@ -5,7 +5,9 @@ import ij.plugin.frame.RoiManager;
 
 import java.lang.Exception;
 
+import ah.utils.ROIManipulator;
 import ah.utils.Utils;
+import automic.table.AutoMicTableProcessor;
 
 import java.io.File;
 
@@ -42,7 +44,7 @@ public abstract class AFRAP_AbstractPlugin implements PlugIn {
 	}
 	
 	private void ProcessData() throws Exception{//expects that all initialisations are done
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator.getEmptyRm();
 		rm.setVisible(false);
 		
 		InitialiseAnalysis();

@@ -19,6 +19,10 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
+
 import java.io.File;
 
 public class Immuno_p150_CarrierSegm implements PlugIn {
@@ -131,11 +135,11 @@ public class Immuno_p150_CarrierSegm implements PlugIn {
 		
 		datasetNm=inTbl.getStringValue("Dataset", _ind);
 		datasetNmNew=datasetNm+"_p";
-		inImg=AH_TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
+		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
 		if (DEBUG)
 			inImg.show();
 		
-		Roi cellRoi=AH_ROIManipulator.flsToRois(postRoisDirFl.getAbsolutePath(), datasetNm)[0];
+		Roi cellRoi=ROIManipulator.flsToRois(postRoisDirFl.getAbsolutePath(), datasetNm)[0];
 		outOvl=new Overlay(cellRoi);
 		//segment and measure CFP particles
 
@@ -148,7 +152,7 @@ public class Immuno_p150_CarrierSegm implements PlugIn {
 		IJ.run(sliceImg, "Gaussian Blur...", "sigma="+sm_width);
 		
 		File sliceFl=new File(SliceDirFl,datasetNmNew+".tif");
-		AH_TIFprocessor.SaveTIF(sliceImg, sliceFl, true);
+		TIFprocessor.SaveTIF(sliceImg, sliceFl, true);
 		inTbl.setFileApth(_ind, sliceFl, "TR1");
 		
 		segRois=Job_VSVGSegm.SegFiltVSVG(sliceImg,cellRoi);
@@ -156,7 +160,7 @@ public class Immuno_p150_CarrierSegm implements PlugIn {
 			inTbl.setStringValue("0", "CarrNum", _ind);
 			inTbl.setStringValue("0", "CarrTotIntens", _ind);
 		}else{//particles detected
-			totRoi=AH_ROIManipulator.RoiUnion(segRois);
+			totRoi=ROIManipulator.RoiUnion(segRois);
 			nPart=segRois.length;
 			//partIntens=getCarrTotIntens(sliceImg,segRois);
 			sliceImg.setRoi(totRoi);
@@ -187,7 +191,7 @@ public class Immuno_p150_CarrierSegm implements PlugIn {
 		}
 		//...
 		inTbl.setStringValue(datasetNmNew, "Dataset", _ind);
-		AH_ROIManipulator.svOvlToFl(postRoisDirFl.getAbsolutePath(), datasetNmNew, outOvl);
+		ROIManipulator.svOvlToFl(postRoisDirFl.getAbsolutePath(), datasetNmNew, outOvl);
 
 		sliceImg.changes=false;
 		sliceImg.close();

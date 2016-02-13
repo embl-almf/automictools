@@ -19,6 +19,9 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
 import ah.utils.Utils;
 
 import java.io.File;
@@ -135,7 +138,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		
 		inTbl=new AutoFRAPTableModel(inFl);
 		int ndat=inTbl.getRowCount();
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 		//to debug only
 		//	ndat=10;
 		
@@ -191,22 +194,22 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		//outTbl.setFileApth(0, inTbl.getFile(_ind, "AQ"), "AQ");
 		//outTbl.setFileApth(0, inTbl.getFile(_ind, "AL"), "AL");
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "TR1"), "TR1");
-		String inRoiFnm=AH_ROIManipulator.cutExt(outTbl.getFileName(0, "TR1"));
+		String inRoiFnm=ROIManipulator.cutExt(outTbl.getFileName(0, "TR1"));
 		int wnum=Utils.getNumTag(inRoiFnm, 'W');
 		outTbl.setStringValue(CondNms[wnum-1], "Condition", 0);
 		//create and write TR2 image
-		inImg=AH_TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));
+		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));
 		tr2Im=createTR2Im(inImg);
 		String t2FileNm=outTbl.getFileName(0, "TR1").replace("TR1", "TR2");
 		File t2Fl=new File(postImgDirFl,t2FileNm);
 		if (!DEBUG)
-			AH_TIFprocessor.SaveTIF(tr2Im, t2Fl);
+			TIFprocessor.SaveTIF(tr2Im, t2Fl);
 		tr2Im.changes=false;
 		tr2Im.close();
 		outTbl.setFileApth(0, t2Fl, "TR2");
 		//
 		
-		Roi[] nucRois=AH_ROIManipulator.flsToRois(expRoisDirFl.getAbsolutePath(), inRoiFnm);
+		Roi[] nucRois=ROIManipulator.flsToRois(expRoisDirFl.getAbsolutePath(), inRoiFnm);
 		if (nucRois==null){//no nuclei, Nothing to do with this image
 			outDataCnt++;
 			outTbl.setStringValue("DS"+outDataCnt, "Dataset", 0);
@@ -246,7 +249,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		if (DEBUG)
 			cellMaskImg.show();
 		IJ.setThreshold(cellMaskImg,100,255);
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 		//AutoSteps.AnalysePart(cellMaskImg,nucMinSize,false,true,0,1);
 		IJ.run(cellMaskImg, "Analyze Particles...", "size="+nucMinSize+"-Infinity show=Nothing exclude add");
 		Roi[] cellRois=rMan.getRoisAsArray();
@@ -301,7 +304,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 			}
 
 			
-			AH_ROIManipulator.svRoisToFl(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
+			ROIManipulator.svRoisToFl(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
 			outTbl.AddRecToFl(outFl, 0);
 		}
 		
@@ -325,7 +328,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		int nZ;
 		
 		//open raw Image
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
 		nZ=rawImg.getNSlices();
 		if (DEBUG)
 			rawImg.show();
@@ -352,7 +355,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		if (DEBUG)
 			chanImg.show();
 		resStack.addSlice("DAPI",chanImg.getProcessor().duplicate());
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 
 		ParticleSegmentor nucSegm=new ParticleSegmentor(nucMinSize);
 		ImagePlus nucMaskImg=nucSegm.SegSliceThreshold(chanImg, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
@@ -366,7 +369,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		IJ.run(chanImg, "8-bit", "");
 		ImageProcessor chanProc=chanImg.getProcessor();
 		if(nucRois!=null){
-			Roi allNuc=AH_ROIManipulator.RoiUnion(nucRois);
+			Roi allNuc=ROIManipulator.RoiUnion(nucRois);
 			chanProc.setColor(Color.BLACK);
 			chanProc.fillOutside(allNuc);
 		}
@@ -454,7 +457,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		rawImg.close();
 
 		//process YFP image
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
 		if (DEBUG)
 			rawImg.show();
 		
@@ -477,7 +480,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "AQ"), "AQ");
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "AL"), "AL");
 		File resImgFl=new File(postImgDirFl,resImgFnm);
-		AH_TIFprocessor.SaveTIF(resImg, resImgFl);
+		TIFprocessor.SaveTIF(resImg, resImgFl);
 		outTbl.setFileApth(0, resImgFl, "TR1");
 		outTbl.setSuccess(0, inTbl.getSuccess(_ind));
 		
@@ -485,7 +488,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		resImg.close();
 		//save ROIs
 		if(finNucRois!=null)
-			AH_ROIManipulator.svRoisToFl(expRoisDirFl.getAbsolutePath(), AH_ROIManipulator.cutExt(resImgFnm), finNucRois);
+			ROIManipulator.svRoisToFl(expRoisDirFl.getAbsolutePath(), ROIManipulator.cutExt(resImgFnm), finNucRois);
 	}
 	
 	/**

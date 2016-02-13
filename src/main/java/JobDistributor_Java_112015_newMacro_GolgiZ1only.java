@@ -18,6 +18,9 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import automic.table.AutoMicTableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 //import WindowsRegistry;
@@ -193,7 +196,7 @@ public class JobDistributor_Java_112015_newMacro_GolgiZ1only extends RunJythonOn
 		
 
 		if (imgTp.isNeeded()){		
-			img=AH_LSMprocessor.OpenLSM(imgFile);
+			img=LSMprocessor.OpenLSM(imgFile);
 			ovl=new Overlay();
 		}else{
 			img=null;
@@ -222,7 +225,7 @@ public class JobDistributor_Java_112015_newMacro_GolgiZ1only extends RunJythonOn
 		if (showDemo&&imgTp.isNeeded())	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			AH_ROIManipulator.svOvlToFl(imgFile.getParent(), AH_ROIManipulator.cutExt(curImgFnm), ovl);
+			ROIManipulator.svOvlToFl(imgFile.getParent(), ROIManipulator.cutExt(curImgFnm), ovl);
 	}
 	
 	

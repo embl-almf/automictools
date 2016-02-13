@@ -24,6 +24,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import automic.table.AutoMicTableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 //import WindowsRegistry;
@@ -213,7 +216,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 		
 
 		if (imgTp.isNeeded()){		
-			img=AH_LSMprocessor.OpenLSM(imgFile);
+			img=LSMprocessor.OpenLSM(imgFile);
 			ovl=new Overlay();
 		}else{
 			img=null;
@@ -242,7 +245,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 		if (showDemo&&imgTp.isNeeded())	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			AH_ROIManipulator.svOvlToFl(imgFile.getParent(), AH_ROIManipulator.cutExt(curImgFnm), ovl);
+			ROIManipulator.svOvlToFl(imgFile.getParent(), ROIManipulator.cutExt(curImgFnm), ovl);
 	}
 	
 	private void showImg(ImagePlus _img, int _dx, int _dy){
@@ -286,7 +289,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 				ovl.add(cs);
 			}
 		}
-		AH_ROIManipulator.remSliceInfo(ovl);
+		ROIManipulator.remSliceInfo(ovl);
 	}
 	
 //	private void ProcessGldImg()throws Exception{
@@ -341,7 +344,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 //		zoneB.not(zoneA);
 
 		
-		AH_ROIManipulator.remSliceInfo(ovl);
+		ROIManipulator.remSliceInfo(ovl);
 		
 //		if(AH_ROIManipulator.isEmptyRoi(zoneA)||AH_ROIManipulator.isEmptyRoi(zoneB)){
 //			AH_ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Zone definition problem");
@@ -359,7 +362,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 //			pts[2*ij+1]=ptsB[ij];
 //		}
 		
-		pts=AH_ROIManipulator.genRandPoints(best_cell, pt_num);
+		pts=ROIManipulator.genRandPoints(best_cell, pt_num);
 
 		String xstr="";
 		String ystr="";
@@ -383,7 +386,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 			ovl.add(pr);
 		}
 		
-		AH_ROIManipulator.remSliceInfo(ovl);
+		ROIManipulator.remSliceInfo(ovl);
 
 		AH_ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
 		//remedy because trigger job does not accept z position with script modified by Tischi

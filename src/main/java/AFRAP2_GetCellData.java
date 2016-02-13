@@ -12,6 +12,12 @@ import ij.gui.Roi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
+import automic.table.AutoMicTableModel;
+
 import java.io.File;
 
 
@@ -75,7 +81,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		if(!imgFl.isFile()) return;
 		
 		//load corresponding Rois
-		expRois=AH_ROIManipulator.flsToRois(imgFl.getParent(),AH_ROIManipulator.cutExt(tbl.getFileName(_ind, rawImgTag, "IMG")));
+		expRois=ROIManipulator.flsToRois(imgFl.getParent(),ROIManipulator.cutExt(tbl.getFileName(_ind, rawImgTag, "IMG")));
 		if (expRois==null) return;
 		
 		//identify cell Roi. Should be not a point roi with a yellow stroke
@@ -104,7 +110,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
 
-		rawImg=AH_LSMprocessor.OpenLSM(imgFl);
+		rawImg=LSMprocessor.OpenLSM(imgFl);
 		mergeStack=new ImageStack(rawImg.getWidth(),rawImg.getHeight());
 		nSlices=rawImg.getNSlices();
 //		if (DEBUG)
@@ -143,9 +149,9 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		int nRoi=subTbl.getRowCount();
 		Roi[] svRois=new Roi[nRoi];
 		for (int i=0;i<nRoi;i++){
-			svRois[i]=AH_ROIManipulator.flsToRois(subTbl.getFile(i, oldPosTag, "ROI"))[0];
+			svRois[i]=ROIManipulator.flsToRois(subTbl.getFile(i, oldPosTag, "ROI"))[0];
 		}
-		tbl.svRoisTbl(_ind, svRois, "FRAPLZmPos", AH_ROIManipulator.cutExt(tbl.getFileName(_ind, rawImgTag, "IMG")));
+		tbl.svRoisTbl(_ind, svRois, "FRAPLZmPos", ROIManipulator.cutExt(tbl.getFileName(_ind, rawImgTag, "IMG")));
 	}
 	
 	private void getGldData(int _dind)throws Exception{
@@ -158,12 +164,12 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		int nFragm;
 		
 		if (!tbl.getBoolVal(_dind, "Success"))return;//do not process unselected datasets
-		gldImg=AH_TIFprocessor.OpenTIF(tbl.getFile(_dind, "mCherryMProj", "IMG"));
+		gldImg=TIFprocessor.OpenTIF(tbl.getFile(_dind, "mCherryMProj", "IMG"));
 		if (gldImg==null)
 			throw new Exception ("AFRAP3_GetGolgiData.DoWithDataset: Golgi image is not opened");
 		IJ.run(gldImg, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		
-		cellRoi=AH_ROIManipulator.flsToRois(tbl.getFile(_dind, "CellRois", "ROI"))[0];
+		cellRoi=ROIManipulator.flsToRois(tbl.getFile(_dind, "CellRois", "ROI"))[0];
 		if (cellRoi==null)
 			throw new Exception ("AFRAP3_GetGolgiData.DoWithDataset: cell ROI is not opened");
 		

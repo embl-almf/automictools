@@ -25,6 +25,8 @@ import java.io.File;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 //import WindowsRegistry;
@@ -205,7 +207,7 @@ public class JobDistributor_Java_042015_newMacro_Autofocus extends RunJythonOnMo
 		
 		ImagePlus img=null;
 		if (needImg){		
-			img=AH_LSMprocessor.OpenLSM(_fl);
+			img=LSMprocessor.OpenLSM(_fl);
 			ovl=new Overlay();
 		}else{
 			ovl=null;
@@ -275,9 +277,9 @@ public class JobDistributor_Java_042015_newMacro_Autofocus extends RunJythonOnMo
 				}
 				
 				if(inOut)
-					pts=AH_ROIManipulator.genRandPoints_InOut(best_cell_in,best_cell_out,pt_num);//AH_ROIManipulator.genRandPoints(best_cell,pt_num);
+					pts=ROIManipulator.genRandPoints_InOut(best_cell_in,best_cell_out,pt_num);//AH_ROIManipulator.genRandPoints(best_cell,pt_num);
 				else
-					pts=AH_ROIManipulator.genRandPoints(best_cell, pt_num);
+					pts=ROIManipulator.genRandPoints(best_cell, pt_num);
 				String xstr="";
 				String ystr="";
 				double x;
@@ -369,7 +371,7 @@ public class JobDistributor_Java_042015_newMacro_Autofocus extends RunJythonOnMo
 						ovl.add(cand_rep[i]);
 					}
 					ImageProcessor pr=img.getStack().getProcessor(nt);
-					rep_eres=AH_ROIManipulator.FindClosestRoi(pr, best_eres,cand_rep);
+					rep_eres=ROIManipulator.FindClosestRoi(pr, best_eres,cand_rep);
 					rep_eres.setStrokeColor(Color.YELLOW);
 					
 					pr.setRoi(rep_eres);
@@ -399,7 +401,7 @@ public class JobDistributor_Java_042015_newMacro_Autofocus extends RunJythonOnMo
 		if (showDemo&&needImg)	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			AH_ROIManipulator.svOvlToFl(roi_pth, AH_ROIManipulator.cutExt(fnm), ovl);
+			ROIManipulator.svOvlToFl(roi_pth, ROIManipulator.cutExt(fnm), ovl);
 	}
 	
 	

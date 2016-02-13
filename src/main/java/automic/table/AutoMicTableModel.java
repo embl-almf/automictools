@@ -1,3 +1,4 @@
+package automic.table;
 
 import ij.IJ;
 

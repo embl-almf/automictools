@@ -13,6 +13,10 @@ import ij.gui.Line;
 import java.awt.Color;
 import java.awt.Toolkit;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+
 import java.io.File;
 
 import embl.almf.RunJythonOnMonitoredFiles;
@@ -94,7 +98,7 @@ public class JobDistributor_Java_test_AutofocusMaxFinder extends RunJythonOnMoni
 		IJ.log ("Current memory is: " + IJ.currentMemory());
 
 		ImagePlus img=null;
-		img=AH_LSMprocessor.OpenLSM(_fl);
+		img=LSMprocessor.OpenLSM(_fl);
 
 
 		int swd=Toolkit.getDefaultToolkit().getScreenSize().width;
@@ -122,7 +126,7 @@ public class JobDistributor_Java_test_AutofocusMaxFinder extends RunJythonOnMoni
 		Line ln=new Line(0,maxind,img.getWidth(),maxind);
 		ln.setStrokeColor(Color.ORANGE);
 		img.setRoi(ln);
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator.getEmptyRm();
 		rm.addRoi(ln);
 		//ovl.add(ln);
 		

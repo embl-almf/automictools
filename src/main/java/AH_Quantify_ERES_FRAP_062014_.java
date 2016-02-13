@@ -28,6 +28,8 @@ import java.io.IOException;
 import java.io.File;
 import java.util.Date;
 
+import ah.utils.LSMprocessor;
+
 
 public class AH_Quantify_ERES_FRAP_062014_ implements PlugIn {
 
@@ -270,7 +272,7 @@ public class AH_Quantify_ERES_FRAP_062014_ implements PlugIn {
 		rMan.runCommand("Reset");
 		ImagePlus init=null;
 		try{
-			init=AH_LSMprocessor.OpenLSM(_in_file, true,false);
+			init=LSMprocessor.OpenLSM(_in_file, true,false);
 		}catch (Exception e){
 			an_success=-1;
 			return an_success;
@@ -314,7 +316,7 @@ public class AH_Quantify_ERES_FRAP_062014_ implements PlugIn {
 				
 		//get time tags
 		try{
-			AH_LSMprocessor.getTimeTags(_in_file, time);
+			LSMprocessor.getTimeTags(_in_file, time);
 		}catch (Exception e){
 			init.changes=false;
 			init.close();

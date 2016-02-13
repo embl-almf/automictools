@@ -4,6 +4,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 import ij.IJ;
 import ij.ImageJ;
@@ -162,7 +164,7 @@ public class Job_CellFlFilt implements PlugIn{
 				continue;
 			//gldTot=AH_ROIManipulator.RoiUnion(gldRois);
 
-			AH_ROIManipulator.addRoisToOvl(resOvl, gldRois);
+			ROIManipulator.addRoisToOvl(resOvl, gldRois);
 			nGld=gldRois.length;
 			if((nGld>0)&&(nGld<=max_n_Gfragm))
 				lsel2.add(sel1[icell]);
@@ -213,7 +215,7 @@ public class Job_CellFlFilt implements PlugIn{
 		
 		Roi [] rs=null;
 		try{
-			rs=AH_ROIManipulator.flsToRois(r_pth, r_fnm);
+			rs=ROIManipulator.flsToRois(r_pth, r_fnm);
 		}catch (Exception ex){
 			Utils.generErrMsg("Job_CellFlFilt.main", ex);
 			return;
@@ -231,7 +233,7 @@ public class Job_CellFlFilt implements PlugIn{
 		
 		ImagePlus img=null;
 		try{
-			img=AH_LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
+			img=LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

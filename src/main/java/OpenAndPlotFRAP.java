@@ -13,6 +13,8 @@ import ij.io.OpenDialog;
 import java.awt.Color;
 import java.lang.Exception;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 
 import java.io.File;
@@ -52,12 +54,12 @@ public class OpenAndPlotFRAP implements PlugIn {
 	}
 	
 	private static void visualise(File _imFl) throws Exception{//expects that all initialisations are done
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator.getEmptyRm();
 		ParticleQuantifier Pq=new ParticleQuantifier();
 		
 		if (!_imFl.isFile())throw new Exception("Input file does not exists");
 		
-		ImagePlus img=AH_LSMprocessor.OpenLSM(_imFl, true, false);
+		ImagePlus img=LSMprocessor.OpenLSM(_imFl, true, false);
 		img.show();
 		Roi bRoi=rm.getRoi(0);
 		
@@ -65,7 +67,7 @@ public class OpenAndPlotFRAP implements PlugIn {
 		double [] time=new double[n_fr];
 		double [] intens=new double[n_fr];
 		//get time tags
-		AH_LSMprocessor.getTimeTags(_imFl.getAbsolutePath(), time);
+		LSMprocessor.getTimeTags(_imFl.getAbsolutePath(), time);
 		intens=Pq.MeasureStackFixed(img, bRoi,null, null);
 		
 		Plot plt=new Plot("FRAP plot","Time","Intens",time,intens);

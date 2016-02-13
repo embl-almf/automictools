@@ -74,7 +74,7 @@ public class PostAcq_SummFile_Generator_New implements PlugIn {
 		IJ.log("File creation finished. Number of Raised exceptions is "+ex_cnt);
 		
 		//validation
-		ValidateTabModel.Validate(sum_fl,ExpFl);
+		//ValidateTabModel.Validate(sum_fl,ExpFl);
 	}
 	
 	

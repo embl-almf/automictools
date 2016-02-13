@@ -18,6 +18,9 @@ import java.io.File;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
+
 public class Immuno_p150_NucCytoSegm implements PlugIn {
 
 	private static boolean DEBUG=false;
@@ -129,7 +132,7 @@ public class Immuno_p150_NucCytoSegm implements PlugIn {
 		}
 		
 		//open InputStack with Max Projections
-		inImg=AH_TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
+		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
 		
 		//Segment nuclei
 		sliceImg=Dupl.run(inImg, chInd_DAPI, chInd_DAPI);
@@ -139,7 +142,7 @@ public class Immuno_p150_NucCytoSegm implements PlugIn {
 		IJ.run(sliceImg, "Median...", "radius="+nucSmoothRad);
 		IJ.run(sliceImg, "Subtract...", "value="+back_DAPI);
 		
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 
 		ParticleSegmentor nucSegm=new ParticleSegmentor(nucMinSize);
 		ImagePlus nucMaskImg=nucSegm.SegSliceThreshold(sliceImg, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
@@ -153,7 +156,7 @@ public class Immuno_p150_NucCytoSegm implements PlugIn {
 
 		ImageProcessor sliceProc=sliceImg.getProcessor();
 		if(nucRois!=null){
-			Roi allNuc=AH_ROIManipulator.RoiUnion(nucRois);
+			Roi allNuc=ROIManipulator.RoiUnion(nucRois);
 			sliceProc.setColor(Color.BLACK);
 			sliceProc.fillOutside(allNuc);
 		}
@@ -238,7 +241,7 @@ public class Immuno_p150_NucCytoSegm implements PlugIn {
 		if (DEBUG)
 			cellMaskImg.show();
 		IJ.setThreshold(cellMaskImg,100,255);
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 
 		IJ.run(cellMaskImg, "Analyze Particles...", "size="+nucMinSize+"-Infinity show=Nothing exclude add");
 		cellRois=rMan.getRoisAsArray();
@@ -276,7 +279,7 @@ public class Immuno_p150_NucCytoSegm implements PlugIn {
 			
 			//save cell Roi
 			rcell.setStrokeColor(Color.GREEN);
-			AH_ROIManipulator.svRoisToFl(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
+			ROIManipulator.svRoisToFl(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
 			
 			outTbl.AddRecToFl(outFl, 0);
 		}

@@ -7,7 +7,9 @@ import ij.gui.Roi;
 import java.awt.Color;
 import java.lang.Exception;
 
+import ah.utils.ROIManipulator;
 import ah.utils.Utils;
+import automic.table.AutoMicTableModel;
 
 import java.io.File;
 
@@ -73,7 +75,7 @@ public class AFRAP_GetCellRois implements PlugIn {
 		if(!imgFl.isFile()) return;
 		
 		//load corresponding Rois
-		expRois=AH_ROIManipulator.flsToRois(imgFl.getParent(),AH_ROIManipulator.cutExt(tbl.getFileName(_ind, "AL", "IMG")));
+		expRois=ROIManipulator.flsToRois(imgFl.getParent(),ROIManipulator.cutExt(tbl.getFileName(_ind, "AL", "IMG")));
 		if (expRois==null) return;
 		
 		//identify cell Roi. Should be not a point roi with a yellow stroke
@@ -88,8 +90,8 @@ public class AFRAP_GetCellRois implements PlugIn {
 		
 		//save identified ROI(if any)
 		if (cellRoiSv[0]==null) return;
-		AH_ROIManipulator.remSliceInfo(cellRoiSv);
-		AH_ROIManipulator.svRoisToFl(roipth, cellNm, cellRoiSv);
+		ROIManipulator.remSliceInfo(cellRoiSv);
+		ROIManipulator.svRoisToFl(roipth, cellNm, cellRoiSv);
 		
 		//Add record to the table
 		tbl.setFileApth(_ind, new File(roipth,cellNm+".zip"), "Cell", "ROI");

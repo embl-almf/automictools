@@ -11,6 +11,10 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.TIFprocessor;
+
 import java.io.File;
 
 public class VSVG_timecourseProcessor implements PlugIn {
@@ -81,13 +85,13 @@ public class VSVG_timecourseProcessor implements PlugIn {
 		String outImgFnm;
 		for (int i=0;i<ndat;i++){
 			IJ.log("i="+i);
-			inImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(i, "AQ"));
+			inImg=LSMprocessor.OpenLSM(inTbl.getFile(i, "AQ"));
 			outImg=GetMaxProject(inImg);
 
 			outImgFnm=inTbl.getStringValue("Dataset", i)+".tif";
 			outImgFl=new File(postImgDFl,outImgFnm);
 			
-			AH_TIFprocessor.SaveTIF(outImg, outImgFl,true);
+			TIFprocessor.SaveTIF(outImg, outImgFl,true);
 			inTbl.setFileApth(i, outImgFl, "TR2");
 			
 			inImg.changes=false;

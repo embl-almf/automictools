@@ -9,6 +9,10 @@ import ij.gui.Roi;
 import java.io.File;
 import java.lang.Exception;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import automic.table.AutoMicTableModel;
+
 
 public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugIn{
 	
@@ -52,7 +56,7 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 		final String quant_nm="QFRAP"+(_dind+1);
 		
 		File fl=tbl.getFile(_dind,FRAPImgTag, "IMG");
-		ImagePlus fimg=AH_LSMprocessor.OpenLSM(fl);
+		ImagePlus fimg=LSMprocessor.OpenLSM(fl);
 		if (fimg==null) throw new Exception("AFRAP4_QuantFRAPFixed.quantFixed: no input image");
 		if ((fimg.getNSlices()>1)||(fimg.getNChannels()>1)){
 			IJ.log("Warning: miltislice or multichannel image. First slice and first channel are processed");
@@ -60,7 +64,7 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 		}
 		if (fimg.getNDimensions()!=3) throw new Exception("AFRAP4_QuantFRAPFixed.quantFixed: wrong input image format"); //expect time stack with one channel
 
-		Roi blRoi=AH_ROIManipulator.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];
+		Roi blRoi=ROIManipulator.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];
 		if (blRoi==null) throw new Exception("AFRAP4_QuantFRAPFixed.quantFixed: no bleach ROI");
 
 		AutoMicTableModel FTbl=quantFrFixed(fimg, fl, blRoi);
@@ -74,7 +78,7 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 		double [] time=new double[n_fr];
 		double [] intens=new double[n_fr];
 		//get time tags
-		AH_LSMprocessor.getTimeTags(_ifl.getAbsolutePath(), time);
+		LSMprocessor.getTimeTags(_ifl.getAbsolutePath(), time);
 		intens=Pq.MeasureStackFixed(_img, _bRoi,null, null);
 		
 		//put numbers to the table

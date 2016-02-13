@@ -21,7 +21,10 @@ import java.io.IOException;
 import java.io.File;
 import java.util.Date;
 
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
 import ah.utils.Utils;
+import automic.table.ManualMicControlFrame_;
 
 import java.text.SimpleDateFormat;
 import java.text.DecimalFormat;
@@ -258,7 +261,7 @@ public class AH_Quantify_cells_Rafaella_nuccyt_112015_ implements PlugIn {
 		IJ.setForegroundColor(255, 255, 255);
 		IJ.setBackgroundColor(0, 0, 0);
 		IJ.redirectErrorMessages(true);
-		RMan=AH_ROIManipulator.getEmptyRm();
+		RMan=ROIManipulator.getEmptyRm();
 
 		//select region to subtract out-of-cell background
 		new WaitForUserDialog("Select the region out of any cell for subtracting background").show();
@@ -298,7 +301,7 @@ public class AH_Quantify_cells_Rafaella_nuccyt_112015_ implements PlugIn {
 		int n_nucs=nuc_rois.length;
 	
 		//get all nuclei as one ROI - for further analysis
-		Roi allnucs_roi=AH_ROIManipulator.RoiUnion(nuc_rois);//all nuclei together
+		Roi allnucs_roi=ROIManipulator.RoiUnion(nuc_rois);//all nuclei together
 
 		//measure centers of ROIs in pixels
 		IJ.run(ichan, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");		
@@ -329,7 +332,7 @@ public class AH_Quantify_cells_Rafaella_nuccyt_112015_ implements PlugIn {
 		IJ.run(ichan, "Analyze Particles...", "size="+min_nucl_size+"-Infinity pixel circularity=0.00-1.00 show=Nothing clear add");
 		IJ.resetThreshold(ichan);
 		Roi[] cytoRois=RMan.getRoisAsArray();
-		Roi mergeCyto=AH_ROIManipulator.RoiUnion(cytoRois);
+		Roi mergeCyto=ROIManipulator.RoiUnion(cytoRois);
 		ipchan.setValue(0);
 		//ipchan.setColor(Color.black);
 		ipchan.fillOutside(mergeCyto);
@@ -571,7 +574,7 @@ public class AH_Quantify_cells_Rafaella_nuccyt_112015_ implements PlugIn {
 		
 		
 		try{
-			img=AH_TIFprocessor.OpenTIF(testPath);
+			img=TIFprocessor.OpenTIF(testPath);
 		}catch (Exception ex){
 		}
 		ImagePlus img2=HyperStackConverter.toHyperStack(img, 3, 1, 1, "Default", "Grayscale");

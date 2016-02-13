@@ -8,6 +8,9 @@ import ij.plugin.PlugIn;
 import ij.plugin.ZProjector;
 
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+
 import java.io.File;
 
 public class AFRAP2_2col_GetMaxProj extends AFRAP_AbstractPlugin implements PlugIn {
@@ -65,7 +68,7 @@ public class AFRAP2_2col_GetMaxProj extends AFRAP_AbstractPlugin implements Plug
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
 
-		rawImg=AH_LSMprocessor.OpenLSM(imgFl);
+		rawImg=LSMprocessor.OpenLSM(imgFl);
 		mergeStack=new ImageStack(rawImg.getWidth(),rawImg.getHeight());
 		nSlices=rawImg.getNSlices();
 		
@@ -80,7 +83,7 @@ public class AFRAP2_2col_GetMaxProj extends AFRAP_AbstractPlugin implements Plug
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
 
-		rawImg=AH_LSMprocessor.OpenLSM(imgFl);
+		rawImg=LSMprocessor.OpenLSM(imgFl);
 		nSlices=rawImg.getNSlices();
 		
 		MaxProj.setImage(Dupl.run(rawImg, rawmCherryChan, rawmCherryChan, 1, nSlices, 1, 1));

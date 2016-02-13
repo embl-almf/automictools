@@ -13,6 +13,9 @@ import java.io.IOException;
 import java.lang.Exception;
 import java.util.Arrays;
 
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
+
 public class Job_VSVGSegm implements PlugIn {
 	private static double tophat_rad=10.0;
 //	private static double sm_width=1.0;
@@ -34,7 +37,7 @@ public class Job_VSVGSegm implements PlugIn {
 	@Override
 	public void run(String arg){
 		ImagePlus im=IJ.getImage();
-		rm=AH_ROIManipulator.getEmptyRm();
+		rm=ROIManipulator.getEmptyRm();
 		
 		Roi[] VSVG_rois=null;
 		try{
@@ -47,7 +50,7 @@ public class Job_VSVGSegm implements PlugIn {
 			IJ.error("VSVG carrier segmentation: exception raised", msg);
 		}
 		
-		rm=AH_ROIManipulator.getEmptyRm();
+		rm=ROIManipulator.getEmptyRm();
 		if (VSVG_rois==null){
 			IJ.showMessage("No carriers were found");
 		}
@@ -82,12 +85,12 @@ public class Job_VSVGSegm implements PlugIn {
 			th_im.show();
 			//IJ.run(th_im, "Enhance Contrast...", "saturated=0.5");
 		}
-		rm=AH_ROIManipulator.getEmptyRm();
+		rm=ROIManipulator.getEmptyRm();
 
 		ps.SegSliceLocal(th_im, ParticleAnalyzer.SHOW_NONE, true, Nibl_width, Nibl_LocThr);
 		Roi [] sRois=rm.getRoisAsArray();
 		if(Debug)
-			th_im.setOverlay(AH_ROIManipulator.roisToOverlay(sRois));
+			th_im.setOverlay(ROIManipulator.roisToOverlay(sRois));
 		
 		if (sRois==null){
 			img2.changes=false;
@@ -102,14 +105,14 @@ public class Job_VSVGSegm implements PlugIn {
 		ParticleFilterer pf=new ParticleFilterer(th_im.getProcessor(),sRois);
 		pf.filterThr(ParticleFilterer.AREA, min_sz, max_sz);
 		if(Debug)
-			th_im.setOverlay(AH_ROIManipulator.roisToOverlay(pf.getPassedRois()));
+			th_im.setOverlay(ROIManipulator.roisToOverlay(pf.getPassedRois()));
 		pf.filterThr(ParticleFilterer.MAX, min_MAX_intens, max_MAX_intens);
 		if(Debug)
-			th_im.setOverlay(AH_ROIManipulator.roisToOverlay(pf.getPassedRois()));
+			th_im.setOverlay(ROIManipulator.roisToOverlay(pf.getPassedRois()));
 		if (_cellRoi!=null)
 			pf.filterInRoi(_cellRoi);
 		if(Debug)
-			th_im.setOverlay(AH_ROIManipulator.roisToOverlay(pf.getPassedRois()));
+			th_im.setOverlay(ROIManipulator.roisToOverlay(pf.getPassedRois()));
 		
 		sRois=pf.getPassedRois();
 		
@@ -223,8 +226,8 @@ public class Job_VSVGSegm implements PlugIn {
 		String roi_fnm="Ds1";
 		ImagePlus img=null;
 		try{
-			img=AH_TIFprocessor.OpenTIF(new File(in_pth,in_fnm));
-			cellRoi=AH_ROIManipulator.flsToRois(in_pth, roi_fnm)[0];
+			img=TIFprocessor.OpenTIF(new File(in_pth,in_fnm));
+			cellRoi=ROIManipulator.flsToRois(in_pth, roi_fnm)[0];
 		}catch (Exception ex){
 			IJ.error("Can not open test image");
 			return;

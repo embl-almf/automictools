@@ -18,6 +18,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
 import ah.utils.Utils;
 import mcib3d.utils.ThreadUtil;
 
@@ -62,8 +65,8 @@ public class NaiveTests {
 		ImagePlus img2=null;
 		
 		try{
-			img1=AH_LSMprocessor.OpenLSM(pth1);
-			img2=AH_LSMprocessor.OpenLSM(pth2);
+			img1=LSMprocessor.OpenLSM(pth1);
+			img2=LSMprocessor.OpenLSM(pth2);
 		}catch(Exception ex){
 			System.out.println("unable to open test images");
 			return;
@@ -106,7 +109,7 @@ public class NaiveTests {
 		int height=10;
 	
 //		ImageProcessor epr=AH_ROIManipulator.makeEDMProcessor(width, height, 2,2);
-		ImageProcessor epr=AH_ROIManipulator.makeEDMProcessor(width, height, new Roi(1,1,2,2));
+		ImageProcessor epr=ROIManipulator.makeEDMProcessor(width, height, new Roi(1,1,2,2));
 
 //		Roi [] rs=new Roi[2];
 //		rs[0]=new Roi(1,1,2,2);
@@ -127,7 +130,7 @@ public class NaiveTests {
 	
 	public static void TrackTest()throws Exception{
 		ParticleTracker Pt=new ParticleTracker("C:\\tempDat\\track test out",10,true);
-		ImagePlus simg=AH_TIFprocessor.OpenTIF("C:\\tempDat\\track test.tif");
+		ImagePlus simg=TIFprocessor.OpenTIF("C:\\tempDat\\track test.tif");
 		simg.show();
 		Pt.matchstack(simg, "");
 		simg.updateAndRepaintWindow();
@@ -150,15 +153,15 @@ public class NaiveTests {
 		
 		for (int w=well_min;w<=well_max;w++){
 			for (int p=pos_min;p<=pos_max;p++){
-				AH_ROIManipulator.getEmptyRm();
+				ROIManipulator.getEmptyRm();
 				
 				tag1="_W"+String.format("%04d", w);
 				tag2=tag1+"_P"+String.format("%04d", p);
 				in_pth=root_pth+"\\"+exp_name+"_DE"+tag1+"\\"+exp_name+"_DE"+tag2;
 				in_fnm=exp_name+"_DE_2"+tag2+"_T0001.lsm";
-				img=AH_LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
+				img=LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
 				img.show();
-				img.setOverlay(AH_ROIManipulator.roisToOverlay(Job_FRAPCellSegm.SegmCellsRed_Stack(img, 1)));
+				img.setOverlay(ROIManipulator.roisToOverlay(Job_FRAPCellSegm.SegmCellsRed_Stack(img, 1)));
 				
 				TimeUnit.MILLISECONDS.sleep(tdelay);
 				
@@ -189,7 +192,7 @@ public class NaiveTests {
 		//Overlay o=new Overlay(testr);
 		//img.setOverlay(o);
 		//AH_ROIManipulator.svOvlToFl(filePth, fnmNoExt, o);
-		RoiManager rm=AH_ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator.getEmptyRm();
 		rm.addRoi(testr);
 		Roi testr2=rm.getRoisAsArray()[0];
 		System.out.println(testr2.getPosition());

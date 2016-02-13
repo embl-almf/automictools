@@ -1,4 +1,4 @@
-package OnlineJobs;
+package automic.onlinejobs;
 
 import ij.ImagePlus;
 import javafx.geometry.Point3D;

@@ -18,6 +18,10 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
+
 import java.io.File;
 
 public class ERES_ImmunoFluorAnalyser_st3 implements PlugIn {
@@ -79,7 +83,7 @@ public class ERES_ImmunoFluorAnalyser_st3 implements PlugIn {
 		
 		inTbl=new AutoFRAPTableModel(inFl);
 		int ndat=inTbl.getRowCount();
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 		//to debug only
 		//	ndat=10;
 		
@@ -105,11 +109,11 @@ public class ERES_ImmunoFluorAnalyser_st3 implements PlugIn {
 
 		
 		datasetNm=inTbl.getStringValue("Dataset", _ind);
-		inImg=AH_TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));
+		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));
 		if (DEBUG)
 			inImg.show();
 		
-		Roi cellRoi=AH_ROIManipulator.flsToRois(postRoisDirFl.getAbsolutePath(), datasetNm)[0];
+		Roi cellRoi=ROIManipulator.flsToRois(postRoisDirFl.getAbsolutePath(), datasetNm)[0];
 		outOvl=new Overlay(cellRoi);
 		//segment and measure A647 particles
 		chNum=2;
@@ -158,7 +162,7 @@ public class ERES_ImmunoFluorAnalyser_st3 implements PlugIn {
 		//...
 		datasetNm=datasetNm+"_p";
 		inTbl.setStringValue(datasetNm, "Dataset", _ind);
-		AH_ROIManipulator.svOvlToFl(postRoisDirFl.getAbsolutePath(), datasetNm, outOvl);
+		ROIManipulator.svOvlToFl(postRoisDirFl.getAbsolutePath(), datasetNm, outOvl);
 		
 		inImg.changes=false;
 		inImg.close();
@@ -190,7 +194,7 @@ public class ERES_ImmunoFluorAnalyser_st3 implements PlugIn {
 			th_im.show();
 		IJ.setMinAndMax(th_im,0, 65535);
 		IJ.run(th_im, "8-bit", "");
-		rMan=AH_ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator.getEmptyRm();
 		//ps.SegSliceThreshold(th_im, ParticleAnalyzer.SHOW_NONE, true, low_thr);
 		ps.SegSliceLocal(th_im, ParticleAnalyzer.SHOW_NONE, true, 10, 1);
 		Roi [] sRois=rMan.getRoisAsArray();
@@ -210,7 +214,7 @@ public class ERES_ImmunoFluorAnalyser_st3 implements PlugIn {
 		double i1,i2,a1,a2;
 		ImageStatistics stat;
 		//ImageProcessor proc=_img.getProcessor();
-		Roi tr=AH_ROIManipulator.RoiUnion(_rois);
+		Roi tr=ROIManipulator.RoiUnion(_rois);
 		if(tr==null) return 0;
 		_img.setRoi(tr);
 		stat=_img.getStatistics(ImageStatistics.AREA|ImageStatistics.MEAN);

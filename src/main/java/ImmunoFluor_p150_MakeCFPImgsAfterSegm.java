@@ -8,6 +8,10 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.TIFprocessor;
+
 import java.io.File;
 
 public class ImmunoFluor_p150_MakeCFPImgsAfterSegm implements PlugIn {
@@ -105,7 +109,7 @@ public class ImmunoFluor_p150_MakeCFPImgsAfterSegm implements PlugIn {
 		inTbl.setFileApth(_ind, inTbl.getFileAPth(_ind, "AL"), "AQ");
 		
 		//open CFP image
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
 		IJ.run(rawImg, "32-bit", "");//ConvertIm32(rawImg);
 		if (DEBUG)
 			rawImg.show();
@@ -113,7 +117,7 @@ public class ImmunoFluor_p150_MakeCFPImgsAfterSegm implements PlugIn {
 		//filter image and save it and assign to AL path
 		IJ.run(rawImg, "Gaussian Blur...", "sigma="+sm_rad+" stack");
 		newImgFl=new File(SmoothDirFl,newImgNm);
-		AH_TIFprocessor.SaveTIF(rawImg, newImgFl);
+		TIFprocessor.SaveTIF(rawImg, newImgFl);
 		inTbl.setFileApth(_ind, newImgFl, "AL");
 		
 		//make max projection, save and put to TR1 path
@@ -121,7 +125,7 @@ public class ImmunoFluor_p150_MakeCFPImgsAfterSegm implements PlugIn {
 		MaxProj.doProjection();
 		maxImg=MaxProj.getProjection();
 		newImgFl=new File(MaxDirFl,newImgNm);
-		AH_TIFprocessor.SaveTIF(maxImg, newImgFl);
+		TIFprocessor.SaveTIF(maxImg, newImgFl);
 		inTbl.setFileApth(_ind, newImgFl, "TR1");
 		
 		//make avg projection, save and put to TR2 path
@@ -129,7 +133,7 @@ public class ImmunoFluor_p150_MakeCFPImgsAfterSegm implements PlugIn {
 		AvgProj.doProjection();
 		avgImg=AvgProj.getProjection();
 		newImgFl=new File(AvgDirFl,newImgNm);
-		AH_TIFprocessor.SaveTIF(avgImg, newImgFl);
+		TIFprocessor.SaveTIF(avgImg, newImgFl);
 		inTbl.setFileApth(_ind, newImgFl, "TR2");
 		
 		rawImg.changes=false;

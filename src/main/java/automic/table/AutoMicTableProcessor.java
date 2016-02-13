@@ -1,3 +1,4 @@
+package automic.table;
 
 import ij.ImagePlus;
 import ij.gui.Roi;
@@ -5,6 +6,10 @@ import ij.gui.Roi;
 import java.lang.Exception;
 import java.util.HashMap;
 import java.util.Map;
+
+import ah.utils.ROIManipulator;
+import ah.utils.TIFprocessor;
+
 import java.io.File;
 
 
@@ -86,33 +91,33 @@ public class AutoMicTableProcessor extends AutoMicTableModel {
 				AddCol(nm,"NULL");
 	}
 	
-	protected void svImgTbl(int _dind, ImagePlus _img,String _imgTag, String _fnmNoExt)throws Exception{
+	public void svImgTbl(int _dind, ImagePlus _img,String _imgTag, String _fnmNoExt)throws Exception{
 		if(_img==null)return;
 		FileRecord iRec=AdImgMap.get(_imgTag);
 		if (iRec==null) throw new Exception("AutoMicTableProcessor.svImgTbl: wrond Image tag");
 		File iFl=new File(iRec.dirApth,_fnmNoExt+".tif");
-		AH_TIFprocessor.SaveTIF(_img, iFl, true);
+		TIFprocessor.SaveTIF(_img, iFl, true);
 //		//Add record to the table
 		setFileApth(_dind, iFl, _imgTag, "IMG");
 	}
 	
-	protected void svRoiTbl(int _dind, Roi _r,String _roiTag, String _fnmNoExt)throws Exception{
+	public void svRoiTbl(int _dind, Roi _r,String _roiTag, String _fnmNoExt)throws Exception{
 		if(_r==null)return;
 		Roi[] RoiSv=new Roi[1];
 		RoiSv[0]=_r;
 		this.svRoisTbl(_dind, RoiSv, _roiTag,_fnmNoExt);
 	}
 	
-	protected void svRoisTbl(int _dind, Roi[] _rs,String _roiTag, String _fnmNoExt)throws Exception{
+	public void svRoisTbl(int _dind, Roi[] _rs,String _roiTag, String _fnmNoExt)throws Exception{
 		if (_rs==null) return;
 		FileRecord rRec=AdRoiMap.get(_roiTag);
 		if (rRec==null) throw new Exception("AutoMicTableProcessor.svRoisTbl: wrond Roi tag");
-		AH_ROIManipulator.svRoisToFl(rRec.dirApth, _fnmNoExt, _rs);
+		ROIManipulator.svRoisToFl(rRec.dirApth, _fnmNoExt, _rs);
 //		//Add record to the table
 		setFileApth(_dind, new File(rRec.dirFl,_fnmNoExt+".zip"), _roiTag, "ROI");
 	}
 	
-	protected void svSubTblToTbl(int _dind, AutoMicTableModel _subTbl,String _recTag, String _fnmNoExt)throws Exception{
+	public void svSubTblToTbl(int _dind, AutoMicTableModel _subTbl,String _recTag, String _fnmNoExt)throws Exception{
 		if (_subTbl==null) return;
 		FileRecord sRec=AdTxtMap.get(_recTag);
 		if (sRec==null) throw new Exception("AutoMicTableProcessor.svSubTblToTbl: wrond File record tag");

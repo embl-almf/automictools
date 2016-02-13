@@ -10,6 +10,10 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator;
+
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -138,7 +142,7 @@ public class Golgi_Offline_tester implements PlugIn {
 		ImagePlus imAQ,imAL;
 		Roi [] segm_cells;
 		TestRes res=null;
-		imAQ=AH_LSMprocessor.OpenLSM(exp_table.getFile(_indat, "AQ"));
+		imAQ=LSMprocessor.OpenLSM(exp_table.getFile(_indat, "AQ"));
 		segm_cells=Job_FRAPCellSegm.SegmCellsRed(imAQ, 1);
 		imAQ.changes=false;
 		imAQ.close();
@@ -150,7 +154,7 @@ public class Golgi_Offline_tester implements PlugIn {
 			return;
 		
 		//open AL file
-		imAL=AH_LSMprocessor.OpenLSM(exp_table.getFile(_indat, "AL"));
+		imAL=LSMprocessor.OpenLSM(exp_table.getFile(_indat, "AL"));
 		IJ.run(imAL, "Select None", "");
 		IJ.run(imAL,"Gaussian Blur...", "sigma="+sm_width+" stack");//IJ.run is used as an example here. Can be any other command or list of commands
 
@@ -171,7 +175,7 @@ public class Golgi_Offline_tester implements PlugIn {
 			else
 				res.nfragm=golgiSegs.length;
 			if(res.nfragm>0){
-				golgiTot=AH_ROIManipulator.RoiUnion(golgiSegs);
+				golgiTot=ROIManipulator.RoiUnion(golgiSegs);
 				imAL.setPosition(2, 1, 1);
 				imAL.setRoi(golgiTot);
 				res.Golgi_mean_intens=imAL.getStatistics(ImageStatistics.MEAN).mean;

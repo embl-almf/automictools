@@ -1,3 +1,4 @@
+package ah.utils;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -5,9 +6,9 @@ import ij.ImagePlus;
 import java.lang.Exception;
 import java.io.File;
 
-public class AH_TIFprocessor {
+public class TIFprocessor {
 	
-	public AH_TIFprocessor(){}
+	public TIFprocessor(){}
 	
 	/**
 	 *  Opens the image and returns corresponding ImagePlus.
@@ -74,7 +75,7 @@ public class AH_TIFprocessor {
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = AH_TIFprocessor.class;
+		Class<?> clazz = TIFprocessor.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);
@@ -90,7 +91,7 @@ public class AH_TIFprocessor {
 		
 		ImagePlus img=null;
 		try{
-			img=AH_LSMprocessor.OpenLSM(new File(pth,in_fnm));
+			img=LSMprocessor.OpenLSM(new File(pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

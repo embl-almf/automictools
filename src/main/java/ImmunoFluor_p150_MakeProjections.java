@@ -11,6 +11,10 @@ import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
+
+import ah.utils.LSMprocessor;
+import ah.utils.TIFprocessor;
+
 import java.io.File;
 
 public class ImmunoFluor_p150_MakeProjections implements PlugIn {
@@ -88,7 +92,7 @@ public class ImmunoFluor_p150_MakeProjections implements PlugIn {
 		int nZ;
 		
 		//open A568
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
 		nZ=rawImg.getNSlices();
 		if (DEBUG)
 			rawImg.show();
@@ -118,7 +122,7 @@ public class ImmunoFluor_p150_MakeProjections implements PlugIn {
 		
 		
 		//process CFP image
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
 		ConvertIm32(rawImg);
 		if (DEBUG)
 			rawImg.show();
@@ -136,7 +140,7 @@ public class ImmunoFluor_p150_MakeProjections implements PlugIn {
 		chanImg.close();
 
 		//process DAPI image
-		rawImg=AH_LSMprocessor.OpenLSM(inTbl.getFile(_ind, "TR1"));
+		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "TR1"));
 		ConvertIm32(rawImg);
 		if (DEBUG)
 			rawImg.show();
@@ -171,7 +175,7 @@ public class ImmunoFluor_p150_MakeProjections implements PlugIn {
 		//
 		resImgFnm=inTbl.getFileName(_ind, "AQ").replaceAll(".lsm", ".tif");		//name to store new file
 		File resImgFl=new File(PostImgDirFl,resImgFnm);
-		AH_TIFprocessor.SaveTIF(resImg, resImgFl,true);
+		TIFprocessor.SaveTIF(resImg, resImgFl,true);
 		inTbl.setFileApth(_ind, resImgFl, "TR2");
 		
 		resImg.changes=false;
