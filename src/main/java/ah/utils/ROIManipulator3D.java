@@ -1,19 +1,17 @@
+package ah.utils;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.Overlay;
-import ij.gui.PointRoi;
 import ij.gui.Roi;
 import ij.plugin.filter.ThresholdToSelection;
 import ij.process.ByteProcessor;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
+import mcib_plugins.tools.RoiManager3D_2;
 
 import java.awt.Color;
-import java.awt.Rectangle;
 import java.io.File;
-
-import ah.utils.TIFprocessor;
 
 
 
@@ -22,7 +20,9 @@ import ah.utils.TIFprocessor;
  * @author Aliaksandr Halavatyi
  *
  */
-public class AH_ROIManipulator3D {
+public class ROIManipulator3D {
+
+	
 	final static String fileExt=".zip";
 	
 	public static Objects3DPopulation flToPopul(String _pth, String _fileNmNoExt){
@@ -43,26 +43,29 @@ public class AH_ROIManipulator3D {
 		//Object3D[] objs=r3pop.getObjectsArray();
 		int nObj=_r3pop.getNbObjects();//objs.length;
 		
-		int zmin,zmax;
 		
-		Object3D tempObj;
-		Roi tempRoi=null;
 		for (int i=0;i<nObj;i++){
-			tempObj=_r3pop.getObject(i);//objs[i];
-			zmin=tempObj.getZmin();
-			zmax=tempObj.getZmax();
-			for (int z=zmin;z<=zmax;z++){
-				tempRoi=createRoi(tempObj,z);//tempObj.createRoi(z+1);
-				tempRoi.setPosition(0, z+1, 0);
-				tempRoi.setPosition(z+1);
-				tempRoi.setColor(_col);
-				ovl.add(tempRoi);
-			}
+			addObjToOvl(_r3pop.getObject(i), ovl,_col);
+
 		}
-			
-				
 				
 		return ovl;
+	}
+	
+	public static void addObjToOvl(Object3D _obj, Overlay _ovl,Color _col){
+		int zmin,zmax;
+		zmin=_obj.getZmin();
+		zmax=_obj.getZmax();
+		Roi tempRoi=null;
+
+		for (int z=zmin;z<=zmax;z++){
+			tempRoi=createRoi(_obj,z);//tempObj.createRoi(z+1);
+			tempRoi.setPosition(0, z+1, 0);
+			tempRoi.setPosition(z+1);
+			tempRoi.setStrokeColor(_col);
+			_ovl.add(tempRoi);
+		}
+		
 	}
 	
 	/**
@@ -95,14 +98,8 @@ public class AH_ROIManipulator3D {
         //rect.x += _obj.getXmin();
         //rect.y += _obj.getYmin();
         
-        
-        
-        
-        
         return roi;
     }
-	
-	
 	
 	
 	public static void RoisToFl(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
@@ -110,7 +107,14 @@ public class AH_ROIManipulator3D {
 		
 	}
 	
-	
+	public static void objToRMnan3D(Objects3DPopulation _r3pop){
+		 RoiManager3D_2 roimanager = new RoiManager3D_2();
+ 		 roimanager.setVisible(false);
+ 
+ 		 roimanager.addObjects3DPopulation(_r3pop);
+
+ 		 roimanager.setVisible(true);
+	}
 	
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
@@ -143,7 +147,7 @@ public class AH_ROIManipulator3D {
 		
 		IJ.resetMinAndMax(imgMask);
 		
-		Overlay ovl=populToOvl(flToPopul(pth, inRoi3Fnm),null,Color.WHITE/*, imgMask.getWidth(),imgMask.getHeight()*/);
+		Overlay ovl=populToOvl(flToPopul(pth, inRoi3Fnm),null,Color.PINK/*, imgMask.getWidth(),imgMask.getHeight()*/);
 		imgMask.setOverlay(ovl);
 		
 		

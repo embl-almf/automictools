@@ -40,6 +40,8 @@ public class Job_ERESSegm_new implements PlugIn {
 	
 	public static boolean Debug=false;
 	
+	
+	
 	private static final Duplicator Dupl=new Duplicator();
 	private static ParticleSegmentor ps=null;
 	

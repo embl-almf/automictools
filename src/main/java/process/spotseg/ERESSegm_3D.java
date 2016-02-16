@@ -1,3 +1,5 @@
+package process.spotseg;
+
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -13,6 +15,7 @@ import ij.plugin.frame.RoiManager;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
 import mcib3d.geom.Object3D;
+import mcib3d.geom.Objects3DPopulation;
 import mcib3d.image3d.ImageByte;
 import mcib3d.image3d.ImageFloat;
 import mcib3d.image3d.ImageHandler;
@@ -32,14 +35,18 @@ import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 
+import ah.utils.DebugVisualiser;
 import ah.utils.LSMprocessor;
+import ah.utils.ROIManipulator3D;
 import automic.table.AutoMicTableModel;
 
 
-public class Job_ERESSegm_3D implements PlugIn {
+public class ERESSegm_3D implements PlugIn {
 	private static boolean Debug=false;
-	private static int visInd=0;
-	static int w=0,h=0;
+	private DebugVisualiser DebugVis=null;
+	
+//	private static int visInd=0;
+//	static int w=0,h=0;
 	
 	private static float sm_xy=1.0f;			//median filter to remove noise
 	private static float sm_z=1.0f;
@@ -57,6 +64,9 @@ public class Job_ERESSegm_3D implements PlugIn {
 	private static int _maxRad=10;
 	private static double _sd=1.285;
 	
+	private Segment3DSpots SegSpots=null;
+	
+	
 	
 	@Override
 	public void run(String arg){
@@ -71,8 +81,13 @@ public class Job_ERESSegm_3D implements PlugIn {
 		//Roi[] ERES_rois=null;
 		try{
 			SetParams(1,1,10.0,4.0,3.0,2.0);
-			Seg3D(im);
-			//ERES_rois=SegFiltERES(im,2);
+			Objects3DPopulation Objects = Seg3D(im);
+				
+			IJ.log("Number of segmented spots is "+ Objects.getNbObjects());
+			ImagePlus segImg=new ImagePlus("Segmentation results", SegSpots.getLabelImage().getImageStack());
+			ShowDebug(segImg);
+			ROIManipulator3D.objToRMnan3D(Objects);
+			
 		}
 		catch (Exception ex){
 			String msg=ex.getMessage();
@@ -80,28 +95,17 @@ public class Job_ERESSegm_3D implements PlugIn {
 				msg="null";
 			IJ.error("ERES segmentation: exception raised", msg);
 		}
-		
-//		rm=AH_ROIManipulator.getEmptyRm();
-//		if (ERES_rois==null){
-//			IJ.showMessage("No ERES were found");
-//		}
-//		else{
-//			int nr=ERES_rois.length;
-//			for (int i=0;i<nr;i++){
-//				ERES_rois[i].setName("ERES "+ (i+1));
-//				rm.addRoi(ERES_rois[i]);
-//			}
-//		}
-//		if (oRois!=null)
-//			for (int i=0;i<oRois.length;i++)
-//				rm.addRoi(oRois[i]);
-//		int zpos=ERES_rois[0].getPosition();
-//		im.setZ(zpos);
-//				
 	}
 	
+	public ERESSegm_3D(){
+		//Debug=false;
+	}
+	public ERESSegm_3D(boolean _debug){
+		Debug=_debug;
+		
+	}
 	
-	public static void SetParams(double _smXY,double _smZ, double _backXY, double _backZ, double _maxXY,double _maxZ){
+	public void SetParams(double _smXY,double _smZ, double _backXY, double _backZ, double _maxXY,double _maxZ){
 		sm_xy=(float)_smXY;
 		sm_z=(float)_smZ;
 		
@@ -123,62 +127,42 @@ public class Job_ERESSegm_3D implements PlugIn {
 //        _seg.setGaussMaxr(_maxRad);
 //	}
 	
-	protected static void ShowDebug(ImagePlus _img){
-		final int zoomIter=3;
-		int inX=10;
-		int inY=10;
-		int windPerCol=2;
-		
-		ImageWindow wind=null;
-		
-		ImageCanvas canv=null;
-		
-		_img.resetDisplayRange();
-		if (_img.getWindow()==null){
-			_img.show();
-		}else{
-			//_img.updateAndRepaintWindow();
-		}
-		
-		for(int i=0;i<zoomIter;i++)
-			IJ.run(_img,"In [+]", "");
-		_img.updateAndRepaintWindow();
-		wind=_img.getWindow();
-		wind.setLocation(inX+(visInd / windPerCol)*w,inY+(visInd % windPerCol)*h);
-		
-		
-		if(visInd==0){
-			w=wind.getWidth();
-			h=wind.getHeight();
-			
-		}
-		
-
-		visInd++;
+	protected void ShowDebug(ImagePlus _img, String _title){
+		if (!Debug) return;
+		if (DebugVis==null) DebugVis=new DebugVisualiser(3,10,10,2);
+		DebugVis.addImage(_img, _title);
 	}
 	
-	public static ArrayList<Object3D> Seg3D(ImagePlus _img) throws Exception{
+	protected void ShowDebug(ImagePlus _img){
+		if (!Debug) return;
+		if (DebugVis==null) DebugVis=new DebugVisualiser(3,10,10,2);
+		DebugVis.addImage(_img);
+	}
+	
+	
+	public Objects3DPopulation Seg3D(ImagePlus _img) throws Exception{
+		
 		int ncpu=ThreadUtil.getNbCpus();
 		
 		int ndim=_img.getNDimensions();
 		if (ndim!=3) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
 		int nZ=_img.getNSlices();
 		if (nZ<2) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
-		ShowDebug(_img);
+		ShowDebug(_img,"Original");
 		ImageFloat HandOrig=new ImageByte(_img).convertToFloat(true);
 		ImageFloat HandSmooth=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, sm_xy,sm_xy, sm_z, ncpu,false);//.filterIntImage(HandOrig, FastFilters3D.MEDIAN, sm_xy, sm_z, ncpu,false);
 		ImagePlus imgSmooth=HandSmooth.getImagePlus();
-		ShowDebug(imgSmooth);
+		ShowDebug(imgSmooth,"Filtered");
 		ImageFloat HandBack=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, sm_back_xy,sm_back_xy, sm_back_z, ncpu,false);//.filterIntImage(HandOrig, FastFilters3D.MEDIAN, sm_xy, sm_z, ncpu,false);
-		ShowDebug(HandBack.getImagePlus());
+		ShowDebug(HandBack.getImagePlus(),"BackGround");
 		ImageFloat HandClean=(ImageFloat)HandSmooth.addImage(HandBack, 1, -1);
-		ShowDebug(HandClean.getImagePlus());
+		ShowDebug(HandClean.getImagePlus(),"Cleaned");
 		
 		ImageFloat HandSeed=FastFilters3D.filterFloatImage(HandClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false);
-		ShowDebug(HandSeed.getImagePlus());
+		ShowDebug(HandSeed.getImagePlus(),"Local maxima for seeds");
 		//segmentation
 		
-		Segment3DSpots SegSpots=new Segment3DSpots(HandClean,HandSeed);
+		SegSpots=new Segment3DSpots(HandClean,HandSeed);
 		SegSpots.show=false;//Debug;
 		SegSpots.setSeedsThreshold(seedThr);
 		SegSpots.setLocalThreshold(0);// check want this parameter means exactly
@@ -191,32 +175,13 @@ public class Job_ERESSegm_3D implements PlugIn {
 		SegSpots.setGaussMaxr(_maxRad);
 		
 		SegSpots.segmentAll();
-		
-		 ArrayList<Object3D> Objects = SegSpots.getObjects();
-		
-		IJ.log("Number of segmented spots is "+ Objects.size());
-		
-		ImagePlus segImg=new ImagePlus("Segmentation results", SegSpots.getLabelImage().getImageStack());
-		ShowDebug(segImg);
-		
-		 RoiManager3D_2 roimanager = new RoiManager3D_2();
-         //roimanager.addObjects3D(Objects);
-		 roimanager.setVisible(false);
-         
-		 for (Object3D obj:Objects)
-			 roimanager.addObject3D(obj);
-
-		 roimanager.setVisible(true);
-		 return Objects;
+	
+		return new Objects3DPopulation(SegSpots.getObjects());
 	}
 	
 	public static void Measure_3D(){
 		
 	}
-	
-
-	
-	
 	
 	public static void testFile(File _Fl){
 		ImagePlus img=null;
@@ -280,7 +245,7 @@ public class Job_ERESSegm_3D implements PlugIn {
 	 */
 	public static void main(String[] args)throws Exception{
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = Job_ERESSegm_3D.class;
+		Class<?> clazz = ERESSegm_3D.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);

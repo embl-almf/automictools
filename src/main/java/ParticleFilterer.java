@@ -86,7 +86,7 @@ public class ParticleFilterer{
 	
 	/**
 	 * performs threshold filtration step. Updates flags of the selected ROIs
-	 * @param _find filter index besed on the defined public constants
+	 * @param _find filter index based on the defined public constants
 	 * @param _min minimal threshold
 	 * @param _max maximal threshold
 	 */

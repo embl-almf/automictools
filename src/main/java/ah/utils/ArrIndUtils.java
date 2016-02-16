@@ -33,4 +33,22 @@ public abstract class ArrIndUtils{
 		
 	}
 	
+	public static int getMaxInt(int[] _cand){
+		int maxv=Integer.MIN_VALUE;
+		for (int c:_cand){
+			if (c>maxv)
+				maxv=c;
+		}
+		return maxv;
+	}
+
+	public static int getMinInt(int[] _cand){
+		int minv=Integer.MAX_VALUE;
+		for (int c:_cand){
+			if (c<minv)
+				minv=c;
+		}
+		return minv;
+	}
+
 }

@@ -1,0 +1,76 @@
+package ah.utils;
+
+import ij.IJ;
+import ij.ImagePlus;
+import ij.gui.ImageWindow;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class DebugVisualiser{
+	private int zoomIter;
+	private int inX;
+	private int inY;
+	private int windPerCol;
+	
+	private int wd,ht;
+	List<ImageWindow> Winds=null;
+	
+	
+	public DebugVisualiser(int _zoomIter, int _inX, int _inY, int _windPerCol){
+		this.zoomIter=_zoomIter;
+		this.inX=_inX;
+		this.inY=_inY;
+		this.windPerCol=_windPerCol;
+		
+		Winds=new ArrayList<ImageWindow>();
+	}
+	
+	public ImageWindow addImage(ImagePlus _img){
+		
+		_img.resetDisplayRange();
+		
+		ImageWindow wind=_img.getWindow();
+		
+		if(wind!=null){//window already exists. Modify content and return window
+			_img.updateAndRepaintWindow();
+			if(!Winds.contains(wind))
+				this.placeAndAddWindow(wind);
+		}else{
+			_img.show();
+			wind=_img.getWindow();
+			this.placeAndAddWindow(wind);
+		}
+
+		return wind;
+	}
+	
+	public ImageWindow addImage(ImagePlus _img,String _title){
+		ImageWindow wind=this.addImage(_img);
+		wind.setTitle(_title);
+		return wind;
+		
+	}
+	
+	private void placeAndAddWindow(ImageWindow _wind){
+		for(int i=0;i<zoomIter;i++)
+			IJ.run(_wind.getImagePlus(),"In [+]", "");
+		int wnum=Winds.size();
+		if(wnum==0){
+			wd=_wind.getWidth();
+			ht=_wind.getHeight();
+		}
+		_wind.setLocation(inX+(wnum / windPerCol)*wd,inY+(wnum % windPerCol)*ht);
+		Winds.add(_wind);
+	}
+	
+	public void closeAllImages(){
+		for (ImageWindow wind:Winds){
+			if(wind!=null){
+				wind.getImagePlus().changes=false;
+				wind.close();
+			}
+		}
+		Winds.clear();
+	}
+}
