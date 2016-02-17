@@ -22,6 +22,8 @@ import java.util.Random;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import automic.online.jobdistributors.ExceptionWriter;
+import automic.online.jobdistributors.ZeissKeys;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 //import WindowsRegistry;
@@ -119,27 +121,6 @@ public class JobDistributor_Java_2015 implements PlugIn {
 		}
 	}
 
-	static class ZeissKeys{
-	    // Configurable parameters
-		static final String regkey = "SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro";
-	    //subkey_changed = "has_changed"
-	    static final String subkey_codemic = "codeMic";
-	    static final String subkey_codeoia = "codeOia";
-	    static final String subkey_filename = "filepath";
-	    static final String subkey_xpos = "X";
-	    static final String subkey_ypos = "Y";
-	    static final String subkey_zpos = "Z";
-	    static final String subkey_fcsx = "fcsX";
-	    static final String subkey_fcsy = "fcsY";
-	    static final String subkey_fcsz = "fcsZ";
-	    static final String subkey_roix = "roiX";
-	    static final String subkey_roiy = "roiY";
-	    static final String subkey_roitype = "roiType";
-	    static final String subkey_roiaim = "roiAim";
-	    static final String subkey_errormsg = "errorMsg";
-	}
-	
-	
 	class MyMonitor extends RunJythonOnMonitoredFiles{
 		
 		private boolean anal_changes;
@@ -248,10 +229,10 @@ public class JobDistributor_Java_2015 implements PlugIn {
 						pr.setName("p"+Integer.toString(i+1));
 						ovl.add(pr);
 					}
-					submitCommandsToMicroscope("trigger1", xstr, ystr, "",null,null,null,null,null);
+					ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, "",null,null,null,null,null);
 				}
 				else{
-					submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
+					ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
 					rec.addRecordToFl(false);
 				}
 				
@@ -279,10 +260,10 @@ public class JobDistributor_Java_2015 implements PlugIn {
 					double y=best_stat.yCenterOfMass;
 					String xroi=""+x+", "+(x+6);
 					String yroi=""+y+", "+(y+6);
-					submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleach", xroi, yroi,null);
+					ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleach", xroi, yroi,null);
 				}
 				else{
-					submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
+					ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
 					rec.addRecordToFl(false);		
 				}
 			}else if (fnm.indexOf("_TR2_")>=0){	//what to do with the result of "Trigger 2"
@@ -314,7 +295,7 @@ public class JobDistributor_Java_2015 implements PlugIn {
 				IJ.log("Exception rased: "+e.getMessage());
 				ewr.addRecord(file.getName(), e.getMessage());
 				except_cnt+=1;
-				submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
+				ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
 			}
 		}
 
@@ -333,20 +314,7 @@ public class JobDistributor_Java_2015 implements PlugIn {
 			ewr=new ExceptionWriter(getWatchpath());
 		}
 		
-		private void submitCommandsToMicroscope(String _codeM, String _X,String _Y,String _Z,String _roiT,String _roiA,String _roiX,String _roiY,String _errMsg){	
-			if(_X!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_xpos, _X );
-			if(_Y!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_ypos, _Y);
-			if(_Z!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_zpos, _Z);
 
-			if(_roiT!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_roitype,_roiT);
-			if(_roiA!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_roiaim,_roiA);
-
-			if(_roiX!=null)	WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_roix,_roiX);
-			if(_roiY!=null)	WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_roiy,_roiY);
-
-			if(_errMsg!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_errormsg, _errMsg);
-			if(_codeM!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_codemic, _codeM);
-		}
 		
 		private Point2D.Double [] genRandPoints(Roi _cell,int _pnum){
 			if (_cell==null)

@@ -1,4 +1,4 @@
-package automic.onlinejobs;
+package automic.online.jobs;
 
 import java.io.File;
 

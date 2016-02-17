@@ -1,3 +1,4 @@
+package automic.online.jobdistributors;
 
 import ij.IJ;
 import ij.ImageJ;
@@ -23,6 +24,7 @@ import java.io.File;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
+//import AutoFRAPTableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 //import WindowsRegistry;
@@ -64,7 +66,7 @@ public class JobDistributor_Java_082015_general extends RunJythonOnMonitoredFile
 	
 	private String roi_pth=null;
 	
-	private AutoFRAPTableModel outTbl=null;
+//	private AutoFRAPTableModel outTbl=null;
 	private Overlay ovl=null;
 	private int except_cnt=0;
 
@@ -436,7 +438,7 @@ public class JobDistributor_Java_082015_general extends RunJythonOnMonitoredFile
 			IJ.log("Exception rased: "+e.getMessage());
 			ewr.addRecord(file.getName(), e.getMessage());
 			except_cnt+=1;
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
+			ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
 		}
 	}
 

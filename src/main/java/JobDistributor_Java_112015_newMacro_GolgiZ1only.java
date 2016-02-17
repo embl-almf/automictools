@@ -20,6 +20,8 @@ import java.util.List;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import automic.online.jobdistributors.ZeissKeys;
+import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.AutoMicTableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
@@ -249,7 +251,7 @@ public class JobDistributor_Java_112015_newMacro_GolgiZ1only extends RunJythonOn
 		ln.setStrokeColor(Color.ORANGE);
 		ovl.add(ln);
 		
-		AH_ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+maxind,"","","","","");
+		ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+maxind,"","","","","");
 		
 	}
 	
@@ -273,7 +275,7 @@ public class JobDistributor_Java_112015_newMacro_GolgiZ1only extends RunJythonOn
 			IJ.log("Exception rased: "+e.getMessage());
 			ewr.addRecord(file.getName(), e.getMessage());
 			except_cnt+=1;
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
+			ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
 		}
 	}
 

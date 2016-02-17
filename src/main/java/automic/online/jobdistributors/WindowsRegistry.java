@@ -1,3 +1,4 @@
+package automic.online.jobdistributors;
 
 
 import ij.IJ;

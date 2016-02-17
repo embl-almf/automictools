@@ -26,6 +26,8 @@ import java.util.Random;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import automic.online.jobdistributors.ZeissKeys;
+import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.AutoMicTableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
@@ -277,7 +279,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 		ln.setStrokeColor(Color.ORANGE);
 		ovl.add(ln);
 		
-		AH_ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+maxind,"","","","","");
+		ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+maxind,"","","","","");
 		
 	}
 	
@@ -312,7 +314,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 		}
 		if (cell_sort==null){
 			best_cell=null;
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
+			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
 			this.RecordSummDatasetSucc(false);
 			return;
 		}
@@ -388,7 +390,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 		
 		ROIManipulator.remSliceInfo(ovl);
 
-		AH_ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
+		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
 		//remedy because trigger job does not accept z position with script modified by Tischi
 		
 		//AH_ZeissKeys.submitCommandsToMicroscope("focus;trigger1", xstr,ystr,zstr,"","","","","");
@@ -428,12 +430,12 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 			double y=best_stat.yCenterOfMass;
 			String xroi=""+x+", "+(x+6);
 			String yroi=""+y+", "+(y+6);
-			AH_ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleachAnalyse", xroi, yroi,"");
+			ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleachAnalyse", xroi, yroi,"");
 			//remedy because trigger job does not accept z position with script modified by Tischi
 			//AH_ZeissKeys.submitCommandsToMicroscope("focus;trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleachAnalyse", xroi, yroi,"");
 		}
 		else{
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
+			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
 			this.RecordSummDatasetSucc(false);
 		}
 		counter+=1;
@@ -460,7 +462,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 			IJ.log("Exception rased: "+e.getMessage());
 			ewr.addRecord(file.getName(), e.getMessage());
 			except_cnt+=1;
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
+			ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
 		}
 	}
 

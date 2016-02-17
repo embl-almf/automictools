@@ -25,6 +25,8 @@ import java.util.concurrent.TimeUnit;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import automic.online.jobdistributors.ZeissKeys;
+import automic.online.jobdistributors.ExceptionWriter;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 //import WindowsRegistry;
@@ -307,11 +309,11 @@ public class JobDistributor_Java_062015_newMacro_repetFRAPe extends RunJythonOnM
 				pr.setName("p"+Integer.toString(i+1));
 				ovl.add(pr);
 			}
-			AH_ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, "",null,null,null,null,"");
+			ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, "",null,null,null,null,"");
 		}
 		else{
 			best_cell=null;
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
+			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
 			outTbl.setSuccess(0, false);//rec.addRecordToFl(false);
 			outTbl.WriteRecordOnline(pth, "summary_"+Exper_nm+".txt", 0);
 		}
@@ -342,10 +344,10 @@ public class JobDistributor_Java_062015_newMacro_repetFRAPe extends RunJythonOnM
 			double y=best_stat.yCenterOfMass;
 			String xroi=""+x+", "+(x+6);
 			String yroi=""+y+", "+(y+6);
-			AH_ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleachAnalyse", xroi, yroi,"");
+			ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleachAnalyse", xroi, yroi,"");
 		}
 		else{
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
+			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
 			outTbl.setSuccess(0, false);//rec.addRecordToFl(false);
 			outTbl.WriteRecordOnline(pth, "summary_"+Exper_nm+".txt", 0);
 		}
@@ -369,7 +371,7 @@ public class JobDistributor_Java_062015_newMacro_repetFRAPe extends RunJythonOnM
 		Roi [] cand_rep;
 		cand_rep=Job_ERESSegm.SegFiltERES(img,best_cell,pts[counter-1].getX(),pts[counter-1].getY(),nt);
 		if(cand_rep==null){//bleach the same ROI, set success to null
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
+			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
 		}else{//bleach closest ROI, set success to 1
 			for (int i=0;i<cand_rep.length;i++){
 				cand_rep[i].setStrokeColor(Color.cyan);
@@ -385,7 +387,7 @@ public class JobDistributor_Java_062015_newMacro_repetFRAPe extends RunJythonOnM
 			double y=best_stat.yCenterOfMass;
 			String xroi=""+x+", "+(x+6);
 			String yroi=""+y+", "+(y+6);
-			AH_ZeissKeys.submitCommandsToMicroscope("setRoi",null,null,null,"circle","bleachAnalyse", xroi, yroi,"");
+			ZeissKeys.submitCommandsToMicroscope("setRoi",null,null,null,"circle","bleachAnalyse", xroi, yroi,"");
 		}
 	}
 	
@@ -414,7 +416,7 @@ public class JobDistributor_Java_062015_newMacro_repetFRAPe extends RunJythonOnM
 			IJ.log("Exception rased: "+e.getMessage());
 			ewr.addRecord(file.getName(), e.getMessage());
 			except_cnt+=1;
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
+			ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
 		}
 	}
 

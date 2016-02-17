@@ -25,6 +25,8 @@ import java.util.concurrent.TimeUnit;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import automic.online.jobdistributors.ExceptionWriter;
+import automic.online.jobdistributors.ZeissKeys;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 //import WindowsRegistry;
@@ -46,26 +48,6 @@ import embl.almf.Close_all_forced;
 
 
 public class JobDistributor_Java_042015_newMacro extends RunJythonOnMonitoredFiles implements PlugIn {
-	static class ZeissKeys{
-	    // Configurable parameters
-		static final String regkey = "SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro";
-	    //subkey_changed = "has_changed"
-	    static final String subkey_codemic = "codeMic";
-	    static final String subkey_codeoia = "codeOia";
-	    static final String subkey_filename = "filepath";
-	    static final String subkey_xpos = "X";
-	    static final String subkey_ypos = "Y";
-	    static final String subkey_zpos = "Z";
-	    static final String subkey_fcsx = "fcsX";
-	    static final String subkey_fcsy = "fcsY";
-	    static final String subkey_fcsz = "fcsZ";
-	    static final String subkey_roix = "roiX";
-	    static final String subkey_roiy = "roiY";
-	    static final String subkey_roitype = "roiType";
-	    static final String subkey_roiaim = "roiAim";
-	    static final String subkey_errormsg = "errorMsg";
-	}
-
 	
 	private static final String roi_wd="exp_rois";
 	private static String pth="";
@@ -276,11 +258,11 @@ public class JobDistributor_Java_042015_newMacro extends RunJythonOnMonitoredFil
 					pr.setName("p"+Integer.toString(i+1));
 					ovl.add(pr);
 				}
-				submitCommandsToMicroscope("trigger1", xstr, ystr, "",null,null,null,null,"");
+				ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, "",null,null,null,null,"");
 			}
 			else{
 				best_cell=null;
-				submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
+				ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
 				outTbl.setSuccess(0, false);//rec.addRecordToFl(false);
 				outTbl.WriteRecordOnline(pth, "summary_"+Exper_nm+".txt", 0);
 			}
@@ -317,10 +299,10 @@ public class JobDistributor_Java_042015_newMacro extends RunJythonOnMonitoredFil
 				double y=best_stat.yCenterOfMass;
 				String xroi=""+x+", "+(x+6);
 				String yroi=""+y+", "+(y+6);
-				submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleachAnalyse", xroi, yroi,"");
+				ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleachAnalyse", xroi, yroi,"");
 			}
 			else{
-				submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
+				ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
 				outTbl.setSuccess(0, false);//rec.addRecordToFl(false);
 				outTbl.WriteRecordOnline(pth, "summary_"+Exper_nm+".txt", 0);
 			}
@@ -342,7 +324,7 @@ public class JobDistributor_Java_042015_newMacro extends RunJythonOnMonitoredFil
 				Roi [] cand_rep;
 				cand_rep=Job_ERESSegm.SegFiltERES(img,best_cell,pts[counter-1].getX(),pts[counter-1].getY(),nt);
 				if(cand_rep==null){//bleach the same ROI, set success to null
-					submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
+					ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
 				}else{//bleach closest ROI, set success to 1
 					for (int i=0;i<cand_rep.length;i++){
 						cand_rep[i].setStrokeColor(Color.cyan);
@@ -358,7 +340,7 @@ public class JobDistributor_Java_042015_newMacro extends RunJythonOnMonitoredFil
 					double y=best_stat.yCenterOfMass;
 					String xroi=""+x+", "+(x+6);
 					String yroi=""+y+", "+(y+6);
-					submitCommandsToMicroscope("setRoi",null,null,null,"circle","bleachAnalyse", xroi, yroi,"");
+					ZeissKeys.submitCommandsToMicroscope("setRoi",null,null,null,"circle","bleachAnalyse", xroi, yroi,"");
 				}
 					//find closest ERES to the bleached ERES
 					
@@ -381,23 +363,6 @@ public class JobDistributor_Java_042015_newMacro extends RunJythonOnMonitoredFil
 			ROIManipulator.svOvlToFl(roi_pth, ROIManipulator.cutExt(fnm), ovl);
 	}
 	
-	
-	private void submitCommandsToMicroscope(String _codeM, String _X,String _Y,String _Z,String _roiT,String _roiA,String _roiX,String _roiY,String _errMsg){	
-		if(_X!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_xpos, _X );
-		if(_Y!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_ypos, _Y);
-		if(_Z!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_zpos, _Z);
-
-		if(_roiT!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_roitype,_roiT);
-		if(_roiA!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_roiaim,_roiA);
-
-		if(_roiX!=null)	WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_roix,_roiX);
-		if(_roiY!=null)	WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_roiy,_roiY);
-
-		if(_errMsg!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_errormsg, _errMsg);
-		if(_codeM!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", ZeissKeys.subkey_codemic, _codeM);
-	}
-	
-	
 	@Override
 	public void runOnNewFile(File file) {
 		try{ //In case something goes wrong monitor does not have to crash. Current acquisition will not be recorded in summary file
@@ -410,7 +375,7 @@ public class JobDistributor_Java_042015_newMacro extends RunJythonOnMonitoredFil
 			IJ.log("Exception rased: "+e.getMessage());
 			ewr.addRecord(file.getName(), e.getMessage());
 			except_cnt+=1;
-			submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
+			ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
 		}
 	}
 

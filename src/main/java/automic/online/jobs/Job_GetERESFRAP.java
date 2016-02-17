@@ -1,4 +1,4 @@
-package automic.onlinejobs;
+package automic.online.jobs;
 
 import java.awt.Color;
 import java.io.File;

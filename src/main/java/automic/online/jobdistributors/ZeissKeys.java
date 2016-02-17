@@ -1,5 +1,6 @@
+package automic.online.jobdistributors;
 
-public final class AH_ZeissKeys {
+public final class ZeissKeys {
 	    // Configurable parameters
 		static final String regkey = "SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro";
 	    //subkey_changed = "has_changed"

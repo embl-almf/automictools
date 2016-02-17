@@ -25,6 +25,8 @@ import java.util.Random;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import automic.online.jobdistributors.ZeissKeys;
+import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.AutoMicTableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
@@ -286,7 +288,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		ln.setStrokeColor(Color.ORANGE);
 		ovl.add(ln);
 		
-		AH_ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+maxind,"","","","","");
+		ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+maxind,"","","","","");
 		
 	}
 	
@@ -387,11 +389,11 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		
 		
 		if((best_cell!=null)&&(!xstr.equals(""))&&(!ystr.equals(""))){
-			AH_ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, "2",null,null,null,null,"");
+			ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, "2",null,null,null,null,"");
 		}
 		else{
 			best_cell=null;
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
+			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
 			outTbl.setBoolVal(false, 0, "Success");//rec.addRecordToFl(false);
 			outTbl.WriteRecordOnline(pth, "summary_"+Exper_nm+".txt", 0);
 		}
@@ -437,10 +439,10 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 			double y=best_stat.yCenterOfMass;
 			String xroi=""+x+", "+(x+6);
 			String yroi=""+y+", "+(y+6);
-			AH_ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleachAnalyse", xroi, yroi,"");
+			ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Integer.toString(zpos-1),"circle","bleachAnalyse", xroi, yroi,"");
 		}
 		else{
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
+			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
 			outTbl.setBoolVal(false, 0, "Success");//.setSuccess(0, false);//rec.addRecordToFl(false);
 			outTbl.WriteRecordOnline(pth, "summary_"+Exper_nm+".txt", 0);
 		}
@@ -467,7 +469,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 			IJ.log("Exception rased: "+e.getMessage());
 			ewr.addRecord(file.getName(), e.getMessage());
 			except_cnt+=1;
-			AH_ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
+			ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
 		}
 	}
 
