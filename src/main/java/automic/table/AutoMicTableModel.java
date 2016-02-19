@@ -10,10 +10,10 @@ import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Vector;
 
-import javax.swing.table.AbstractTableModel;
+//import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableModel;
 
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -29,261 +29,57 @@ import ah.utils.Utils;
  */
 
 @SuppressWarnings("serial")
-public class AutoMicTableModel extends AbstractTableModel {
+public class AutoMicTableModel extends DefaultTableModel {
 	public static final String delim="\t";
 	public static final String NullString=""; 
 	public static final String rootw="root";
 	
-	public static final List<String> fileTypes=Arrays.asList("IMG","ROI","TXT");			//identifiable types of files
-	public static final List<String> valTypes=Arrays.asList("NUM","BOOL","FACT");// = {};	//identifiable types of values
-	public static final int nFileTypes=fileTypes.size();
-	public static final int nValTypes= valTypes.size();
-
-	/**
-	 *Inner class for specifying column properties
-	 *Contains List of column names, Tags for different column types and methods for manipulation with column names 
-	 */
-	class ColSpec{
-		private List<String> columnNames;// = {};
-		private List<List<String>> fileTags=new ArrayList<List<String>>(nFileTypes);
-		private List<List<String>> valTags=new ArrayList<List<String>>(nValTypes);
-		
-		private static final String tagPattern="([a-zA-Z0-9+-.]+)";
-		private Pattern[] PatternsFPth=new Pattern[nFileTypes];		//pattern for path headers
-		private Pattern[] PatternsFnm= new Pattern[nFileTypes];		//pattern for file name headers
-		private Pattern[] PatternsVals=new Pattern[nValTypes];		//pattern for value headers
-		//these patterns have to be nonmodifiable. can we make them we fix them and initialise in the beginning? Method genStaticFields has to be called only once and not each time when instance is created
-		
-		public ColSpec(List<String> _colNames){
-			genStaticFields();
-			columnNames=_colNames;
-			identifyTags(columnNames);
-		}
-		
-		public ColSpec(String[] _colNames){
-			this(new ArrayList<String>(Arrays.asList(_colNames)));
-		}
-		
-		public ColSpec(String [] _imgTags, String[] _roiTags,String[] _txtTags,
-				   String[] _numTags, String[] _boolTags, String[] _factTags, String[] _otherNames){
-			
-			genStaticFields();
-
-			int i;
-			List<String> targList;
-			//specify tags lists
-			if (_imgTags!=null){
-				targList=fileTags.get(fileTypes.indexOf("IMG"));
-				for (String tg:_imgTags)
-					targList.add(tg);
-			}
-			
-			if (_roiTags!=null){
-				targList=fileTags.get(fileTypes.indexOf("ROI"));
-				for (String tg:_roiTags)
-					targList.add(tg);
-			}
-				
-			if (_txtTags!=null){
-				targList=fileTags.get(fileTypes.indexOf("TXT"));
-				for (String tg:_txtTags)
-					targList.add(tg);
-			}
-			
-			if (_numTags!=null){
-				targList=valTags.get(valTypes.indexOf("NUM"));
-				for (String tg:_numTags)
-					targList.add(tg);
-			}
-
-			if (_boolTags!=null){
-				targList=valTags.get(valTypes.indexOf("BOOL"));
-				for (String tg:_boolTags)
-					targList.add(tg);
-			}
-			
-			if (_factTags!=null){
-				targList=valTags.get(valTypes.indexOf("FACT"));
-				for (String tg:_factTags)
-					targList.add(tg);
-			}
-			
-			
-			//make and fill columns list
-			columnNames= new ArrayList<String>();
-			for (i=0;i<nFileTypes;i++)
-				for (String tg:fileTags.get(i)){
-					columnNames.add("PathName_"+tg+"_"+fileTypes.get(i));
-					columnNames.add("FileName_"+tg+"_"+fileTypes.get(i));
-				}
-			
-			for (i=0;i<nValTypes;i++)
-				for (String tg:valTags.get(i))
-					columnNames.add(tg+"_"+valTypes.get(i));
-
-			if (_otherNames!=null)
-				for (String s:_otherNames)
-					columnNames.add(s);
-			
-		}
-		
-		private void genStaticFields(){
-			int i;
-			//columnSpecificTags can contain only letters or digits
-			for (i=0;i<nFileTypes;i++){
-				PatternsFPth[i]=Pattern.compile("PathName_"+tagPattern+"_"+fileTypes.get(i));
-				PatternsFnm[i]=Pattern.compile("FileName_"+tagPattern+"_"+fileTypes.get(i));
-				fileTags.add(new ArrayList<String>());
-			}
-			for (i=0;i<nValTypes;i++){
-				PatternsVals[i]=Pattern.compile(tagPattern+"_"+valTypes.get(i));
-				valTags.add(new ArrayList<String>());
-			}
-		}
-		
-		/**
-		 * identify tags belonging to the different categories
-		 */
-		private void identifyTags(List<String> _cNames){
-			int i;
-			Matcher mt;
-			String tst;
-			for (String cn:_cNames){
-				for(i=0;i<nFileTypes;i++){
-					mt=PatternsFPth[i].matcher(cn);
-					if(mt.matches()){
-						tst=cn.replaceFirst("Path", "File");
-						if(columnNames.contains(tst)){
-							fileTags.get(i).add(mt.group(1));
-							break;
-						}
-					}
-				}
-				for(i=0;i<nValTypes;i++){
-					mt=PatternsVals[i].matcher(cn);
-					if(mt.matches()){
-						valTags.get(i).add(mt.group(1));
-						break;
-					}
-				}
-			}//for (String cn:columnNames)
-		}
-		
-		public void AddCols(String[] _adCols){
-			if (_adCols==null) return;
-			for (String s:_adCols)
-				columnNames.add(s);
-			this.identifyTags(Arrays.asList(_adCols));
-		}
-		
-		public int getNCol(){
-			return columnNames.size();
-		}
-		public boolean hasFileTag(String _tag, String _type){
-			int typeInd=fileTypes.indexOf(_type);
-			if (typeInd<0) return false;
-			return fileTags.get(typeInd).contains(_tag);
-			
-		}
-
-		public boolean hasValTag(String _tag, String _type){
-			int typeInd=valTypes.indexOf(_type);
-			if (typeInd<0) return false;
-			return valTags.get(typeInd).contains(_tag);
-		}
-		
-		public int getColInd(String _columnName){
-			return columnNames.indexOf(_columnName);
-		}
-		
-		public int getPathColInd(String _tag, String _type){
-			int typeInd=fileTypes.indexOf(_type);
-			if (typeInd<0) return -1;
-			String expectNm=PatternsFPth[typeInd].pattern().replace(tagPattern,_tag);
-			return columnNames.indexOf(expectNm);
-		}
-
-		public int getFileColInd(String _tag, String _type){
-			int typeInd=fileTypes.indexOf(_type);
-			if (typeInd<0) return -1;
-			String expectNm=PatternsFnm[typeInd].pattern().replace(tagPattern,_tag);
-			return columnNames.indexOf(expectNm);
-		}
-		
-		public int getValColInd(String _tag, String _type){
-			int typeInd=valTypes.indexOf(_type);
-			if (typeInd<0) return -1;
-			String expectNm=PatternsVals[typeInd].pattern().replace(tagPattern,_tag);
-			return columnNames.indexOf(expectNm);
-		}
-		
-		public String[] getFileTags(String _type){
-			int typeInd=fileTypes.indexOf(_type);
-			if (typeInd<0) return null;
-			List <String> trgList=fileTags.get(typeInd);
-			return trgList.toArray(new String[trgList.size()]);
-		}
-
-		public String[] getValTags(String _type){
-			int typeInd=valTypes.indexOf(_type);
-			if (typeInd<0) return null;
-			List <String> trgList=valTags.get(typeInd);
-			return trgList.toArray(new String[trgList.size()]);
-		}
-
-		
-		public String[] getColumnNames(){
-			return columnNames.toArray(new String[columnNames.size()]);
-		}
-		
-		public String getColName(int _ind)throws Exception{
-			return columnNames.get(_ind);
-		}
-	}
-	
 	ColSpec colSpec;
-	
-	
-	
 
 	private String rootpath;
-	private int ncol;
-    private Object[][] data;// = {};
-    private String[][] sdata;
+
+//	private int ncol;
+//    private Object[][] data;// = {};
+//    private String[][] sdata;
+
+    public AutoMicTableModel(int _dnum, String _rpth, ColSpec _colSpec){
+    	super(_colSpec.getColumnNames(),_dnum);
+    	colSpec=_colSpec;
+    	rootpath=new File(_rpth).getAbsolutePath();
+    }
 	
-	/**
-	 * creates a new table for the record of experimental data 
-	 */
+	
+	
 
     public AutoMicTableModel(int _dnum, String _rpth, List<String> _lNames){
-		colSpec=new ColSpec(_lNames);
-		ncol=colSpec.getNCol();
-		sdata=new String[_dnum][];
+    	this (_dnum,_rpth,new ColSpec(_lNames));
+//		ncol=colSpec.getNCol();
+//		sdata=new String[_dnum][];
 
-		for (int j=0;j<_dnum;j++){
-			sdata[j]=new String[ncol];		
-		}
-		data=(Object[][])sdata;
-		rootpath=new File(_rpth).getAbsolutePath();
+//		for (int j=0;j<_dnum;j++){
+//			sdata[j]=new String[ncol];		
+//		}
+//		data=(Object[][])sdata;
+		
     }
     
 	
 	public AutoMicTableModel(int _dnum, String _rpth, String [] _cNames){
-		this (_dnum,_rpth,Arrays.asList(_cNames));
+		this(_dnum,_rpth,Arrays.asList(_cNames));
 	}
 	
 	public AutoMicTableModel(int _dnum, String _rpth, String [] _imgNames, String[] _roiNames,
 							String[] _txtNames, String[] _numNames, String[] _boolNames,String[] _factNames, String[] _otherNames){
 
-		colSpec=new ColSpec(_imgNames,_roiNames,_txtNames,_numNames,_boolNames,_factNames,_otherNames);
-		ncol=colSpec.getNCol();
-		sdata=new String[_dnum][];
+		this(_dnum,_rpth,new ColSpec(_imgNames,_roiNames,_txtNames,_numNames,_boolNames,_factNames,_otherNames));
+//		ncol=colSpec.getNCol();
+//		sdata=new String[_dnum][];
 
-		for (int j=0;j<_dnum;j++){
-			sdata[j]=new String[ncol];		
-		}
-		data=(Object[][])sdata;
-		rootpath=new File(_rpth).getAbsolutePath();
+//		for (int j=0;j<_dnum;j++){
+//			sdata[j]=new String[ncol];		
+//		}
+//		data=(Object[][])sdata;
+//		rootpath=new File(_rpth).getAbsolutePath();
 	}
 	
 	
@@ -298,77 +94,105 @@ public class AutoMicTableModel extends AbstractTableModel {
 		String fline;
 		fline=buff_read.readLine();// read title line
 		colSpec=new ColSpec(fline.split(delim));
-		ncol=colSpec.getNCol();
+//		ncol=colSpec.getNCol();
 		
 		String[] splLine;
-		List<String[]> lst=new ArrayList<String[]>();
+		//List<String[]> lst=new ArrayList<String[]>();
 		fline=buff_read.readLine();// read first data line
 		while((fline!=null)&&(!fline.equals(""))){
 			splLine=fline.split(delim,-1);
-			lst.add(splLine);
+			this.addRow(splLine);
+			//lst.add(splLine);
 			fline=buff_read.readLine();// read next data line
 		}
 		buff_read.close();
-		data=lst.toArray(new String[lst.size()][]);
-		sdata=(String[][])data;
+//		data=lst.toArray(new String[lst.size()][]);
+//		sdata=(String[][])data;
 
 		rootpath=_fl.getParent();
 	}
 	
+	@Override
+	public Class<?> getColumnClass(int columnIndex){
+		//return String.class;
+		return colSpec.getColumnClass(columnIndex);
 
-	public void AddCol (String _tag, String _type)throws Exception{
-		if(_tag==null) throw new Exception("AutoMicTableModel.AddCol:tag can not be null");
-		String[] adCols;
-		
-		if (_type==null){
-			adCols=new String[1];
-			adCols[0]=_tag;
-		}else if (fileTypes.contains(_type)){
-			adCols=new String[2];
-			adCols[0]="PathName_"+_tag+"_"+_type;
-			adCols[1]="FileName_"+_tag+"_"+_type;
-		}else if (valTypes.contains(_type)){
-			adCols=new String[1];
-			adCols[0]=_tag+"_"+_type;
-		}else
-			throw new Exception("AutoMicTableModel.AddCol:unidentified type");
-		this.AddCols(adCols);
 	}
 	
-	public void AddCols (String[] _adTitles){
-		if (_adTitles==null)return;
-		int nAd=_adTitles.length;
-		if (nAd==0)return;
-		colSpec.AddCols(_adTitles);
-		ncol+=nAd;
-		String [] AdData=new String[nAd];
-		for (int i=0;i<nAd;i++)
-			AdData[i]=NullString;
-		
-		int ndata=this.getRowCount();
-		for (int j=0;j<ndata;j++)
-			sdata[j]=ArrayUtils.addAll(sdata[j], AdData);
+	@Override
+	public void addColumn (Object _colNm){
+		colSpec.addCol((String)_colNm);
+		super.addColumn(_colNm);
+		//Should fill with default values?
 	}
+
+	@Override
+	public void addColumn (Object _colNm, Object[] columnData){
+		colSpec.addCol((String)_colNm);
+		super.addColumn(_colNm,columnData);
+	}
+	
+	@Override
+	public void addColumn (Object _colNm, Vector columnData){
+		colSpec.addCol((String)_colNm);
+		super.addColumn(_colNm,columnData);
+	}
+	
+	
+	public void addColumns (String[] _adTitles){
+		for (String title:_adTitles)
+			this.addColumn(title);
+		
+//		if (_adTitles==null)return;
+//		int nAd=_adTitles.length;
+//		if (nAd==0)return;
+//		colSpec.AddCols(_adTitles);
+//		ncol+=nAd;
+//		String [] AdData=new String[nAd];
+//		for (int i=0;i<nAd;i++)
+//			AdData[i]=NullString;
+//		
+//		int ndata=this.getRowCount();
+//		for (int j=0;j<ndata;j++)
+//			sdata[j]=ArrayUtils.addAll(sdata[j], AdData);
+	}
+	
+	public void addFileColunm(String _tag, String _type){
+		colSpec.addFileCol(_tag, _type);
+		int ncol=this.getColumnCount();
+		this.addColumn(colSpec.getColName(ncol));
+		this.addColumn(colSpec.getColName(ncol+1));
+	}
+	
+	public void addValColunm(String _tag, String _type){
+		colSpec.addValCol(_tag, _type);
+		this.addColumn(colSpec.getColName(this.getColumnCount()));
+	}
+
 	
 	public void WriteNew(File _fl, boolean _writeData) throws Exception{
   		_fl.createNewFile();
 		BufferedWriter bufsumfl = new BufferedWriter(new FileWriter(_fl));
+		int ncol=this.getColumnCount();
+		int ndat=this.getRowCount();
 		for (int i=0;i<ncol;i++){
 			if (i>0)
 				bufsumfl.write(delim);
 			bufsumfl.write(colSpec.getColName(i));
 		}
 		
+		Object val;
 		if (_writeData){
-			for (int i=0;i<data.length;i++){
+			for (int i=0;i<ndat;i++){
 				bufsumfl.newLine();
 				for (int j=0;j<ncol;j++){
 					if (j>0)
 						bufsumfl.write(delim);
-					if (data[i][j]==null)
+					val=this.getValueAt(i, j);
+					if (val==null)
 						bufsumfl.write(NullString);
 					else
-						bufsumfl.write((String)data[i][j]);
+						bufsumfl.write((String)val);
 				}
 			}
 		}
@@ -381,13 +205,16 @@ public class AutoMicTableModel extends AbstractTableModel {
 
 		BufferedWriter bufsumfl = new BufferedWriter(new FileWriter(_fl,true));
 		bufsumfl.newLine();
+		int ncol=this.getColumnCount();
+		Object val;
 		for (int j=0;j<ncol;j++){
 			if (j>0)
 				bufsumfl.write(delim);
-			if (sdata[_dataInd][j]==null)
+			val=this.getValueAt(_dataInd, j);
+			if (val==null)
 				bufsumfl.write(NullString);
 			else
-				bufsumfl.write(sdata[_dataInd][j]);
+				bufsumfl.write((String)val);
 		}
 		bufsumfl.close();
 	}
@@ -405,8 +232,10 @@ public class AutoMicTableModel extends AbstractTableModel {
 	}
 	
 	public void cleanRec(int _dataInd)throws Exception{
+		
+		int ncol=this.getColumnCount();
 		for (int j=0;j<ncol;j++)
-			sdata[_dataInd][j]=NullString;
+			this.setValueAt(null, _dataInd, j);
 		this.fireTableRowsUpdated(_dataInd, _dataInd);//to update table in the viewer
 	}
 
@@ -418,14 +247,15 @@ public class AutoMicTableModel extends AbstractTableModel {
 	}
 	
 	public void cleanCol(int _colInd)throws Exception{
-		for (int i=0;i<ncol;i++){
-			sdata[i][_colInd]=NullString;
+		int nrow=this.getRowCount();
+		for (int i=0;i<nrow;i++){
+			this.setValueAt(null, i, _colInd);
 		}
 		this.fireTableDataChanged();//to update table in the viewer
 	}
 	
 	public void cleanRecField(int _dataInd, int _colInd)throws Exception{
-		sdata[_dataInd][_colInd]=NullString;
+		this.setValueAt(null, _dataInd, _colInd);
 		this.fireTableCellUpdated(_dataInd, _colInd);//to update table in the viewer
 	}
 	
@@ -445,23 +275,25 @@ public class AutoMicTableModel extends AbstractTableModel {
 		
 	}
 	
-
-	public String getStringValue(String _colNm, int _idat)throws Exception{
+	public String getValueString(int _idat, int _icol)throws Exception{
 		if ((_idat<0)||(_idat>(getRowCount()-1)))
 			throw new Exception("AutoFRAPTableModel.getStringValue: dataset index is out of bounds");
-		int colInd=colSpec.getColInd(_colNm);
-		if (colInd<0)
+		if (_icol<0)
 			throw new Exception("AutoFRAPTableModel.getStringValue: column is not found");
-		return sdata[_idat][colInd];
+		return (String)this.getValueAt(_idat, _icol);
 	}
 	
-	public void setStringValue(String _val, String _colNm, int _idat)throws Exception{
+	public String getValueString(String _colNm, int _idat)throws Exception{
+		return this.getValueString(_idat, colSpec.getColInd(_colNm));
+	}
+	
+	public void setValue(Object _val, String _colNm, int _idat)throws Exception{
 		if ((_idat<0)||(_idat>(getRowCount()-1)))
 			throw new Exception("AutoFRAPTableModel.getStringValue: dataset index is out of bounds");
 		int colInd=colSpec.getColInd(_colNm);
 		if (colInd<0)
 			throw new Exception("AutoFRAPTableModel.getStringValue: column is not found");
-		sdata[_idat][colInd]=_val;
+		this.setValueAt(_val, _idat, colInd);
 		this.fireTableCellUpdated(_idat, colInd);//to update table in the viewer
 	}
 	
@@ -474,10 +306,10 @@ public class AutoMicTableModel extends AbstractTableModel {
 		if (icol<0)
 			throw new Exception("AutoFRAPTableModel.getFileName: column not found");
 		
-		return sdata[_num][icol];
+		return this.getValueString(_num, icol);
 	}
 
-	public String getPathName(int _num, String _tag, String _type)throws Exception{
+	public String getFilePath(int _num, String _tag, String _type)throws Exception{
 		if ((_num<0)||(_num>(getRowCount()-1)))
 			throw new Exception("AutoFRAPTableModel.getPathName: dataset index out of bounds");
 		
@@ -486,7 +318,7 @@ public class AutoMicTableModel extends AbstractTableModel {
 		if (icol<0)
 			throw new Exception("AutoFRAPTableModel.getPathName: column not found");
 		
-		return sdata[_num][icol];
+		return this.getValueString(_num, icol);
 	}
 	
 	public double getNumVal(int _dind, String _tag)throws Exception{
@@ -498,12 +330,12 @@ public class AutoMicTableModel extends AbstractTableModel {
 		if (icol<0)
 			throw new Exception("AutoFRAPTableModel.getNumVal: column not found");
 
-		String ss=sdata[_dind][icol];
+		Object val=this.getValueAt(_dind, icol);
 		
-		if(ss.equals(NullString))
+		if(val==null)
 			return Double.NaN;
 		
-		return Double.parseDouble(ss);
+		return (Double)val;
 	}
 	
 	public void setNumVal(double _val,int _dind, String _tag)throws Exception{
@@ -514,11 +346,11 @@ public class AutoMicTableModel extends AbstractTableModel {
 		
 		if (icol<0)
 			throw new Exception("AutoFRAPTableModel.setNumVal: column not found");
-		if(Double.isNaN(_val))
-			sdata[_dind][icol]=NullString;
-		else
-			sdata[_dind][icol]=Double.toString(_val);
-		
+//		if(Double.isNaN(_val))
+//			sdata[_dind][icol]=NullString;
+//		else
+//			sdata[_dind][icol]=Double.toString(_val);
+		this.setValueAt(_val, _dind, icol);
 		this.fireTableCellUpdated(_dind, icol);//to update table in the viewer
 	}
 	
@@ -528,13 +360,11 @@ public class AutoMicTableModel extends AbstractTableModel {
 		if ((_dind<0)||(_dind>(getRowCount()-1)))
 			throw new Exception("AutoFRAPTableModel.getBoolVal: dataset index out of bounds");
 
-		
 		int icol=colSpec.getValColInd(_tag, "BOOL");
 		
 		if (icol<0)
 			throw new Exception("AutoFRAPTableModel.getBoolVal: column not found");
-		
-		return (sdata[_dind][icol].equals("1"))?true:false;
+		return (Boolean)this.getValueAt(_dind, icol);//(sdata[_dind][icol].equals("1"))?true:false;
 	}
 	
 	public void setBoolVal(boolean _val,int _dind, String _tag)throws Exception{
@@ -546,7 +376,7 @@ public class AutoMicTableModel extends AbstractTableModel {
 		if (icol<0)
 			throw new Exception("AutoFRAPTableModel.setBoolVal: column not found");
 		
-		sdata[_dind][icol]=(_val)? "1":"0";
+		this.setValueAt(_val,_dind, icol);//sdata[_dind][icol]=(_val)? "1":"0";
 		this.fireTableCellUpdated(_dind, icol);//to update table in the viewer
 	}
 
@@ -554,13 +384,12 @@ public class AutoMicTableModel extends AbstractTableModel {
 		if ((_dind<0)||(_dind>(getRowCount()-1)))
 			throw new Exception("AutoFRAPTableModel.getBoolVal: dataset index out of bounds");
 
-		
 		int icol=colSpec.getValColInd(_tag, "FACT");
 		
 		if (icol<0)
 			throw new Exception("AutoFRAPTableModel.getFACTVal: column not found");
 		
-		return sdata[_dind][icol];
+		return (String)this.getValueAt(_dind, icol);//return sdata[_dind][icol];
 	}
 	
 	public void setFactVal(String _val,int _dind, String _tag)throws Exception{
@@ -572,7 +401,7 @@ public class AutoMicTableModel extends AbstractTableModel {
 		if (icol<0)
 			throw new Exception("AutoFRAPTableModel.setFactVal: column not found");
 		
-		sdata[_dind][icol]=_val;
+		this.setValueAt(_val,_dind, icol);//sdata[_dind][icol]=_val;
 		this.fireTableCellUpdated(_dind, icol);//to update table in the viewer
 	}
 
@@ -580,9 +409,11 @@ public class AutoMicTableModel extends AbstractTableModel {
 	public File getFile(int _ind, String _tag, String _type)throws Exception{
 		if ((_ind<0)||(_ind>(getRowCount()-1)))
 			throw new Exception("AutoFRAPTableModel.getFile: dataset index out of bounds");
-		String pth=getPathName(_ind,_tag, _type).replace(rootw,rootpath);
+		String pth=getFilePath(_ind,_tag, _type).replace(rootw,rootpath);
 		String fnm=getFileName(_ind,_tag,_type);
-		if (pth.equals(NullString)&&fnm.equals(NullString))
+		if((pth==null)||(fnm==null))
+			return null;
+		if (pth.equals(NullString)||fnm.equals(NullString))
 			return null;
 		File fl=new File(pth,fnm);
 		if (!fl.exists())
@@ -624,8 +455,10 @@ public class AutoMicTableModel extends AbstractTableModel {
 			fnm=_fl.getName();
 		}
 		
-		data[_ind][ipth]=rpth;
-		data[_ind][ifnm]=fnm;
+		this.setValueAt(fnm, _ind, ipth);
+		this.setValueAt(fnm, _ind, _ind);
+//		data[_ind][ipth]=rpth;
+//		data[_ind][ifnm]=fnm;
 		this.fireTableCellUpdated(_ind, ipth);//to update table in the viewer
 		this.fireTableCellUpdated(_ind, ifnm);//to update table in the viewer
 	}
@@ -644,7 +477,7 @@ public class AutoMicTableModel extends AbstractTableModel {
 		double[] res=new double[ndat];
 		
 		for (int i=0;i<ndat;i++){
-			res[i]=Double.parseDouble(sdata[i][icol]);
+			res[i]=(Double)this.getValueAt(i, icol);//Double.parseDouble(sdata[i][icol]);
 		}
 		return res;
 	}
@@ -655,13 +488,13 @@ public class AutoMicTableModel extends AbstractTableModel {
 	 * @param _val	value of the cell as a string
 	 * @return index of specified dataset, e.g. row index in the table (0 based)
 	 */
-	public int getDIndByVal(String _val,String _colNm)throws Exception{
+	public int getDIndByVal(Object _val,String _colNm)throws Exception{
 		int icol=colSpec.getColInd(_colNm);
 		if (icol<0)
 			throw new Exception("AutoMicTableModel.getDIndByVal: could not find numeric column with such name");
 		final int dnum=getRowCount();
 		for (int i=0;i<dnum;i++){
-			if (sdata[i][icol].equals(_val))
+			if (this.getValueAt(i, icol).equals(_val))
 				return i;
 		}
 		return -1;
@@ -673,7 +506,7 @@ public class AutoMicTableModel extends AbstractTableModel {
 			throw new Exception("AutoMicTableModel.getDIndByFnm: could not find numeric column with such tag");
 		final int dnum=getRowCount();
 		for (int i=0;i<dnum;i++){
-			if (sdata[i][icol].equals(_val))
+			if (this.getValueAt(i, icol).equals(_val))
 				return i;
 		}
 		return -1;
@@ -681,13 +514,13 @@ public class AutoMicTableModel extends AbstractTableModel {
 	
 	
 	
-    public int getColumnCount() {
-        return ncol;//columnNames.length;
-    }
-
-    public int getRowCount() {
-        return data.length;
-    }
+//    public int getColumnCount() {
+//        return ncol;//columnNames.length;
+//    }
+//
+//    public int getRowCount() {
+//        return data.length;
+//    }
 
     public String getColumnName(int _col){
         try{
@@ -718,9 +551,9 @@ public class AutoMicTableModel extends AbstractTableModel {
     	return colSpec.hasValTag(_tag, _type);
     }
     
-    public Object getValueAt(int row, int col) {
-        return data[row][col];
-    }
+//    public Object getValueAt(int row, int col) {
+//        return data[row][col];
+//    }
     
     public static void main (String[] args){//function for the test
     	System.out.println("Test start");

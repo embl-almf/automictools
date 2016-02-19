@@ -1,6 +1,7 @@
 package automic.online.jobs;
 
 import java.io.File;
+import java.util.HashMap;
 
 import ah.utils.DebugVisualiser;
 import automic.table.AutoMicTableModel;
@@ -8,6 +9,9 @@ import ij.ImagePlus;
 
 public abstract class AbstractJob {
 	
+	//public static abstract String[] cols;
+	
+	public static boolean saveOvl;
 	DebugVisualiser DebugVis=null;
 	
 	protected boolean Debug;
@@ -32,10 +36,18 @@ public abstract class AbstractJob {
 	
 	protected abstract void OutputToTbl(int _dind)throws Exception;
 	
+	public HashMap<String,String> getOutputFlTags(){return null;}//to Override when necessary
+	
+	public HashMap<String,String> getOutputValTags(){return null;}
+	
 	/**
 	 * visualises results of image analysis
 	 */
-	public abstract void visualise()throws Exception;
+	public abstract void visualise(int _xvis, int _yvis)throws Exception;
+	
+	public void visualise()throws Exception{
+		this.visualise(0,0);
+	}
 	
 	/**
 	 * submits command to the microscope
@@ -50,6 +62,7 @@ public abstract class AbstractJob {
 	public void testJobMicTable(int _dind, AutoMicTableModel _tbl)throws Exception{
 		boolean tempDebug=Debug;
 		Debug=true;
+		saveOvl=false;
 		doJob(_dind,_tbl);
 		Debug=tempDebug;
 	}

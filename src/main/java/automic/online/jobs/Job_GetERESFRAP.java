@@ -3,10 +3,10 @@ package automic.online.jobs;
 import java.awt.Color;
 import java.io.File;
 
-import ah.utils.DebugVisualiser;
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator3D;
 import ij.ImagePlus;
+import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 import mcib3d.geom.Point3D;
 import mcib3d.geom.Object3D;
@@ -67,7 +67,8 @@ public class Job_GetERESFRAP extends AbstractJob{
 	/**
 	 * visualises results of image analysis
 	 */
-	public void visualise()throws Exception{
+	public void visualise(int _xvis,int _yvis)throws Exception{
+		ImageWindow.setNextLocation(_xvis,_yvis);
 		Overlay ovl=new Overlay();
 		int nObj;
 		if (segPop==null)
