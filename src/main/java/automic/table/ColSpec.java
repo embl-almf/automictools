@@ -52,6 +52,10 @@ public class ColSpec{
 //	private Pattern[] PatternsVals=new Pattern[nValTypes];		//pattern for value headers
 	//these patterns have to be nonmodifiable. can we make them we fix them and initialise in the beginning? Method genStaticFields has to be called only once and not each time when instance is created
 	
+	public ColSpec(){
+		initialiseMaps();
+		columnNames=new ArrayList<String>();
+	}
 
 	public ColSpec(List<String> _colNames){
 		initialiseMaps();

@@ -16,7 +16,7 @@ import java.lang.Exception;
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
 import ah.utils.TIFprocessor;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 
 import java.io.File;
 
@@ -144,7 +144,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 			
 	}
 	private void getFRAPLZmPos(int _ind)throws Exception{
-		AutoMicTableModel subTbl=new AutoMicTableModel(tbl.getFile(_ind, SubTblTag, "TXT"));
+		TableModel subTbl=new TableModel(tbl.getFile(_ind, SubTblTag, "TXT"));
 		//if (subTbl==null)return;
 		int nRoi=subTbl.getRowCount();
 		Roi[] svRois=new Roi[nRoi];

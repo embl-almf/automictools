@@ -13,7 +13,7 @@ import java.util.List;
 import ah.utils.Utils;
 
 
-public class ValidateMicTabModel implements PlugIn {
+public class ValidateTabModel implements PlugIn {
 
 //	public final static String[] tags={"AQ","AL","TR1","TR2"};
 	public static String summ_pth="";
@@ -53,8 +53,8 @@ public class ValidateMicTabModel implements PlugIn {
 		IJ.log("Specified Experimental folder contains "+countFilesLsm(_imgFld)+" .lsm files");
 
 		//load table model from the file
-		AutoMicTableModel tb_mod;
-		tb_mod=new AutoMicTableModel(_sumFl);
+		TableModel tb_mod;
+		tb_mod=new TableModel(_sumFl);
 
 		int ndat=tb_mod.getRowCount();
 		final String[] imgTags=tb_mod.getFileTags("IMG");
@@ -128,7 +128,7 @@ public class ValidateMicTabModel implements PlugIn {
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = ValidateMicTabModel.class;
+		Class<?> clazz = ValidateTabModel.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);

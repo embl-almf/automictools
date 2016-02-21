@@ -15,7 +15,7 @@ import java.util.List;
 
 import ah.utils.Utils;
 import automic.online.jobs.AbstractJob;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 
@@ -34,7 +34,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 //	private String roi_pth=null;
 	
-	private AutoMicTableModel outTbl=null;
+	private TableModel outTbl=null;
 //	private Overlay ovl=null;
 	private int except_cnt=0;
 	private ExceptionWriter ewr=null;
@@ -89,7 +89,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			return colTag;
 		}
 		
-		public void runJob(AutoMicTableModel _tbl, int _dind)throws Exception{
+		public void runJob(TableModel _tbl, int _dind)throws Exception{
 			Job.doJob(_tbl);
 		}
 		
@@ -122,7 +122,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 	
 	protected abstract void  constructJobList();
-	protected abstract void constructTabModel();
+	protected abstract TableModel constructTabModel();
 
 	protected void setExpNm(String _expNm){
 		Exper_nm=_expNm;
@@ -145,7 +145,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			IJ.log("Start monitoring");
 			this.setWatchpath(pth);
 			this.constructJobList();
-			this.constructTabModel();  
+			outTbl=this.constructTabModel();
+			outTbl.setRootPath(pth);
 			try{
 				this.startMonitoring();
 			}catch (Exception e){
@@ -217,6 +218,10 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	public void addImgJob(String _fileTag,String _colTag){
 		JobList.add(new HashJobImg(_fileTag,_colTag));
+	}
+	
+	public List<HashJobImg> getJobList(){
+		return JobList;
 	}
 	
 	

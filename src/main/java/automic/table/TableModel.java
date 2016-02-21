@@ -7,7 +7,7 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
-import java.util.ArrayList;
+//import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Vector;
@@ -15,21 +15,21 @@ import java.util.Vector;
 //import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableModel;
 
-import org.apache.commons.lang3.ArrayUtils;
+//import org.apache.commons.lang3.ArrayUtils;
 
 import ah.utils.Utils;
 
 /**
  * A class to store and manipulate summary tables from the datasets for Automated Microscopy experiments.
- * Based on AutoFRAPTableModel class
- * Last Update: 04/10/2015
+ * Modified from on AutoFRAPTableModel class
+ * Last Update: 21/20/2015
  * @author Aliasandr Halavatyi
  * 
  *
  */
 
 @SuppressWarnings("serial")
-public class AutoMicTableModel extends DefaultTableModel {
+public class TableModel extends DefaultTableModel {
 	public static final String delim="\t";
 	public static final String NullString=""; 
 	public static final String rootw="root";
@@ -42,16 +42,34 @@ public class AutoMicTableModel extends DefaultTableModel {
 //    private Object[][] data;// = {};
 //    private String[][] sdata;
 
-    public AutoMicTableModel(int _dnum, String _rpth, ColSpec _colSpec){
+	/**
+	 * Create table without any columns
+	 * @param _dnum
+	 * @param _rpth
+	 */
+	public TableModel(){
+		super();
+		colSpec=new ColSpec();
+	}
+	
+	/**
+	 * Create table without any columns
+	 * @param _dnum
+	 * @param _rpth
+	 */
+	public TableModel(int _dnum, String _rpth){
+		super(_dnum,0);
+		colSpec=new ColSpec();
+		rootpath=new File(_rpth).getAbsolutePath();
+	}
+	
+	public TableModel(int _dnum, String _rpth, ColSpec _colSpec){
     	super(_colSpec.getColumnNames(),_dnum);
     	colSpec=_colSpec;
     	rootpath=new File(_rpth).getAbsolutePath();
     }
-	
-	
-	
 
-    public AutoMicTableModel(int _dnum, String _rpth, List<String> _lNames){
+    public TableModel(int _dnum, String _rpth, List<String> _lNames){
     	this (_dnum,_rpth,new ColSpec(_lNames));
 //		ncol=colSpec.getNCol();
 //		sdata=new String[_dnum][];
@@ -64,11 +82,11 @@ public class AutoMicTableModel extends DefaultTableModel {
     }
     
 	
-	public AutoMicTableModel(int _dnum, String _rpth, String [] _cNames){
+	public TableModel(int _dnum, String _rpth, String [] _cNames){
 		this(_dnum,_rpth,Arrays.asList(_cNames));
 	}
 	
-	public AutoMicTableModel(int _dnum, String _rpth, String [] _imgNames, String[] _roiNames,
+	public TableModel(int _dnum, String _rpth, String [] _imgNames, String[] _roiNames,
 							String[] _txtNames, String[] _numNames, String[] _boolNames,String[] _factNames, String[] _otherNames){
 
 		this(_dnum,_rpth,new ColSpec(_imgNames,_roiNames,_txtNames,_numNames,_boolNames,_factNames,_otherNames));
@@ -83,7 +101,7 @@ public class AutoMicTableModel extends DefaultTableModel {
 	}
 	
 	
-	public AutoMicTableModel(File _fl)throws Exception{
+	public TableModel(File _fl)throws Exception{
 		if(!_fl.isFile()) throw new Exception("AutoFRAPTableModel: File does not exist");
 		BufferedReader buff_read=null;
 		try{
@@ -157,7 +175,7 @@ public class AutoMicTableModel extends DefaultTableModel {
 //			sdata[j]=ArrayUtils.addAll(sdata[j], AdData);
 	}
 	
-	public void addFileColunm(String _tag, String _type){
+	public void addFileColunms(String _tag, String _type){
 		colSpec.addFileCol(_tag, _type);
 		int ncol=this.getColumnCount();
 		this.addColumn(colSpec.getColName(ncol));
@@ -229,6 +247,10 @@ public class AutoMicTableModel extends DefaultTableModel {
 	
 	public String getRootPath(){
 		return rootpath;
+	}
+	
+	public void setRootPath(String _rpth){
+		rootpath=new File(_rpth).getAbsolutePath();
 	}
 	
 	public void cleanRec(int _dataInd)throws Exception{
@@ -558,11 +580,11 @@ public class AutoMicTableModel extends DefaultTableModel {
     public static void main (String[] args){//function for the test
     	System.out.println("Test start");
     	String pth="C:\\tempDat\\2colExp\\Latest WT\\23012015__AutoFRAP__Sec23 Golgi A1 low\\Analysis_October_2015\\summary_tst8_cells_form.txt";
-    	AutoMicTableModel tb=null;
+    	TableModel tb=null;
     	
     	
     	try{
-    		tb=new AutoMicTableModel(new File(pth));
+    		tb=new TableModel(new File(pth));
     	}catch (Exception ex){
     		Utils.generErrMsg("AutoMicTableModel: exception in the test", ex);
     		return;

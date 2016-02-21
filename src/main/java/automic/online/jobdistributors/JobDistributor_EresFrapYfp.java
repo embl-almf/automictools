@@ -1,11 +1,14 @@
 package automic.online.jobdistributors;
 
+import java.util.List;
+
 import ij.plugin.PlugIn;
+
 
 import automic.online.jobs.Job_AutofocusInit;
 import automic.online.jobs.Job_GetCellYfp;
 import automic.online.jobs.Job_GetERESFRAP;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 
 public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implements PlugIn {
 
@@ -18,9 +21,19 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		
 	}
 	
-	protected void constructTabModel(){
-		outTbl=new AutoMicTableModel(1, pth, ColTags, eRois,null, zm, succ,null, dt);
+	protected TableModel constructTabModel(){
+		TableModel outTbl=new TableModel();
+
+		outTbl.addColumn("Date.Time");
 		
+		List<HashJobImg> JobList=this.getJobList();
+		for (HashJobImg job:JobList)
+			outTbl.addFileColunms(job.getColTag(), "IMG");
+		
+		outTbl.addValColunm("Success", "BOOL");
+		
+		outTbl.addRow(new Object[outTbl.getColumnCount()]);
+		return outTbl;
 	}
 
 

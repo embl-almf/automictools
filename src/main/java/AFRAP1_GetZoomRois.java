@@ -9,13 +9,13 @@ import ij.gui.Roi;
 
 import java.awt.Color;
 import java.lang.Exception;
-import java.util.ArrayList;
-import java.util.List;
+//import java.util.ArrayList;
+//import java.util.List;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
 import ah.utils.Utils;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 
 import java.io.File;
 
@@ -34,7 +34,7 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 	private static String inSummNm;
 	private static String outSummNm;
 	
-	AutoMicTableModel tbl=null;
+	TableModel tbl=null;
 	
 	
 	class RoiRecord{
@@ -72,7 +72,7 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 	}
 	
 	private void ProcessData() throws Exception{//expects that all initialisations are done
-		tbl= new AutoMicTableModel(new File(sumpth,inSummNm));
+		tbl= new TableModel(new File(sumpth,inSummNm));
 		
 		ZoomRec=new RoiRecord(ZoomRoiDir);
 		BleachRec=new RoiRecord(BleachRoiDir);
@@ -82,16 +82,22 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 		BleachRec.CreateFldIfNew();
 		EPosRec.CreateFldIfNew();
 		
-		List<String> AdditCols=new ArrayList<String>();
-		AdditCols.add(ZoomRec.PathColNm);
-		AdditCols.add(ZoomRec.FileColNm);
-		AdditCols.add(BleachRec.PathColNm);
-		AdditCols.add(BleachRec.FileColNm);
-		AdditCols.add(EPosRec.PathColNm);
-		AdditCols.add(EPosRec.FileColNm);
-		AdditCols.add("ELzoom_X_NUM");
-		AdditCols.add("ELzoom_Y_NUM");
-		tbl.AddCols(AdditCols.toArray(new String[AdditCols.size()]));
+//		List<String> AdditCols=new ArrayList<String>();
+//		AdditCols.add(ZoomRec.PathColNm);
+//		AdditCols.add(ZoomRec.FileColNm);
+//		AdditCols.add(BleachRec.PathColNm);
+//		AdditCols.add(BleachRec.FileColNm);
+//		AdditCols.add(EPosRec.PathColNm);
+//		AdditCols.add(EPosRec.FileColNm);
+//		AdditCols.add("ELzoom_X_NUM");
+//		AdditCols.add("ELzoom_Y_NUM");
+//		tbl.AddCols(AdditCols.toArray(new String[AdditCols.size()]));
+		
+		tbl.addFileColunms(ZoomRec.dirNm, "ROI");
+		tbl.addFileColunms(BleachRec.dirNm, "ROI");
+		tbl.addFileColunms(EPosRec.dirNm, "ROI");
+		tbl.addValColunm("ELzoom_X", "NUM");
+		tbl.addValColunm("ELzoom_Y", "NUM");
 		
 		int ndat=tbl.getRowCount();
 		

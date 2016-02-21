@@ -22,7 +22,7 @@ import org.apache.commons.io.FileUtils;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 
 
 public class Job_ERESSegm_new implements PlugIn {
@@ -454,7 +454,7 @@ public class Job_ERESSegm_new implements PlugIn {
 		final String imgTag="HZ.YFP";
 		final String fileNm="gr1_TR1_1_W0001_P0001_T0001.lsm";
 		
-		AutoMicTableModel tbl=new AutoMicTableModel(new File(tblAPth));
+		TableModel tbl=new TableModel(new File(tblAPth));
 		final int dind=tbl.getDIndByFnm(fileNm, imgTag, "IMG");
 		testFile(tbl.getFile(dind, imgTag, "IMG"));
 	}

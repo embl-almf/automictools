@@ -4,7 +4,7 @@ import java.io.File;
 import java.util.HashMap;
 
 import ah.utils.DebugVisualiser;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 import ij.ImagePlus;
 
 public abstract class AbstractJob {
@@ -15,18 +15,18 @@ public abstract class AbstractJob {
 	DebugVisualiser DebugVis=null;
 	
 	protected boolean Debug;
-	protected AutoMicTableModel curTbl;
+	protected TableModel curTbl;
 	/**
 	 * runs image processing
 	 */
-	public void doJob(int _dind, AutoMicTableModel _tbl)throws Exception{
+	public void doJob(int _dind, TableModel _tbl)throws Exception{
 		curTbl=_tbl;
 		this.InputFromTbl(_dind);
 		this.runProcessing();
 		this.OutputToTbl(_dind);
 	}
 	
-	public void doJob(AutoMicTableModel _tbl)throws Exception{
+	public void doJob(TableModel _tbl)throws Exception{
 		this.doJob(0,_tbl);
 	}
 	
@@ -59,7 +59,7 @@ public abstract class AbstractJob {
 	 * @param _dind
 	 * @param _tbl
 	 */
-	public void testJobMicTable(int _dind, AutoMicTableModel _tbl)throws Exception{
+	public void testJobMicTable(int _dind, TableModel _tbl)throws Exception{
 		boolean tempDebug=Debug;
 		Debug=true;
 		saveOvl=false;
@@ -68,17 +68,17 @@ public abstract class AbstractJob {
 	}
 	
 	public void testJobMicTable(int _dind, String _tblPth, String _tblFnm)throws Exception{
-		AutoMicTableModel tbl=new AutoMicTableModel(new File(_tblPth,_tblFnm));
+		TableModel tbl=new TableModel(new File(_tblPth,_tblFnm));
 		this.testJobMicTable(_dind, tbl);
 	}
 
-	public void testJobMicTable(String _imgNm, String _imgTag, AutoMicTableModel _tbl)throws Exception{
+	public void testJobMicTable(String _imgNm, String _imgTag, TableModel _tbl)throws Exception{
 		final int dind=_tbl.getDIndByFnm(_imgNm, _imgTag, "IMG");
 		this.testJobMicTable(dind, _tbl);
 	}
 	
 	public void testJobMicTable(String _imgNm, String _imgTag, File _tblFl)throws Exception{
-		AutoMicTableModel tbl=new AutoMicTableModel(_tblFl);
+		TableModel tbl=new TableModel(_tblFl);
 		final int dind=tbl.getDIndByFnm(_imgNm, _imgTag, "IMG");
 		this.testJobMicTable(dind, tbl);
 		

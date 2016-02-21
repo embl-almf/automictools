@@ -9,7 +9,7 @@ import java.lang.Exception;
 
 import ah.utils.ROIManipulator;
 import ah.utils.Utils;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 
 import java.io.File;
 
@@ -25,18 +25,19 @@ public class AFRAP_GetCellRois implements PlugIn {
 	private static String inSummNm;
 	private static String outSummNm;
 	
-	AutoMicTableModel tbl=null;
+	TableModel tbl=null;
 
 	
 //	private File inFl;
 //	private File outFl;
 	
-	private String[] AdditCols={
-		//"Dataset",
-		"PathName_Cell_ROI",
-		"FileName_Cell_ROI",
-	};
-	
+
+//	private String[] AdditCols={
+//		//"Dataset",
+//		"PathName_Cell_ROI",
+//		"FileName_Cell_ROI",
+//	};
+	private static final String AdditRoiTag="Cell";
 	
 	
 	
@@ -52,8 +53,8 @@ public class AFRAP_GetCellRois implements PlugIn {
 	}
 	
 	private void ProcessData() throws Exception{//expects that all initialisations are done
-		tbl= new AutoMicTableModel(new File(sumpth,inSummNm));
-		tbl.AddCols(AdditCols);
+		tbl= new TableModel(new File(sumpth,inSummNm));
+		tbl.addFileColunms(AdditRoiTag, "ROI");//tbl.AddCols(AdditCols);
 		int ndat=tbl.getRowCount();
 		
 		for (int i=0;i<ndat;i++){

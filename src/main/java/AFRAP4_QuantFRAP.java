@@ -14,7 +14,7 @@ import java.lang.Exception;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 
 
 public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
@@ -135,7 +135,7 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 		if(trRois!=null)
 			tbl.svRoisTbl(_dind, trRois, "ERES-track", quant_nm);
 		if(AnRes!=null) return AnRes;
-		AutoMicTableModel FTbl=quantBEres(fimg, fl, trRois);
+		TableModel FTbl=quantBEres(fimg, fl, trRois);
 		if(AnRes!=null) return AnRes;
 
 		tbl.svSubTblToTbl(_dind, FTbl, "FRAP-Quant", quant_nm);
@@ -196,9 +196,9 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 		return tr_rois;
 	}
 	
-	private AutoMicTableModel quantBEres(ImagePlus _img, File _ifl, Roi[] _trRois)throws Exception{
+	private TableModel quantBEres(ImagePlus _img, File _ifl, Roi[] _trRois)throws Exception{
 		int n_fr=_img.getNFrames();
-		AutoMicTableModel FrTbl=new AutoMicTableModel(n_fr,"",null,null,null,subTblNum,null,null,null);
+		TableModel FrTbl=new TableModel(n_fr,"",null,null,null,subTblNum,null,null,null);
 		double [] time=new double[n_fr];
 		double [] intens=new double[n_fr];
 		//get time tags

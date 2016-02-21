@@ -11,7 +11,7 @@ import java.lang.Exception;
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 
 
 public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugIn{
@@ -67,14 +67,14 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 		Roi blRoi=ROIManipulator.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];
 		if (blRoi==null) throw new Exception("AFRAP4_QuantFRAPFixed.quantFixed: no bleach ROI");
 
-		AutoMicTableModel FTbl=quantFrFixed(fimg, fl, blRoi);
+		TableModel FTbl=quantFrFixed(fimg, fl, blRoi);
 
 		tbl.svSubTblToTbl(_dind, FTbl, "FRAP.Quant", quant_nm);
 	}
 	
-	private AutoMicTableModel quantFrFixed(ImagePlus _img, File _ifl, Roi _bRoi)throws Exception{
+	private TableModel quantFrFixed(ImagePlus _img, File _ifl, Roi _bRoi)throws Exception{
 		int n_fr=_img.getNFrames();
-		AutoMicTableModel FrTbl=new AutoMicTableModel(n_fr,"",null,null,null,subTblNum,null,null,null);
+		TableModel FrTbl=new TableModel(n_fr,"",null,null,null,subTblNum,null,null,null);
 		double [] time=new double[n_fr];
 		double [] intens=new double[n_fr];
 		//get time tags

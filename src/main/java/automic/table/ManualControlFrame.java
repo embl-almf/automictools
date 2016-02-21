@@ -49,7 +49,7 @@ import ij.io.SaveDialog;
  * This plugin represents an interface to visualise the results of Automated Microscopy experiments
  * Previous version: ManualControlFrame5_plot_PostRois
  * 
- * Last update: 12/10/2015
+ * Last update: 21/02/2016
  * @author Aliaksandr Halavatyi
  * 
  * 
@@ -57,7 +57,7 @@ import ij.io.SaveDialog;
  */
 
 @SuppressWarnings("serial")
-public class ManualMicControlFrame_ extends JFrame implements PlugIn {
+public class ManualControlFrame extends JFrame implements PlugIn {
 	
 	public static final String nextString="Next>>";
 	public static final String prevString="<<prev";
@@ -115,7 +115,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 
 	private static RoiManager rMan;
 
-	private AutoMicTableModel tbModel;
+	private TableModel tbModel;
 //    private	double[]  xv,yv;
     
     private boolean fitImg=false;
@@ -124,7 +124,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     //for Roi recording
     private int outTblInd=0;
 	private static final String outRoiTg="ManualOVL";
-    private static final String [] adColsR={"PathName_"+outRoiTg+"_ROI","FileName_"+outRoiTg+"_ROI"};
+//    private static final String [] adColsR={"PathName_"+outRoiTg+"_ROI","FileName_"+outRoiTg+"_ROI"};
 	private String outRoiApth=null;
 //    AutoFRAPTableModel outRoiTbModel=null;
 //    private String endDatasetTag="_pm";
@@ -168,7 +168,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
     ChbShRoiListener chbRoiListener;
     //
     
-    public ManualMicControlFrame_() {
+    public ManualControlFrame() {
 		super("Manual data check tool");
 		
 	}
@@ -187,19 +187,11 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 		}
 		
 		try{
-			tbModel=new AutoMicTableModel(fl);
+			tbModel=new TableModel(fl);
 		}catch (Exception ex){
 			IJ.error("ManualMicControlFrame_: Unable to create Table Model");
 			return;
 		}
-		
-		//generate structures for saving ROIs
-		File roiFldFl=new File(tbModel.getRootPath(),outRoiTg);
-		if (!roiFldFl.isDirectory())
-			roiFldFl.mkdir();
-		outRoiApth=roiFldFl.getAbsolutePath();
-		if(!tbModel.hasFileTag(outRoiTg, "ROI"))
-			tbModel.AddCols(adColsR);
 		
 		//create form event listeners
 		chbImgListener=new ChbShImgListener();
@@ -571,6 +563,15 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 			IJ.log("Roi List is empty");
 			return;
 		}
+		
+		//generate structures for saving ROIs
+		File roiFldFl=new File(tbModel.getRootPath(),outRoiTg);
+		if (!roiFldFl.isDirectory())
+			roiFldFl.mkdir();
+		outRoiApth=roiFldFl.getAbsolutePath();
+		if(!tbModel.hasFileTag(outRoiTg, "ROI")){
+			tbModel.addFileColunms(outRoiTg, "ROI");//tbModel.AddCols(adColsR);
+		}
 		//remove position tags if required
 		if (this.chbRemRoiPos.isSelected())
 			ROIManipulator.remSliceInfo(Rs);
@@ -910,7 +911,7 @@ public class ManualMicControlFrame_ extends JFrame implements PlugIn {
 	 */
 	public static void main(String[] args){
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz =ManualMicControlFrame_.class;
+		Class<?> clazz =ManualControlFrame.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);

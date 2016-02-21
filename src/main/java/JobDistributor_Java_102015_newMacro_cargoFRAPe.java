@@ -27,7 +27,7 @@ import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
-import automic.table.AutoMicTableModel;
+import automic.table.TableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 //import WindowsRegistry;
@@ -64,7 +64,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 	
 //	private String roi_pth=null;
 	
-	private AutoMicTableModel outTbl=null;
+	private TableModel outTbl=null;
 	private Overlay ovl=null;
 	private int except_cnt=0;
 
@@ -183,7 +183,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 			//Start monitoring
 			IJ.log("Start monitoring");
 			this.setWatchpath(pth);
-			outTbl=new AutoMicTableModel(1, pth, ColTags, null,null, zm, succ,null, null);  //AutoFRAPTableModel(1,pth);//new AutoFRAPTableModel(1,pth);
+			outTbl=new TableModel(1, pth, ColTags, null,null, zm, succ,null, null);  //AutoFRAPTableModel(1,pth);//new AutoFRAPTableModel(1,pth);
 			try{
 				this.startMonitoring();
 			}catch (Exception e){

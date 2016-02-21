@@ -12,9 +12,15 @@ import ah.utils.TIFprocessor;
 
 import java.io.File;
 
+/**
+ * 
+ * @author Aliaksandr Halavatyi
+ * Last Modified: 21/02/2016
+ *
+ */
 
 @SuppressWarnings("serial")
-public class AutoMicTableProcessor extends AutoMicTableModel {
+public class TableProcessor extends TableModel {
 //	private static boolean DEBUG=true;
 	
 	class FileRecord{
@@ -41,7 +47,7 @@ public class AutoMicTableProcessor extends AutoMicTableModel {
 	private Map<String, FileRecord> AdTxtMap;
 
 	
-	public AutoMicTableProcessor(File _fl, String[] _adImgs, String [] _adRois, String [] _adTxts,String[] _adNums, String[] _adBools, String[] _adFacts, String[] _adFields)throws Exception{
+	public TableProcessor(File _fl, String[] _adImgs, String [] _adRois, String [] _adTxts,String[] _adNums, String[] _adBools, String[] _adFacts, String[] _adFields)throws Exception{
 		super(_fl);
 
 		AdImgMap=(_adImgs==null)?new HashMap<String, FileRecord>(0):new HashMap<String, FileRecord>(_adImgs.length);
@@ -55,7 +61,7 @@ public class AutoMicTableProcessor extends AutoMicTableModel {
 				frec=new FileRecord("IMG",tg);
 				frec.CreateFldIfNew();
 				AdImgMap.put(tg, frec);
-				AddCol(tg,"IMG");
+				super.addFileColunms(tg, "IMG");//AddCol(tg,"IMG");
 			}
 
 		if (_adRois!=null)	
@@ -63,7 +69,7 @@ public class AutoMicTableProcessor extends AutoMicTableModel {
 				frec=new FileRecord("ROI",tg);
 				frec.CreateFldIfNew();
 				AdRoiMap.put(tg, frec);
-				AddCol(tg,"ROI");
+				super.addFileColunms(tg, "ROI");//AddCol(tg,"ROI");
 			}
 		
 		if (_adTxts!=null)	
@@ -71,24 +77,24 @@ public class AutoMicTableProcessor extends AutoMicTableModel {
 				frec=new FileRecord("TXT",tg);
 				frec.CreateFldIfNew();
 				AdTxtMap.put(tg, frec);
-				AddCol(tg,"TXT");
+				super.addFileColunms(tg, "TXT");//AddCol(tg,"TXT");
 			}
 
 		if (_adNums!=null)
 			for (String nm:_adNums)
-				AddCol(nm,"NUM");
+				super.addValColunm(nm, "NUM");//AddCol(nm,"NUM");
 
 		if (_adBools!=null)
 			for (String nm:_adBools)
-				AddCol(nm,"BOOL");
+				super.addValColunm(nm, "BOOL");//AddCol(nm,"BOOL");
 
 		if (_adFacts!=null)
 			for (String nm:_adFacts)
-				AddCol(nm,"FACT");
+				super.addValColunm(nm, "FACT");//AddCol(nm,"FACT");
 
 		if (_adFields!=null)
 			for (String nm:_adFields)
-				AddCol(nm,"NULL");
+				super.addColumn(nm);//AddCol(nm,"NULL");
 	}
 	
 	public void svImgTbl(int _dind, ImagePlus _img,String _imgTag, String _fnmNoExt)throws Exception{
@@ -117,7 +123,7 @@ public class AutoMicTableProcessor extends AutoMicTableModel {
 		setFileApth(_dind, new File(rRec.dirFl,_fnmNoExt+".zip"), _roiTag, "ROI");
 	}
 	
-	public void svSubTblToTbl(int _dind, AutoMicTableModel _subTbl,String _recTag, String _fnmNoExt)throws Exception{
+	public void svSubTblToTbl(int _dind, TableModel _subTbl,String _recTag, String _fnmNoExt)throws Exception{
 		if (_subTbl==null) return;
 		FileRecord sRec=AdTxtMap.get(_recTag);
 		if (sRec==null) throw new Exception("AutoMicTableProcessor.svSubTblToTbl: wrond File record tag");
