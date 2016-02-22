@@ -170,28 +170,25 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     
     public ManualControlFrame() {
 		super("Manual data check tool");
-		
 	}
+    
+    public ManualControlFrame(TableModel _tbModel) {
+    	this();
+    	this.Initialise(_tbModel);
+    }    
+
+    public ManualControlFrame(String _abspth) {
+    	this();
+    	this.Initialise(_abspth);
+    }    
     
 	@Override
 	public void dispose() {
 		super.dispose();
 	}
     
-	public void Initialise(String _abspth) {
-
-		File fl=new File(_abspth);
-		if (!fl.exists()){
-			IJ.error("Input error", "ManualMicControlFrame_: Wrong summary file name");
-			return;
-		}
-		
-		try{
-			tbModel=new TableModel(fl);
-		}catch (Exception ex){
-			IJ.error("ManualMicControlFrame_: Unable to create Table Model");
-			return;
-		}
+	public void Initialise(TableModel _tbModel) {
+		tbModel=_tbModel;
 		
 		//create form event listeners
 		chbImgListener=new ChbShImgListener();
@@ -225,7 +222,21 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		rMan.setLocation(RMAN_X, RMAN_Y);
 
 		generateGUI();
-		this.setVisible(true);
+	}
+	
+	public void Initialise(String _abspth) {
+		File fl=new File(_abspth);
+		if (!fl.exists()){
+			IJ.error("Input error", "ManualMicControlFrame_: Wrong summary file name");
+			return;
+		}
+		
+		try{
+			this.Initialise(new TableModel(fl));
+		}catch (Exception ex){
+			IJ.error("ManualMicControlFrame_: Unable to create Table Model");
+			return;
+		}
 	}
     
     class ImgRoiPanel extends JPanel{
@@ -899,6 +910,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 			if (abs_pth==null) return;
 			this.Initialise(abs_pth);
 		}
+		this.setVisible(true);
 	}
 	
 	/**
@@ -921,10 +933,10 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//Debug.run(plugin, parameters);
 		//new WaitForUserDialog("test Maven project").show();
 		
-		IJ.runPlugIn(clazz.getName(),"");
+		//IJ.runPlugIn(clazz.getName(),"");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
-		//IJ.runPlugIn(clazz.getName(),"C:/tempDat/VSVG experiments/12022016--AutoFRAP--Sec23--cargo/summary_d2-1p1_.txt");
+		IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA/summary_gr1_.txt");
 	}
 }

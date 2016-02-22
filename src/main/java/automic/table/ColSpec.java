@@ -129,10 +129,10 @@ public class ColSpec{
 	}
 	
 	private void initialiseMaps(){
-		fileTags=new HashMap<String,List<String>>();
+		fileTags=new HashMap<String,List<String>>(fileTypes.size(),1);
 		for (String tp:fileTypes)
 			fileTags.put(tp, new ArrayList<String>());//  .add(new ArrayList<String>());
-		valTags=new HashMap<String,List<String>>();
+		valTags=new HashMap<String,List<String>>(valTypes.size(),1);
 		for (String tp:valTypes)
 			valTags.put(tp, new ArrayList<String>());//.add(new ArrayList<String>());
 		
@@ -148,20 +148,22 @@ public class ColSpec{
 	}
 	
 	private void identifyTag(String _cName){
-		Matcher mt;
-
+		Matcher mt=null;
+		String testTag; 
+		
 		for(String tp:fileTypes){
 			mt=PatternsFPth.get(tp).matcher(_cName);
 			if(mt.matches()){
-				if(!PatternsFnm.get(tp).matcher(_cName).matches())
+				testTag=mt.group(1);
+				if(!columnNames.contains(PatternsFnm.get(tp).pattern().replace(tagPattern,testTag)))
 					continue;
-				fileTags.get(tp).add(mt.group(1));
+				fileTags.get(tp).add(testTag);
 				return;
 			}
 		}
 		for(String tp:valTypes){
 			mt=PatternsVal.get(tp).matcher(_cName);
-			if(PatternsVal.get(tp).matcher(_cName).matches()){
+			if(mt.matches()){
 				valTags.get(tp).add(mt.group(1));
 				return;
 			}
@@ -216,7 +218,14 @@ public class ColSpec{
 			return double.class;
 		
 		return String.class;
-		
+	}
+	
+	public boolean isColumnBoolean(int _colInd){
+		return PatternsVal.get("BOOL").matcher(columnNames.get(_colInd)).matches();
+	}
+	
+	public boolean isColumnNumeric(int _colInd){
+		return PatternsVal.get("NUM").matcher(columnNames.get(_colInd)).matches();
 	}
 	
 	public int getColInd(String _columnName){

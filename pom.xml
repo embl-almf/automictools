@@ -15,7 +15,7 @@
 	<groupId>ah.frap</groupId>
 	<version>1.0.0</version>
 
-	<name>plugins/AutoFRAP_JavaTools.jar</name>
+	<name>plugins/AutoMic_JavaTools.jar</name>
 	<description>A Maven project for the offline image analysis of FRAP with ERES</description>
 
 	<dependencies>
@@ -120,7 +120,7 @@
 	</repositories>
 
 
-	<artifactId>AutoFRAP_JavaTools</artifactId>
+	<artifactId>AutoMic_JavaTools</artifactId>
 	<dependencyManagement>
 		<dependencies>
 			<dependency>

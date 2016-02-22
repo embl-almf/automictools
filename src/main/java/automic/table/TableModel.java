@@ -119,7 +119,7 @@ public class TableModel extends DefaultTableModel {
 		fline=buff_read.readLine();// read first data line
 		while((fline!=null)&&(!fline.equals(""))){
 			splLine=fline.split(delim,-1);
-			this.addRow(splLine);
+			this.addRow( decodeStringArr(splLine));
 			//lst.add(splLine);
 			fline=buff_read.readLine();// read next data line
 		}
@@ -128,6 +128,40 @@ public class TableModel extends DefaultTableModel {
 //		sdata=(String[][])data;
 
 		rootpath=_fl.getParent();
+	}
+	
+	private Object[] decodeStringArr(String[] _sarr){
+		int nCol=colSpec.getNCol();
+		Object[] oarr=new Object[nCol];
+		for (int i=0;i<nCol;i++){
+			if (_sarr[i].equals(NullString)){
+				oarr[i]=null;
+				break;
+			}
+			if (colSpec.isColumnBoolean(i)){
+				oarr[i]=(_sarr[i].equals("1"))?true:false;
+				break;
+			}
+			if (colSpec.isColumnNumeric(i)){
+				oarr[i]=Double.parseDouble(_sarr[i]);
+				break;
+			}
+			oarr[i]=_sarr[i];
+			
+		}
+		
+		return oarr;
+	}
+	
+	private String codeObjectToString(Object obj){
+		if (obj==null)
+			return NullString;
+		if (obj instanceof Double)
+			return Double.toString((Double)obj);
+		if (obj instanceof Boolean)
+			return (Boolean)obj?"1":"0";
+		
+		return (String)obj;
 	}
 	
 	@Override
@@ -207,10 +241,7 @@ public class TableModel extends DefaultTableModel {
 					if (j>0)
 						bufsumfl.write(delim);
 					val=this.getValueAt(i, j);
-					if (val==null)
-						bufsumfl.write(NullString);
-					else
-						bufsumfl.write((String)val);
+					bufsumfl.write(this.codeObjectToString(val));
 				}
 			}
 		}
@@ -229,10 +260,7 @@ public class TableModel extends DefaultTableModel {
 			if (j>0)
 				bufsumfl.write(delim);
 			val=this.getValueAt(_dataInd, j);
-			if (val==null)
-				bufsumfl.write(NullString);
-			else
-				bufsumfl.write((String)val);
+			bufsumfl.write(this.codeObjectToString(val));
 		}
 		bufsumfl.close();
 	}
@@ -579,7 +607,7 @@ public class TableModel extends DefaultTableModel {
     
     public static void main (String[] args){//function for the test
     	System.out.println("Test start");
-    	String pth="C:\\tempDat\\2colExp\\Latest WT\\23012015__AutoFRAP__Sec23 Golgi A1 low\\Analysis_October_2015\\summary_tst8_cells_form.txt";
+    	String pth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA/summary_gr1_.txt";
     	TableModel tb=null;
     	
     	
@@ -602,7 +630,7 @@ public class TableModel extends DefaultTableModel {
     	for (String s:rtags)
     		System.out.println(s);
     	
-    	System.out.println(tb.hasFileTag("AQ", "IMG"));
+    	System.out.println(tb.hasFileTag("AFocus", "IMG"));
     	System.out.println(tb.hasFileTag("TR1", "IMG"));
     	System.out.println(tb.hasFileTag("AQ", "ROI"));
     	

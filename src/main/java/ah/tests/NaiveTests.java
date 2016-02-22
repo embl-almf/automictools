@@ -1,3 +1,4 @@
+package ah.tests;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -21,6 +22,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+//import Job_FRAPCellSegm;
+//import ParticleTracker;
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
 import ah.utils.TIFprocessor;
@@ -131,48 +134,48 @@ public class NaiveTests {
 		
 	}
 	
-	public static void TrackTest()throws Exception{
-		ParticleTracker Pt=new ParticleTracker("C:\\tempDat\\track test out",10,true);
-		ImagePlus simg=TIFprocessor.OpenTIF("C:\\tempDat\\track test.tif");
-		simg.show();
-		Pt.matchstack(simg, "");
-		simg.updateAndRepaintWindow();
-		
-		ImagePlus simg_link=simg.duplicate();
-		Pt.LinkTracks(simg_link,3,10);
-		simg_link.show();
-		
-		
-	}
-	
-	public static void AutoSegTest()throws Exception{
-		int well_min=2, well_max=8, pos_min=20, pos_max=49;
-		int tdelay=15000;
-		String tag1,tag2,in_pth,in_fnm;
-		ImagePlus img;
-		
-		String root_pth="C:\\tempDat\\2colExp\\01122015-AutoFRAP-2col-control";
-		String exp_name="gr1";
-		
-		for (int w=well_min;w<=well_max;w++){
-			for (int p=pos_min;p<=pos_max;p++){
-				ROIManipulator.getEmptyRm();
-				
-				tag1="_W"+String.format("%04d", w);
-				tag2=tag1+"_P"+String.format("%04d", p);
-				in_pth=root_pth+"\\"+exp_name+"_DE"+tag1+"\\"+exp_name+"_DE"+tag2;
-				in_fnm=exp_name+"_DE_2"+tag2+"_T0001.lsm";
-				img=LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
-				img.show();
-				img.setOverlay(ROIManipulator.roisToOverlay(Job_FRAPCellSegm.SegmCellsRed_Stack(img, 1)));
-				
-				TimeUnit.MILLISECONDS.sleep(tdelay);
-				
-				img.changes=false;img.close();
-				
-			}
-		}
-	}
+//	public static void TrackTest()throws Exception{
+//		ParticleTracker Pt=new ParticleTracker("C:\\tempDat\\track test out",10,true);
+//		ImagePlus simg=TIFprocessor.OpenTIF("C:\\tempDat\\track test.tif");
+//		simg.show();
+//		Pt.matchstack(simg, "");
+//		simg.updateAndRepaintWindow();
+//		
+//		ImagePlus simg_link=simg.duplicate();
+//		Pt.LinkTracks(simg_link,3,10);
+//		simg_link.show();
+//		
+//		
+//	}
+//	
+//	public static void AutoSegTest()throws Exception{
+//		int well_min=2, well_max=8, pos_min=20, pos_max=49;
+//		int tdelay=15000;
+//		String tag1,tag2,in_pth,in_fnm;
+//		ImagePlus img;
+//		
+//		String root_pth="C:\\tempDat\\2colExp\\01122015-AutoFRAP-2col-control";
+//		String exp_name="gr1";
+//		
+//		for (int w=well_min;w<=well_max;w++){
+//			for (int p=pos_min;p<=pos_max;p++){
+//				ROIManipulator.getEmptyRm();
+//				
+//				tag1="_W"+String.format("%04d", w);
+//				tag2=tag1+"_P"+String.format("%04d", p);
+//				in_pth=root_pth+"\\"+exp_name+"_DE"+tag1+"\\"+exp_name+"_DE"+tag2;
+//				in_fnm=exp_name+"_DE_2"+tag2+"_T0001.lsm";
+//				img=LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
+//				img.show();
+//				img.setOverlay(ROIManipulator.roisToOverlay(Job_FRAPCellSegm.SegmCellsRed_Stack(img, 1)));
+//				
+//				TimeUnit.MILLISECONDS.sleep(tdelay);
+//				
+//				img.changes=false;img.close();
+//				
+//			}
+//		}
+//	}
 	
 	public static void SaveOpenRoi(){
 		//String filePth="C:\\Halavatyi_Work\\temp_data\\tst-delete";
