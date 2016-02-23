@@ -411,8 +411,8 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		mainPanel.add(buttonBox,BorderLayout.PAGE_END);
 
     	butContrDef.setSelected(true);
-
-		dsets.setRowSelectionInterval(0,0);
+    	if (tbModel.getRowCount()>0)
+			dsets.setRowSelectionInterval(0,0);
     	
         this.getContentPane().add(mainPanel);
 
@@ -767,6 +767,11 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     		this.setMinMaxContr();
     }
     
+    /**
+     * xghxgfx
+     * @param _imIndjh j
+     * @return gvyy
+     */
     private Overlay getExpOverlay(int _imInd){
     	//show Overlays
     	Overlay o=null;
@@ -921,7 +926,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	 *
 	 * @param args unused
 	 */
-	public static void main(String[] args){
+	public static void main(String[] args)throws Exception{
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
 		Class<?> clazz =ManualControlFrame.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
@@ -938,5 +943,33 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
 		IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA/summary_gr1_.txt");
+		
+//		String svPath="C:/tempDat/";
+//		String svNm="testTable.txt";
+//		TableModel tbModel=new TableModel();
+//		tbModel.setRootPath(svPath);
+//
+//				
+//		ManualControlFrame frame=new ManualControlFrame();
+//		frame.Initialise(tbModel);
+//		frame.setVisible(true);
+//		
+//		
+//		tbModel.addFileColunms("DAPI","IMG");
+//		tbModel.addFileColunms("CellMask","IMG");
+//		tbModel.addFileColunms("SegSpots","ROI");
+//		
+//		tbModel.addValColunm("Count", "NUM");
+//		tbModel.addValColunm("QualControl", "BOOL");
+//
+//		
+//		tbModel.addRow();
+//		tbModel.addRow();
+//		
+//		tbModel.setFileApth(0,"C:/tempDat/DAPI1.tif","DAPI","IMG");
+//		
+//		tbModel.setNumVal(33, 0, "Count");
+//		tbModel.setBoolVal(false, 1, "QualControl");
+//		tbModel.WriteNew(new File(svPath,svNm),true);
 	}
 }

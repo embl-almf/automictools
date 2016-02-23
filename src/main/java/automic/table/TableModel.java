@@ -101,7 +101,9 @@ public class TableModel extends DefaultTableModel {
 	}
 	
 	
+	
 	public TableModel(File _fl)throws Exception{
+		super(0,0);
 		if(!_fl.isFile()) throw new Exception("AutoFRAPTableModel: File does not exist");
 		BufferedReader buff_read=null;
 		try{
@@ -111,15 +113,18 @@ public class TableModel extends DefaultTableModel {
 		}
 		String fline;
 		fline=buff_read.readLine();// read title line
-		colSpec=new ColSpec(fline.split(delim));
-//		ncol=colSpec.getNCol();
-		
 		String[] splLine;
+		colSpec=new ColSpec(/*fline.split(delim)*/);
+//		ncol=colSpec.getNCol();
+		splLine=fline.split(delim,-1);
+		for (String cn:splLine)
+			this.addColumn(cn);
+		
 		//List<String[]> lst=new ArrayList<String[]>();
 		fline=buff_read.readLine();// read first data line
 		while((fline!=null)&&(!fline.equals(""))){
 			splLine=fline.split(delim,-1);
-			this.addRow( decodeStringArr(splLine));
+			this.addRow(decodeStringArr(splLine));
 			//lst.add(splLine);
 			fline=buff_read.readLine();// read next data line
 		}
@@ -136,15 +141,15 @@ public class TableModel extends DefaultTableModel {
 		for (int i=0;i<nCol;i++){
 			if (_sarr[i].equals(NullString)){
 				oarr[i]=null;
-				break;
+				continue;
 			}
 			if (colSpec.isColumnBoolean(i)){
 				oarr[i]=(_sarr[i].equals("1"))?true:false;
-				break;
+				continue;
 			}
 			if (colSpec.isColumnNumeric(i)){
 				oarr[i]=Double.parseDouble(_sarr[i]);
-				break;
+				continue;
 			}
 			oarr[i]=_sarr[i];
 			
@@ -178,18 +183,28 @@ public class TableModel extends DefaultTableModel {
 		//Should fill with default values?
 	}
 
-	@Override
-	public void addColumn (Object _colNm, Object[] columnData){
-		colSpec.addCol((String)_colNm);
-		super.addColumn(_colNm,columnData);
+//	@Override
+//	public void addColumn (Object _colNm, Object[] columnData){
+//		colSpec.addCol((String)_colNm);
+//		super.addColumn(_colNm,columnData);
+//	}
+//	
+//	@Override
+//	public void addColumn (Object _colNm, Vector columnData){
+//		colSpec.addCol((String)_colNm);
+//		super.addColumn(_colNm,columnData);
+//	}
+	
+	public void addRow(){
+		this.addRows(1);
 	}
 	
-	@Override
-	public void addColumn (Object _colNm, Vector columnData){
-		colSpec.addCol((String)_colNm);
-		super.addColumn(_colNm,columnData);
+	public void addRows(int _nrows){
+		Object [] rowData=new Object[this.getColumnCount()];
+		for(int i=0;i<_nrows;i++)		
+			this.addRow(rowData);
 	}
-	
+
 	
 	public void addColumns (String[] _adTitles){
 		for (String title:_adTitles)
@@ -212,13 +227,13 @@ public class TableModel extends DefaultTableModel {
 	public void addFileColunms(String _tag, String _type){
 		colSpec.addFileCol(_tag, _type);
 		int ncol=this.getColumnCount();
-		this.addColumn(colSpec.getColName(ncol));
-		this.addColumn(colSpec.getColName(ncol+1));
+		super.addColumn(colSpec.getColName(ncol));
+		super.addColumn(colSpec.getColName(ncol+1));
 	}
 	
 	public void addValColunm(String _tag, String _type){
 		colSpec.addValCol(_tag, _type);
-		this.addColumn(colSpec.getColName(this.getColumnCount()));
+		super.addColumn(colSpec.getColName(this.getColumnCount()));
 	}
 
 	
@@ -505,8 +520,8 @@ public class TableModel extends DefaultTableModel {
 			fnm=_fl.getName();
 		}
 		
-		this.setValueAt(fnm, _ind, ipth);
-		this.setValueAt(fnm, _ind, _ind);
+		this.setValueAt(rpth, _ind, ipth);
+		this.setValueAt(fnm, _ind, ifnm);
 //		data[_ind][ipth]=rpth;
 //		data[_ind][ifnm]=fnm;
 		this.fireTableCellUpdated(_ind, ipth);//to update table in the viewer
@@ -605,36 +620,61 @@ public class TableModel extends DefaultTableModel {
 //        return data[row][col];
 //    }
     
-    public static void main (String[] args){//function for the test
-    	System.out.println("Test start");
-    	String pth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA/summary_gr1_.txt";
-    	TableModel tb=null;
-    	
-    	
-    	try{
-    		tb=new TableModel(new File(pth));
-    	}catch (Exception ex){
-    		Utils.generErrMsg("AutoMicTableModel: exception in the test", ex);
-    		return;
-    	}
-    	String [] itags=tb.getFileTags("IMG");
-    	String [] rtags=tb.getFileTags("ROI");
-    	System.out.println(itags==null);
-    	System.out.println(rtags==null);
-    	
-    	System.out.println("Image Tags");
-    	for (String s:itags)
-    		System.out.println(s);
+    public static void main (String[] args)throws Exception{//function for the test
+		String svPath="C:/tempDat/";
+		String svNm="testTable.txt";
+		TableModel tbModel=new TableModel();
+		tbModel.setRootPath(svPath);
+		tbModel.addFileColunms("DAPI","IMG");
+		tbModel.addFileColunms("CellMask","IMG");
+		tbModel.addFileColunms("SegSpots","ROI");
 
-    	System.out.println("Roi Tags");
-    	for (String s:rtags)
-    		System.out.println(s);
+
+		
+		tbModel.addValColunm("Count", "NUM");
+		tbModel.addValColunm("QualControl", "BOOL");
+
+		
+		tbModel.addRow();
+		tbModel.addRow();
+		
+		tbModel.setFileApth(0,"C:/tempDat/DAPI1.tif","DAPI","IMG");
+		
+		tbModel.setNumVal(33, 0, "Count");
     	
-    	System.out.println(tb.hasFileTag("AFocus", "IMG"));
-    	System.out.println(tb.hasFileTag("TR1", "IMG"));
-    	System.out.println(tb.hasFileTag("AQ", "ROI"));
     	
-    	System.out.println("test end");
+//    	System.out.println("Test start");
+//    	String pth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA/summary_gr1_.txt";
+//    	TableModel tb=null;
+//    	
+//    	
+//    	try{
+//    		tb=new TableModel(new File(pth));
+//    	}catch (Exception ex){
+//    		Utils.generErrMsg("AutoMicTableModel: exception in the test", ex);
+//    		return;
+//    	}
+//    	String [] itags=tb.getFileTags("IMG");
+//    	String [] rtags=tb.getFileTags("ROI");
+//    	System.out.println(itags==null);
+//    	System.out.println(rtags==null);
+//    	
+//    	System.out.println("Image Tags");
+//    	for (String s:itags)
+//    		System.out.println(s);
+//
+//    	System.out.println("Roi Tags");
+//    	for (String s:rtags)
+//    		System.out.println(s);
+//    	
+//    	System.out.println(tb.hasFileTag("AFocus", "IMG"));
+//    	System.out.println(tb.hasFileTag("TR1", "IMG"));
+//    	System.out.println(tb.hasFileTag("AQ", "ROI"));
+//    	
+//    	System.out.println("test end");
+    	
+
+    	
     	
 //    	final String[] testImgTags={"Img1","Img2","Img3"};
 //    	final String[] testRoiTags=null;

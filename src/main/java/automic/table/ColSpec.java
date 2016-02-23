@@ -129,10 +129,10 @@ public class ColSpec{
 	}
 	
 	private void initialiseMaps(){
-		fileTags=new HashMap<String,List<String>>(fileTypes.size(),1);
+		fileTags=new HashMap<String,List<String>>(fileTypes.size()+1,1);
 		for (String tp:fileTypes)
 			fileTags.put(tp, new ArrayList<String>());//  .add(new ArrayList<String>());
-		valTags=new HashMap<String,List<String>>(valTypes.size(),1);
+		valTags=new HashMap<String,List<String>>(valTypes.size()+1,1);
 		for (String tp:valTypes)
 			valTags.put(tp, new ArrayList<String>());//.add(new ArrayList<String>());
 		
@@ -155,8 +155,8 @@ public class ColSpec{
 			mt=PatternsFPth.get(tp).matcher(_cName);
 			if(mt.matches()){
 				testTag=mt.group(1);
-				if(!columnNames.contains(PatternsFnm.get(tp).pattern().replace(tagPattern,testTag)))
-					continue;
+//				if(!columnNames.contains(PatternsFnm.get(tp).pattern().replace(tagPattern,testTag)))
+//					continue;
 				fileTags.get(tp).add(testTag);
 				return;
 			}
