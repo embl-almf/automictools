@@ -50,7 +50,7 @@ public class ColSpec{
 //	private Pattern[] PatternsFPth=new Pattern[nFileTypes];		//pattern for path headers
 //	private Pattern[] PatternsFnm= new Pattern[nFileTypes];		//pattern for file name headers
 //	private Pattern[] PatternsVals=new Pattern[nValTypes];		//pattern for value headers
-	//these patterns have to be nonmodifiable. can we make them we fix them and initialise in the beginning? Method genStaticFields has to be called only once and not each time when instance is created
+	//these patterns have to be non-modifiable. can we make them we fix them and initialise in the beginning? Method genStaticFields has to be called only once and not each time when instance is created
 	
 	public ColSpec(){
 		initialiseMaps();

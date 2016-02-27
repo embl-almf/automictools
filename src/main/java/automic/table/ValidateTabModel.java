@@ -15,11 +15,14 @@ import ah.utils.Utils;
 
 public class ValidateTabModel implements PlugIn {
 
-//	public final static String[] tags={"AQ","AL","TR1","TR2"};
-	public static String summ_pth="";
-	public static String summ_fnm="";
-	public static String img_pth="";
+	private static String summ_pth="";
+	private static String summ_fnm="";
+	private static String img_pth="";
 	
+	/**
+	 * method is called by ImageJ GUI. Appearing dialogs specify locations of summary file
+	 * and folder with the images
+	 */
 	@Override
 	public void run(String arg) {
 		if (!arg.equals("no dialog")){
@@ -45,6 +48,12 @@ public class ValidateTabModel implements PlugIn {
 		}
 	}
 	
+	/**
+	 * runs validation procedure. Writes results to the ImageJ log window. Currently only counts LSM files and checks associated pathes.
+	 * @param _sumFl	Specifies location of the text file that contains data
+	 * @param _imgFld	Folder in which images are located
+	 * @throws Exception
+	 */
 	public static void Validate(File _sumFl, File _imgFld)throws Exception{
 		if ((_sumFl==null))
 		IJ.log("Validation started");
@@ -97,33 +106,42 @@ public class ValidateTabModel implements PlugIn {
 				drnum+" file pathes correspond to files in specified experimental folder.");
 	}
 	
+	/**
+	 * Counts files with the given extension in the given directory and its subdirectories.
+	 * @param _rootFl	path to the root directory
+	 * @param _ext		extension without dot
+	 * @return number of found files
+	 */
 	public static int countFilesExt(File _rootFl, String _ext){
-	    int count =0;
+	    final String dext="."+_ext;
+		int count =0;
 		File[] files = _rootFl.listFiles();
 	    for (File file: files) {
 	        if (file.isFile()) {
-	            if(file.getName().endsWith(_ext))
+	            if(file.getName().endsWith(dext))
 	            	count++;
 	        } else {
-	            count+=countFilesExt(file, _ext);
+	            count+=countFilesExt(file, dext);
 	        }
 	    }
 		
 		return count;
 	}
 	
+	/**
+	 * 
+	 * @param _rootFl
+	 * @return number of found files
+	 */
+	@Deprecated
 	public static int countFilesLsm(File _rootFl){
-		return countFilesExt(_rootFl, ".lsm");
+		return countFilesExt(_rootFl, "lsm");
 	}
 	
 
 	
 	/**
 	 * Main method for debugging.
-	 *
-	 * For debugging, it is convenient to have a method that starts ImageJ, loads an
-	 * image and calls the plugin, e.g. after setting breakpoints.
-	 *
 	 * @param args unused
 	 */
 	public static void main(String[] args) {

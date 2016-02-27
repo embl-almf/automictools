@@ -46,9 +46,8 @@ import ij.io.OpenDialog;
 import ij.io.SaveDialog;
 
 /**
- * This plugin represents an interface to visualise the results of Automated Microscopy experiments
- * Previous version: ManualControlFrame5_plot_PostRois
- * 
+ * This plugin represents an interface to visualise the results of Automated Microscopy experiments.
+ * <p>
  * Last update: 21/02/2016
  * @author Aliaksandr Halavatyi
  * 
@@ -56,22 +55,26 @@ import ij.io.SaveDialog;
  *
  */
 
+//Previous version: ManualControlFrame5_plot_PostRois
+
 @SuppressWarnings("serial")
 public class ManualControlFrame extends JFrame implements PlugIn {
 	
-	public static final String nextString="Next>>";
-	public static final String prevString="<<prev";
-	public static final String saveString="Save";
-	public static final String plotString_on="Show plot";
-	public static final String plotString_off="Hide plot";
-	public static final String plotIdString="Get point";
-	public static final String getRoiString="Get post Rois";
+	private static final String nextString="Next>>";
+	private static final String prevString="<<prev";
+	private static final String saveString="Save";
+	private static final String plotString_on="Show plot";
+//	private static final String plotString_off="Hide plot";
+	private static final String plotIdString="Get point";
+	private static final String getRoiString="Get post Rois";
 	
 	private static final String sDefContr="Default contrast";
 	private static final String sMinMaxContr="Min-Max contrast";
 	
+	/**tag for the BOOL column used in combination with the data quality control checkbox*/
 	public static final String successWord="Success";
 	
+	/**hight of frame in pixels when it is created*/
 	public static final int FrameHEIGHT = 400;
 	
 	private int nImg;
@@ -168,25 +171,52 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     ChbShRoiListener chbRoiListener;
     //
     
+    /**
+     * Constructs empty ManualControlFrame object without any associated data.
+     */
     public ManualControlFrame() {
 		super("Manual data check tool");
 	}
     
+    /**
+     * constructor based on previously created model
+     * @param _tbModel TableModel that contains relevant data
+     */
     public ManualControlFrame(TableModel _tbModel) {
     	this();
     	this.Initialise(_tbModel);
     }    
 
+    /**
+     * Constructs table model from the text file in which data are saved.
+     * Creates TableModel from these data.
+     * @param _abspth Absolute path to this file 
+     */
     public ManualControlFrame(String _abspth) {
     	this();
     	this.Initialise(_abspth);
     }    
-    
-	@Override
-	public void dispose() {
+
+    /**
+     * Runs dispose method of the parent class to destroy main window and release associated memory.
+     * Closes all associated image windows if any.
+     */
+    @Override
+    public void dispose() {
+		for (int i=0;i<nImg;i++){
+			if (WindImg[i]!=null){
+				WindImg[i].dispose();
+				WindImg[i]=null;
+			}
+		}
+
 		super.dispose();
 	}
     
+    /**
+     * Runs initialisation with provided data
+     * @param _tbModel created TableModel
+     */
 	public void Initialise(TableModel _tbModel) {
 		tbModel=_tbModel;
 		
@@ -224,6 +254,10 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		generateGUI();
 	}
 	
+	/**
+	 * Runs initialisation with the data stored in a text file.
+	 * @param _abspth absolute path to the text file with the data
+	 */
 	public void Initialise(String _abspth) {
 		File fl=new File(_abspth);
 		if (!fl.exists()){
@@ -904,8 +938,13 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		}
     }
 
-	@Override
-	public void run(String arg) {
+    /**
+     * method is called when class used as Fiji/ImageJ plugin via GUI.
+     * Opens dialog for selecting data file and creates frame with the data
+     *  
+     */
+    @Override
+    public void run(String arg) {
 		if (arg!=""){//test mode
 			this.Initialise(arg);
 		}else{//normal mode
@@ -920,10 +959,6 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	
 	/**
 	 * Main method for debugging.
-	 *
-	 * For debugging, it is convenient to have a method that starts ImageJ, loads an
-	 * image and calls the plugin, e.g. after setting breakpoints.
-	 *
 	 * @param args unused
 	 */
 	public static void main(String[] args)throws Exception{
@@ -942,7 +977,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
-		IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA/summary_gr1_.txt");
+		IJ.runPlugIn(clazz.getName(),"D:/tempDat/2colExp/Latest WT/23012015__AutoFRAP__Sec23 Golgi A1 low/Analysis_November_2015/summary_tst8_withOldFit_final.txt");
 		
 //		String svPath="C:/tempDat/";
 //		String svNm="testTable.txt";

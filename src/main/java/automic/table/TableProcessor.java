@@ -13,10 +13,8 @@ import ah.utils.TIFprocessor;
 import java.io.File;
 
 /**
- * 
- * @author Aliaksandr Halavatyi
  * Last Modified: 21/02/2016
- *
+ * @author Aliaksandr Halavatyi
  */
 
 @SuppressWarnings("serial")

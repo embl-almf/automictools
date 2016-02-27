@@ -10,14 +10,14 @@ import java.io.FileWriter;
 //import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Vector;
+//import java.util.Vector;
 
 //import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableModel;
 
 //import org.apache.commons.lang3.ArrayUtils;
 
-import ah.utils.Utils;
+//import ah.utils.Utils;
 
 /**
  * A class to store and manipulate summary tables from the datasets for Automated Microscopy experiments.
@@ -43,34 +43,38 @@ public class TableModel extends DefaultTableModel {
 //    private String[][] sdata;
 
 	/**
-	 * Create table without any columns
-	 * @param _dnum
-	 * @param _rpth
+	 * Create table without any columns and rows
 	 */
 	public TableModel(){
 		super();
 		colSpec=new ColSpec();
 	}
 	
-	/**
-	 * Create table without any columns
-	 * @param _dnum
-	 * @param _rpth
-	 */
-	public TableModel(int _dnum, String _rpth){
-		super(_dnum,0);
-		colSpec=new ColSpec();
-		rootpath=new File(_rpth).getAbsolutePath();
-	}
+//	/**
+//	 * Create table with specified number of datasets 
+//	 * @param _dnum
+//	 * @param _rpth
+//	 */
+//	public TableModel(int _dnum, String _rpth){
+//		super(_dnum,0);
+//		colSpec=new ColSpec();
+//		rootpath=new File(_rpth).getAbsolutePath();
+//	}
 	
-	public TableModel(int _dnum, String _rpth, ColSpec _colSpec){
+	protected TableModel(int _dnum, String _rpth, ColSpec _colSpec){
     	super(_colSpec.getColumnNames(),_dnum);
     	colSpec=_colSpec;
     	rootpath=new File(_rpth).getAbsolutePath();
     }
 
-    public TableModel(int _dnum, String _rpth, List<String> _lNames){
-    	this (_dnum,_rpth,new ColSpec(_lNames));
+	/**
+	 * creates table with specified number of datasets and given columnNames. Sets RootPath
+	 * @param _dnum	number of datasets
+	 * @param _rpth	rootpath
+	 * @param _cNames columnnames
+	 */
+	public TableModel(int _dnum, String _rpth, List<String> _cNames){
+    	this (_dnum,_rpth,new ColSpec(_cNames));
 //		ncol=colSpec.getNCol();
 //		sdata=new String[_dnum][];
 
@@ -81,11 +85,29 @@ public class TableModel extends DefaultTableModel {
 		
     }
     
-	
+	/**
+	 * creates table with specified number of datasets and given columnNames. Sets RootPath
+	 * @param _dnum	number of datasets
+	 * @param _rpth	rootpath
+	 * @param _cNames columnnames
+	 */	
 	public TableModel(int _dnum, String _rpth, String [] _cNames){
 		this(_dnum,_rpth,Arrays.asList(_cNames));
 	}
-	
+
+	/**
+	 * creates table for which column tags for different datatypes are provided
+	 * @param _dnum			number of datasets (rows)
+	 * @param _rpth			rootpath
+	 * @param _imgNames		image tags
+	 * @param _roiNames		ROI tags
+	 * @param _txtNames		TXT tags
+	 * @param _numNames		tags for numeric columns
+	 * @param _boolNames	tags for boolean columns
+	 * @param _factNames	tags for factor columns
+	 * @param _otherNames	tags for general (non-classified columns)
+	 */
+	@Deprecated
 	public TableModel(int _dnum, String _rpth, String [] _imgNames, String[] _roiNames,
 							String[] _txtNames, String[] _numNames, String[] _boolNames,String[] _factNames, String[] _otherNames){
 
@@ -101,7 +123,11 @@ public class TableModel extends DefaultTableModel {
 	}
 	
 	
-	
+	/**
+	 * constructor from the text file. sets rootpath to the location of this file
+	 * @param _fl specifies file location
+	 * @throws Exception if file does not exist or data could not be imported
+	 */
 	public TableModel(File _fl)throws Exception{
 		super(0,0);
 		if(!_fl.isFile()) throw new Exception("AutoFRAPTableModel: File does not exist");
@@ -621,29 +647,10 @@ public class TableModel extends DefaultTableModel {
 //    }
     
     public static void main (String[] args)throws Exception{//function for the test
-		String svPath="C:/tempDat/";
-		String svNm="testTable.txt";
-		TableModel tbModel=new TableModel();
-		tbModel.setRootPath(svPath);
-		tbModel.addFileColunms("DAPI","IMG");
-		tbModel.addFileColunms("CellMask","IMG");
-		tbModel.addFileColunms("SegSpots","ROI");
 
-
-		
-		tbModel.addValColunm("Count", "NUM");
-		tbModel.addValColunm("QualControl", "BOOL");
-
-		
-		tbModel.addRow();
-		tbModel.addRow();
-		
-		tbModel.setFileApth(0,"C:/tempDat/DAPI1.tif","DAPI","IMG");
-		
-		tbModel.setNumVal(33, 0, "Count");
     	
     	
-//    	System.out.println("Test start");
+    	System.out.println("Test start");
 //    	String pth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA/summary_gr1_.txt";
 //    	TableModel tb=null;
 //    	
@@ -671,7 +678,29 @@ public class TableModel extends DefaultTableModel {
 //    	System.out.println(tb.hasFileTag("TR1", "IMG"));
 //    	System.out.println(tb.hasFileTag("AQ", "ROI"));
 //    	
-//    	System.out.println("test end");
+
+		String svPath="C:/tempDat/";
+//		String svNm="testTable.txt";
+		TableModel tbModel=new TableModel();
+		tbModel.setRootPath(svPath);
+		tbModel.addFileColunms("DAPI","IMG");
+		tbModel.addFileColunms("CellMask","IMG");
+		tbModel.addFileColunms("SegSpots","ROI");
+
+
+		
+		tbModel.addValColunm("Count", "NUM");
+		tbModel.addValColunm("QualControl", "BOOL");
+
+		
+		tbModel.addRow();
+		tbModel.addRow();
+		
+		tbModel.setFileApth(0,"C:/tempDat/DAPI1.tif","DAPI","IMG");
+		
+		tbModel.setNumVal(33, 0, "Count");
+    	
+    	System.out.println("test end");
     	
 
     	
