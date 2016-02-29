@@ -4,41 +4,68 @@ import java.io.File;
 import java.util.HashMap;
 
 import ah.utils.DebugVisualiser;
+import ah.utils.ROIManipulator;
 import automic.table.TableModel;
 import ij.ImagePlus;
+import ij.gui.Roi;
 
 public abstract class AbstractJob {
+	public class tagDef{
+		public String tag;
+		public String type;
+	};
 	
+	protected tagDef[] outFileTags={};
+	protected tagDef[] outValTags={};
 	//public static abstract String[] cols;
 	
-	public static boolean saveOvl;
+	protected String newImgTag;
+	protected File newImgFile;
+	
+//	public static boolean saveOvl;
 	DebugVisualiser DebugVis=null;
 	
 	protected boolean Debug;
 	protected TableModel curTbl;
+
 	/**
 	 * runs image processing
 	 */
-	public void doJob(int _dind, TableModel _tbl)throws Exception{
+	public void doJob(int _dind, TableModel _tbl, File _newImgFile, String _newImgTag, boolean _svOutput)throws Exception{
 		curTbl=_tbl;
-		this.InputFromTbl(_dind);
+		newImgTag=_newImgTag;
+		if(_newImgFile==null)//get file from table
+			newImgFile=_tbl.getFile(_dind, newImgTag, "IMG");
+		else
+			newImgFile=_newImgFile;
+		
+		cleanTbl(_dind, curTbl);
+		this.getInput(_dind);
 		this.runProcessing();
-		this.OutputToTbl(_dind);
+		if(_svOutput)
+			this.writeOutput(_dind);
 	}
 	
-	public void doJob(TableModel _tbl)throws Exception{
-		this.doJob(0,_tbl);
+	public void doJob(int _dind, TableModel _tbl, File _newImgFile, String _newImgTag)throws Exception{
+		this.doJob(_dind,_tbl,_newImgFile,_newImgTag,true);
 	}
-	
-	protected abstract void InputFromTbl(int _dind)throws Exception;
+
+	protected abstract void getInput(int _dind)throws Exception;
 	
 	protected abstract void runProcessing()throws Exception;
 	
-	protected abstract void OutputToTbl(int _dind)throws Exception;
+	/**
+	 * default write to table functionality. Saves info about current path
+	 * @param _dind dataset index
+	 * @throws Exception
+	 */
+	protected void writeOutput(int _dind)throws Exception{
+		curTbl.setFileApth(0, newImgFile, newImgTag, "IMG");
+	}
 	
-	public HashMap<String,String> getOutputFlTags(){return null;}//to Override when necessary
+//	public HashMap<String,String> getOutputFlTags(){return null;}//to Override when necessary
 	
-	public HashMap<String,String> getOutputValTags(){return null;}
+//	public HashMap<String,String> getOutputValTags(){return null;}
 	
 	/**
 	 * visualises results of image analysis
@@ -62,9 +89,22 @@ public abstract class AbstractJob {
 	public void testJobMicTable(int _dind, TableModel _tbl)throws Exception{
 		boolean tempDebug=Debug;
 		Debug=true;
-		saveOvl=false;
-		doJob(_dind,_tbl);
+//		saveOvl=false;
+
+		//in test case do not clean table and do not write output
+		
+		this.doJob(_dind, _tbl, null, getNewImgTag(), false);
+		
 		Debug=tempDebug;
+	}
+	
+	/**
+	 * this function cleans outdated information in the record.
+	 * JobDistributor runs it before adding current file path
+	 * By default does nothing. Override only when required
+	 */
+	public void cleanTbl(int _dind, TableModel _tbl){
+		
 	}
 	
 	public void testJobMicTable(int _dind, String _tblPth, String _tblFnm)throws Exception{
@@ -91,8 +131,37 @@ public abstract class AbstractJob {
 		DebugVis.addImage(_img, _title);
 	}
 		
+	protected static void svRoisForImg(File _imgFl,Roi[] _rs)throws Exception{
+		ROIManipulator.svRoisToFl(_imgFl.getParent(), ROIManipulator.changeExt(_imgFl.getName()), _rs);
+	}
+
+	protected static void svRoiForImg(File _imgFl,Roi _r)throws Exception{
+		Roi[] rs=new Roi[1];
+		rs[0]=_r;
+		ROIManipulator.svRoisToFl(_imgFl.getParent(), ROIManipulator.changeExt(_imgFl.getName()), rs);
+	}
 
 	
+	protected static Roi[] getOvlForImg(File _imgFl)throws Exception{
+		File roiFl=new File(_imgFl.getParent(),ROIManipulator.changeExt(_imgFl.getName()));
+		return (roiFl.exists())?ROIManipulator.flsToRois(roiFl):null;
+	}
+	
+	public void setNewImgTag(String _tg){
+		newImgTag=_tg;
+	}
+	
+	public String getNewImgTag(){
+		return newImgTag;
+	}
+	
+	public tagDef[] getFileTags(){
+		return outFileTags;
+	}
+	
+	public tagDef[] getValTags(){
+		return outValTags;
+	}
 }
 
 

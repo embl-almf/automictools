@@ -33,14 +33,15 @@ public class Job_GetERESFRAP extends AbstractJob{
 	
 	
 	
-	
-	protected void InputFromTbl(int _dind)throws Exception{
+	@Override
+	protected void getInput(int _dind)throws Exception{
 		inImg=LSMprocessor.OpenLSM(curTbl.getFile(_dind, INPUT_IMG_TAG, "IMG"));
 	}
 	
 	/**
 	 * calculation of 3d ERES position for bleaching in pixel coordinates
 	 */
+	@Override
 	protected void runProcessing()throws Exception{
 		//segment ERES 3D
 		this.ShowDebug(inImg, "Original");
@@ -60,13 +61,16 @@ public class Job_GetERESFRAP extends AbstractJob{
 		//calculate focus point in 3D 
 	}
 	
-	protected void OutputToTbl(int _dind){
+	@Override
+	protected void writeOutput (int _dind)throws Exception{
+		super.writeOutput(_dind);
 		if (segPop==null) return;
 	}
 	
 	/**
 	 * visualises results of image analysis
 	 */
+	@Override
 	public void visualise(int _xvis,int _yvis)throws Exception{
 		ImageWindow.setNextLocation(_xvis,_yvis);
 		Overlay ovl=new Overlay();
@@ -102,14 +106,15 @@ public class Job_GetERESFRAP extends AbstractJob{
 	/**
 	 * submits command to the microscope
 	 */
+	@Override
 	public void submitCommands(){
 		
 	}
 	
-	public void setInputImg(ImagePlus _img){
-		inImg=_img;
-	}
-	
+//	public void setInputImg(ImagePlus _img){
+//		inImg=_img;
+//	}
+//	
 	public void set3DSegmentor(){
 		
 	}

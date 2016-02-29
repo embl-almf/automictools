@@ -1,6 +1,8 @@
+package process.cellseg;
 
 import java.io.File;
 
+import ah.utils.AutoSteps;
 import ah.utils.LSMprocessor;
 import ij.IJ;
 import ij.ImageJ;
@@ -19,7 +21,7 @@ import ij.process.ImageProcessor;
  * Last update: 30.10.2014
  *
  */
-public class Job_FRAPCellSegm implements PlugIn{
+public class FRAPCellSegm implements PlugIn{
 	//analysis parameters
 	public static double sm_width		=5;
 	public static double tolerance_up	=5;
@@ -419,7 +421,7 @@ public class Job_FRAPCellSegm implements PlugIn{
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = Job_FRAPCellSegm.class;
+		Class<?> clazz = FRAPCellSegm.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);

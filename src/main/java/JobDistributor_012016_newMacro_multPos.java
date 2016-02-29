@@ -3,6 +3,7 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageStatistics;
+import process.cellseg.FRAPCellSegm;
 import ij.io.DirectoryChooser;
 import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
@@ -284,7 +285,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 	}
 	
 	private void ProcessNegMasks()throws Exception{
-		cell_sort=Job_FRAPCellSegm.SegmCellsRed_Stack(img, 1);
+		cell_sort=FRAPCellSegm.SegmCellsRed_Stack(img, 1);
 		if (cell_sort!=null){	
 			for (Roi cs:cell_sort){
 				cs.setStrokeColor(Color.cyan);	

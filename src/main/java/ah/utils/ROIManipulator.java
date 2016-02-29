@@ -24,6 +24,8 @@ import java.util.Random;
 
 
 public class ROIManipulator {
+	public static final String ext="zip";
+	
 	private static EDM Edm=null;
 	private static Random rndGen=null;
 	
@@ -39,7 +41,7 @@ public class ROIManipulator {
 	}
 	
 	public static void svRoisToFl(String _pth, String _fileNmNoExt,Roi [] _rois){
-		final String ext=".zip";
+		
 		int p,c,z,t;
 		
 		if (_rois==null) return;
@@ -64,7 +66,7 @@ public class ROIManipulator {
 				ra.setPosition(c, z, t);
 		}
 		rm.runCommand("Deselect");// deselect ROIs to save them all
-		rm.runCommand("Save", new File(_pth,_fileNmNoExt+ext).getAbsolutePath());
+		rm.runCommand("Save", new File(_pth,_fileNmNoExt+"."+ext).getAbsolutePath());
 	}
 	
 	public static Roi [] flsToRois(File _fl)throws Exception{
@@ -84,7 +86,7 @@ public class ROIManipulator {
 //		fl=new File(_pth,_fileNmNoExt+".roi");
 //		if (fl.exists())
 //			rm.runCommand("Open", fl.getAbsolutePath());
-		fl=new File(_pth,_fileNmNoExt+".zip");
+		fl=new File(_pth,_fileNmNoExt+"."+ext);
 		return flsToRois(fl);
 	}
 	
@@ -140,7 +142,9 @@ public class ROIManipulator {
 		return _nameWithExt.substring(0, _nameWithExt.lastIndexOf('.'));
 	}
 
-	
+	public static String changeExt(String _nameWithExt){
+		return cutExt(_nameWithExt)+"."+ext;
+	}
 	
 	public static Roi getZoomRoi(double _xZm,double _yZm,double _zoom_sz_X, double _zoom_sz_Y){
 		if ((_xZm<0)||(_yZm<0)) return null;
@@ -338,7 +342,7 @@ public class ROIManipulator {
 	
 	public static void addRoisToOvl(Overlay _resOvl, Roi[] _adRois)throws Exception{
 		if ((_resOvl==null)||(_adRois==null))
-			throw new Exception("AH_ROIManipulator:addRoisToOvl: one of inputs is null");
+			throw new Exception("ROIManipulator:addRoisToOvl: one of inputs is null");
 		for (Roi r:_adRois)
 			_resOvl.add(r);
 		
@@ -346,7 +350,7 @@ public class ROIManipulator {
 	
 	public static void addOvlToOvl(Overlay _resOvl, Overlay _adOvl)throws Exception{
 		if ((_resOvl==null)||(_adOvl==null))
-			throw new Exception("AH_ROIManipulator:addOvlToOvl: one of overlays is null");
+			throw new Exception("ROIManipulator:addOvlToOvl: one of overlays is null");
 		Roi[] adRois=_adOvl.toArray();
 		if(adRois!=null)
 			addRoisToOvl(_resOvl,adRois);
@@ -359,7 +363,7 @@ public class ROIManipulator {
 	
 	public static boolean objOnTheWay(double _xst,double _yst,double _xend,double _yend, Roi _robj)throws Exception{
 		if (_robj==null)
-			throw new Exception("AH_ROIManipulator.objOnTheWay: object ROI is null");
+			throw new Exception("ROIManipulator.objOnTheWay: object ROI is null");
 		Line ln=new Line(_xst,_yst,_xend,_yend);
 		ln.setStrokeWidth(1.01);
 		FloatPolygon pgon = ln.getFloatPolygon();
@@ -370,7 +374,7 @@ public class ROIManipulator {
 	
 	public static ByteProcessor makeEDMProcessor(int _iwidth, int _iheight, Roi[] _rs)throws Exception{
 		if (_rs==null)
-			throw new Exception("AH_ROIManipulator.makeEDMProcessor: ROI array is null");
+			throw new Exception("ROIManipulator.makeEDMProcessor: ROI array is null");
 
 		if (Edm==null)Edm=new EDM();
 
@@ -395,7 +399,7 @@ public class ROIManipulator {
 	
 	public static ByteProcessor makeEDMProcessor(int _iwidth, int _iheight, Roi _r)throws Exception{
 		if (_r==null)
-			throw new Exception("AH_ROIManipulator.makeEDMProcessor: ROI object is null");
+			throw new Exception("ROIManipulator.makeEDMProcessor: ROI object is null");
 		return makeEDMProcessor(_iwidth,_iheight,new Roi[]{_r});
 	}
 

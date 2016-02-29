@@ -1,4 +1,4 @@
-import ah.utils.ROIManipulator;
+package ah.utils;
 import ij.IJ;
 import ij.gui.Roi;
 import ij.process.ImageProcessor;
@@ -214,5 +214,12 @@ public class ParticleFilterer{
 		
 	}
 	
+	public boolean[] getPassedFlags(){
+		return Passed;
+	}
+	
+	public int[] getPassedInds(){
+		return ArrIndUtils.getTrueInd(Passed);
+	}
 
 }

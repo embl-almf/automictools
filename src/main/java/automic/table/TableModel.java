@@ -322,7 +322,7 @@ public class TableModel extends DefaultTableModel {
 		rootpath=new File(_rpth).getAbsolutePath();
 	}
 	
-	public void cleanRec(int _dataInd)throws Exception{
+	public void cleanRec(int _dataInd)/*throws Exception*/{
 		
 		int ncol=this.getColumnCount();
 		for (int j=0;j<ncol;j++)

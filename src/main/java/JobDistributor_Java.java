@@ -3,6 +3,7 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageStatistics;
+import process.cellseg.FRAPCellSegm;
 import ij.io.*;
 import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
@@ -179,7 +180,7 @@ public class JobDistributor_Java implements PlugIn {
 				cell_sort=null;
 			}else if (fnm.indexOf("_AQ_")>=0){		//what to do with the result of "Acquisition"
 				rec.setAQpath(_fl.getAbsolutePath());
-				cell_sort=Job_FRAPCellSegm.SegmCellsRed(img, 1);
+				cell_sort=FRAPCellSegm.SegmCellsRed(img, 1);
 				if (cell_sort!=null){	
 					for (int i=0;i<cell_sort.length;i++){
 						cell_sort[i].setStrokeColor(Color.cyan);	

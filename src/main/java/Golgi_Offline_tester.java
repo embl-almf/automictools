@@ -3,6 +3,7 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageStatistics;
+import process.cellseg.FRAPCellSegm;
 import ij.plugin.PlugIn;
 import ij.gui.Roi;
 import ij.gui.ShapeRoi;
@@ -143,7 +144,7 @@ public class Golgi_Offline_tester implements PlugIn {
 		Roi [] segm_cells;
 		TestRes res=null;
 		imAQ=LSMprocessor.OpenLSM(exp_table.getFile(_indat, "AQ"));
-		segm_cells=Job_FRAPCellSegm.SegmCellsRed(imAQ, 1);
+		segm_cells=FRAPCellSegm.SegmCellsRed(imAQ, 1);
 		imAQ.changes=false;
 		imAQ.close();
 

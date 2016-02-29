@@ -3,6 +3,7 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageStatistics;
+import process.cellseg.FRAPCellSegm;
 import ij.io.*;
 import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Random;
 
 import ah.utils.LSMprocessor;
+import ah.utils.ParticleFilterer;
 import ah.utils.ROIManipulator;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
@@ -293,7 +295,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 	}
 	
 	private void ProcessNegMasks()throws Exception{
-		cell_sort=Job_FRAPCellSegm.SegmCellsRed_OpenPinh(img, 1);
+		cell_sort=FRAPCellSegm.SegmCellsRed_OpenPinh(img, 1);
 		if (cell_sort!=null){	
 			for (int i=0;i<cell_sort.length;i++){
 				cell_sort[i].setStrokeColor(Color.cyan);	
