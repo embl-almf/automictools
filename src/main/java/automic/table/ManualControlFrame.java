@@ -1,6 +1,7 @@
 package automic.table;
 
 import java.awt.BorderLayout;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -15,6 +16,7 @@ import java.awt.event.KeyEvent;
 import java.io.File;
 
 import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -22,10 +24,15 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
+import javax.swing.border.BevelBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+
+
 
 import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
@@ -35,6 +42,7 @@ import ah.utils.Utils;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
+import ij.gui.GenericDialog;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 import ij.gui.Roi;
@@ -43,16 +51,15 @@ import ij.plugin.PlugIn;
 import ij.plugin.frame.RoiManager;
 import ij.process.ImageStatistics;
 import ij.io.OpenDialog;
-import ij.io.SaveDialog;
+//import ij.io.SaveDialog;
 
 /**
  * This plugin represents an interface to visualise the results of Automated Microscopy experiments.
  * <p>
- * Last update: 21/02/2016
+ * WARNING: Java 1.7 or later is required. 
+ * <p>
+ * Last update: 02/03/2016
  * @author Aliaksandr Halavatyi
- * 
- * 
- *
  */
 
 //Previous version: ManualControlFrame5_plot_PostRois
@@ -112,6 +119,9 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	private JRadioButton butContrDef;
 	private JRadioButton butContrMinMax;
 	
+	private JPanel statusBar;
+	private JLabel statusBarLabel;
+	
 	ImgRoiPanel[] ImgPanels;
 	
 	private int cur_ind=-1;
@@ -119,7 +129,6 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	private static RoiManager rMan;
 
 	private TableModel tbModel;
-//    private	double[]  xv,yv;
     
     private boolean fitImg=false;
     private boolean repaintImg=false;
@@ -127,10 +136,8 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     //for Roi recording
     private int outTblInd=0;
 	private static final String outRoiTg="ManualOVL";
-//    private static final String [] adColsR={"PathName_"+outRoiTg+"_ROI","FileName_"+outRoiTg+"_ROI"};
 	private String outRoiApth=null;
-//    AutoFRAPTableModel outRoiTbModel=null;
-//    private String endDatasetTag="_pm";
+	private static String defOutTblNm="UpdatedTable.txt";
     
     class ChbShImgListener implements ItemListener{
     	public void itemStateChanged(ItemEvent e) {
@@ -173,9 +180,12 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     
     /**
      * Constructs empty ManualControlFrame object without any associated data.
+     * Needed to run as a plugin from ImageJ/Fiji menu
+     * Use other constructors if called explicitly 
      */
     public ManualControlFrame() {
-		super("Manual data check tool");
+    	super("Manual data check tool");
+    	Utils.checkJavaVersion(1.7);
 	}
     
     /**
@@ -217,7 +227,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
      * Runs initialisation with provided data
      * @param _tbModel created TableModel
      */
-	public void Initialise(TableModel _tbModel) {
+	protected void Initialise(TableModel _tbModel) {
 		tbModel=_tbModel;
 		
 		//create form event listeners
@@ -258,7 +268,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	 * Runs initialisation with the data stored in a text file.
 	 * @param _abspth absolute path to the text file with the data
 	 */
-	public void Initialise(String _abspth) {
+	protected void Initialise(String _abspth) {
 		File fl=new File(_abspth);
 		if (!fl.exists()){
 			IJ.error("Input error", "ManualMicControlFrame_: Wrong summary file name");
@@ -346,7 +356,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		JScrollPane scrollPane = new JScrollPane(dsets);
 		upperPanel.add(scrollPane, BorderLayout.CENTER);
 		
-		mainPanel.add(upperPanel, BorderLayout.PAGE_START);
+		mainPanel.add(upperPanel, BorderLayout.PAGE_START);//
 		
 		Box parBox=Box.createHorizontalBox();
 //
@@ -389,7 +399,8 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 			parBox.add(ImgPanels[i]);
 		}
 		
-		mainPanel.add(parBox,BorderLayout.CENTER);
+		parBox.setPreferredSize(new Dimension(WIDTH,140));
+		mainPanel.add(parBox,BorderLayout.CENTER);//
 //
 		Box buttonBox=Box.createHorizontalBox();
 		buttonBox.setAlignmentX(CENTER_ALIGNMENT);
@@ -442,14 +453,34 @@ public class ManualControlFrame extends JFrame implements PlugIn {
         buttonBox.add(Box.createGlue());
         buttonBox.setPreferredSize(new Dimension(WIDTH,40));
         
-		mainPanel.add(buttonBox,BorderLayout.PAGE_END);
+        
+		mainPanel.add(buttonBox,BorderLayout.PAGE_END);//
 
-    	butContrDef.setSelected(true);
+
+		
+		
+		butContrDef.setSelected(true);
     	if (tbModel.getRowCount()>0)
 			dsets.setRowSelectionInterval(0,0);
     	
-        this.getContentPane().add(mainPanel);
+        Container contPane=this.getContentPane();
+    	contPane.add(mainPanel, BorderLayout.CENTER);
+        
+        //add Status Bar to display RootPath. TO DO later - update if RootPath is changed
+		this.statusBar=new JPanel();
+		statusBar.setBorder(new BevelBorder(BevelBorder.LOWERED));
+		statusBar.setPreferredSize(new Dimension(WIDTH,20));
+		statusBar.setLayout(new BoxLayout(statusBar, BoxLayout.X_AXIS));
+		statusBarLabel = new JLabel();
+		statusBarLabel.setHorizontalAlignment(SwingConstants.LEFT);
+		statusBar.add(statusBarLabel);
+		this.writeStatusBarLabel();
+		
+		contPane.add(statusBar,BorderLayout.PAGE_END);//,BorderLayout.PAGE_END
+	}
 
+	private void writeStatusBarLabel(){
+		this.statusBarLabel.setText("RootPath: "+tbModel.getRootPath());
 	}
 	
 	class KListener extends KeyAdapter{
@@ -491,12 +522,16 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     class SaveListener implements ActionListener {
         public void actionPerformed(ActionEvent e) {
         	//save data to the text file
-        	SaveDialog dls=new SaveDialog("Save modified summary file",tbModel.getRootPath(),"filtered",".txt");
-        	String pth=dls.getDirectory();
-        	String fnm=dls.getFileName();
-        	if (fnm==null)return;
+        	//SaveDialog dls=new SaveDialog("Save modified summary file",tbModel.getRootPath(),"filtered",".txt");
+        	//String pth=dls.getDirectory();
+        	GenericDialog gd=new GenericDialog("Save current table");
+        	gd.addStringField("Output FileName", defOutTblNm);
+        	gd.showDialog();
+            if (gd.wasCanceled()) return;
+            defOutTblNm= gd.getNextString();
+        	if (defOutTblNm==null)return;
         	try{
-        		tbModel.WriteNew(new File(pth,fnm), true);//RecordFileHandler.WriteFile(new File(fnm), datas);
+        		tbModel.WriteNew(defOutTblNm, true);//RecordFileHandler.WriteFile(new File(fnm), datas);
         	}catch (Exception ex){
         		new WaitForUserDialog("Unable to create a file");
         		return;
@@ -615,7 +650,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 			roiFldFl.mkdir();
 		outRoiApth=roiFldFl.getAbsolutePath();
 		if(!tbModel.hasFileTag(outRoiTg, "ROI")){
-			tbModel.addFileColunms(outRoiTg, "ROI");//tbModel.AddCols(adColsR);
+			tbModel.addFileColumns(outRoiTg, "ROI");//tbModel.AddCols(adColsR);
 		}
 		//remove position tags if required
 		if (this.chbRemRoiPos.isSelected())
@@ -630,7 +665,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 			rfl=new File(outRoiApth,fnmNoExt+".zip");
 		}while (rfl.exists());
 		
-		tbModel.setFileApth(cur_ind, rfl, outRoiTg, "ROI");
+		tbModel.setFileApth(rfl, cur_ind, outRoiTg, "ROI");
 		ROIManipulator.svRoisToFl(outRoiApth, fnmNoExt, Rs);
 		rMan.runCommand("Reset");
     }
@@ -957,10 +992,11 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		this.setVisible(true);
 	}
 	
-	/**
-	 * Main method for debugging.
-	 * @param args unused
-	 */
+    /**
+     * Main method for debugging.
+     * @param args unused
+     * @throws Exception if one is generated by the class instance during test
+     */
 	public static void main(String[] args)throws Exception{
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
 		Class<?> clazz =ManualControlFrame.class;
@@ -977,34 +1013,31 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
-		IJ.runPlugIn(clazz.getName(),"D:/tempDat/2colExp/Latest WT/23012015__AutoFRAP__Sec23 Golgi A1 low/Analysis_November_2015/summary_tst8_withOldFit_final.txt");
+		IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Latest WT/23012015__AutoFRAP__Sec23 Golgi A1 low/Analysis_November_2015/summary_tst8_withOldFit_final.txt");
 		
 //		String svPath="C:/tempDat/";
 //		String svNm="testTable.txt";
-//		TableModel tbModel=new TableModel();
-//		tbModel.setRootPath(svPath);
+//		TableModel tbModel=new TableModel(svPath);
 //
-//				
-//		ManualControlFrame frame=new ManualControlFrame();
-//		frame.Initialise(tbModel);
+//
+//		tbModel.addFileColumns("DAPI","IMG");
+//		tbModel.addFileColumns("CellMask","IMG");
+//		tbModel.addFileColumns("SegSpots","ROI");
+//		
+//		tbModel.addValColumn("Count", "NUM");
+//		tbModel.addValColumn("QualControl", "BOOL");
+//		
+//		
+//		ManualControlFrame frame=new ManualControlFrame(tbModel);
 //		frame.setVisible(true);
 //		
-//		
-//		tbModel.addFileColunms("DAPI","IMG");
-//		tbModel.addFileColunms("CellMask","IMG");
-//		tbModel.addFileColunms("SegSpots","ROI");
-//		
-//		tbModel.addValColunm("Count", "NUM");
-//		tbModel.addValColunm("QualControl", "BOOL");
-//
-//		
 //		tbModel.addRow();
 //		tbModel.addRow();
 //		
-//		tbModel.setFileApth(0,"C:/tempDat/DAPI1.tif","DAPI","IMG");
+//		tbModel.setFileApth("C:/tempDat/DAPI1.tif",0,"DAPI","IMG");
 //		
 //		tbModel.setNumVal(33, 0, "Count");
 //		tbModel.setBoolVal(false, 1, "QualControl");
-//		tbModel.WriteNew(new File(svPath,svNm),true);
+//		tbModel.WriteNew(svNm,true);
 	}
 }

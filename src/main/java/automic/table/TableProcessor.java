@@ -59,7 +59,7 @@ public class TableProcessor extends TableModel {
 				frec=new FileRecord("IMG",tg);
 				frec.CreateFldIfNew();
 				AdImgMap.put(tg, frec);
-				super.addFileColunms(tg, "IMG");//AddCol(tg,"IMG");
+				super.addFileColumns(tg, "IMG");//AddCol(tg,"IMG");
 			}
 
 		if (_adRois!=null)	
@@ -67,7 +67,7 @@ public class TableProcessor extends TableModel {
 				frec=new FileRecord("ROI",tg);
 				frec.CreateFldIfNew();
 				AdRoiMap.put(tg, frec);
-				super.addFileColunms(tg, "ROI");//AddCol(tg,"ROI");
+				super.addFileColumns(tg, "ROI");//AddCol(tg,"ROI");
 			}
 		
 		if (_adTxts!=null)	
@@ -75,20 +75,20 @@ public class TableProcessor extends TableModel {
 				frec=new FileRecord("TXT",tg);
 				frec.CreateFldIfNew();
 				AdTxtMap.put(tg, frec);
-				super.addFileColunms(tg, "TXT");//AddCol(tg,"TXT");
+				super.addFileColumns(tg, "TXT");//AddCol(tg,"TXT");
 			}
 
 		if (_adNums!=null)
 			for (String nm:_adNums)
-				super.addValColunm(nm, "NUM");//AddCol(nm,"NUM");
+				super.addValColumn(nm, "NUM");//AddCol(nm,"NUM");
 
 		if (_adBools!=null)
 			for (String nm:_adBools)
-				super.addValColunm(nm, "BOOL");//AddCol(nm,"BOOL");
+				super.addValColumn(nm, "BOOL");//AddCol(nm,"BOOL");
 
 		if (_adFacts!=null)
 			for (String nm:_adFacts)
-				super.addValColunm(nm, "FACT");//AddCol(nm,"FACT");
+				super.addValColumn(nm, "FACT");//AddCol(nm,"FACT");
 
 		if (_adFields!=null)
 			for (String nm:_adFields)
@@ -101,8 +101,8 @@ public class TableProcessor extends TableModel {
 		if (iRec==null) throw new Exception("AutoMicTableProcessor.svImgTbl: wrond Image tag");
 		File iFl=new File(iRec.dirApth,_fnmNoExt+".tif");
 		TIFprocessor.SaveTIF(_img, iFl, true);
-//		//Add record to the table
-		setFileApth(_dind, iFl, _imgTag, "IMG");
+		//Add record to the table
+		setFileApth(iFl, _dind, _imgTag, "IMG");
 	}
 	
 	public void svRoiTbl(int _dind, Roi _r,String _roiTag, String _fnmNoExt)throws Exception{
@@ -117,18 +117,17 @@ public class TableProcessor extends TableModel {
 		FileRecord rRec=AdRoiMap.get(_roiTag);
 		if (rRec==null) throw new Exception("AutoMicTableProcessor.svRoisTbl: wrond Roi tag");
 		ROIManipulator.svRoisToFl(rRec.dirApth, _fnmNoExt, _rs);
-//		//Add record to the table
-		setFileApth(_dind, new File(rRec.dirFl,_fnmNoExt+".zip"), _roiTag, "ROI");
+		//Add record to the table
+		setFileApth(new File(rRec.dirFl,_fnmNoExt+"."+ROIManipulator.ext), _dind, _roiTag, "ROI");
 	}
 	
 	public void svSubTblToTbl(int _dind, TableModel _subTbl,String _recTag, String _fnmNoExt)throws Exception{
 		if (_subTbl==null) return;
 		FileRecord sRec=AdTxtMap.get(_recTag);
 		if (sRec==null) throw new Exception("AutoMicTableProcessor.svSubTblToTbl: wrond File record tag");
-		File tFl=new File(sRec.dirApth,_fnmNoExt+".txt");
-		_subTbl.WriteNew(tFl, true);
-//		//Add record to the table
-		setFileApth(_dind, tFl, _recTag, "TXT");
+		_subTbl.WriteNew(_fnmNoExt+".txt", true);
+		//Add record to the table
+		setFileApth(new File(sRec.dirApth,_fnmNoExt+".txt"), _dind, _recTag, "TXT");
 	}
 
 	/**

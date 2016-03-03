@@ -39,5 +39,10 @@ public abstract class Utils {
 			generErrMsg(_title,_ex.getMessage());
 		
 	}
-	
+
+	public static void checkJavaVersion(double _minVersion){
+
+		if(Double.parseDouble(System.getProperty("java.specification.version"))<_minVersion)
+			IJ.error("Wrong Java version. "+_minVersion+" or higher is required. Plugin might crash.");
+	}
 }

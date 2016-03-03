@@ -74,7 +74,7 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 	
 	private TableModel quantFrFixed(ImagePlus _img, File _ifl, Roi _bRoi)throws Exception{
 		int n_fr=_img.getNFrames();
-		TableModel FrTbl=new TableModel(n_fr,"",null,null,null,subTblNum,null,null,null);
+		TableModel FrTbl=new TableModel(n_fr,null,null,null,subTblNum,null,null,null,"");
 		double [] time=new double[n_fr];
 		double [] intens=new double[n_fr];
 		//get time tags

@@ -54,14 +54,14 @@ public class AFRAP_GetCellRois implements PlugIn {
 	
 	private void ProcessData() throws Exception{//expects that all initialisations are done
 		tbl= new TableModel(new File(sumpth,inSummNm));
-		tbl.addFileColunms(AdditRoiTag, "ROI");//tbl.AddCols(AdditCols);
+		tbl.addFileColumns(AdditRoiTag, "ROI");//tbl.AddCols(AdditCols);
 		int ndat=tbl.getRowCount();
 		
 		for (int i=0;i<ndat;i++){
 			IJ.log("i="+i);
 			getCellRoi(i);
 		}
-		tbl.WriteNew(new File(sumpth,outSummNm),true);
+		tbl.WriteNew(outSummNm,true);
 	}
 	
 	private void getCellRoi(int _ind)throws Exception{
@@ -95,7 +95,7 @@ public class AFRAP_GetCellRois implements PlugIn {
 		ROIManipulator.svRoisToFl(roipth, cellNm, cellRoiSv);
 		
 		//Add record to the table
-		tbl.setFileApth(_ind, new File(roipth,cellNm+".zip"), "Cell", "ROI");
+		tbl.setFileApth(new File(roipth,cellNm+".zip"), _ind, "Cell", "ROI");
 	}
 	
 

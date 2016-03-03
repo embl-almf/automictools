@@ -20,7 +20,7 @@ public class Job_AutofocusInit  extends AbstractJob{
 	
 	@Override
 	protected void getInput(int _dind)throws Exception{
-		img=LSMprocessor.OpenLSM(curTbl.getFile(_dind, this.getNewImgTag(), "IMG"));
+		img=LSMprocessor.OpenLSM(curTbl.getFile(_dind, this.getColTag(),"IMG"));
 	}
 	
 	@Override

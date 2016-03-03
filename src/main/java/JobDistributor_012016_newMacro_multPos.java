@@ -177,7 +177,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 			//Start monitoring
 			IJ.log("Start monitoring");
 			this.setWatchpath(pth);
-			outTbl=new TableModel(1, pth, ColTags, null,null, zm, succ,null, dt);  //AutoFRAPTableModel(1,pth);//new AutoFRAPTableModel(1,pth);
+			outTbl=new TableModel(1, ColTags, null,null, zm, succ,null, dt, pth);  //AutoFRAPTableModel(1,pth);//new AutoFRAPTableModel(1,pth);
 			try{
 				this.startMonitoring();
 			}catch (Exception e){
@@ -233,7 +233,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 		if (imgTp==ImgType.ZoomStackYFP)
 			this.CleanHighZoomRec();
 			
-		outTbl.setFileApth(0, imgFile, imgTp.getColTag(), "IMG");
+		outTbl.setFileApth(imgFile, 0, imgTp.getColTag(), "IMG");
 		
 		switch (imgTp) { //perform action depending on the image class
 			case AutoFocus: 	ProcessAutofocus();		break;
@@ -443,11 +443,11 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 	}
 	
 	private void RecordSummDatasetSucc(boolean _succ)throws Exception{
-		outTbl.setValue(new Date().toString(), "Date.Time", 0);
+		outTbl.setValue(new Date().toString(), 0, "Date.Time");
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
 		
 		outTbl.setBoolVal(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
-		outTbl.WriteRecordOnline(pth, "summary_"+Exper_nm+".txt", 0);
+		outTbl.WriteRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 	
 	@Override

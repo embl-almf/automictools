@@ -19,7 +19,6 @@ public abstract class AbstractJob {
 	protected tagDef[] outValTags={};
 	//public static abstract String[] cols;
 	
-	protected String newImgTag;
 	protected File newImgFile;
 	
 //	public static boolean saveOvl;
@@ -27,15 +26,42 @@ public abstract class AbstractJob {
 	
 	protected boolean Debug;
 	protected TableModel curTbl;
+	
+	protected String imgColumnNm;
+	protected String fileTag;
 
+	
+	/**
+	 * sets file tag and column name tag for the table
+	 * @param _fTag 	file tag of new file identified
+	 * @param _colNm	column Tag of new File identified
+	 */
+	public void setTags(String _fTag,String _colNm){
+		this.fileTag=_fTag;
+		this.imgColumnNm=_colNm;
+	}
+	
+	public String getFileTag(){
+		return fileTag;
+	}
+	
+	public String getColTag(){
+		return imgColumnNm;
+	}
+	
+	public boolean goodForFnm(String _fnm){
+		return _fnm.indexOf(fileTag)>0;
+	}
+	
+	
 	/**
 	 * runs image processing
 	 */
-	public void doJob(int _dind, TableModel _tbl, File _newImgFile, String _newImgTag, boolean _svOutput)throws Exception{
+	public void doJob(int _dind, TableModel _tbl, File _newImgFile, boolean _svOutput)throws Exception{
 		curTbl=_tbl;
-		newImgTag=_newImgTag;
+		//newImgTag=_newImgTag;
 		if(_newImgFile==null)//get file from table
-			newImgFile=_tbl.getFile(_dind, newImgTag, "IMG");
+			newImgFile=_tbl.getFile(_dind, imgColumnNm, "IMG");
 		else
 			newImgFile=_newImgFile;
 		
@@ -46,8 +72,8 @@ public abstract class AbstractJob {
 			this.writeOutput(_dind);
 	}
 	
-	public void doJob(int _dind, TableModel _tbl, File _newImgFile, String _newImgTag)throws Exception{
-		this.doJob(_dind,_tbl,_newImgFile,_newImgTag,true);
+	public void doJob(int _dind, TableModel _tbl, File _newImgFile)throws Exception{
+		this.doJob(_dind,_tbl,_newImgFile,true);
 	}
 
 	protected abstract void getInput(int _dind)throws Exception;
@@ -60,7 +86,7 @@ public abstract class AbstractJob {
 	 * @throws Exception
 	 */
 	protected void writeOutput(int _dind)throws Exception{
-		curTbl.setFileApth(0, newImgFile, newImgTag, "IMG");
+		curTbl.setFileApth(newImgFile, 0, imgColumnNm, "IMG");
 	}
 	
 //	public HashMap<String,String> getOutputFlTags(){return null;}//to Override when necessary
@@ -93,7 +119,7 @@ public abstract class AbstractJob {
 
 		//in test case do not clean table and do not write output
 		
-		this.doJob(_dind, _tbl, null, getNewImgTag(), false);
+		this.doJob(_dind, _tbl, null, false);
 		
 		Debug=tempDebug;
 	}
@@ -145,14 +171,6 @@ public abstract class AbstractJob {
 	protected static Roi[] getOvlForImg(File _imgFl)throws Exception{
 		File roiFl=new File(_imgFl.getParent(),ROIManipulator.changeExt(_imgFl.getName()));
 		return (roiFl.exists())?ROIManipulator.flsToRois(roiFl):null;
-	}
-	
-	public void setNewImgTag(String _tg){
-		newImgTag=_tg;
-	}
-	
-	public String getNewImgTag(){
-		return newImgTag;
 	}
 	
 	public tagDef[] getFileTags(){

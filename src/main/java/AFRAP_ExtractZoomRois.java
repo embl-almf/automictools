@@ -95,11 +95,11 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 //		AdditCols.add("ELzoom_Y_NUM");
 //		tbl.AddCols(AdditCols.toArray(new String[AdditCols.size()]));
 
-		tbl.addFileColunms(ZoomRec.dirNm, "ROI");
-		tbl.addFileColunms(BleachRec.dirNm, "ROI");
-		tbl.addFileColunms(EPosRec.dirNm, "ROI");
-		tbl.addValColunm("ELzoom_X", "NUM");
-		tbl.addValColunm("ELzoom_Y", "NUM");
+		tbl.addFileColumns(ZoomRec.dirNm, "ROI");
+		tbl.addFileColumns(BleachRec.dirNm, "ROI");
+		tbl.addFileColumns(EPosRec.dirNm, "ROI");
+		tbl.addValColumn("ELzoom_X", "NUM");
+		tbl.addValColumn("ELzoom_Y", "NUM");
 		
 		
 		int ndat=tbl.getRowCount();
@@ -108,7 +108,7 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 			IJ.log("i="+i);
 			getCellRoi(i);
 		}
-		tbl.WriteNew(new File(sumpth,outSummNm),true);
+		tbl.WriteNew(outSummNm,true);
 	}
 	
 	private void getCellRoi(int _ind)throws Exception{
@@ -170,7 +170,7 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 		if (_rs==null) return;
 		ROIManipulator.svRoisToFl(_rRec.dirApth, _fnmNoExt, _rs);
 //		//Add record to the table
-		tbl.setFileApth(_dind, new File(_rRec.dirFl,_fnmNoExt+".zip"), _rRec.dirNm, "ROI");
+		tbl.setFileApth(new File(_rRec.dirFl,_fnmNoExt+".zip"), _dind, _rRec.dirNm, "ROI");
 	}
 	
 
