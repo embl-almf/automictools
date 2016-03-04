@@ -7,6 +7,7 @@ import ij.plugin.Duplicator;
 import ij.plugin.PlugIn;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
+import process.segment.ParticleSegmentor;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,7 +16,7 @@ import java.util.Arrays;
 
 import ah.utils.ParticleFilterer;
 import ah.utils.ROIManipulator;
-import ah.utils.TIFprocessor;
+import ah.utils.imagefiles.TIFprocessor;
 
 public class Job_VSVGSegm implements PlugIn {
 	private static double tophat_rad=10.0;

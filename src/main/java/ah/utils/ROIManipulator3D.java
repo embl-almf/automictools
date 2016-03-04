@@ -13,6 +13,8 @@ import mcib_plugins.tools.RoiManager3D_2;
 import java.awt.Color;
 import java.io.File;
 
+import ah.utils.imagefiles.TIFprocessor;
+
 
 
 /**

@@ -10,6 +10,7 @@ import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
+import process.segment.ParticleSegmentor;
 
 import java.io.File;
 import java.lang.Exception;
@@ -20,9 +21,9 @@ import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ParticleFilterer;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.table.TableModel;
 
 

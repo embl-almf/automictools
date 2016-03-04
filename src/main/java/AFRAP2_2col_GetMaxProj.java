@@ -9,7 +9,7 @@ import ij.plugin.ZProjector;
 
 import java.lang.Exception;
 
-import ah.utils.LSMprocessor;
+import ah.utils.imagefiles.LSMprocessor;
 
 import java.io.File;
 

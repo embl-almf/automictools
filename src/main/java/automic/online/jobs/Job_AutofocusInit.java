@@ -2,7 +2,7 @@ package automic.online.jobs;
 
 import java.awt.Color;
 
-import ah.utils.LSMprocessor;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.table.TableModel;
 import ij.ImagePlus;
@@ -12,14 +12,14 @@ import ij.gui.Overlay;
 import ij.gui.ProfilePlot;
 import ij.gui.Roi;
 
-public class Job_AutofocusInit  extends AbstractJob{
+public class Job_AutofocusInit  extends Job_Default{
 	private ImagePlus img=null;
 	int maxind=-1;
 	Roi ln=null;
 	
 	
 	@Override
-	protected void getInput(int _dind)throws Exception{
+	protected void getTableInput(int _dind)throws Exception{
 		img=LSMprocessor.OpenLSM(curTbl.getFile(_dind, this.getColTag(),"IMG"));
 	}
 	
@@ -50,7 +50,7 @@ public class Job_AutofocusInit  extends AbstractJob{
 	}
 
 	@Override
-	public void visualise(int _xvis, int _yvis)throws Exception{
+	public void visualise(int _xvis, int _yvis){
 		ImageWindow.setNextLocation(_xvis, _yvis);
 		img.show();
 		img.setOverlay(new Overlay(ln));

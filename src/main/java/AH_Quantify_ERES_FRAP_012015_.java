@@ -5,6 +5,7 @@ import ij.ImageStack;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
 import ij.process.ShortProcessor;
+import process.segment.ParticleSegmentor;
 import ij.io.*;
 import ij.plugin.ChannelSplitter;
 import ij.plugin.PlugIn;
@@ -24,7 +25,7 @@ import java.io.IOException;
 import java.io.File;
 import java.util.Date;
 
-import ah.utils.LSMprocessor;
+import ah.utils.imagefiles.LSMprocessor;
 
 
 public class AH_Quantify_ERES_FRAP_012015_ implements PlugIn {

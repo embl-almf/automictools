@@ -10,7 +10,7 @@ import java.awt.Color;
 import java.lang.Exception;
 
 import ah.utils.ROIManipulator;
-import ah.utils.TIFprocessor;
+import ah.utils.imagefiles.TIFprocessor;
 
 import java.io.File;
 

@@ -4,6 +4,7 @@ import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageStatistics;
 import process.cellseg.FRAPCellSegm;
+import process.cellseg.CellFlFilt;
 import ij.io.*;
 import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
@@ -24,9 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ParticleFilterer;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.TableModel;
@@ -312,13 +313,13 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		lPixSz=img.getCalibration().pixelWidth;
 		IJ.run(img, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		if (cell_sort!=null)
-			cell_sort=Job_CellFlFilt.SelectCellFluorMaxPr(img, cell_sort, 1, 30);// .SelectCellYFP(img, cell_sort);
+			cell_sort=CellFlFilt.SelectCellFluorMaxPr(img, cell_sort, 1, 30);// .SelectCellYFP(img, cell_sort);
 		
 		ImagePlus imgCFP=LSMprocessor.OpenLSM(outTbl.getFile(0, "Z1-CFP", "IMG"));
 		IJ.run(imgCFP, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		imgCFP.show();
 		if (cell_sort!=null)
-			cell_sort=Job_CellFlFilt.SelectCellFluorMaxPr(imgCFP, cell_sort, 1, 30);// .SelectCellYFP(img, cell_sort);
+			cell_sort=CellFlFilt.SelectCellFluorMaxPr(imgCFP, cell_sort, 1, 30);// .SelectCellYFP(img, cell_sort);
 		if (cell_sort!=null){//select spots in segmented cells
 			for (int i=0;i<cell_sort.length;i++){
 				cell_sort[i].setName("c"+Integer.toString(i+1));

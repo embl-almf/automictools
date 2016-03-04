@@ -1,3 +1,4 @@
+package process.segment;
 import java.io.IOException;
 import java.util.*;
 

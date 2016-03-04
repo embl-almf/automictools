@@ -1,4 +1,4 @@
-package ah.utils;
+package ah.utils.imagefiles;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;

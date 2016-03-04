@@ -4,6 +4,7 @@ import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageStatistics;
 import process.cellseg.FRAPCellSegm;
+import process.cellseg.GolgiSegm;
 import ij.plugin.PlugIn;
 import ij.gui.Roi;
 import ij.gui.ShapeRoi;
@@ -12,8 +13,8 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -170,7 +171,7 @@ public class Golgi_Offline_tester implements PlugIn {
 			stat=imAL.getStatistics(ImageStatistics.MIN_MAX);
 			res.YFP_range=stat.max-stat.min;
 			IJ.run(imAL, "Select None", "");
-			golgiSegs=Job_GolgiSegm.SegGolgi(imAL, segm_cells[cind], 2, 1);			
+			golgiSegs=GolgiSegm.SegGolgi(imAL, segm_cells[cind], 2, 1);			
 			if (golgiSegs==null)
 				res.nfragm=0;
 			else

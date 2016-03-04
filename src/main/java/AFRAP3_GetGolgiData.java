@@ -11,7 +11,7 @@ import java.lang.Exception;
 import java.lang.Math;
 
 import ah.utils.ROIManipulator;
-import ah.utils.TIFprocessor;
+import ah.utils.imagefiles.TIFprocessor;
 import automic.table.TableProcessor;
 
 

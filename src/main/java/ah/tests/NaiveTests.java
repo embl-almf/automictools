@@ -22,12 +22,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-//import Job_FRAPCellSegm;
-//import ParticleTracker;
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
-import ah.utils.TIFprocessor;
 import ah.utils.Utils;
+import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.imagefiles.TIFprocessor;
 import mcib3d.utils.ThreadUtil;
 
 

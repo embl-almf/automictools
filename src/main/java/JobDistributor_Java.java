@@ -4,6 +4,7 @@ import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageStatistics;
 import process.cellseg.FRAPCellSegm;
+import process.cellseg.CellFlFilt;
 import ij.io.*;
 import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
@@ -21,8 +22,8 @@ import java.lang.Exception;
 import java.io.File;
 import java.util.Random;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.online.jobdistributors.ZeissKeys;
 import embl.almf.RunJythonOnMonitoredFiles;
@@ -191,7 +192,7 @@ public class JobDistributor_Java implements PlugIn {
 			}else if (fnm.indexOf("_AL_")>=0){		//what to do with the result of "Alternative acquisition"
 				rec.setALpath(_fl.getAbsolutePath());
 				if (cell_sort!=null)
-					cell_sort=Job_CellFlFilt.SelectCellYFP(img, cell_sort);
+					cell_sort=CellFlFilt.SelectCellYFP(img, cell_sort);
 				
 				if (cell_sort!=null){
 					Roi best_cell=cell_sort[rndGen.nextInt(cell_sort.length)];

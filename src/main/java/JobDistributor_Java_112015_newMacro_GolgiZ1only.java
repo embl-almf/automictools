@@ -18,8 +18,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.TableModel;

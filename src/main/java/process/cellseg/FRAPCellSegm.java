@@ -3,7 +3,7 @@ package process.cellseg;
 import java.io.File;
 
 import ah.utils.AutoSteps;
-import ah.utils.LSMprocessor;
+import ah.utils.imagefiles.LSMprocessor;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;

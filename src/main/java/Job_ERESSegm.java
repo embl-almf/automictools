@@ -10,15 +10,16 @@ import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
+import process.segment.ParticleSegmentor;
 
 import java.io.File;
 import java.lang.Exception;
 import java.util.ArrayList;
 import java.util.List;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ParticleFilterer;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 
 
 public class Job_ERESSegm implements PlugIn {

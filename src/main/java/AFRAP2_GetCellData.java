@@ -8,14 +8,15 @@ import ij.plugin.HyperStackConverter;
 import ij.plugin.PlugIn;
 import ij.plugin.ZProjector;
 import ij.process.ImageProcessor;
+import process.cellseg.GolgiSegm;
 import ij.gui.Roi;
 
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
-import ah.utils.TIFprocessor;
+import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.imagefiles.TIFprocessor;
 import automic.table.TableModel;
 
 import java.io.File;
@@ -173,7 +174,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		if (cellRoi==null)
 			throw new Exception ("AFRAP3_GetGolgiData.DoWithDataset: cell ROI is not opened");
 		
-		gRois=Job_GolgiSegm.SegGolgi(gldImg, cellRoi, 1, 1);//this.segmGolgi(gldImg);
+		gRois=GolgiSegm.SegGolgi(gldImg, cellRoi, 1, 1);//this.segmGolgi(gldImg);
 		nFragm=gRois.length;
 		tbl.setNumVal(nFragm, _dind, "NGfragm");
 		if (nFragm==0) return;//stop processing here if no fragments were segmented

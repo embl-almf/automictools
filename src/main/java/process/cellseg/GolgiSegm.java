@@ -1,3 +1,4 @@
+package process.cellseg;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -10,16 +11,17 @@ import ij.plugin.filter.BackgroundSubtracter;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.process.ImageProcessor;
 //import ij.process.ImageStatistics;
+import process.segment.ParticleSegmentor;
 
 import java.awt.Color;
 import java.io.File;
 import java.lang.Exception;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
 import ah.utils.Utils;
+import ah.utils.imagefiles.LSMprocessor;
 
-public class Job_GolgiSegm implements PlugIn {
+public class GolgiSegm implements PlugIn {
 	private static double roll_rad=20.0;
 	private static double sm_width=0.5;
 	private static int min_sz=3;
@@ -129,7 +131,7 @@ public class Job_GolgiSegm implements PlugIn {
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = Job_GolgiSegm.class;
+		Class<?> clazz = GolgiSegm.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);

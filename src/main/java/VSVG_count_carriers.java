@@ -4,6 +4,7 @@ import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
+import process.segment.ParticleSegmentor;
 import ij.plugin.PlugIn;
 
 import ij.plugin.filter.ParticleAnalyzer;
@@ -20,7 +21,7 @@ import java.awt.Color;
 import java.lang.Exception;
 
 import ah.utils.ROIManipulator;
-import ah.utils.TIFprocessor;
+import ah.utils.imagefiles.TIFprocessor;
 
 import java.io.BufferedWriter;
 import java.io.File;

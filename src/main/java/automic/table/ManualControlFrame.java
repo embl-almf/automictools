@@ -17,11 +17,10 @@ import java.io.File;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JPanel;
-import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -32,13 +31,10 @@ import javax.swing.border.BevelBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-
-
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
-import ah.utils.TIFprocessor;
 import ah.utils.Utils;
-
+import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.imagefiles.TIFprocessor;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -75,8 +71,9 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	private static final String plotIdString="Get point";
 	private static final String getRoiString="Get post Rois";
 	
-	private static final String sDefContr="Default contrast";
-	private static final String sMinMaxContr="Min-Max contrast";
+	private final String[] contrastOptions={"No adjustment","Default range","Min_max"}; 
+//	private static final String sDefContr="Default contrast";
+//	private static final String sMinMaxContr="Min-Max contrast";
 	
 	/**tag for the BOOL column used in combination with the data quality control checkbox*/
 	public static final String successWord="Success";
@@ -116,8 +113,9 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	private JCheckBox chbRepaintWindows;
 	private JCheckBox chbShowOvl;
 	private JCheckBox chbRemRoiPos;
-	private JRadioButton butContrDef;
-	private JRadioButton butContrMinMax;
+//	private JRadioButton butContrDef;
+//	private JRadioButton butContrMinMax;
+	private JComboBox<String> comboContrast;
 	
 	private JPanel statusBar;
 	private JLabel statusBarLabel;
@@ -346,7 +344,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		JPanel upperPanel=new JPanel(new BorderLayout());
 		
 		dsets=new JTable(tbModel);
-		dsets.setPreferredScrollableViewportSize(new Dimension(1800, 170));
+		dsets.setPreferredScrollableViewportSize(new Dimension(1800, 100));
 		dsets.setFillsViewportHeight(true);
 		dsets.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		dsets.setRowSelectionAllowed(true);
@@ -360,38 +358,59 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		
 		Box parBox=Box.createHorizontalBox();
 //
-		JPanel paramPanel = new JPanel(new GridLayout(0,1));// Box.createHorizontalBox();
+		Box paramBox = Box.createVerticalBox();//new JPanel(new GridLayout(0,1));// Box.createHorizontalBox();
 		chbUseful=new JCheckBox("Use dataset");
-		paramPanel.add(chbUseful);
+		paramBox.add(chbUseful);
+		chbUseful.setAlignmentX(Box.LEFT_ALIGNMENT);
 		chbUseful.addItemListener(new ChbUseListener());
 		chbUseful.setEnabled(tbModel.hasValTag(successWord, "BOOL"));
 		if (chbUseful.isEnabled())
 			chbUseful.addItemListener(new ChbUseListener());
 		chbFitImg=new JCheckBox("Fit image to the frame");
-		paramPanel.add(chbFitImg);
+		paramBox.add(chbFitImg);
+		chbFitImg.setAlignmentX(Box.LEFT_ALIGNMENT);
 		chbFitImg.addItemListener(new ChbFitListener());
 		chbRepaintWindows=new JCheckBox("Repaint image windows each time");
-		paramPanel.add(chbRepaintWindows);
+		paramBox.add(chbRepaintWindows);
+		chbRepaintWindows.setAlignmentX(Box.LEFT_ALIGNMENT);
 		chbRepaintWindows.addItemListener(new ChbRepaintListener());
 		chbShowOvl=new JCheckBox("Show overlays",true);
-		paramPanel.add(chbShowOvl);
+		paramBox.add(chbShowOvl);
+		chbShowOvl.setAlignmentX(Box.LEFT_ALIGNMENT);
 		chbShowOvl.addItemListener(new ChbShowOvlListener());
 		chbRemRoiPos=new JCheckBox("Remove ROI stack position",false);
-		paramPanel.add(chbRemRoiPos);
-
+		paramBox.add(chbRemRoiPos);
+		chbRemRoiPos.setAlignmentX(Box.LEFT_ALIGNMENT);
 //		JPanel contrButPanel = new JPanel(new GridLayout(0,1));
-		ButtonGroup butGrContr=new ButtonGroup();
-		butContrDef=new JRadioButton("Default Contrast (0-255)");
-		butContrDef.addActionListener(rListener);
-		butContrDef.setActionCommand(sDefContr);
-		butGrContr.add(butContrDef);
-		paramPanel.add(butContrDef);
-		butContrMinMax=new JRadioButton("Min-max contrast");
-		butContrMinMax.addActionListener(rListener);
-		butContrMinMax.setActionCommand(sMinMaxContr);
-		butGrContr.add(butContrMinMax);
-		paramPanel.add(butContrMinMax);
-		parBox.add(paramPanel);
+//		ButtonGroup butGrContr=new ButtonGroup();
+//		butContrDef=new JRadioButton("Default Contrast (0-255)");
+//		butContrDef.addActionListener(rListener);
+//		butContrDef.setActionCommand(sDefContr);
+//		butGrContr.add(butContrDef);
+//		paramPanel.add(butContrDef);
+//		butContrMinMax=new JRadioButton("Min-max contrast");
+//		butContrMinMax.addActionListener(rListener);
+//		butContrMinMax.setActionCommand(sMinMaxContr);
+//		butGrContr.add(butContrMinMax);
+//		paramPanel.add(butContrMinMax);
+		
+		//replacing Button Group with ComboBox
+		paramBox.add(Box.createVerticalGlue());
+		Box contrastBox=Box.createHorizontalBox();
+		
+		contrastBox.setAlignmentX(LEFT_ALIGNMENT);
+		contrastBox.setPreferredSize(new Dimension(200,30));
+
+		contrastBox.add(Box.createHorizontalStrut(3));
+		contrastBox.add(new JLabel("Image contrast"),BorderLayout.WEST);
+		comboContrast=new JComboBox<String>(contrastOptions);
+		comboContrast.addActionListener(contrListener);
+		contrastBox.add(Box.createHorizontalStrut(5));
+		contrastBox.add(comboContrast,BorderLayout.CENTER);
+		contrastBox.add(Box.createHorizontalStrut(20));
+		paramBox.add(contrastBox);
+		
+		parBox.add(paramBox);
 //
 		ImgPanels=new ImgRoiPanel[nImg];
 		for (int i=0;i<nImg;i++){
@@ -399,7 +418,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 			parBox.add(ImgPanels[i]);
 		}
 		
-		parBox.setPreferredSize(new Dimension(WIDTH,140));
+		parBox.setPreferredSize(new Dimension(WIDTH,150));
 		mainPanel.add(parBox,BorderLayout.CENTER);//
 //
 		Box buttonBox=Box.createHorizontalBox();
@@ -458,8 +477,8 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 
 
 		
-		
-		butContrDef.setSelected(true);
+		comboContrast.setSelectedIndex(0);
+		//butContrDef.setSelected(true);
     	if (tbModel.getRowCount()>0)
 			dsets.setRowSelectionInterval(0,0);
     	
@@ -496,12 +515,12 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		public void keyTyped(KeyEvent e) {}
 	}
 	
-	class RadioListener implements ActionListener {
+	class ContrastListener implements ActionListener {
         public void actionPerformed(ActionEvent e){
         	setContrast();
         }
     }
-	private RadioListener rListener=new RadioListener();
+	private ContrastListener contrListener=new ContrastListener();
 
 	
 
@@ -830,10 +849,23 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     }
     
     private void setContrast(){
-    	if (butContrDef.isSelected())
-    		this.setDefContr();
-    	if (butContrMinMax.isSelected())
-    		this.setMinMaxContr();
+    	switch (comboContrast.getSelectedIndex()){
+    		case 0://"No adjustment"
+    			break; 
+    		case 1://"Default range"
+    			this.setDefContr();
+    			break;
+    		case 2://"Min_max"
+    			this.setMinMaxContr();
+    			break;
+    		default:
+            	Utils.generErrMsg("Uknown contrast adjustment method", "Can not process contract preference opotion");
+    }
+//    	
+//    	if (butContrDef.isSelected())
+//    		this.setDefContr();
+//    	if (butContrMinMax.isSelected())
+//    		this.setMinMaxContr();
     }
     
     /**

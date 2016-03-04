@@ -36,8 +36,8 @@ import java.util.List;
 import org.apache.commons.io.FileUtils;
 
 import ah.utils.DebugVisualiser;
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator3D;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.table.TableModel;
 
 

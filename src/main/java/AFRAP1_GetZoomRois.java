@@ -10,9 +10,9 @@ import ij.gui.Roi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
 import ah.utils.Utils;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.table.TableModel;
 
 import java.io.File;

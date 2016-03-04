@@ -22,8 +22,8 @@ import java.io.File;
 import java.util.Date;
 
 import ah.utils.ROIManipulator;
-import ah.utils.TIFprocessor;
 import ah.utils.Utils;
+import ah.utils.imagefiles.TIFprocessor;
 import automic.table.ManualControlFrame;
 
 import java.text.SimpleDateFormat;

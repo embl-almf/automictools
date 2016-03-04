@@ -4,6 +4,7 @@ import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageStatistics;
 import process.cellseg.FRAPCellSegm;
+import process.cellseg.CellFlFilt;
 import ij.io.DirectoryChooser;
 import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
@@ -25,8 +26,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.TableModel;
@@ -311,7 +312,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 	private void ProcessYFPImg()throws Exception{
 		lPixSz=img.getCalibration().pixelWidth;
 		if (cell_sort!=null){
-			cell_sort=Job_CellFlFilt. SelectCellFluorMaxPr(img, cell_sort,1,100.0);
+			cell_sort=CellFlFilt. SelectCellFluorMaxPr(img, cell_sort,1,100.0);
 		}
 		if (cell_sort==null){
 			best_cell=null;

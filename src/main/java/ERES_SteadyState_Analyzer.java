@@ -4,6 +4,7 @@ import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
+import process.segment.ParticleSegmentor;
 import ij.plugin.PlugIn;
 import ij.plugin.RoiEnlarger;
 import ij.plugin.ZProjector;
@@ -20,8 +21,8 @@ import ij.io.OpenDialog;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 
 import java.io.BufferedWriter;
 import java.io.File;

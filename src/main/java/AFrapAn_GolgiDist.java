@@ -9,6 +9,7 @@ import ij.plugin.frame.RoiManager;
 import ij.process.ByteProcessor;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
+import process.cellseg.GolgiSegm;
 
 import java.awt.Color;
 import java.io.BufferedWriter;
@@ -16,8 +17,8 @@ import java.io.File;
 import java.io.FileWriter;
 import java.lang.Exception;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 
 
 
@@ -210,7 +211,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 			eres_pos=this.calcERESPos(xZm, yZm, img_AL, InTbl.getFile(i, "TR2"));   //AH_ROIManipulator.calcERESPos(xZm, yZm, AH_LSMprocessor.getLSMRois(InTbl.getFileAPth(i, "TR2"))[0]);
 			IJ.run(img_AL, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel"); //replace later with proper API function for calibration
 
-			gFragms=Job_GolgiSegm.SegGolgi(img_AL, targCell, 2, 1);// segGolgi(img_AL,2,1,targCell);
+			gFragms=GolgiSegm.SegGolgi(img_AL, targCell, 2, 1);// segGolgi(img_AL,2,1,targCell);
 			if (gFragms==null){
 				img_AL.changes=false;
 				img_AL.close();

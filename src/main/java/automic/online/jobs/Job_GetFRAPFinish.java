@@ -1,21 +1,11 @@
 package automic.online.jobs;
 
-import java.awt.Color;
 
-import ah.utils.LSMprocessor;
-import automic.online.jobdistributors.ZeissKeys;
-import automic.table.TableModel;
-import ij.ImagePlus;
-import ij.gui.ImageWindow;
-import ij.gui.Line;
-import ij.gui.Overlay;
-import ij.gui.ProfilePlot;
-import ij.gui.Roi;
 
-public class Job_GetFRAPFinish  extends AbstractJob{
+public class Job_GetFRAPFinish  extends Job_Default{
 	
 	@Override
-	protected void getInput(int _dind)throws Exception{
+	protected void getTableInput(int _dind)throws Exception{
 	}
 	
 	@Override
@@ -28,7 +18,7 @@ public class Job_GetFRAPFinish  extends AbstractJob{
 	}
 
 	@Override
-	public void visualise(int _xvis, int _yvis)throws Exception{
+	public void visualise(int _xvis, int _yvis){
 
 	}
 	

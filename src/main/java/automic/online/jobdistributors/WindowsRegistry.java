@@ -30,7 +30,7 @@ class WindowsRegistry {
 			reader.start();
 			process.waitFor();
 			reader.join();
-			String output = reader.getResult();
+			//String output = reader.getResult();
 			//IJ.log(""+output);
 			return "ok";
 		}

@@ -1,8 +1,8 @@
 import java.io.File;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
 import ah.utils.Utils;
+import ah.utils.imagefiles.LSMprocessor;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;

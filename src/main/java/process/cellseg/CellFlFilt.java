@@ -1,13 +1,14 @@
+package process.cellseg;
 
 import java.awt.Color;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ParticleFilterer;
 import ah.utils.ROIManipulator;
 import ah.utils.Utils;
+import ah.utils.imagefiles.LSMprocessor;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -24,7 +25,7 @@ import ij.plugin.frame.RoiManager;
  * Last update: 21.01.2015
  *
  */
-public class Job_CellFlFilt implements PlugIn{
+public class CellFlFilt implements PlugIn{
 
 	private static final Duplicator Dupl=new Duplicator();
 
@@ -160,7 +161,7 @@ public class Job_CellFlFilt implements PlugIn{
 		int nGld;
 		//double cell_area,gld_area;
 		for (int icell=0;icell<n1;icell++){
-			gldRois=Job_GolgiSegm.SegGolgi(img_Gld, sel1[icell], 1, 1);
+			gldRois=GolgiSegm.SegGolgi(img_Gld, sel1[icell], 1, 1);
 			if (gldRois==null)
 				continue;
 			//gldTot=AH_ROIManipulator.RoiUnion(gldRois);
@@ -191,7 +192,7 @@ public class Job_CellFlFilt implements PlugIn{
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = Job_CellFlFilt.class;
+		Class<?> clazz = CellFlFilt.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);

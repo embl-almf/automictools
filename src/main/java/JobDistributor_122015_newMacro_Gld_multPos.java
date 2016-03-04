@@ -4,6 +4,8 @@ import ij.ImageJ;
 import ij.ImagePlus;
 import ij.process.ImageStatistics;
 import process.cellseg.FRAPCellSegm;
+import process.cellseg.GolgiSegm;
+import process.cellseg.CellFlFilt;
 import ij.io.*;
 import ij.plugin.PlugIn;
 import ij.plugin.RoiEnlarger;
@@ -27,8 +29,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.TableModel;
@@ -304,8 +306,8 @@ public class JobDistributor_122015_newMacro_Gld_multPos extends RunJythonOnMonit
 //		if (cell_sort!=null)
 //			cell_sort=Job_CellFlFilt.SelectCellFluorMaxPr(img, cell_sort, 1, 30.0);
 		if (cell_sort!=null){
-			cell_sort=Job_CellFlFilt.SelectCellGld(img, cell_sort,2);
-			ROIManipulator.addOvlToOvl(ovl, Job_CellFlFilt.getOvl());
+			cell_sort=CellFlFilt.SelectCellGld(img, cell_sort,2);
+			ROIManipulator.addOvlToOvl(ovl, CellFlFilt.getOvl());
 		}
 		if(cell_sort!=null)
 			ROIManipulator.addRoisToOvl(ovl, cell_sort);
@@ -316,7 +318,7 @@ public class JobDistributor_122015_newMacro_Gld_multPos extends RunJythonOnMonit
 	private void ProcessYFPImg()throws Exception{
 		lPixSz=img.getCalibration().pixelWidth;
 		if (cell_sort!=null){
-			cell_sort=Job_CellFlFilt. SelectCellFluorMaxPr(img, cell_sort,1,100.0);
+			cell_sort=CellFlFilt. SelectCellFluorMaxPr(img, cell_sort,1,100.0);
 		}
 		if (cell_sort==null){
 			best_cell=null;
@@ -334,7 +336,7 @@ public class JobDistributor_122015_newMacro_Gld_multPos extends RunJythonOnMonit
 			ovl.add(cell_sort[i]);
 		}
 		ImagePlus gldImg=LSMprocessor.OpenLSM(outTbl.getFile(0, ImgType.CellsmCherry.getColTag(), "IMG"));
-		Roi [] gldRois=Job_GolgiSegm.SegGolgiMax(gldImg, best_cell, 1);
+		Roi [] gldRois=GolgiSegm.SegGolgiMax(gldImg, best_cell, 1);
 		Roi bigGld=ROIManipulator.selBiggestRoi(gldImg, gldRois);
 		bigGld.setStrokeWidth(2);
 		bigGld.setStrokeColor(Color.PINK);

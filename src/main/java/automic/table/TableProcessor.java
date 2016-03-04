@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import ah.utils.ROIManipulator;
-import ah.utils.TIFprocessor;
+import ah.utils.imagefiles.TIFprocessor;
 
 import java.io.File;
 

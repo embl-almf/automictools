@@ -12,9 +12,10 @@ import java.lang.Exception;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import ah.utils.Utils;
-import automic.online.jobs.AbstractJob;
+import automic.online.jobs.Job_Default;
 import automic.table.TableModel;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
@@ -39,67 +40,19 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private String curImgFnm=null;
 	private File imgFile=null;
 	
-//	protected class HashJobImg{
-//		private String fileTag;
-//		private String colTag;
-//		private AbstractJob Job;
-//		
-//		public HashJobImg(String _fileTag, String _colTag, Class<?> _JobClass)/*throws Exception*/{
-//			this.fileTag=_fileTag;
-//			this.colTag=_colTag;
-//			if ((_JobClass==null)||(!AbstractJob.class.isAssignableFrom(_JobClass)))
-//				Job=null;
-//			else{
-//				try{
-//					Job=(AbstractJob)_JobClass.newInstance();    //  ();
-//				}catch (Exception ex){
-//					Utils.generErrMsg("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
-//				}
-//			}
-//		}
-//		
-//		public HashJobImg(String _fileTag, String _colTag, AbstractJob _Job)/*throws Exception*/{
-//			this.fileTag=_fileTag;
-//			this.colTag=_colTag;
-//			Job=_Job;
-//			Job.setNewImgTag(_colTag);
-//		}
-//
-//		public HashJobImg(String _fileTag, String _colTag)/*throws Exception*/{
-//			this.fileTag=_fileTag;
-//			this.colTag=_colTag;
-//			Job=null;
-//		}
-//		
-//		public AbstractJob getJob(){
-//			return Job;
-//		}
-//		
-//		public String getFileTag(){
-//			return fileTag;
-//		}
-//		
-//		public String getColTag(){
-//			return colTag;
-//		}
-//		
-//		public boolean goodforFnm(String _fnm){
-//			return _fnm.indexOf(fileTag)>0;
-//		}
-//	}
+	private List<Job_Default> JobList=null;
+	private Map<String,Object> SharedData=null;
 	
-	private List<AbstractJob> JobList=null;
-	
-	public AbstractJob getJobByFTag(String _fTag){
-		for (AbstractJob job:JobList){
+	public Job_Default getJobByFTag(String _fTag){
+		for (Job_Default job:JobList){
 			if (job.getFileTag().equals(_fTag))
 				return job;
 		}
 		return null;
 	}
 	
-	public AbstractJob getJobForFnm(String _fnm){
-		for (AbstractJob job:JobList){
+	public Job_Default getJobForFnm(String _fnm){
+		for (Job_Default job:JobList){
 			if (job.goodForFnm(_fnm))
 				return job;
 		}
@@ -185,42 +138,31 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 
 	public JobDistributor_Abstract(){
 		super();
-		JobList=new ArrayList<AbstractJob>();
+		JobList=new ArrayList<Job_Default>();
 	}
 	
-	public void addImgJob(String _fileTag,String _colTag,Class<?> _JobClass)/*throws Exception*/{
-//		this.fileTag=_fileTag;
-//		this.colTag=_colTag;
-		AbstractJob job;
-		if ((_JobClass==null)||(!AbstractJob.class.isAssignableFrom(_JobClass)))
+	public void addImgJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
+		Job_Default job;
+		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
 			Utils.generErrMsg("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
 		else{
 			try{
-				job=(AbstractJob)_JobClass.newInstance();    //  ();
-				job.setTags(_fileTag, _colTag);
+				job=(Job_Default)_JobClass.newInstance();    //  ();
+				job.initialise(_fileTag, _colTag, _visual);
 				JobList.add(job);
 			}catch (Exception ex){
 				Utils.generErrMsg("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
 			}
 		}
-//		JobList.add(new HashJobImg(_fileTag,_colTag,_JobClass));
 	}
 	
-//	public void addImgJob(String _fileTag,String _colTag,AbstractJob _Job)/*throws Exception*/{
-//		JobList.add(new HashJobImg(_fileTag,_colTag,_Job));
-//	}
-	
-//	public void addImgJob(String _fileTag,String _colTag){
-//		JobList.add(new HashJobImg(_fileTag,_colTag));
-//	}
-	
-	public List<AbstractJob> getJobList(){
+	public List<Job_Default> getJobList(){
 		return JobList;
 	}
 	
 	
 	public void RunDistributor()throws Exception{
-		AbstractJob curImgJob;
+		Job_Default curImgJob;
 		
 		closer.run("");//IJ.run("Close all forced","");
 		IJ.freeMemory();
@@ -234,12 +176,9 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			return;
 		}
 
-		//curJob.cleanTbl(0,outTbl);
-		//outTbl.setFileApth(0, imgFile, curImgJob.getColTag(), "IMG");
-		curImgJob.doJob(0,outTbl,imgFile);
-		//curImgJob.runJob(outTbl, 0);
+		curImgJob.doJob(0,outTbl,imgFile,SharedData,true);
 		
-		if (showDemo)
+		if (showDemo&&curImgJob.getVisFlag())
 			curImgJob.visualise(xvis,yvis);
 	}
 	

@@ -6,14 +6,15 @@ import ij.ImageStack;
 import ij.plugin.PlugIn;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.process.ShortProcessor;
+import process.segment.ParticleSegmentor;
 import ij.gui.Roi;
 import ij.gui.ShapeRoi;
 
 import java.io.File;
 import java.lang.Exception;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.table.TableModel;
 
 

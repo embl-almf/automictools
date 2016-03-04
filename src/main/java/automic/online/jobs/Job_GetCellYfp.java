@@ -2,15 +2,16 @@ package automic.online.jobs;
 
 
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 import ij.gui.Roi;
+import process.cellseg.CellFlFilt;
 import process.cellseg.FRAPCellSegm;
 
-public class Job_GetCellYfp  extends AbstractJob{
+public class Job_GetCellYfp  extends Job_Default{
 	public static String YFPTag="Z1.A647";
 	public static String NegMaskTag="Z1.YFP";
 	
@@ -21,15 +22,17 @@ public class Job_GetCellYfp  extends AbstractJob{
 	Roi selCell;
 	
 	@Override
-	protected void getInput(int _dind)throws Exception{
+	protected void getTableInput(int _dind)throws Exception{
 		yfpImg=LSMprocessor.OpenLSM(curTbl.getFile(_dind, YFPTag, "IMG"));
 		negImg=LSMprocessor.OpenLSM(curTbl.getFile(_dind, NegMaskTag, "IMG"));
+		cell_sort=CellFlFilt.SelectCellFluorMaxPr(img, cell_sort,1,100.0);
 	}
 	
 	@Override
 	protected void runProcessing()throws Exception{
 		cellRois=FRAPCellSegm.SegmCellsRed_Stack(negImg, 1);
 		if (cellRois==null) return;
+		
 	}
 	
 	@Override
@@ -38,7 +41,7 @@ public class Job_GetCellYfp  extends AbstractJob{
 	}
 
 	@Override
-	public void visualise(int _xvis, int _yvis)throws Exception{
+	public void visualise(int _xvis, int _yvis){
 		Overlay o=ROIManipulator.roisToOverlay(cellRois);
 		ImageWindow.setNextLocation(_xvis,_yvis);
 		yfpImg.setOverlay(o);
@@ -47,7 +50,7 @@ public class Job_GetCellYfp  extends AbstractJob{
 		negImg.setOverlay(o);
 		negImg.show();
 		
-		//make 2 images syncronised
+		//make 2 images syncronised?
 
 	}
 	

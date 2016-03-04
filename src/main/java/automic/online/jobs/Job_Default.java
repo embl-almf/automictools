@@ -2,22 +2,25 @@ package automic.online.jobs;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.Map;
 
 import ah.utils.DebugVisualiser;
 import ah.utils.ROIManipulator;
+import ah.utils.Utils;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.table.TableModel;
 import ij.ImagePlus;
+import ij.gui.ImageWindow;
 import ij.gui.Roi;
 
-public abstract class AbstractJob {
-	public class tagDef{
-		public String tag;
-		public String type;
-	};
-	
-	protected tagDef[] outFileTags={};
-	protected tagDef[] outValTags={};
-	//public static abstract String[] cols;
+
+/**
+ * Describes default behaviour of online image analysis Job
+ * All Other Jobs must be extensions of this class redefining methods if required
+ * @author Aliaksandr Halavatyi
+ *
+ */
+public class Job_Default {
 	
 	protected File newImgFile;
 	
@@ -27,18 +30,21 @@ public abstract class AbstractJob {
 	protected boolean Debug;
 	protected TableModel curTbl;
 	
-	protected String imgColumnNm;
-	protected String fileTag;
+	protected String imgColumnNm;	//tag of the file columns in the output table where triggering image is stored
+	protected String fileTag;		//unique name of the triggering tag
+	protected boolean visOnline;	//flag telling whether visualisation should run online
 
 	
 	/**
-	 * sets file tag and column name tag for the table
-	 * @param _fTag 	file tag of new file identified
-	 * @param _colNm	column Tag of new File identified
+	 * sets protocol, specific settings for this job
+	 * @param _fTag			file tag of new file identified
+	 * @param _colNm		column Tag of new File identified
+	 * @param _visOnline	whether visualisation procedure to be called online
 	 */
-	public void setTags(String _fTag,String _colNm){
+	public void initialise(String _fTag,String _colNm, boolean _visOnline){
 		this.fileTag=_fTag;
 		this.imgColumnNm=_colNm;
+		this.visOnline=_visOnline;
 	}
 	
 	public String getFileTag(){
@@ -49,15 +55,18 @@ public abstract class AbstractJob {
 		return imgColumnNm;
 	}
 	
+	public boolean getVisFlag(){
+		return visOnline;
+	}
+	
 	public boolean goodForFnm(String _fnm){
 		return _fnm.indexOf(fileTag)>0;
 	}
 	
-	
 	/**
 	 * runs image processing
 	 */
-	public void doJob(int _dind, TableModel _tbl, File _newImgFile, boolean _svOutput)throws Exception{
+	public void doJob(int _dind, TableModel _tbl, File _newImgFile, Map<String,Object> _shapedDt, boolean _svOutput)throws Exception{
 		curTbl=_tbl;
 		//newImgTag=_newImgTag;
 		if(_newImgFile==null)//get file from table
@@ -65,20 +74,28 @@ public abstract class AbstractJob {
 		else
 			newImgFile=_newImgFile;
 		
-		cleanTbl(_dind, curTbl);
-		this.getInput(_dind);
+		if(!Debug)
+			cleanTbl(_dind, curTbl);
+		this.getTableInput(_dind);
 		this.runProcessing();
-		if(_svOutput)
+		if(_svOutput&&(!Debug))
 			this.writeOutput(_dind);
 	}
 	
-	public void doJob(int _dind, TableModel _tbl, File _newImgFile)throws Exception{
-		this.doJob(_dind,_tbl,_newImgFile,true);
-	}
+//	public void doJob(int _dind, TableModel _tbl, Map<String,Object> _shapedDt, File _newImgFile)throws Exception{
+//		this.doJob(_dind,_tbl,_newImgFile, _shapedDt,true);
+//	}
 
-	protected abstract void getInput(int _dind)throws Exception;
+	/**
+	 * get input from the table required to perform this job
+	 * @param _dind row index of the data table
+	 */
+	protected void getTableInput(int _dind)throws Exception{
+		
+	}
 	
-	protected abstract void runProcessing()throws Exception;
+	//nothing to be done on the images by default
+	protected void runProcessing()throws Exception{}
 	
 	/**
 	 * default write to table functionality. Saves info about current path
@@ -89,23 +106,27 @@ public abstract class AbstractJob {
 		curTbl.setFileApth(newImgFile, 0, imgColumnNm, "IMG");
 	}
 	
-//	public HashMap<String,String> getOutputFlTags(){return null;}//to Override when necessary
-	
-//	public HashMap<String,String> getOutputValTags(){return null;}
 	
 	/**
-	 * visualises results of image analysis
+	 * visualises results of image analysis. Default behaviour - open and show newly arrived file.
 	 */
-	public abstract void visualise(int _xvis, int _yvis)throws Exception;
-	
-	public void visualise()throws Exception{
-		this.visualise(0,0);
+	public void visualise(int _xvis, int _yvis){
+		ImageWindow.setNextLocation(_xvis, _yvis);
+		if (newImgFile!=null){
+			try{
+				ImagePlus img=LSMprocessor.OpenLSM(newImgFile);
+				img.show();
+			}catch (Exception ex){
+				Utils.generErrMsg("Can not run visualisation", ex);
+			}
+		}
 	}
 	
+
 	/**
-	 * submits command to the microscope
+	 * submits command to the microscope. Default behaviour - no feedback communication
 	 */
-	public abstract void submitCommands();
+	public void submitCommands(){}
 	
 	/**
 	 * test job on the given DataSet in the table
@@ -119,7 +140,7 @@ public abstract class AbstractJob {
 
 		//in test case do not clean table and do not write output
 		
-		this.doJob(_dind, _tbl, null, false);
+		this.doJob(_dind, _tbl, null,new HashMap<String, Object>(), false);
 		
 		Debug=tempDebug;
 	}
@@ -130,7 +151,6 @@ public abstract class AbstractJob {
 	 * By default does nothing. Override only when required
 	 */
 	public void cleanTbl(int _dind, TableModel _tbl){
-		
 	}
 	
 	public void testJobMicTable(int _dind, String _tblPth, String _tblFnm)throws Exception{
@@ -152,7 +172,7 @@ public abstract class AbstractJob {
 	
 	protected void ShowDebug(ImagePlus _img, String _title)throws Exception{
 		if (!Debug) return;
-		this.visualise();
+		this.visualise(0,0);
 		if (DebugVis==null) DebugVis=new DebugVisualiser(3,10,10,2);
 		DebugVis.addImage(_img, _title);
 	}
@@ -167,18 +187,9 @@ public abstract class AbstractJob {
 		ROIManipulator.svRoisToFl(_imgFl.getParent(), ROIManipulator.changeExt(_imgFl.getName()), rs);
 	}
 
-	
-	protected static Roi[] getOvlForImg(File _imgFl)throws Exception{
+	protected static Roi[] getRoisForImg(File _imgFl)throws Exception{
 		File roiFl=new File(_imgFl.getParent(),ROIManipulator.changeExt(_imgFl.getName()));
 		return (roiFl.exists())?ROIManipulator.flsToRois(roiFl):null;
-	}
-	
-	public tagDef[] getFileTags(){
-		return outFileTags;
-	}
-	
-	public tagDef[] getValTags(){
-		return outValTags;
 	}
 }
 

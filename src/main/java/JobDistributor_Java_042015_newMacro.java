@@ -5,6 +5,7 @@ import ij.ImagePlus;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
 import process.cellseg.FRAPCellSegm;
+import process.cellseg.CellFlFilt;
 import ij.io.*;
 import ij.plugin.PlugIn;
 import ij.plugin.RoiEnlarger;
@@ -24,8 +25,8 @@ import java.io.File;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.online.jobdistributors.ZeissKeys;
 import embl.almf.RunJythonOnMonitoredFiles;
@@ -220,9 +221,9 @@ public class JobDistributor_Java_042015_newMacro extends RunJythonOnMonitoredFil
 			outTbl.setFileApth(0, _fl, "AL");//rec.setALpath(_fl.getAbsolutePath());
 			lPixSz=img.getCalibration().pixelWidth;
 			if (cell_sort!=null){
-				cell_sort=Job_CellFlFilt. SelectCellFluorMaxPr(img, cell_sort,1,30);
+				cell_sort=CellFlFilt. SelectCellFluorMaxPr(img, cell_sort,1,30);
 				if (segGolgi&&(cell_sort!=null))	
-					cell_sort=Job_CellFlFilt.SelectCellGld(img, cell_sort,2);
+					cell_sort=CellFlFilt.SelectCellGld(img, cell_sort,2);
 			}
 			if (cell_sort!=null){
 				best_cell=cell_sort[rndGen.nextInt(cell_sort.length)];

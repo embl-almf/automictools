@@ -11,8 +11,8 @@ import java.awt.Color;
 import java.io.File;
 import java.lang.Exception;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator;
+import ah.utils.imagefiles.LSMprocessor;
 
 public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 

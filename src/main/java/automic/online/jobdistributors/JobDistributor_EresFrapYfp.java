@@ -5,24 +5,23 @@ import java.util.List;
 import ij.IJ;
 import ij.ImageJ;
 import ij.plugin.PlugIn;
-import automic.online.jobs.AbstractJob;
+import automic.online.jobs.Job_Default;
 import automic.online.jobs.Job_AutofocusInit;
 import automic.online.jobs.Job_GetCellYfp;
 import automic.online.jobs.Job_GetERESFRAP;
 import automic.online.jobs.Job_GetFRAPFinish;
-import automic.online.jobs.Job_NothingToDo;
 import automic.table.TableModel;
 
 public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implements PlugIn {
 
 	@Override
 	protected void fillJobList(){
-		super.addImgJob("DE_1_","AFocus", Job_AutofocusInit.class);
-		super.addImgJob("DE_2_", "Z1.A647", Job_NothingToDo.class);
-		super.addImgJob("DE_3_", "Z1.YFP",Job_GetCellYfp.class);
+		super.addImgJob(Job_AutofocusInit.class,"DE_1_","AFocus",	true);
+		super.addImgJob(Job_Default.class,		"DE_2_", "Z1.A647",	false);
+		super.addImgJob(Job_GetCellYfp.class,	"DE_3_", "Z1.YFP",	true);
 		
-		super.addImgJob("TR1_1_", "HZ.YFP",Job_GetERESFRAP.class);
-		super.addImgJob("TR2_1_", "HZ.YFP",Job_GetFRAPFinish.class);
+		super.addImgJob(Job_GetERESFRAP.class,	"TR1_1_", "HZ.YFP",	true);
+		super.addImgJob(Job_GetFRAPFinish.class,"TR2_1_", "HZ.YFP",	false);
 		
 	}
 	
@@ -32,8 +31,8 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 
 		outTbl.addColumn("Date.Time");
 		
-		List<AbstractJob> JobList=this.getJobList();
-		for (AbstractJob job:JobList)
+		List<Job_Default> JobList=this.getJobList();
+		for (Job_Default job:JobList)
 			outTbl.addFileColumns(job.getColTag(), "IMG");
 		
 //		for (HashJobImg hjob:JobList){

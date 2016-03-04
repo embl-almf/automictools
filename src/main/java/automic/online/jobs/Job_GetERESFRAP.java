@@ -3,17 +3,17 @@ package automic.online.jobs;
 import java.awt.Color;
 import java.io.File;
 
-import ah.utils.LSMprocessor;
 import ah.utils.ROIManipulator3D;
+import ah.utils.imagefiles.LSMprocessor;
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 import mcib3d.geom.Point3D;
-import mcib3d.geom.Object3D;
+//import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 import process.spotseg.ERESSegm_3D;
 
-public class Job_GetERESFRAP extends AbstractJob{
+public class Job_GetERESFRAP extends Job_Default{
 	public static final String INPUT_IMG_TAG="HZ.YFP";
 	
 	public static final Color SEL_COLOR=Color.YELLOW;
@@ -34,7 +34,7 @@ public class Job_GetERESFRAP extends AbstractJob{
 	
 	
 	@Override
-	protected void getInput(int _dind)throws Exception{
+	protected void getTableInput(int _dind)throws Exception{
 		inImg=LSMprocessor.OpenLSM(curTbl.getFile(_dind, INPUT_IMG_TAG, "IMG"));
 	}
 	
@@ -71,7 +71,7 @@ public class Job_GetERESFRAP extends AbstractJob{
 	 * visualises results of image analysis
 	 */
 	@Override
-	public void visualise(int _xvis,int _yvis)throws Exception{
+	public void visualise(int _xvis,int _yvis){
 		ImageWindow.setNextLocation(_xvis,_yvis);
 		Overlay ovl=new Overlay();
 		int nObj;
@@ -79,9 +79,9 @@ public class Job_GetERESFRAP extends AbstractJob{
 			nObj=0;
 		else
 			nObj=segPop.getNbObjects();
-		if (nObj>0)
-			if (filtInds.length!=nObj)
-				throw new Exception("Job_GetERESFRAP:visualise()");
+//		if (nObj>0)
+//			if (filtInds.length!=nObj)
+//				throw new Exception("Job_GetERESFRAP:visualise()");
 		//convert objects to overlay with specified colours
 		for (int i=0;i<nObj;i++){
 			if (i==selInd)
