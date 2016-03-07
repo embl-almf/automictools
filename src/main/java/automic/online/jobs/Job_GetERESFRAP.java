@@ -30,19 +30,16 @@ public class Job_GetERESFRAP extends Job_Default{
 	
 	Point3D selPoint;
 	
-	
-	
-	
 	@Override
-	protected void getTableInput(int _dind)throws Exception{
-		inImg=LSMprocessor.OpenLSM(curTbl.getFile(_dind, INPUT_IMG_TAG, "IMG"));
+	protected void preProcessOnline()throws Exception{
+		inImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
 	}
 	
 	/**
 	 * calculation of 3d ERES position for bleaching in pixel coordinates
 	 */
 	@Override
-	protected void runProcessing()throws Exception{
+	protected boolean runProcessing()throws Exception{
 		//segment ERES 3D
 		this.ShowDebug(inImg, "Original");
 		if (Segm==null)
@@ -53,6 +50,9 @@ public class Job_GetERESFRAP extends Job_Default{
 		
 		
 		
+		
+		return true;
+		
 		//filter  ERES 3D by intensity
 		//filter ERES 3D by position relative to XY borders
 		//filter ERES to be within defined area
@@ -61,11 +61,11 @@ public class Job_GetERESFRAP extends Job_Default{
 		//calculate focus point in 3D 
 	}
 	
-	@Override
-	protected void writeOutput (int _dind)throws Exception{
-		super.writeOutput(_dind);
-		if (segPop==null) return;
-	}
+//	@Override
+//	protected void writeOutput (int _dind)throws Exception{
+//		super.writeOutput(_dind);
+//		if (segPop==null) return;
+//	}
 	
 	/**
 	 * visualises results of image analysis
@@ -107,7 +107,7 @@ public class Job_GetERESFRAP extends Job_Default{
 	 * submits command to the microscope
 	 */
 	@Override
-	public void submitCommands(){
+	public void postProcessSuccess(){
 		
 	}
 	

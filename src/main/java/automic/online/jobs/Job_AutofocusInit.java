@@ -4,7 +4,6 @@ import java.awt.Color;
 
 import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ZeissKeys;
-import automic.table.TableModel;
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
 import ij.gui.Line;
@@ -19,12 +18,14 @@ public class Job_AutofocusInit  extends Job_Default{
 	
 	
 	@Override
-	protected void getTableInput(int _dind)throws Exception{
-		img=LSMprocessor.OpenLSM(curTbl.getFile(_dind, this.getColTag(),"IMG"));
+	protected void preProcessOnline()throws Exception{
+		super.preProcessOnline();
+		img=LSMprocessor.OpenLSM(newImgFile);
+		curTbl.cleanRec(curDInd);
 	}
 	
 	@Override
-	protected void runProcessing()throws Exception{
+	protected boolean runProcessing()throws Exception{
 		//find focus and send to the microscope macro
 		img.setRoi(0,0,img.getWidth(), img.getHeight());
 		double [] vals=new ProfilePlot(img,true).getProfile();
@@ -41,13 +42,15 @@ public class Job_AutofocusInit  extends Job_Default{
 		ln=new Line(0,maxind,img.getWidth(),maxind);
 		ln.setStrokeColor(Color.ORANGE);
 		
+		return true;
+		
 	}
 	
-	@Override
-	protected void writeOutput(int _dind)throws Exception{
-		super.writeOutput(_dind);
-		svRoiForImg(newImgFile,ln);
-	}
+//	@Override
+//	protected void writeOutput(int _dind)throws Exception{
+//		super.writeOutput(_dind);
+//		svRoiForImg(newImgFile,ln);
+//	}
 
 	@Override
 	public void visualise(int _xvis, int _yvis){
@@ -57,12 +60,9 @@ public class Job_AutofocusInit  extends Job_Default{
 	}
 	
 	@Override
-	public void submitCommands(){
+	public void  postProcessSuccess()throws Exception{
 		ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+maxind,"","","","","");
+		svRoiForImg(newImgFile,ln);
 	}
 	
-	@Override
-	public void cleanTbl(int _dind, TableModel _tbl){
-		_tbl.cleanRec(0);
-	}
 }

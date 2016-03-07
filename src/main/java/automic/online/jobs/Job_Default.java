@@ -1,6 +1,6 @@
 package automic.online.jobs;
-
 import java.io.File;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -8,9 +8,11 @@ import ah.utils.DebugVisualiser;
 import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 import ah.utils.imagefiles.LSMprocessor;
+import automic.online.jobdistributors.ZeissKeys;
 import automic.table.TableModel;
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
+import ij.gui.Overlay;
 import ij.gui.Roi;
 
 
@@ -27,8 +29,13 @@ public class Job_Default {
 //	public static boolean saveOvl;
 	DebugVisualiser DebugVis=null;
 	
+	private boolean processingSuccess;	//flag that determines whether last processing round was successful
+	
 	protected boolean Debug;
 	protected TableModel curTbl;
+	protected int curDInd;
+	
+	protected Overlay ovl;
 	
 	protected String imgColumnNm;	//tag of the file columns in the output table where triggering image is stored
 	protected String fileTag;		//unique name of the triggering tag
@@ -59,15 +66,22 @@ public class Job_Default {
 		return visOnline;
 	}
 	
+	protected Overlay getOverlay(){
+		return ovl;
+	}
+	
 	public boolean goodForFnm(String _fnm){
 		return _fnm.indexOf(fileTag)>0;
 	}
+	
+	
 	
 	/**
 	 * runs image processing
 	 */
 	public void doJob(int _dind, TableModel _tbl, File _newImgFile, Map<String,Object> _shapedDt, boolean _svOutput)throws Exception{
 		curTbl=_tbl;
+		curDInd=_dind;
 		//newImgTag=_newImgTag;
 		if(_newImgFile==null)//get file from table
 			newImgFile=_tbl.getFile(_dind, imgColumnNm, "IMG");
@@ -75,35 +89,54 @@ public class Job_Default {
 			newImgFile=_newImgFile;
 		
 		if(!Debug)
-			cleanTbl(_dind, curTbl);
-		this.getTableInput(_dind);
-		this.runProcessing();
-		if(_svOutput&&(!Debug))
-			this.writeOutput(_dind);
+			this.preProcessOnline();
+		else
+			this.preProcessOffline();
+//		this.getTableInput(_dind);
+		this.processingSuccess=this.runProcessing();
+
+		if(visOnline||Debug)
+			ovl=this.createOverlay();
+		if (Debug){
+			this.postProcessOffline();
+		}else{
+			if(processingSuccess){
+				this.postProcessSuccess();
+			}else{
+				this.postProcessFail();
+			}
+		}
+//		if(_svOutput&&(!Debug))
+//			this.writeOutput(_dind);
 	}
 	
-//	public void doJob(int _dind, TableModel _tbl, Map<String,Object> _shapedDt, File _newImgFile)throws Exception{
-//		this.doJob(_dind,_tbl,_newImgFile, _shapedDt,true);
+//	/**
+//	 * get input from the table required to perform this job
+//	 * @param _dind row index of the data table
+//	 */
+//	protected void getTableInput(int _dind)throws Exception{
+//		
 //	}
-
-	/**
-	 * get input from the table required to perform this job
-	 * @param _dind row index of the data table
-	 */
-	protected void getTableInput(int _dind)throws Exception{
-		
-	}
 	
 	//nothing to be done on the images by default
-	protected void runProcessing()throws Exception{}
-	
 	/**
-	 * default write to table functionality. Saves info about current path
-	 * @param _dind dataset index
+	 * 
+	 * @return true if image analysis was successful and false othervise
 	 * @throws Exception
 	 */
-	protected void writeOutput(int _dind)throws Exception{
-		curTbl.setFileApth(newImgFile, 0, imgColumnNm, "IMG");
+	protected boolean runProcessing()throws Exception{return true;}
+	
+//	/**
+//	 * default write to table functionality. Saves info about current path
+//	 * @param _dind dataset index
+//	 * @throws Exception
+//	 */
+//	protected void writeOutput(int _dind)throws Exception{
+//		
+//	}
+	
+	protected Overlay createOverlay(){
+		return null;
 	}
 	
 	
@@ -122,11 +155,31 @@ public class Job_Default {
 		}
 	}
 	
+	
+	public boolean getProcSucc(){
+		return this.processingSuccess;
+	}
+	
 
 	/**
-	 * submits command to the microscope. Default behaviour - no feedback communication
+	 * Post processing activities in case image was successfull, e.g. found objects for further image analysis jobs
+	 * 
 	 */
-	public void submitCommands(){}
+	protected void postProcessSuccess()throws Exception{}
+	
+	/**
+	 * Post processing activities in case image analysis failed to find objects of interest.
+	 * Default behaviour - submit "nothing" command
+	 */
+	protected void postProcessFail()throws Exception{
+		ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable object is not found");
+		this.RecordSummDatasetSucc(false);
+	}
+	
+	protected void postProcessOffline(){
+		
+	}
+	
 	
 	/**
 	 * test job on the given DataSet in the table
@@ -150,7 +203,12 @@ public class Job_Default {
 	 * JobDistributor runs it before adding current file path
 	 * By default does nothing. Override only when required
 	 */
-	public void cleanTbl(int _dind, TableModel _tbl){
+	protected void preProcessOnline()throws Exception{
+		curTbl.setFileApth(newImgFile, curDInd, imgColumnNm, "IMG");
+	}
+	
+	protected void preProcessOffline()throws Exception{
+		
 	}
 	
 	public void testJobMicTable(int _dind, String _tblPth, String _tblFnm)throws Exception{
@@ -190,6 +248,16 @@ public class Job_Default {
 	protected static Roi[] getRoisForImg(File _imgFl)throws Exception{
 		File roiFl=new File(_imgFl.getParent(),ROIManipulator.changeExt(_imgFl.getName()));
 		return (roiFl.exists())?ROIManipulator.flsToRois(roiFl):null;
+	}
+	
+	protected void RecordSummDatasetSucc(boolean _succ)throws Exception{
+		String Exper_nm=newImgFile.getName();
+		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
+		curTbl.setValue(new Date().toString(), 0, "Date.Time");
+		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
+		
+		curTbl.setBoolVal(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
+		curTbl.WriteRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 }
 

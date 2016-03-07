@@ -1,4 +1,5 @@
 package ah.utils;
+
 import ij.IJ;
 import ij.ImagePlus;
 import ij.plugin.filter.EDM;
@@ -431,5 +432,13 @@ public class ROIManipulator {
 			}
 		}
 		return br;
+	}
+	
+	public static Roi getRandRoi(Roi[] _candRois){
+		if (_candRois==null) return null;
+		if(_candRois.length==0) return null;
+		if (rndGen==null)
+			rndGen=new Random();
+		return _candRois[rndGen.nextInt(_candRois.length)];
 	}
 }

@@ -40,6 +40,10 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 //			for (tagDef tDef)
 //		}
 		
+		outTbl.addFileColumns("Sel.Cell", "ROI");
+		
+		outTbl.addValColumn("Zoom.X", "NUM");
+		outTbl.addValColumn("Zoom.Y", "NUM");
 		
 		outTbl.addValColumn("Success", "BOOL");
 		
