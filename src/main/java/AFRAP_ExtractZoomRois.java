@@ -108,7 +108,7 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 			IJ.log("i="+i);
 			getCellRoi(i);
 		}
-		tbl.WriteNew(outSummNm,true);
+		tbl.writeNew(outSummNm,true);
 	}
 	
 	private void getCellRoi(int _ind)throws Exception{
@@ -170,7 +170,7 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 		if (_rs==null) return;
 		ROIManipulator.svRoisToFl(_rRec.dirApth, _fnmNoExt, _rs);
 //		//Add record to the table
-		tbl.setFileApth(new File(_rRec.dirFl,_fnmNoExt+".zip"), _dind, _rRec.dirNm, "ROI");
+		tbl.setFileAPth(new File(_rRec.dirFl,_fnmNoExt+".zip"), _dind, _rRec.dirNm, "ROI");
 	}
 	
 

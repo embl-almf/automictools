@@ -550,7 +550,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
             defOutTblNm= gd.getNextString();
         	if (defOutTblNm==null)return;
         	try{
-        		tbModel.WriteNew(defOutTblNm, true);//RecordFileHandler.WriteFile(new File(fnm), datas);
+        		tbModel.writeNew(defOutTblNm, true);//RecordFileHandler.WriteFile(new File(fnm), datas);
         	}catch (Exception ex){
         		new WaitForUserDialog("Unable to create a file");
         		return;
@@ -684,7 +684,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 			rfl=new File(outRoiApth,fnmNoExt+".zip");
 		}while (rfl.exists());
 		
-		tbModel.setFileApth(rfl, cur_ind, outRoiTg, "ROI");
+		tbModel.setFileAPth(rfl, cur_ind, outRoiTg, "ROI");
 		ROIManipulator.svRoisToFl(outRoiApth, fnmNoExt, Rs);
 		rMan.runCommand("Reset");
     }
@@ -1041,35 +1041,39 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//Debug.run(plugin, parameters);
 		//new WaitForUserDialog("test Maven project").show();
 		
-		IJ.runPlugIn(clazz.getName(),"");
+		//IJ.runPlugIn(clazz.getName(),"");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Latest WT/23012015__AutoFRAP__Sec23 Golgi A1 low/Analysis_November_2015/summary_tst8_withOldFit_final.txt");
 		
-//		String svPath="C:/tempDat/";
-//		String svNm="testTable.txt";
-//		TableModel tbModel=new TableModel(svPath);
-//
-//
-//		tbModel.addFileColumns("DAPI","IMG");
-//		tbModel.addFileColumns("CellMask","IMG");
-//		tbModel.addFileColumns("SegSpots","ROI");
-//		
-//		tbModel.addValColumn("Count", "NUM");
-//		tbModel.addValColumn("QualControl", "BOOL");
-//		
-//		
-//		ManualControlFrame frame=new ManualControlFrame(tbModel);
-//		frame.setVisible(true);
-//		
-//		tbModel.addRow();
-//		tbModel.addRow();
-//		
-//		tbModel.setFileApth("C:/tempDat/DAPI1.tif",0,"DAPI","IMG");
-//		
-//		tbModel.setNumVal(33, 0, "Count");
-//		tbModel.setBoolVal(false, 1, "QualControl");
-//		tbModel.WriteNew(svNm,true);
+		String svPath="C:/tempDat/";
+		String svNm="testTable.txt";
+		TableModel tbModel=new TableModel(svPath);
+
+
+		tbModel.addFileColumns("DAPI","IMG");
+		tbModel.addFileColumns("CellMask","IMG");
+		tbModel.addFileColumns("SegSpots","ROI");
+		
+		tbModel.addValColumn("Count", "NUM");
+		tbModel.addValColumn("QualControl", "BOOL");
+		
+		tbModel.addColumn("RegExp");
+		
+		
+		ManualControlFrame frame=new ManualControlFrame(tbModel);
+		frame.setVisible(true);
+		
+		tbModel.addRow();
+		tbModel.addRow();
+		
+		tbModel.setFileAPth("C:/tempDat/DAPI1.tif",0,"DAPI","IMG");
+		//tbModel.setFileAPth("C:/tempDat/kaka*kuku.tif",0,"DAPI","IMG");
+		tbModel.setValue("kaka*kuku", 0, "RegExp");
+		
+		tbModel.setNumVal(33, 0, "Count");
+		tbModel.setBoolVal(false, 1, "QualControl");
+		tbModel.writeNew(svNm,true);
 	}
 }

@@ -213,7 +213,7 @@ public class JobDistributor_Java_112015_newMacro_GolgiZ1only extends RunJythonOn
 		if (imgTp==ImgType.AutoFocus)
 			outTbl.cleanRec(0);
 			
-		outTbl.setFileApth(imgFile, 0, imgTp.getColTag(), "IMG");
+		outTbl.setFileAPth(imgFile, 0, imgTp.getColTag(), "IMG");
 		
 		switch (imgTp) { //perform action depending on the image class
 			case AutoFocus: ProcessAutofocus();  break;
@@ -258,7 +258,7 @@ public class JobDistributor_Java_112015_newMacro_GolgiZ1only extends RunJythonOn
 	private void RecordSummDatasetSucc()throws Exception{
 		//outTbl.setFileApth(0, imgFile, "TR2");//rec.setTR2path(imgFile.getAbsolutePath());
 		outTbl.setBoolVal(true, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
-		outTbl.WriteRecordOnline("summary_"+Exper_nm+".txt", 0);
+		outTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 	
 	@Override

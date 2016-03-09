@@ -7,7 +7,6 @@ import java.util.Map;
 import ah.utils.DebugVisualiser;
 import ah.utils.ROIManipulator;
 import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.table.TableModel;
 import ij.ImagePlus;
@@ -99,6 +98,7 @@ public class Job_Default {
 			ovl=this.createOverlay();
 		if (Debug){
 			this.postProcessOffline();
+			this.visualise(10, 10);
 		}else{
 			if(processingSuccess){
 				this.postProcessSuccess();
@@ -144,17 +144,31 @@ public class Job_Default {
 	 * visualises results of image analysis. Default behaviour - open and show newly arrived file.
 	 */
 	public void visualise(int _xvis, int _yvis){
-		ImageWindow.setNextLocation(_xvis, _yvis);
-		if (newImgFile!=null){
-			try{
-				ImagePlus img=LSMprocessor.OpenLSM(newImgFile);
-				img.show();
-			}catch (Exception ex){
-				Utils.generErrMsg("Can not run visualisation", ex);
-			}
-		}
+		//no default functionality because processed image is not seen here
+		
+		//ImageWindow.setNextLocation(_xvis, _yvis);
+//		if (newImgFile!=null){
+//			try{
+//				ImagePlus img=LSMprocessor.OpenLSM(newImgFile);
+//				if (ovl!=null)
+//					img.setOverlay(ovl);
+//				img.show();
+//			}catch (Exception ex){
+//				Utils.generErrMsg("Can not run visualisation", ex);
+//			}
+//		}
 	}
 	
+	protected void visualiseImg(ImagePlus _img,Overlay _ovl,int _xvis, int _yvis){
+		if (_img==null){
+			Utils.generErrMsg("Unsuported operation", "Can not visualise nullimage object");
+			return;
+		}
+		ImageWindow.setNextLocation(_xvis, _yvis);
+		_img.setRoi((Roi)null);
+		_img.setOverlay(_ovl);
+		_img.show();
+	}
 	
 	public boolean getProcSucc(){
 		return this.processingSuccess;
@@ -204,7 +218,7 @@ public class Job_Default {
 	 * By default does nothing. Override only when required
 	 */
 	protected void preProcessOnline()throws Exception{
-		curTbl.setFileApth(newImgFile, curDInd, imgColumnNm, "IMG");
+		curTbl.setFileAPth(newImgFile, curDInd, imgColumnNm, "IMG");
 	}
 	
 	protected void preProcessOffline()throws Exception{
@@ -257,7 +271,7 @@ public class Job_Default {
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
 		
 		curTbl.setBoolVal(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
-		curTbl.WriteRecordOnline("summary_"+Exper_nm+".txt", 0);
+		curTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 }
 

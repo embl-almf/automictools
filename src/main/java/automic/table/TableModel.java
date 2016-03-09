@@ -210,24 +210,11 @@ public class TableModel extends DefaultTableModel {
 
 	}
 	
-//	@Override
 	public void addColumn (String _colNm){
 		colSpec.addCol((String)_colNm);
 		super.addColumn(_colNm);
 		//Should fill with default values?
 	}
-
-//	@Override
-//	public void addColumn (Object _colNm, Object[] columnData){
-//		colSpec.addCol((String)_colNm);
-//		super.addColumn(_colNm,columnData);
-//	}
-//	
-//	@Override
-//	public void addColumn (Object _colNm, Vector columnData){
-//		colSpec.addCol((String)_colNm);
-//		super.addColumn(_colNm,columnData);
-//	}
 	
 	/**
 	 * adds new row to the bottom of the table
@@ -278,7 +265,7 @@ public class TableModel extends DefaultTableModel {
 	}
 
 	
-	public void WriteNew(String _fileNm, boolean _writeData) throws Exception{
+	public void writeNew(String _fileNm, boolean _writeData) throws Exception{
   		File fl=new File(rootFl,_fileNm);
 		fl.createNewFile();
 		BufferedWriter bufsumfl = new BufferedWriter(new FileWriter(fl));
@@ -323,11 +310,11 @@ public class TableModel extends DefaultTableModel {
 		bufsumfl.close();
 	}
 	
-	public void WriteRecordOnline(String _fnm, int _dataInd)throws Exception{
+	public void writeRecordOnline(String _fnm, int _dataInd)throws Exception{
 		//this.setStringValue(new Date().toString(), "Date_and_time", _dataInd);
 		//File fl=new File(_pth,_fnm);
 		if (!new File(rootFl,_fnm).exists())
-			this.WriteNew(_fnm,false);
+			this.writeNew(_fnm,false);
 		this.addRecToFl(_fnm, _dataInd);
 	}
 	
@@ -544,36 +531,37 @@ public class TableModel extends DefaultTableModel {
 		if (pth.equals(NullString)||fnm.equals(NullString))
 			return null;
 		File fl=new File(pth,fnm);
-		if (!fl.exists())
-			throw new Exception ("AutoMicTableModel.getFile: Specified path does not exist");
+//		if (!fl.exists())
+//			throw new Exception ("AutoMicTableModel.getFile: Specified path does not exist");
 		return fl;
 //		return null;
 	}
 	
 	public String getFileAPth(int _idat, String _tag, String _type)throws Exception{
-		return getFile(_idat,_tag,_type).getAbsolutePath();
+		File fl=getFile(_idat,_tag,_type);
+		return (fl!=null)?fl.getAbsolutePath():null;
 	}
 	
-	public void setFileApth(String _afolder,String _fnm,int _idat,String _tag, String _type)throws Exception{
-		this.setFileApth(Paths.get(_afolder,_fnm),_idat, _tag, _type);
-		//this.setFileApth(new File(_apth),_idat, _tag, _type);
+	public void setFileAPth(String _afolder,String _fnm,int _idat,String _tag, String _type)throws Exception{
+		this.setFileAPth(Paths.get(_afolder,_fnm),_idat, _tag, _type);
+		//this.setFileAPth(new File(_apth),_idat, _tag, _type);
 	}
 
-	public void setFileApth(String _apth,int _idat,String _tag, String _type)throws Exception{
-		this.setFileApth(Paths.get(_apth),_idat, _tag, _type);
-		//this.setFileApth(new File(_apth),_idat, _tag, _type);
+	public void setFileAPth(String _apth,int _idat,String _tag, String _type)throws Exception{
+		this.setFileAPth(Paths.get(_apth),_idat, _tag, _type);
+		//this.setFileAPth(new File(_apth),_idat, _tag, _type);
 	}
 	
-	public void setFileApth(File _fl,int _idat,String _tag, String _type)throws Exception{
-		this.setFileApth(_fl.toPath(), _idat, _tag, _type);
+	public void setFileAPth(File _fl,int _idat,String _tag, String _type)throws Exception{
+		this.setFileAPth(_fl.toPath(), _idat, _tag, _type);
 //		if ((_idat<0)||(_idat>=this.getRowCount()))
-//			throw new Exception("TableModel.setFileApth: index out of order");
+//			throw new Exception("TableModel.setFileAPth: index out of order");
 //
 //		int ipth=colSpec.getPathColInd(_tag, _type);
 //		int ifnm=colSpec.getFileColInd(_tag, _type);
 //
 //		if ((ipth<0)||(ifnm<0))
-//			throw new Exception("TableModel.setFileApth: unknown tag or file type");
+//			throw new Exception("TableModel.setFileAPth: unknown tag or file type");
 //		
 //		String  rpth,fnm;
 //		if(_fl==null){
@@ -597,15 +585,15 @@ public class TableModel extends DefaultTableModel {
 //		this.fireTableCellUpdated(_idat, ifnm);//to update table in the viewer
 	}
 	
-	public void setFileApth(Path _apth,int _idat,String _tag, String _type)throws Exception{
+	public void setFileAPth(Path _apth,int _idat,String _tag, String _type)throws Exception{
 		if ((_idat<0)||(_idat>=this.getRowCount()))
-			throw new Exception("TableModel.setFileApth: index out of order");
+			throw new Exception("TableModel.setFileAPth: index out of order");
 
 		int ipth=colSpec.getPathColInd(_tag, _type);
 		int ifnm=colSpec.getFileColInd(_tag, _type);
 
 		if ((ipth<0)||(ifnm<0))
-			throw new Exception("TableModel.setFileApth: unknown tag or file type");
+			throw new Exception("TableModel.setFileAPth: unknown tag or file type");
 
 		String  rpth,fnm;
 		Path rpath;
@@ -770,16 +758,20 @@ public class TableModel extends DefaultTableModel {
 		
 		tbModel.addValColumn("Count", "NUM");
 		tbModel.addValColumn("QualControl", "BOOL");
+		tbModel.addColumn("RegExp");
 
 		
 		tbModel.addRow();
 		tbModel.addRow();
 		
-		tbModel.setFileApth("C:/tempDat/DAPI1.tif",0,"DAPI","IMG");
+		tbModel.setFileAPth("C:/tempDat/DAPI1.tif",0,"DAPI","IMG");
 		
 		tbModel.setNumVal(33, 0, "Count");
+		tbModel.setValue("kaka*kuku", 0, "RegExp");
     	
-    	System.out.println("test end");
+		System.out.println(tbModel.getFileAPth(0, "DAPI", "IMG"));
+		
+		System.out.println("test end");
     	
 
     	

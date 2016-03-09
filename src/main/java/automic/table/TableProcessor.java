@@ -102,7 +102,7 @@ public class TableProcessor extends TableModel {
 		File iFl=new File(iRec.dirApth,_fnmNoExt+".tif");
 		TIFprocessor.SaveTIF(_img, iFl, true);
 		//Add record to the table
-		setFileApth(iFl, _dind, _imgTag, "IMG");
+		setFileAPth(iFl, _dind, _imgTag, "IMG");
 	}
 	
 	public void svRoiTbl(int _dind, Roi _r,String _roiTag, String _fnmNoExt)throws Exception{
@@ -118,16 +118,16 @@ public class TableProcessor extends TableModel {
 		if (rRec==null) throw new Exception("AutoMicTableProcessor.svRoisTbl: wrond Roi tag");
 		ROIManipulator.svRoisToFl(rRec.dirApth, _fnmNoExt, _rs);
 		//Add record to the table
-		setFileApth(new File(rRec.dirFl,_fnmNoExt+"."+ROIManipulator.ext), _dind, _roiTag, "ROI");
+		setFileAPth(new File(rRec.dirFl,_fnmNoExt+"."+ROIManipulator.ext), _dind, _roiTag, "ROI");
 	}
 	
 	public void svSubTblToTbl(int _dind, TableModel _subTbl,String _recTag, String _fnmNoExt)throws Exception{
 		if (_subTbl==null) return;
 		FileRecord sRec=AdTxtMap.get(_recTag);
 		if (sRec==null) throw new Exception("AutoMicTableProcessor.svSubTblToTbl: wrond File record tag");
-		_subTbl.WriteNew(_fnmNoExt+".txt", true);
+		_subTbl.writeNew(_fnmNoExt+".txt", true);
 		//Add record to the table
-		setFileApth(new File(sRec.dirApth,_fnmNoExt+".txt"), _dind, _recTag, "TXT");
+		setFileAPth(new File(sRec.dirApth,_fnmNoExt+".txt"), _dind, _recTag, "TXT");
 	}
 
 	/**

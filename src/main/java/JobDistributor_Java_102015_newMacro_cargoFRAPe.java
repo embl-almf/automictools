@@ -245,7 +245,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		if (imgTp==ImgType.ZoomStackCFP)
 			this.CleanHighZoomRec();
 			
-		outTbl.setFileApth(imgFile, 0, imgTp.getColTag(), "IMG");
+		outTbl.setFileAPth(imgFile, 0, imgTp.getColTag(), "IMG");
 		
 		switch (imgTp) { //perform action depending on the image class
 			case AutoFocus: ProcessAutofocus();  break;
@@ -398,7 +398,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 			best_cell=null;
 			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
 			outTbl.setBoolVal(false, 0, "Success");//rec.addRecordToFl(false);
-			outTbl.WriteRecordOnline("summary_"+Exper_nm+".txt", 0);
+			outTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 		}
 	}
 	
@@ -447,7 +447,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		else{
 			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
 			outTbl.setBoolVal(false, 0, "Success");//.setSuccess(0, false);//rec.addRecordToFl(false);
-			outTbl.WriteRecordOnline("summary_"+Exper_nm+".txt", 0);
+			outTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 		}
 		counter+=1;
 	}
@@ -455,7 +455,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 	private void RecordSummDatasetSucc()throws Exception{
 		//outTbl.setFileApth(0, imgFile, "TR2");//rec.setTR2path(imgFile.getAbsolutePath());
 		outTbl.setBoolVal(true, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
-		outTbl.WriteRecordOnline("summary_"+Exper_nm+".txt", 0);
+		outTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 	
 	@Override

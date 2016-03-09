@@ -239,7 +239,7 @@ public class JobDistributor_122015_newMacro_Gld_multPos extends RunJythonOnMonit
 		if (imgTp==ImgType.ZoomStackYFP)
 			this.CleanHighZoomRec();
 			
-		outTbl.setFileApth(imgFile, 0, imgTp.getColTag(), "IMG");
+		outTbl.setFileAPth(imgFile, 0, imgTp.getColTag(), "IMG");
 		
 		switch (imgTp) { //perform action depending on the image class
 			case AutoFocus: 	ProcessAutofocus();		break;
@@ -448,7 +448,7 @@ public class JobDistributor_122015_newMacro_Gld_multPos extends RunJythonOnMonit
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
 		
 		outTbl.setBoolVal(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
-		outTbl.WriteRecordOnline("summary_"+Exper_nm+".txt", 0);
+		outTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 	
 	@Override
