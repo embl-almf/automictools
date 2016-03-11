@@ -79,6 +79,7 @@ public class Job_Default {
 	 * runs image processing
 	 */
 	public void doJob(int _dind, TableModel _tbl, File _newImgFile, Map<String,Object> _shapedDt, boolean _svOutput)throws Exception{
+		this.cleanIterOutput();
 		curTbl=_tbl;
 		curDInd=_dind;
 		//newImgTag=_newImgTag;
@@ -106,17 +107,14 @@ public class Job_Default {
 				this.postProcessFail();
 			}
 		}
-//		if(_svOutput&&(!Debug))
-//			this.writeOutput(_dind);
 	}
 	
-//	/**
-//	 * get input from the table required to perform this job
-//	 * @param _dind row index of the data table
-//	 */
-//	protected void getTableInput(int _dind)throws Exception{
-//		
-//	}
+	/**
+	 * clean output data of the previous iteration so that it does not influence current processing
+	 */
+	protected void cleanIterOutput(){
+		
+	}
 	
 	//nothing to be done on the images by default
 	/**
@@ -126,14 +124,6 @@ public class Job_Default {
 	 */
 	protected boolean runProcessing()throws Exception{return true;}
 	
-//	/**
-//	 * default write to table functionality. Saves info about current path
-//	 * @param _dind dataset index
-//	 * @throws Exception
-//	 */
-//	protected void writeOutput(int _dind)throws Exception{
-//		
-//	}
 	
 	protected Overlay createOverlay(){
 		return null;

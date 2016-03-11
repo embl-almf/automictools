@@ -8,7 +8,7 @@ import ij.plugin.PlugIn;
 import automic.online.jobs.Job_Default;
 import automic.online.jobs.Job_AutofocusInit;
 import automic.online.jobs.Job_GetCellYfp;
-import automic.online.jobs.Job_GetERESFRAP;
+import automic.online.jobs.Job_SegERES_HZ_3D;
 import automic.online.jobs.Job_GetFRAPFinish;
 import automic.table.TableModel;
 
@@ -20,7 +20,7 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		super.addImgJob(Job_Default.class,		"DE_2_", "Z1.A647",	false);
 		super.addImgJob(Job_GetCellYfp.class,	"DE_3_", "Z1.YFP",	true);
 		
-		super.addImgJob(Job_GetERESFRAP.class,	"TR1_1_", "HZ.YFP",	true);
+		super.addImgJob(Job_SegERES_HZ_3D.class,	"TR1_1_", "HZ.YFP",	true);
 		super.addImgJob(Job_GetFRAPFinish.class,"TR2_1_", "HZ.YFP",	false);
 		
 	}

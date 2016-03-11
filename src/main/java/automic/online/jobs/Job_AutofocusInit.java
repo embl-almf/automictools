@@ -17,6 +17,11 @@ public class Job_AutofocusInit  extends Job_Default{
 	int maxind=-1;
 	Roi ln=null;
 	
+	@Override
+	protected void cleanIterOutput(){
+		img=null;
+		ln=null;
+	}
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
@@ -53,19 +58,6 @@ public class Job_AutofocusInit  extends Job_Default{
 		return true;
 		
 	}
-	
-//	@Override
-//	protected void writeOutput(int _dind)throws Exception{
-//		super.writeOutput(_dind);
-//		svRoiForImg(newImgFile,ln);
-//	}
-
-//	@Override
-//	public void visualise(int _xvis, int _yvis){
-//		ImageWindow.setNextLocation(_xvis, _yvis);
-//		img.show();
-//		img.setOverlay(new Overlay(ln));
-//	}
 	
 	@Override
 	protected Overlay createOverlay(){

@@ -1,10 +1,10 @@
 package automic.online.jobs;
 
 import java.awt.Color;
-import java.io.File;
 
 import ah.utils.ROIManipulator3D;
 import ah.utils.imagefiles.LSMprocessor;
+import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
@@ -13,7 +13,7 @@ import mcib3d.geom.Point3D;
 import mcib3d.geom.Objects3DPopulation;
 import process.spotseg.ERESSegm_3D;
 
-public class Job_GetERESFRAP extends Job_Default{
+public class Job_SegERES_HZ_3D extends Job_Default{
 	public static final String INPUT_IMG_TAG="HZ.YFP";
 	
 	public static final Color SEL_COLOR=Color.YELLOW;
@@ -31,6 +31,14 @@ public class Job_GetERESFRAP extends Job_Default{
 	Point3D selPoint;
 	
 	@Override
+	protected void cleanIterOutput(){
+		segPop=null;
+		filtInds=null;
+		selInd=-1;
+		selPoint=null;
+	}
+	
+	@Override
 	protected void preProcessOnline()throws Exception{
 		inImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
 	}
@@ -44,7 +52,7 @@ public class Job_GetERESFRAP extends Job_Default{
 		this.ShowDebug(inImg, "Original");
 		if (Segm==null)
 			Segm=new ERESSegm_3D();
-		Segm.SetParams(1,1,10.0,4.0,3.0,2.0);
+		Segm.SetFiltParams(1,1,10.0,4.0,3.0,2.0);
 		segPop=Segm.Seg3D(inImg);
 		this.ShowDebug(inImg.duplicate(), "Sehgmented");
 		
@@ -120,11 +128,15 @@ public class Job_GetERESFRAP extends Job_Default{
 	}
 	
 	public static void main(String[] args)throws Exception{
-		final String tblAPth="C:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA/Analysis Dec2015/summary_gr1_mov_HZRois.txt";
-		final String fileNm="gr1_TR1_1_W0001_P0001_T0001.lsm";
+		// start ImageJ
+		new ImageJ();
 		
-		Job_GetERESFRAP job=new Job_GetERESFRAP();
-		job.testJobMicTable(fileNm,Job_GetERESFRAP.INPUT_IMG_TAG, new File(tblAPth));
+		final String tblAPth="C:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA/Analysis Dec2015/summary_gr1_mov_HZRois.txt";
+		final String tblFnm="gr1_TR1_1_W0001_P0001_T0001.lsm";
+		Job_SegERES_HZ_3D testJob=new Job_SegERES_HZ_3D();
+		testJob.initialise(null, INPUT_IMG_TAG, false);
+		testJob.testJobMicTable(2, tblAPth, tblFnm);
+
 	}
 
 }

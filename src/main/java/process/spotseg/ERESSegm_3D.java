@@ -3,35 +3,19 @@ package process.spotseg;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
-import ij.ImageStack;
-import ij.gui.ImageCanvas;
-import ij.gui.ImageWindow;
-import ij.gui.Roi;
-import ij.plugin.Duplicator;
 import ij.plugin.PlugIn;
-import ij.plugin.RoiEnlarger;
-import ij.plugin.filter.ParticleAnalyzer;
-import ij.plugin.frame.RoiManager;
-import ij.process.ImageProcessor;
-import ij.process.ImageStatistics;
-import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 import mcib3d.image3d.ImageByte;
 import mcib3d.image3d.ImageFloat;
-import mcib3d.image3d.ImageHandler;
-import mcib3d.image3d.ImageInt;
+import mcib3d.image3d.ImageShort;
 import mcib3d.image3d.Segment3DSpots;
 import mcib3d.image3d.processing.FastFilters3D;
 import mcib3d.utils.ThreadUtil;
-import mcib_plugins.tools.RoiManager3D_2;
 
-import java.awt.Point;
 import java.io.File;
 import java.lang.Exception;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 
@@ -57,12 +41,13 @@ public class ERESSegm_3D implements PlugIn {
 	private static float lmax_xy=3.0f;									//local maximum filter to create seeds
 	private static float lmax_z=2.0f;
 	
+	private static int locThr=0;
 	private static int seedThr=50;
 	private static int vMin=10;
 	private static int vMax=1000;
 	
-	private static int _maxRad=10;
-	private static double _sd=1.285;
+	private static int maxRad=10;
+	private static double sd=1.285;
 	
 	private Segment3DSpots SegSpots=null;
 	
@@ -80,7 +65,8 @@ public class ERESSegm_3D implements PlugIn {
 		
 		//Roi[] ERES_rois=null;
 		try{
-			SetParams(1,1,10.0,4.0,3.0,2.0);
+			SetFiltParams(1,1,10.0,4.0,3.0,2.0);
+			this.setSegLocGaus(maxRad, sd,vMin,vMax,seedThr,locThr);
 			Objects3DPopulation Objects = Seg3D(im);
 				
 			IJ.log("Number of segmented spots is "+ Objects.getNbObjects());
@@ -104,8 +90,16 @@ public class ERESSegm_3D implements PlugIn {
 		Debug=_debug;
 		
 	}
-	
-	public void SetParams(double _smXY,double _smZ, double _backXY, double _backZ, double _maxXY,double _maxZ){
+	/**
+	 * parameters for smoothing, background calculation and local maximum filter for seeds; all for XY and for Z
+	 * @param _smXY
+	 * @param _smZ
+	 * @param _backXY
+	 * @param _backZ
+	 * @param _maxXY
+	 * @param _maxZ
+	 */
+	public void SetFiltParams(double _smXY,double _smZ, double _backXY, double _backZ, double _maxXY,double _maxZ){
 		sm_xy=(float)_smXY;
 		sm_z=(float)_smZ;
 		
@@ -116,16 +110,31 @@ public class ERESSegm_3D implements PlugIn {
 		lmax_z=(float)_maxZ;
 	}
 	
-//	protected void setSegLocalMean(Segment3DSpots _seg, double _r0,double _r1, double _r2, double _weigth){
-//		_seg.setMethodLocal(Segment3DSpots.LOCAL_MEAN);
-//		_seg.setRadiusLocalMean((float)_r0, (float)_r1, (float)_r2, _weigth);
-//	}
-//	
-//	protected void setSegLocGaus(Segment3DSpots _seg, int _maxRad,double _sd){
-//		_seg.setMethodLocal(Segment3DSpots.LOCAL_GAUSS);
-//        _seg.setGaussPc(_sd);
-//        _seg.setGaussMaxr(_maxRad);
-//	}
+
+	
+	protected void setSegLocalMean(double _r0,double _r1, double _r2, double _weigth, int _vmin, int _vmax, int _seedThr, int _locThr){
+		SegSpots=new Segment3DSpots(null,null);
+		SegSpots.setMethodLocal(Segment3DSpots.LOCAL_MEAN);
+		SegSpots.setRadiusLocalMean((float)_r0, (float)_r1, (float)_r2, _weigth);
+		
+		SegSpots.setVolumeMin(_vmin);
+		SegSpots.setVolumeMax(_vmax);
+		SegSpots.setSeedsThreshold(_seedThr);
+		SegSpots.setLocalThreshold(_locThr);
+	}
+	
+	protected void setSegLocGaus(int _maxRad,double _sd, int _vmin, int _vmax, int _seedThr, int _locThr){
+		SegSpots=new Segment3DSpots(null,null);
+		SegSpots.setMethodLocal(Segment3DSpots.LOCAL_GAUSS);
+		SegSpots.setGaussMaxr(_maxRad);
+		SegSpots.setGaussPc(_sd);
+		
+		SegSpots.setVolumeMin(_vmin);
+		SegSpots.setVolumeMax(_vmax);
+		SegSpots.setSeedsThreshold(_seedThr);
+		SegSpots.setLocalThreshold(_locThr);
+	}
+	
 	
 	protected void ShowDebug(ImagePlus _img, String _title){
 		if (!Debug) return;
@@ -141,6 +150,8 @@ public class ERESSegm_3D implements PlugIn {
 	
 	
 	public Objects3DPopulation Seg3D(ImagePlus _img) throws Exception{
+		if (SegSpots==null)
+			throw new Exception("Spot segmentor is not yet configured");
 		
 		int ncpu=ThreadUtil.getNbCpus();
 		
@@ -158,21 +169,25 @@ public class ERESSegm_3D implements PlugIn {
 		ImageFloat HandClean=(ImageFloat)HandSmooth.addImage(HandBack, 1, -1);
 		ShowDebug(HandClean.getImagePlus(),"Cleaned");
 		
-		ImageFloat HandSeed=FastFilters3D.filterFloatImage(HandClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false);
+		//ImageFloat HandSeed=FastFilters3D.filterFloatImage(HandClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false);
+		ImageShort HandSeed= new ImageShort(FastFilters3D.filterFloatImage(HandClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false),false);
 		ShowDebug(HandSeed.getImagePlus(),"Local maxima for seeds");
 		//segmentation
 		
-		SegSpots=new Segment3DSpots(HandClean,HandSeed);
+		//SegSpots=new Segment3DSpots(null,null);//new Segment3DSpots(HandClean,HandSeed);
+		SegSpots.setRawImage(HandClean);
+		SegSpots.setSeeds(HandSeed);
 		SegSpots.show=false;//Debug;
-		SegSpots.setSeedsThreshold(seedThr);
-		SegSpots.setLocalThreshold(0);// check want this parameter means exactly
+//		SegSpots.setSeedsThreshold(seedThr);
+//		SegSpots.setLocalThreshold(0);// check want this parameter means exactly
+
 		SegSpots.setWatershed(true);
-		SegSpots.setVolumeMin(vMin);
-		SegSpots.setVolumeMax(vMax);
+//		SegSpots.setVolumeMin(vMin);
+//		SegSpots.setVolumeMax(vMax);
 		
-		SegSpots.setMethodLocal(Segment3DSpots.LOCAL_GAUSS);
-		SegSpots.setGaussPc(_sd);
-		SegSpots.setGaussMaxr(_maxRad);
+//		SegSpots.setMethodLocal(Segment3DSpots.LOCAL_GAUSS);
+//		SegSpots.setGaussPc(sd);
+//		SegSpots.setGaussMaxr(maxRad);
 		
 		SegSpots.segmentAll();
 	
@@ -211,7 +226,7 @@ public class ERESSegm_3D implements PlugIn {
 		
 		Collection<File> files = FileUtils.listFiles(new File(dirPth), extensions,true);
 		for (Iterator<File> iterator = files.iterator(); iterator.hasNext();) {
-            File fl = (File) iterator.next();
+            File fl = iterator.next();
             if (fl.getName().equals(imFnm)){
             	targFl=fl;
             	break;

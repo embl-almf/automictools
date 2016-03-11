@@ -6,6 +6,7 @@ import java.awt.geom.Point2D;
 
 import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import automic.online.jobdistributors.ZeissKeys;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.Overlay;
@@ -25,15 +26,24 @@ public class Job_GetCellYfp  extends Job_Default{
 	
 	Roi[] cellRois=null;
 	Roi selCell=null;
-	Point2D.Double[] zoomPts=null;
 
+	Point2D.Double[] zoomPts=null;
+	private static final double defZPos=1.0;
+	
+	@Override
+	protected void cleanIterOutput(){
+		yfpImg=null;
+		negImg=null;
+		cellRois=null;
+		selCell=null;
+		zoomPts=null;
+	}
 
 	@Override
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
 		yfpImg=LSMprocessor.OpenLSM(newImgFile);
 		negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
-		
 	}
 	
 	@Override
@@ -64,6 +74,20 @@ public class Job_GetCellYfp  extends Job_Default{
 	
 	@Override
 	protected void postProcessSuccess()throws Exception{
+		//form  comma-separated strings with coordinates
+		String xstr="", ystr="", zstr="";
+		// submit 3d points in future
+		for (int i=0;i<pnum;i++){
+			if (i>0){
+				xstr+=";";
+				ystr+=";";
+				zstr+=";";
+			}
+		}
+		
+		
+		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
+		
 		svRoisForImg(newImgFile, cellRois);
 	}
 
@@ -99,6 +123,6 @@ public class Job_GetCellYfp  extends Job_Default{
 		String tblFnm="summary_gr1_.txt";
 		Job_GetCellYfp testJob=new Job_GetCellYfp();
 		testJob.initialise(null, YFPTag, false);
-		testJob.testJobMicTable(0, tblPth, tblFnm);
+		testJob.testJobMicTable(7, tblPth, tblFnm);
 	}
 }
