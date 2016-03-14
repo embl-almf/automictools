@@ -29,9 +29,6 @@ public class ERESSegm_3D implements PlugIn {
 	private static boolean Debug=false;
 	private DebugVisualiser DebugVis=null;
 	
-//	private static int visInd=0;
-//	static int w=0,h=0;
-	
 	private static float sm_xy=1.0f;			//median filter to remove noise
 	private static float sm_z=1.0f;
 
@@ -42,10 +39,17 @@ public class ERESSegm_3D implements PlugIn {
 	private static float lmax_z=2.0f;
 	
 	private static int locThr=0;
-	private static int seedThr=50;
+	private static int seedThr=40;
 	private static int vMin=10;
 	private static int vMax=1000;
 	
+	//special for Local mean Segmentation
+	private static double r0=2;
+	private static double r1=4;
+	private static double r2=6;
+	private static double wth=0.5;
+	
+	//special for Local Gauss segmentation
 	private static int maxRad=10;
 	private static double sd=1.285;
 	
@@ -56,22 +60,15 @@ public class ERESSegm_3D implements PlugIn {
 	@Override
 	public void run(String arg){
 		ImagePlus im=IJ.getImage();
-		//RoiManager rm=RoiManager.getInstance();
-		//Roi [] oRois=null;
-		//if (rm!=null){
-		//	oRois=rm.getRoisAsArray();
-		//}
 
-		
-		//Roi[] ERES_rois=null;
 		try{
 			SetFiltParams(1,1,10.0,4.0,3.0,2.0);
-			this.setSegLocGaus(maxRad, sd,vMin,vMax,seedThr,locThr);
+			this.setSegLocalGauss(maxRad, sd,vMin,vMax,seedThr,locThr);
 			Objects3DPopulation Objects = Seg3D(im);
 				
 			IJ.log("Number of segmented spots is "+ Objects.getNbObjects());
 			ImagePlus segImg=new ImagePlus("Segmentation results", SegSpots.getLabelImage().getImageStack());
-			ShowDebug(segImg);
+			showDebug(segImg);
 			ROIManipulator3D.objToRMnan3D(Objects);
 			
 		}
@@ -123,7 +120,13 @@ public class ERESSegm_3D implements PlugIn {
 		SegSpots.setLocalThreshold(_locThr);
 	}
 	
-	protected void setSegLocGaus(int _maxRad,double _sd, int _vmin, int _vmax, int _seedThr, int _locThr){
+	protected void setSegLocalMean(){
+		this.setSegLocalMean(r0, r1, r2, wth, vMin, vMax, seedThr, locThr);
+	}
+	
+
+	
+	protected void setSegLocalGauss(int _maxRad,double _sd, int _vmin, int _vmax, int _seedThr, int _locThr){
 		SegSpots=new Segment3DSpots(null,null);
 		SegSpots.setMethodLocal(Segment3DSpots.LOCAL_GAUSS);
 		SegSpots.setGaussMaxr(_maxRad);
@@ -135,14 +138,18 @@ public class ERESSegm_3D implements PlugIn {
 		SegSpots.setLocalThreshold(_locThr);
 	}
 	
+	protected void setSegLocalGauss(){
+		this.setSegLocalGauss(maxRad, sd, vMin, vMax, seedThr, locThr);
+	}
 	
-	protected void ShowDebug(ImagePlus _img, String _title){
+	
+	protected void showDebug(ImagePlus _img, String _title){
 		if (!Debug) return;
 		if (DebugVis==null) DebugVis=new DebugVisualiser(3,10,10,2);
 		DebugVis.addImage(_img, _title);
 	}
 	
-	protected void ShowDebug(ImagePlus _img){
+	protected void showDebug(ImagePlus _img){
 		if (!Debug) return;
 		if (DebugVis==null) DebugVis=new DebugVisualiser(3,10,10,2);
 		DebugVis.addImage(_img);
@@ -159,35 +166,28 @@ public class ERESSegm_3D implements PlugIn {
 		if (ndim!=3) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
 		int nZ=_img.getNSlices();
 		if (nZ<2) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
-		ShowDebug(_img,"Original");
+		showDebug(_img,"Original");
 		ImageFloat HandOrig=new ImageByte(_img).convertToFloat(true);
 		ImageFloat HandSmooth=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, sm_xy,sm_xy, sm_z, ncpu,false);//.filterIntImage(HandOrig, FastFilters3D.MEDIAN, sm_xy, sm_z, ncpu,false);
 		ImagePlus imgSmooth=HandSmooth.getImagePlus();
-		ShowDebug(imgSmooth,"Filtered");
+		showDebug(imgSmooth,"Filtered");
 		ImageFloat HandBack=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, sm_back_xy,sm_back_xy, sm_back_z, ncpu,false);//.filterIntImage(HandOrig, FastFilters3D.MEDIAN, sm_xy, sm_z, ncpu,false);
-		ShowDebug(HandBack.getImagePlus(),"BackGround");
+		showDebug(HandBack.getImagePlus(),"BackGround");
 		ImageFloat HandClean=(ImageFloat)HandSmooth.addImage(HandBack, 1, -1);
-		ShowDebug(HandClean.getImagePlus(),"Cleaned");
+		showDebug(HandClean.getImagePlus(),"Cleaned");
 		
 		//ImageFloat HandSeed=FastFilters3D.filterFloatImage(HandClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false);
 		ImageShort HandSeed= new ImageShort(FastFilters3D.filterFloatImage(HandClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false),false);
-		ShowDebug(HandSeed.getImagePlus(),"Local maxima for seeds");
+		showDebug(HandSeed.getImagePlus(),"Local maxima for seeds");
 		//segmentation
 		
 		//SegSpots=new Segment3DSpots(null,null);//new Segment3DSpots(HandClean,HandSeed);
 		SegSpots.setRawImage(HandClean);
 		SegSpots.setSeeds(HandSeed);
 		SegSpots.show=false;//Debug;
-//		SegSpots.setSeedsThreshold(seedThr);
-//		SegSpots.setLocalThreshold(0);// check want this parameter means exactly
+
 
 		SegSpots.setWatershed(true);
-//		SegSpots.setVolumeMin(vMin);
-//		SegSpots.setVolumeMax(vMax);
-		
-//		SegSpots.setMethodLocal(Segment3DSpots.LOCAL_GAUSS);
-//		SegSpots.setGaussPc(sd);
-//		SegSpots.setGaussMaxr(maxRad);
 		
 		SegSpots.segmentAll();
 	
@@ -220,9 +220,10 @@ public class ERESSegm_3D implements PlugIn {
 	public static void testFileName()throws Exception{
 		File targFl=null;
 		String[] extensions = {"lsm"};
-		//final String dirPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-control";
-		final String dirPth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA";
-		String imFnm="gr1_TR1_1_W0001_P0133_T0001.lsm";
+		final String dirPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-control";
+		final String imFnm="gr1_TR1_1_W0001_P0017_T0001.lsm";
+//		final String dirPth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA";
+//		final String imFnm="gr1_TR1_1_W0001_P0133_T0001.lsm";
 		
 		Collection<File> files = FileUtils.listFiles(new File(dirPth), extensions,true);
 		for (Iterator<File> iterator = files.iterator(); iterator.hasNext();) {

@@ -23,34 +23,40 @@ import ah.utils.imagefiles.TIFprocessor;
  *
  */
 public class ROIManipulator3D {
+	public final static String fileExt="zip";
 
+	//default colours for filtered ROIs
+	.....
 	
-	final static String fileExt=".zip";
-	
+	/**
+	 * 
+	 * @param _pth
+	 * @param _fileNmNoExt
+	 */
 	public static Objects3DPopulation flToPopul(String _pth, String _fileNmNoExt){
 		Objects3DPopulation r3pop=new Objects3DPopulation();
-		r3pop.loadObjects( new File(_pth,_fileNmNoExt+fileExt).getAbsolutePath());
+		r3pop.loadObjects( new File(_pth,_fileNmNoExt+"."+fileExt).getAbsolutePath());
 		return r3pop;
 	}
 	
 	/**
 	 * Based on mcib_plugins.tools.RoiManager3D_2.computeRois()
-	 * @param _pth
-	 * @param _fileNmNoExt
+	 * @param _r3pop
+	 * @param _selInd
+	 * @param _col
+	 * @return
 	 */
-	public static Overlay populToOvl(Objects3DPopulation _r3pop, int [] _selInd, Color _col/*, int _width, int _height*/){
+	public static Overlay populToOvl(Objects3DPopulation _r3pop, Color _col){
 		Overlay ovl=new Overlay();
 		if (_r3pop==null||_r3pop.getNbObjects()<1) return ovl;
 
 		//Object3D[] objs=r3pop.getObjectsArray();
 		int nObj=_r3pop.getNbObjects();//objs.length;
 		
-		
 		for (int i=0;i<nObj;i++){
 			addObjToOvl(_r3pop.getObject(i), ovl,_col);
 
 		}
-				
 		return ovl;
 	}
 	
@@ -67,7 +73,6 @@ public class ROIManipulator3D {
 			tempRoi.setStrokeColor(_col);
 			_ovl.add(tempRoi);
 		}
-		
 	}
 	
 	/**
@@ -105,7 +110,7 @@ public class ROIManipulator3D {
 	
 	
 	public static void RoisToFl(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
-		_r3pop.saveObjects(new File(_pth,_fileNmNoExt+fileExt).getAbsolutePath());
+		_r3pop.saveObjects(new File(_pth,_fileNmNoExt+"."+fileExt).getAbsolutePath());
 		
 	}
 	
@@ -149,7 +154,7 @@ public class ROIManipulator3D {
 		
 		IJ.resetMinAndMax(imgMask);
 		
-		Overlay ovl=populToOvl(flToPopul(pth, inRoi3Fnm),null,Color.PINK/*, imgMask.getWidth(),imgMask.getHeight()*/);
+		Overlay ovl=populToOvl(flToPopul(pth, inRoi3Fnm),Color.PINK);
 		imgMask.setOverlay(ovl);
 		
 		
