@@ -109,6 +109,8 @@ public class Job_Default {
 		}
 	}
 	
+	
+	
 	/**
 	 * clean output data of the previous iteration so that it does not influence current processing
 	 */
@@ -232,12 +234,18 @@ public class Job_Default {
 		
 	}
 	
-	protected void ShowDebug(ImagePlus _img, String _title)throws Exception{
+	protected void showDebug(ImagePlus _img, String _title)throws Exception{
 		if (!Debug) return;
-		this.visualise(0,0);
+		//this.visualise(0,0);
 		if (DebugVis==null) DebugVis=new DebugVisualiser(3,10,10,2);
 		DebugVis.addImage(_img, _title);
 	}
+	
+	protected void showDebug(ImagePlus _img, String _title, Overlay _ovl)throws Exception{
+		this.showDebug(_img, _title);
+		_img.setOverlay(_ovl);
+	}
+
 		
 	protected static void svRoisForImg(File _imgFl,Roi[] _rs)throws Exception{
 		ROIManipulator.svRoisToFl(_imgFl.getParent(), ROIManipulator.changeExt(_imgFl.getName()), _rs);

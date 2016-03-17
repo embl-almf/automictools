@@ -9,6 +9,7 @@ import ij.process.ByteProcessor;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 import mcib_plugins.tools.RoiManager3D_2;
+import process.spotseg.RoiSelector3D;
 
 import java.awt.Color;
 import java.io.File;
@@ -26,7 +27,9 @@ public class ROIManipulator3D {
 	public final static String fileExt="zip";
 
 	//default colours for filtered ROIs
-	.....
+	public static final Color SEL_COLOR=Color.YELLOW;
+	public static final Color FILT_COLOR=Color.CYAN;
+	public static final Color NONFILT_COLOR=Color.RED;
 	
 	/**
 	 * 
@@ -58,6 +61,36 @@ public class ROIManipulator3D {
 
 		}
 		return ovl;
+	}
+	
+	public static Overlay selectorToOvl(RoiSelector3D _selector){
+		Overlay ovl=new Overlay();
+		Objects3DPopulation objs=_selector.getObjects();
+		int nObj=objs.getNbObjects();
+		boolean[] passedFlags=_selector.getPassedFlags();
+		
+		if (passedFlags.length!=nObj){
+			Utils.generErrMsg("ROIManipulator3D.filterToOvl error", "Array dimensions do not match");
+			return ovl;
+		}
+		boolean[] selFlags=_selector.getSelectedFlags();
+		
+		for (int i=0;i<nObj;i++){
+			if (!passedFlags[i]){
+				addObjToOvl(objs.getObject(i),ovl,NONFILT_COLOR);
+				continue;
+			}
+			
+			if (!selFlags[i]){
+				addObjToOvl(objs.getObject(i),ovl,SEL_COLOR);
+				continue;
+			}
+
+			addObjToOvl(objs.getObject(i),ovl,FILT_COLOR);
+		}
+		
+		
+		return ovl; 
 	}
 	
 	public static void addObjToOvl(Object3D _obj, Overlay _ovl,Color _col){
@@ -109,7 +142,7 @@ public class ROIManipulator3D {
     }
 	
 	
-	public static void RoisToFl(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
+	public static void populToFl(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
 		_r3pop.saveObjects(new File(_pth,_fileNmNoExt+"."+fileExt).getAbsolutePath());
 		
 	}
@@ -154,11 +187,24 @@ public class ROIManipulator3D {
 		
 		IJ.resetMinAndMax(imgMask);
 		
-		Overlay ovl=populToOvl(flToPopul(pth, inRoi3Fnm),Color.PINK);
+		Objects3DPopulation pp=flToPopul(pth, inRoi3Fnm);
+		Overlay ovl=populToOvl(pp,Color.PINK);
 		imgMask.setOverlay(ovl);
 		
+		//test comment functionality
+		Object3D obj=pp.getObject(0);
+		String comment=obj.getComment();
+		System.out.println("Comment is: "+comment);
+		obj.setComment("new comment");
+		System.out.println("New comment is: "+obj.getComment());
 		
+		String inRoi3Fnm_com=inRoi3Fnm+"comment";
+		ROIManipulator3D.populToFl(pth, inRoi3Fnm_com, pp);
 		
+		Objects3DPopulation pp_new=ROIManipulator3D.flToPopul(pth, inRoi3Fnm_com);
+		Object3D obj_new=pp_new.getObject(0);
+		System.out.println("Comment after opening and saving file is: "+obj_new.getComment());
+				
 //		try{
 //			SaveTIF(img,new File(pth,out_fnm));
 //		}catch (Exception ex){

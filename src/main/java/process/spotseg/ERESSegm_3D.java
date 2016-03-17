@@ -62,7 +62,7 @@ public class ERESSegm_3D implements PlugIn {
 		ImagePlus im=IJ.getImage();
 
 		try{
-			SetFiltParams(1,1,10.0,4.0,3.0,2.0);
+			setFiltParams(1,1,10.0,4.0,3.0,2.0);
 			this.setSegLocalGauss(maxRad, sd,vMin,vMax,seedThr,locThr);
 			Objects3DPopulation Objects = Seg3D(im);
 				
@@ -96,7 +96,7 @@ public class ERESSegm_3D implements PlugIn {
 	 * @param _maxXY
 	 * @param _maxZ
 	 */
-	public void SetFiltParams(double _smXY,double _smZ, double _backXY, double _backZ, double _maxXY,double _maxZ){
+	public void setFiltParams(double _smXY,double _smZ, double _backXY, double _backZ, double _maxXY,double _maxZ){
 		sm_xy=(float)_smXY;
 		sm_z=(float)_smZ;
 		
@@ -109,7 +109,7 @@ public class ERESSegm_3D implements PlugIn {
 	
 
 	
-	protected void setSegLocalMean(double _r0,double _r1, double _r2, double _weigth, int _vmin, int _vmax, int _seedThr, int _locThr){
+	public void setSegLocalMean(double _r0,double _r1, double _r2, double _weigth, int _vmin, int _vmax, int _seedThr, int _locThr){
 		SegSpots=new Segment3DSpots(null,null);
 		SegSpots.setMethodLocal(Segment3DSpots.LOCAL_MEAN);
 		SegSpots.setRadiusLocalMean((float)_r0, (float)_r1, (float)_r2, _weigth);
@@ -120,13 +120,13 @@ public class ERESSegm_3D implements PlugIn {
 		SegSpots.setLocalThreshold(_locThr);
 	}
 	
-	protected void setSegLocalMean(){
+	public void setSegLocalMean(){
 		this.setSegLocalMean(r0, r1, r2, wth, vMin, vMax, seedThr, locThr);
 	}
 	
 
 	
-	protected void setSegLocalGauss(int _maxRad,double _sd, int _vmin, int _vmax, int _seedThr, int _locThr){
+	public void setSegLocalGauss(int _maxRad,double _sd, int _vmin, int _vmax, int _seedThr, int _locThr){
 		SegSpots=new Segment3DSpots(null,null);
 		SegSpots.setMethodLocal(Segment3DSpots.LOCAL_GAUSS);
 		SegSpots.setGaussMaxr(_maxRad);
@@ -138,7 +138,7 @@ public class ERESSegm_3D implements PlugIn {
 		SegSpots.setLocalThreshold(_locThr);
 	}
 	
-	protected void setSegLocalGauss(){
+	public void setSegLocalGauss(){
 		this.setSegLocalGauss(maxRad, sd, vMin, vMax, seedThr, locThr);
 	}
 	
@@ -188,7 +188,6 @@ public class ERESSegm_3D implements PlugIn {
 
 
 		SegSpots.setWatershed(true);
-		
 		SegSpots.segmentAll();
 	
 		return new Objects3DPopulation(SegSpots.getObjects());

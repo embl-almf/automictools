@@ -20,6 +20,16 @@ public abstract class ArrIndUtils{
 		return res;
 	}
 	
+	public static int getNTrue(boolean[] _flags){
+		int nt=0;
+
+		for (boolean p:_flags)
+			if(p)
+				nt++;
+		
+		return nt;
+	}
+	
 	public static boolean[] getFlagsArr(int[] _inds, int _size){
 		boolean[] res=new boolean[_size];
 		for (int i=0;i<_size;i++)
@@ -33,6 +43,25 @@ public abstract class ArrIndUtils{
 		
 	}
 	
+	/**
+	 * tests whether given index is in the array
+	 * @param _targInd
+	 * @param _refInds
+	 * @return
+	 */
+	public boolean isIndexInArray(int _targInd, int[] _refInds){
+		if (_refInds==null) return false;
+		for (int id:_refInds)
+			if (id==_targInd)
+				return true;
+		return false;
+	}
+	
+	/**
+	 * 
+	 * @param _cand
+	 * @return maximum number from given array
+	 */
 	public static int getMaxInt(int[] _cand){
 		int maxv=Integer.MIN_VALUE;
 		for (int c:_cand){
@@ -42,6 +71,11 @@ public abstract class ArrIndUtils{
 		return maxv;
 	}
 
+	/**
+	 * 
+	 * @param _cand
+	 * @return minimum number from given array
+	 */
 	public static int getMinInt(int[] _cand){
 		int minv=Integer.MAX_VALUE;
 		for (int c:_cand){

@@ -23,11 +23,11 @@ public class RoiFilter3D {
 	//public static final int MEDIAN=256;
 	public static final int CLOSEST_DIST=512;
 	
-	private static ImagePlus img=null;
-	private static ImageHandler IHand=null;
-	private static Objects3DPopulation objects=null;
-	private boolean[] Passed;
-	private static int nObj;
+	protected ImagePlus img=null;
+	protected ImageHandler IHand=null;
+	protected Objects3DPopulation objects=null;
+	protected boolean[] Passed;
+	protected static int nObj;
 	
 	public RoiFilter3D(Objects3DPopulation _r3pop){
 		if (_r3pop==null)
@@ -39,8 +39,10 @@ public class RoiFilter3D {
 		Passed=new boolean[nObj];
 		for (int i=0;i<nObj;i++)
 			Passed[i]=true;
-			
-		
+	}
+	
+	public Objects3DPopulation getObjects(){
+		return objects;
 	}
 	
 	public void setImage(ImagePlus _img) throws Exception{
@@ -54,9 +56,13 @@ public class RoiFilter3D {
 		return Passed;
 	}
 	
-	public int[] getPassedInd(){
+	public int[] getPassedInds(){
 		return ArrIndUtils.getTrueInd(Passed);
 	};
+	
+	public int getNPassed(){
+		return ArrIndUtils.getNTrue(Passed);
+	}
 	
 	public void setPassedFlags(boolean[] _flags)throws Exception{
 		if (_flags.length!=nObj)
