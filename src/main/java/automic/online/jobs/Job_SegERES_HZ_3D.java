@@ -2,34 +2,41 @@ package automic.online.jobs;
 
 import java.io.File;
 
-import ah.utils.ROIManipulator3D;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator3D;
+import ah.utils.roi.RoiSelector3D;
+import automic.online.jobdistributors.ZeissKeys;
+import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 
 import ij.gui.Overlay;
 import mcib3d.geom.Point3D;
+import mcib3d.image3d.ImageHandler;
 import mcib3d.geom.Objects3DPopulation;
 import process.spotseg.ERESSegm_3D;
-import process.spotseg.RoiSelector3D;
 
 public class Job_SegERES_HZ_3D extends Job_Default{
 	public static final String INPUT_IMG_TAG="HZ.YFP";
 	
-//	public static final Color SEL_COLOR=Color.YELLOW;
-//	public static final Color FILT_COLOR=Color.CYAN;
-//	public static final Color NONFILT_COLOR=Color.RED;
+	double integrIntensMin=1500;
+	double integrIntensMax=5000;
+	int minBorderXY=15;
+	int minEresDist=10;
 	
 	private ImagePlus inImg;
 	
 	Objects3DPopulation segPop=null; //population of segmented objects
 	boolean[] filtInds=null;		 //flags for objects that pass filters
-	int selInd;						 //index of the object selected for FRAP
 	
 	private ERESSegm_3D Segm=null;
 	private RoiSelector3D PSelector=null;
 	
 	Point3D selPoint;
+	int zoomIndex=-1;
+	
+	Double pixRatio=null;
+	
 	
 	/**
 	 * initialise all service classes and structures
@@ -45,19 +52,24 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	protected void cleanIterOutput(){
 		segPop=null;
 		filtInds=null;
-		selInd=-1;
+
 		selPoint=null;
 	}
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
 		inImg=LSMprocessor.OpenLSM(newImgFile);
+		//TO DO: put zoom coordinates to the table
 		
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
 		inImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
+		zoomIndex=(Integer)getSharedValue("Zoom Counter");
+		zoomIndex++;
+		setSharedValue("Zoom Counter",zoomIndex);
+		pixRatio=(Double)getSharedValue("Low zoom pixel size")/inImg.getCalibration().pixelWidth;
 	}
 
 	
@@ -66,31 +78,46 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	 */
 	@Override
 	protected boolean runProcessing()throws Exception{
+		ImageHandler cleanHand=null;
+		
 		//segment ERES 3D
 		this.showDebug(inImg, "Original");
 		segPop=Segm.Seg3D(inImg);
+		cleanHand=Segm.getCleanedImageHandler();
+		showDebug(cleanHand.getImagePlus(), "Smoothed and back subtr");
+		
 		if(segPop.getNbObjects()<1)	return false;
 		PSelector=new RoiSelector3D(segPop);
 		showDebug(inImg.duplicate(), "Segmented",ROIManipulator3D.selectorToOvl(PSelector));
 		
+		//filter  ERES 3D by integr intensity
+		PSelector.setImageHandler(cleanHand);
+		PSelector.filterThr(RoiSelector3D.INTEGRATED, integrIntensMin, integrIntensMax, true);
+		showDebug(inImg.duplicate(), "Integrated intensity filter",ROIManipulator3D.selectorToOvl(PSelector));
+
 		
-		
-		
-		//filter  ERES 3D by intensity
 		//filter ERES 3D by position relative to XY borders
-		//filter ERES to be within defined area
-		//filter ERES 3D by being in focus
-		//select random ERES from remaining structures
-		//calculate focus point in 3D
+		PSelector.filterThr(RoiSelector3D.BORDER_IMG_XY, this.minBorderXY, 10*inImg.getWidth(), true);
+		showDebug(inImg.duplicate(), "BorderFilter",ROIManipulator3D.selectorToOvl(PSelector));
+
+		//filter ERES to be within defined cell area(implement later)
+		PSelector.filterThr(RoiSelector3D.BORDER_OBJ, this.minEresDist, 10*inImg.getWidth(), true);
+		showDebug(inImg.duplicate(), "InterERES distance filter",ROIManipulator3D.selectorToOvl(PSelector));
 		
+		
+		//filter ERES 3D by being in focus within the stack
+
+		
+		//select random ERES from remaining structures
+		if(PSelector.getNPassed()<1) return false;
+		PSelector.selectRandomObjects(1);
+		
+		//calculate focus point in 3D
+		//currently center of mass of the selected particle
+		selPoint=PSelector.getSelectedObject(0).getCenterAsPoint();
 		return true;
 	}
 	
-//	@Override
-//	protected void writeOutput (int _dind)throws Exception{
-//		super.writeOutput(_dind);
-//		if (segPop==null) return;
-//	}
 	
 	@Override
 	protected Overlay createOverlay(){
@@ -103,43 +130,26 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	@Override
 	public void visualise(int _xvis,int _yvis){
 		this.visualiseImg(inImg, getOverlay(), _yvis, _yvis);
-		
-//		ImageWindow.setNextLocation(_xvis,_yvis);
-//		Overlay ovl=ROIManipulator3D.selectorToOvl(PSelector);
-//		int nObj;
-//		if (segPop==null)
-//			nObj=0;
-//		else
-//			nObj=segPop.getNbObjects();
-//		if (nObj>0)
-//			if (filtInds.length!=nObj)
-//				throw new Exception("Job_GetERESFRAP:visualise()");
-		//convert objects to overlay with specified colours
-//		for (int i=0;i<nObj;i++){
-//			if (i==selInd)
-//				ROIManipulator3D.addObjToOvl(segPop.getObject(i), ovl, SEL_COLOR);
-//			else if (filtInds[i])
-//				ROIManipulator3D.addObjToOvl(segPop.getObject(i), ovl, FILT_COLOR);
-//			else
-//				ROIManipulator3D.addObjToOvl(segPop.getObject(i), ovl, NONFILT_COLOR);
-//		}
-			
-		//put overlay to the input image and show it
-//		inImg.setOverlay(ovl);
-//		inImg.show();
-		
-		//?set stack index equal to the center of selected particle (if any)
-//		if (selPoint!=null)
-//			inImg.setZ((int)Math.round(selPoint.getZ()));
 	}
 	
 	/**
 	 * submits command to the microscope
 	 */
 	@Override
-	public void postProcessSuccess(){
-		
+	public void postProcessSuccess()throws Exception{
+		double x=selPoint.x;
+		double y=selPoint.y;
+		String xroi=""+x+", "+(x+6);
+		String yroi=""+y+", "+(y+6);
+		ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Double.toString(selPoint.z),"circle","bleachAnalyse", xroi, yroi,"");
+		svRoisForImg3D(newImgFile, PSelector);
 	}
+
+	@Override
+	public void postProcessOffline(){
+		IJ.run("Synchronize Windows", "");
+	}
+	
 	
 //	public void setInputImg(ImagePlus _img){
 //		inImg=_img;

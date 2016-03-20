@@ -20,8 +20,8 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.TIFprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -139,7 +139,7 @@ public class Immuno_p150_CarrierSegm implements PlugIn {
 		if (DEBUG)
 			inImg.show();
 		
-		Roi cellRoi=ROIManipulator.flsToRois(postRoisDirFl.getAbsolutePath(), datasetNm)[0];
+		Roi cellRoi=ROIManipulator2D.flsToRois(postRoisDirFl.getAbsolutePath(), datasetNm)[0];
 		outOvl=new Overlay(cellRoi);
 		//segment and measure CFP particles
 
@@ -160,7 +160,7 @@ public class Immuno_p150_CarrierSegm implements PlugIn {
 			inTbl.setStringValue("0", "CarrNum", _ind);
 			inTbl.setStringValue("0", "CarrTotIntens", _ind);
 		}else{//particles detected
-			totRoi=ROIManipulator.RoiUnion(segRois);
+			totRoi=ROIManipulator2D.RoiUnion(segRois);
 			nPart=segRois.length;
 			//partIntens=getCarrTotIntens(sliceImg,segRois);
 			sliceImg.setRoi(totRoi);
@@ -191,7 +191,7 @@ public class Immuno_p150_CarrierSegm implements PlugIn {
 		}
 		//...
 		inTbl.setStringValue(datasetNmNew, "Dataset", _ind);
-		ROIManipulator.svOvlToFl(postRoisDirFl.getAbsolutePath(), datasetNmNew, outOvl);
+		ROIManipulator2D.svOvlToFl(postRoisDirFl.getAbsolutePath(), datasetNmNew, outOvl);
 
 		sliceImg.changes=false;
 		sliceImg.close();

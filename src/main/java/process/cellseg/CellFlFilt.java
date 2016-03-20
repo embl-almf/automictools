@@ -5,10 +5,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import ah.utils.ParticleFilterer;
-import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ParticleFilterer;
+import ah.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -166,7 +166,7 @@ public class CellFlFilt implements PlugIn{
 				continue;
 			//gldTot=AH_ROIManipulator.RoiUnion(gldRois);
 
-			ROIManipulator.addRoisToOvl(resOvl, gldRois);
+			ROIManipulator2D.addRoisToOvl(resOvl, gldRois);
 			nGld=gldRois.length;
 			if((nGld>0)&&(nGld<=max_n_Gfragm))
 				lsel2.add(sel1[icell]);
@@ -217,7 +217,7 @@ public class CellFlFilt implements PlugIn{
 		
 		Roi [] rs=null;
 		try{
-			rs=ROIManipulator.flsToRois(r_pth, r_fnm);
+			rs=ROIManipulator2D.flsToRois(r_pth, r_fnm);
 		}catch (Exception ex){
 			Utils.generErrMsg("Job_CellFlFilt.main", ex);
 			return;

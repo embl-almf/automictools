@@ -1,4 +1,4 @@
-package ah.utils;
+package ah.utils.roi;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -9,11 +9,11 @@ import ij.process.ByteProcessor;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 import mcib_plugins.tools.RoiManager3D_2;
-import process.spotseg.RoiSelector3D;
 
 import java.awt.Color;
 import java.io.File;
 
+import ah.utils.Utils;
 import ah.utils.imagefiles.TIFprocessor;
 
 
@@ -23,13 +23,20 @@ import ah.utils.imagefiles.TIFprocessor;
  * @author Aliaksandr Halavatyi
  *
  */
-public class ROIManipulator3D {
+public class ROIManipulator3D/* extends ROIManipulator */{
 	public final static String fileExt="zip";
 
 	//default colours for filtered ROIs
 	public static final Color SEL_COLOR=Color.YELLOW;
-	public static final Color FILT_COLOR=Color.CYAN;
+	public static final Color PASS_COLOR=Color.CYAN;
 	public static final Color NONFILT_COLOR=Color.RED;
+	
+
+	public static Objects3DPopulation flToPopul(File _fl){
+		Objects3DPopulation r3pop=new Objects3DPopulation();
+		r3pop.loadObjects(_fl.getAbsolutePath());
+		return r3pop;
+	}
 	
 	/**
 	 * 
@@ -37,9 +44,7 @@ public class ROIManipulator3D {
 	 * @param _fileNmNoExt
 	 */
 	public static Objects3DPopulation flToPopul(String _pth, String _fileNmNoExt){
-		Objects3DPopulation r3pop=new Objects3DPopulation();
-		r3pop.loadObjects( new File(_pth,_fileNmNoExt+"."+fileExt).getAbsolutePath());
-		return r3pop;
+		return flToPopul(new File(_pth,_fileNmNoExt+"."+fileExt));
 	}
 	
 	/**
@@ -81,12 +86,10 @@ public class ROIManipulator3D {
 				continue;
 			}
 			
-			if (!selFlags[i]){
+			if (selFlags[i])
 				addObjToOvl(objs.getObject(i),ovl,SEL_COLOR);
-				continue;
-			}
-
-			addObjToOvl(objs.getObject(i),ovl,FILT_COLOR);
+			else
+				addObjToOvl(objs.getObject(i),ovl,PASS_COLOR);
 		}
 		
 		

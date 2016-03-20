@@ -31,10 +31,11 @@ import javax.swing.border.BevelBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.imagefiles.TIFprocessor;
+import ah.utils.roi.ROIManipulator;
+import ah.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -256,7 +257,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 				VisRoi[i][j]=false;
 		}
 		
-		rMan=ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator2D.getEmptyRm();
 		rMan.setLocation(RMAN_X, RMAN_Y);
 
 		generateGUI();
@@ -673,7 +674,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		}
 		//remove position tags if required
 		if (this.chbRemRoiPos.isSelected())
-			ROIManipulator.remSliceInfo(Rs);
+			ROIManipulator2D.remSliceInfo(Rs);
 		
 		String fnmNoExt=null;
 		File rfl=null;
@@ -685,7 +686,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		}while (rfl.exists());
 		
 		tbModel.setFileAPth(rfl, cur_ind, outRoiTg, "ROI");
-		ROIManipulator.svRoisToFl(outRoiApth, fnmNoExt, Rs);
+		ROIManipulator2D.svRoisToFl(outRoiApth, fnmNoExt, Rs);
 		rMan.runCommand("Reset");
     }
     
@@ -794,7 +795,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     		for (int i=0;i<nPostRoi;i++)
     			if(VisRoi[j][i])
     				try{
-    					ROIManipulator.addOvlToOvl(imOvl,PostOvls[i]);
+    					ROIManipulator2D.addOvlToOvl(imOvl,PostOvls[i]);
     				}catch(Exception ex){
     					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
     				}
@@ -802,7 +803,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     			experOvl=this.getExpOverlay(j);
     			if (experOvl!=null){
     				try{
-    					ROIManipulator.addOvlToOvl(imOvl,experOvl);
+    					ROIManipulator2D.addOvlToOvl(imOvl,experOvl);
     				}catch(Exception ex){
     					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
     				}
@@ -832,13 +833,13 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     		if(VisRoi[_imgInd][i])
     			try{
     				postOvl=ROIManipulator.flsToOverlay(tbModel.getFile(cur_ind, PostRoiTags[i], "ROI"));
-    				ROIManipulator.addOvlToOvl(imOvl,postOvl);
+    				ROIManipulator2D.addOvlToOvl(imOvl,postOvl);
     			}catch(Exception ex){}
     	if (VisRoi[_imgInd][nPostRoi]){
     		experOvl=this.getExpOverlay(_imgInd);
     		if (experOvl!=null)
 				try{
-					ROIManipulator.addOvlToOvl(imOvl,experOvl);
+					ROIManipulator2D.addOvlToOvl(imOvl,experOvl);
 				}catch(Exception ex){
 					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
 				}
@@ -880,7 +881,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     	
     	try{
     		fl=tbModel.getFile(cur_ind, ImgTags[_imInd], "IMG");
-    		o=ROIManipulator.flsToOverlay(fl.getParent(), ROIManipulator.cutExt(fl.getName()));
+    		o=ROIManipulator.flsToOverlay(fl.getParent(), ROIManipulator2D.cutExt(fl.getName()));
     	}catch(Exception ex){
     			//AH_Utils.generErrMsg("ManualMicControlFrame_.getExpOverlay: problem with getting correct path", ex);
     	}
@@ -1041,11 +1042,11 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//Debug.run(plugin, parameters);
 		//new WaitForUserDialog("test Maven project").show();
 		
-		IJ.runPlugIn(clazz.getName(),"");
+		//IJ.runPlugIn(clazz.getName(),"");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
-		//IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Latest WT/23012015__AutoFRAP__Sec23 Golgi A1 low/Analysis_November_2015/summary_tst8_withOldFit_final.txt");
+		IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Latest WT/23012015__AutoFRAP__Sec23 Golgi A1 low/Analysis_November_2015/summary_tst8_withOldFit_final.txt");
 		
 //		String svPath="C:/tempDat/";
 //		String svNm="testTable.txt";

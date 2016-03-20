@@ -1,16 +1,16 @@
-package process.spotseg;
+package ah.utils.roi;
 
+import java.io.File;
 import java.util.Random;
 
 import ah.utils.ArrIndUtils;
-import ah.utils.ROIManipulator3D;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 
 public class RoiSelector3D extends RoiFilter3D{
 	//default string to store selection information inside ROIs
 	public static final String selTag="Selected";
-	public static final String filtTag="Filtered";
+	public static final String passTag="Passed";
 	public static final String nonFiltTag="";
 	
 	
@@ -23,6 +23,16 @@ public class RoiSelector3D extends RoiFilter3D{
 			Selected[i]=false;
 	}
 	
+	public RoiSelector3D(File _fl) throws Exception{
+		super(ROIManipulator3D.flToPopul(_fl));
+		Selected=new boolean[nObj];
+		for (int i=0;i<nObj;i++){
+			Selected[i]=objects.getObject(i).getComment().equals(selTag);
+			if (Selected[i]) continue;
+			Passed[i]=objects.getObject(i).getComment().equals(passTag);
+		}
+	}
+	
 	public void setCommentTags(){
 		Object3D curObj;
 		for (int i=0;i<nObj;i++){
@@ -32,7 +42,7 @@ public class RoiSelector3D extends RoiFilter3D{
 				continue;
 			}
 			if(Selected[i]){
-				curObj.setComment(filtTag);
+				curObj.setComment(passTag);
 				continue;
 			}
 			curObj.setComment(nonFiltTag);
@@ -60,7 +70,7 @@ public class RoiSelector3D extends RoiFilter3D{
 	 * 
 	 * @param _nsel number of objects to select
 	 */
-	public void selectObjects(int _nsel)throws Exception{
+	public void selectRandomObjects(int _nsel)throws Exception{
 		Random rand=new Random();
 		
 		int[] passedInds=this.getPassedInds();
@@ -78,5 +88,13 @@ public class RoiSelector3D extends RoiFilter3D{
 			
 			Selected[testInd]=true;
 		}
+	}
+	
+	
+	public Object3D getSelectedObject(int _ind){
+		int[] selInds=ArrIndUtils.getTrueInd(Selected);
+		if(selInds.length<=_ind)
+			return null;
+		return objects.getObject(selInds[_ind]);
 	}
 }

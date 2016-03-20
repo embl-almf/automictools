@@ -23,8 +23,8 @@ import java.lang.Exception;
 import java.io.File;
 import java.util.Random;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.online.jobdistributors.ZeissKeys;
 import embl.almf.RunJythonOnMonitoredFiles;
@@ -257,9 +257,9 @@ public class JobDistributor_Java_022015 implements PlugIn {
 					}
 					
 					if(inOut)
-						pts=ROIManipulator.genRandPoints_InOut(best_cell_in,best_cell_out,pt_num);//AH_ROIManipulator.genRandPoints(best_cell,pt_num);
+						pts=ROIManipulator2D.genRandPoints_InOut(best_cell_in,best_cell_out,pt_num);//AH_ROIManipulator.genRandPoints(best_cell,pt_num);
 					else
-						pts=ROIManipulator.genRandPoints(best_cell, pt_num);
+						pts=ROIManipulator2D.genRandPoints(best_cell, pt_num);
 					String xstr="";
 					String ystr="";
 					double x;
@@ -331,7 +331,7 @@ public class JobDistributor_Java_022015 implements PlugIn {
 			if (demo&&needImg)	
 				img.setOverlay(ovl);
 			if (ovl!=null)
-				ROIManipulator.svOvlToFl(roi_pth, ROIManipulator.cutExt(fnm), ovl);
+				ROIManipulator2D.svOvlToFl(roi_pth, ROIManipulator2D.cutExt(fnm), ovl);
 		}
 		
 		 private void getCellInOut(){

@@ -4,9 +4,11 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.plugin.PlugIn;
+import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 import mcib3d.image3d.ImageByte;
 import mcib3d.image3d.ImageFloat;
+import mcib3d.image3d.ImageHandler;
 import mcib3d.image3d.ImageShort;
 import mcib3d.image3d.Segment3DSpots;
 import mcib3d.image3d.processing.FastFilters3D;
@@ -20,8 +22,8 @@ import java.util.Iterator;
 import org.apache.commons.io.FileUtils;
 
 import ah.utils.DebugVisualiser;
-import ah.utils.ROIManipulator3D;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator3D;
 import automic.table.TableModel;
 
 
@@ -54,7 +56,7 @@ public class ERESSegm_3D implements PlugIn {
 	private static double sd=1.285;
 	
 	private Segment3DSpots SegSpots=null;
-	
+	private ImageFloat handClean=null;
 	
 	
 	@Override
@@ -71,6 +73,14 @@ public class ERESSegm_3D implements PlugIn {
 			showDebug(segImg);
 			ROIManipulator3D.objToRMnan3D(Objects);
 			
+			// test for the object centroid
+			if((Objects==null)||(Objects.getNbObjects()<1))
+				return;
+			Object3D firstObj=Objects.getObject(10);
+			System.out.println("Object center of mass is: ");
+			System.out.println(firstObj.getCenterAsPoint());
+			System.out.println("Area is: "+firstObj.getAreaPixels());
+			System.out.println("Volume is: "+firstObj.getVolumePixels());
 		}
 		catch (Exception ex){
 			String msg=ex.getMessage();
@@ -173,16 +183,16 @@ public class ERESSegm_3D implements PlugIn {
 		showDebug(imgSmooth,"Filtered");
 		ImageFloat HandBack=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, sm_back_xy,sm_back_xy, sm_back_z, ncpu,false);//.filterIntImage(HandOrig, FastFilters3D.MEDIAN, sm_xy, sm_z, ncpu,false);
 		showDebug(HandBack.getImagePlus(),"BackGround");
-		ImageFloat HandClean=(ImageFloat)HandSmooth.addImage(HandBack, 1, -1);
-		showDebug(HandClean.getImagePlus(),"Cleaned");
+		handClean=(ImageFloat)HandSmooth.addImage(HandBack, 1, -1);
+		showDebug(handClean.getImagePlus(),"Cleaned");
 		
 		//ImageFloat HandSeed=FastFilters3D.filterFloatImage(HandClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false);
-		ImageShort HandSeed= new ImageShort(FastFilters3D.filterFloatImage(HandClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false),false);
+		ImageShort HandSeed= new ImageShort(FastFilters3D.filterFloatImage(handClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false),false);
 		showDebug(HandSeed.getImagePlus(),"Local maxima for seeds");
 		//segmentation
 		
 		//SegSpots=new Segment3DSpots(null,null);//new Segment3DSpots(HandClean,HandSeed);
-		SegSpots.setRawImage(HandClean);
+		SegSpots.setRawImage(handClean);
 		SegSpots.setSeeds(HandSeed);
 		SegSpots.show=false;//Debug;
 
@@ -193,9 +203,17 @@ public class ERESSegm_3D implements PlugIn {
 		return new Objects3DPopulation(SegSpots.getObjects());
 	}
 	
-	public static void Measure_3D(){
-		
+	public ImageHandler getCleanedImageHandler(){
+		return handClean;
 	}
+	
+	public ImagePlus getCleanedImagePlus(){
+		return handClean.getImagePlus();
+	}
+	
+//	public static void Measure_3D(){
+//		
+//	}
 	
 	public static void testFile(File _Fl){
 		ImagePlus img=null;
@@ -219,10 +237,10 @@ public class ERESSegm_3D implements PlugIn {
 	public static void testFileName()throws Exception{
 		File targFl=null;
 		String[] extensions = {"lsm"};
-		final String dirPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-control";
-		final String imFnm="gr1_TR1_1_W0001_P0017_T0001.lsm";
-//		final String dirPth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA";
-//		final String imFnm="gr1_TR1_1_W0001_P0133_T0001.lsm";
+//		final String dirPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-control";
+//		final String imFnm="gr1_TR1_1_W0001_P0017_T0001.lsm";
+		final String dirPth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA";
+		final String imFnm="gr1_TR1_1_W0001_P0133_T0001.lsm";
 		
 		Collection<File> files = FileUtils.listFiles(new File(dirPth), extensions,true);
 		for (Iterator<File> iterator = files.iterator(); iterator.hasNext();) {

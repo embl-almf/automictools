@@ -7,8 +7,8 @@ import java.lang.Exception;
 import java.util.HashMap;
 import java.util.Map;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.TIFprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -116,9 +116,9 @@ public class TableProcessor extends TableModel {
 		if (_rs==null) return;
 		FileRecord rRec=AdRoiMap.get(_roiTag);
 		if (rRec==null) throw new Exception("AutoMicTableProcessor.svRoisTbl: wrond Roi tag");
-		ROIManipulator.svRoisToFl(rRec.dirApth, _fnmNoExt, _rs);
+		ROIManipulator2D.svRoisToFl(rRec.dirApth, _fnmNoExt, _rs);
 		//Add record to the table
-		setFileAPth(new File(rRec.dirFl,_fnmNoExt+"."+ROIManipulator.ext), _dind, _roiTag, "ROI");
+		setFileAPth(new File(rRec.dirFl,_fnmNoExt+"."+ROIManipulator2D.ext), _dind, _roiTag, "ROI");
 	}
 	
 	public void svSubTblToTbl(int _dind, TableModel _subTbl,String _recTag, String _fnmNoExt)throws Exception{

@@ -12,8 +12,8 @@ import ij.gui.Roi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -70,7 +70,7 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		Roi blRoi,eLZoomRoi, zoomRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=ROIManipulator.getEmptyRm();
+		rm=ROIManipulator2D.getEmptyRm();
 		
 		lZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "Z1.YFP", "IMG"));
 		File hZImgFl=tbl.getFile(_ind, "FRAP.YFP", "IMG");
@@ -91,10 +91,10 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		ZWidth=hZImg.getWidth()/pixRatio;
 		ZHeight=hZImg.getWidth()/pixRatio;
 		
-		zoomRoi=ROIManipulator.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
+		zoomRoi=ROIManipulator2D.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
 		
 		//calculate bleach position on low zoom image 
-		eresLPos=ROIManipulator.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
+		eresLPos=ROIManipulator2D.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
 		eLZoomRoi=new PointRoi(eresLPos[0],eresLPos[1]);
 		eLZoomRoi.setStrokeColor(Color.red);
 		eLZoomRoi.setStrokeWidth(2);

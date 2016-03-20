@@ -1,4 +1,5 @@
-package ah.utils;
+package ah.utils.roi;
+import ah.utils.ArrIndUtils;
 import ij.IJ;
 import ij.gui.Roi;
 import ij.process.ImageProcessor;
@@ -68,7 +69,7 @@ public class ParticleFilterer{
 		for (int i=0;i<nraw;i++){
 			double [] cpos;
 			if (Passed[i]){//check only those ROIs which were not filtered out before
-				cpos=ROIManipulator.calcERESPos(_xZm, _yZm, RStats[i].xCentroid, RStats[i].yCentroid, Zwidth, Zheight, _pixRatio);// .calcERESPos(_xZm, _yZm, RStats[i].xCentroid, RStats[i].yCentroid);
+				cpos=ROIManipulator2D.calcERESPos(_xZm, _yZm, RStats[i].xCentroid, RStats[i].yCentroid, Zwidth, Zheight, _pixRatio);// .calcERESPos(_xZm, _yZm, RStats[i].xCentroid, RStats[i].yCentroid);
 				Passed[i]=_bRoi.contains((int)cpos[0], (int)cpos[1]);
 			}
 		}
@@ -120,7 +121,7 @@ public class ParticleFilterer{
 		
 		if(!_passedToRm)return;
 		
-		RoiManager rm=ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator2D.getEmptyRm();
 		Roi[] pRois=this.getPassedRois();
 		
 		if(pRois==null) return;

@@ -1,12 +1,14 @@
 package automic.online.jobs;
 import java.io.File;
 import java.util.Date;
-import java.util.HashMap;
+//import java.util.HashMap;
 import java.util.Map;
 
 import ah.utils.DebugVisualiser;
-import ah.utils.ROIManipulator;
+//import ah.utils.ROIManipulator3D;
 import ah.utils.Utils;
+import ah.utils.roi.ROIManipulator2D;
+import ah.utils.roi.RoiSelector3D;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.table.TableModel;
 import ij.ImagePlus;
@@ -39,6 +41,8 @@ public class Job_Default {
 	protected String imgColumnNm;	//tag of the file columns in the output table where triggering image is stored
 	protected String fileTag;		//unique name of the triggering tag
 	protected boolean visOnline;	//flag telling whether visualisation should run online
+	
+	Map<String,Object> sharData;
 
 	
 	/**
@@ -73,12 +77,27 @@ public class Job_Default {
 		return _fnm.indexOf(fileTag)>0;
 	}
 	
+	public Map<String,Object> getSharedDt(){
+		return sharData;
+	}
 	
+	public void setSharedDt(Map<String,Object> _sharedDt){
+		sharData=_sharedDt;
+	}
+	
+	protected Object getSharedValue(String _key){
+		return sharData.get(_key);
+	}
+	
+	protected void setSharedValue(String _key, Object _val){
+		sharData.put(_key, _val);
+	}
+
 	
 	/**
 	 * runs image processing
 	 */
-	public void doJob(int _dind, TableModel _tbl, File _newImgFile, Map<String,Object> _shapedDt, boolean _svOutput)throws Exception{
+	public void doJob(int _dind, TableModel _tbl, File _newImgFile,/* Map<String,Object> _shapedDt,*/ boolean _svOutput)throws Exception{
 		this.cleanIterOutput();
 		curTbl=_tbl;
 		curDInd=_dind;
@@ -99,7 +118,7 @@ public class Job_Default {
 			ovl=this.createOverlay();
 		if (Debug){
 			this.postProcessOffline();
-			this.visualise(10, 10);
+//			this.visualise(10, 10);
 		}else{
 			if(processingSuccess){
 				this.postProcessSuccess();
@@ -180,6 +199,7 @@ public class Job_Default {
 	protected void postProcessFail()throws Exception{
 		ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable object is not found");
 		this.RecordSummDatasetSucc(false);
+		sharData.clear();
 	}
 	
 	protected void postProcessOffline(){
@@ -199,7 +219,7 @@ public class Job_Default {
 
 		//in test case do not clean table and do not write output
 		
-		this.doJob(_dind, _tbl, null,new HashMap<String, Object>(), false);
+		this.doJob(_dind, _tbl, null,/*new HashMap<String, Object>(),*/ false);
 		
 		Debug=tempDebug;
 	}
@@ -248,23 +268,26 @@ public class Job_Default {
 
 		
 	protected static void svRoisForImg(File _imgFl,Roi[] _rs)throws Exception{
-		ROIManipulator.svRoisToFl(_imgFl.getParent(), ROIManipulator.changeExt(_imgFl.getName()), _rs);
+		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.changeExt(_imgFl.getName()), _rs);
 	}
 
 	protected static void svRoiForImg(File _imgFl,Roi _r)throws Exception{
 		Roi[] rs=new Roi[1];
 		rs[0]=_r;
-		ROIManipulator.svRoisToFl(_imgFl.getParent(), ROIManipulator.changeExt(_imgFl.getName()), rs);
+		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.changeExt(_imgFl.getName()), rs);
 	}
 
+	protected static void svRoisForImg3D(File _imgFl,RoiSelector3D _rSel)throws Exception{
+		_rSel.saveWithTags(_imgFl.getParent(),ROIManipulator2D.cutExt(_imgFl.getName()));
+	}
+	
 	protected static Roi[] getRoisForImg(File _imgFl)throws Exception{
-		File roiFl=new File(_imgFl.getParent(),ROIManipulator.changeExt(_imgFl.getName()));
-		return (roiFl.exists())?ROIManipulator.flsToRois(roiFl):null;
+		File roiFl=new File(_imgFl.getParent(),ROIManipulator2D.changeExt(_imgFl.getName()));
+		return (roiFl.exists())?ROIManipulator2D.flsToRois(roiFl):null;
 	}
 	
 	protected void RecordSummDatasetSucc(boolean _succ)throws Exception{
-		String Exper_nm=newImgFile.getName();
-		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
+		String Exper_nm=(String)getSharedValue("Experiment Name");// newImgFile.getName();
 		curTbl.setValue(new Date().toString(), 0, "Date.Time");
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
 		

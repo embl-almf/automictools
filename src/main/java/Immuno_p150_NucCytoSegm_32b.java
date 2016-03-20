@@ -19,8 +19,8 @@ import java.io.File;
 
 import org.apache.commons.lang3.ArrayUtils;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.TIFprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 public class Immuno_p150_NucCytoSegm_32b implements PlugIn {
 
@@ -145,7 +145,7 @@ public class Immuno_p150_NucCytoSegm_32b implements PlugIn {
 		IJ.run(sliceImg, "Median...", "radius="+nucSmoothRad);
 		
 		
-		rMan=ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator2D.getEmptyRm();
 
 		ParticleSegmentor nucSegm=new ParticleSegmentor(nucMinSize);
 		ImagePlus nucMaskImg=nucSegm.SegSliceThreshold(sliceImg, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
@@ -159,7 +159,7 @@ public class Immuno_p150_NucCytoSegm_32b implements PlugIn {
 
 		ImageProcessor sliceProc=sliceImg.getProcessor();
 		if(nucRois!=null){
-			Roi allNuc=ROIManipulator.RoiUnion(nucRois);
+			Roi allNuc=ROIManipulator2D.RoiUnion(nucRois);
 			sliceProc.setColor(Color.BLACK);
 			sliceProc.fillOutside(allNuc);
 		}
@@ -247,7 +247,7 @@ public class Immuno_p150_NucCytoSegm_32b implements PlugIn {
 		if (DEBUG)
 			cellMaskImg.show();
 		IJ.setThreshold(cellMaskImg,100,255);
-		rMan=ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator2D.getEmptyRm();
 
 		IJ.run(cellMaskImg, "Analyze Particles...", "size="+nucMinSize+"-Infinity show=Nothing exclude add");
 		cellRois=rMan.getRoisAsArray();
@@ -286,7 +286,7 @@ public class Immuno_p150_NucCytoSegm_32b implements PlugIn {
 			
 			//save cell Roi
 			rcell.setStrokeColor(Color.GREEN);
-			ROIManipulator.svRoisToFl(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
+			ROIManipulator2D.svRoisToFl(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
 			
 			outTbl.AddRecToFl(outFl, 0);
 		}

@@ -1,4 +1,4 @@
-package process.spotseg;
+package ah.utils.roi;
 
 import ah.utils.ArrIndUtils;
 import ij.ImagePlus;
@@ -45,11 +45,17 @@ public class RoiFilter3D {
 		return objects;
 	}
 	
-	public void setImage(ImagePlus _img) throws Exception{
+	public void setImagePlus(ImagePlus _img) throws Exception{
 		if ((_img.getNDimensions()>3)||(_img.getNChannels()>1)||(_img.getNFrames()>1))
 			throw new Exception ("RoiFilter3D:Wrong dimensions of input image");
 		img=_img;
 		IHand=ImageHandler.wrap(img);
+	}
+	
+	public void setImageHandler(ImageHandler _ihandl) throws Exception{
+		//to do: set dimensionality check?
+		IHand=_ihandl;
+		img=IHand.getImagePlus();
 	}
 	
 	public boolean[] getPassedFlags(){

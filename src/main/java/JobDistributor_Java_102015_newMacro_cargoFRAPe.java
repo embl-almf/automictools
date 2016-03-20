@@ -25,9 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import ah.utils.ParticleFilterer;
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ParticleFilterer;
+import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.TableModel;
@@ -264,7 +264,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		if (showDemo&&imgTp.isNeeded())	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			ROIManipulator.svOvlToFl(imgFile.getParent(), ROIManipulator.cutExt(curImgFnm), ovl);
+			ROIManipulator2D.svOvlToFl(imgFile.getParent(), ROIManipulator2D.cutExt(curImgFnm), ovl);
 	}
 	
 	
@@ -327,7 +327,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 				ovl.add(cell_sort[i]);
 			}
 			
-			Roi cellUnion=ROIManipulator.RoiUnion(cell_sort);
+			Roi cellUnion=ROIManipulator2D.RoiUnion(cell_sort);
 			Job_ERESSegm.SetParams(1,4,10,10,100,17,254,15);//.SetParams(1,4,10,5,25,17,254,0);
 			Roi[] spots=Job_ERESSegm.SegFiltERES(imgCFP, 2);
 			
@@ -347,7 +347,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 				xstr=Double.toString(x);
 				ystr=Double.toString(y);
 				for (int i=0;i<cell_sort.length;i++){
-					if (ROIManipulator.isParticleInside(cell_sort[i], best_spot)){
+					if (ROIManipulator2D.isParticleInside(cell_sort[i], best_spot)){
 						best_cell=cell_sort[i];
 						best_cell.setStrokeColor(Color.yellow);
 						break;

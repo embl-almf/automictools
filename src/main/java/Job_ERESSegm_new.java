@@ -21,9 +21,9 @@ import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 
-import ah.utils.ParticleFilterer;
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ParticleFilterer;
+import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
 
 
@@ -70,7 +70,7 @@ public class Job_ERESSegm_new implements PlugIn {
 			IJ.error("ERES segmentation: exception raised", msg);
 		}
 		
-		rm=ROIManipulator.getEmptyRm();
+		rm=ROIManipulator2D.getEmptyRm();
 		if (ERES_rois==null){
 			IJ.showMessage("No ERES were found");
 		}
@@ -183,7 +183,7 @@ public class Job_ERESSegm_new implements PlugIn {
 		ImagePlus th_im=ps.getTopHatImg(init, tophat_rad);
 		if (Debug)
 			th_im.show();
-		RoiManager rm=ROIManipulator.getEmptyRm();		
+		RoiManager rm=ROIManipulator2D.getEmptyRm();		
 		ps.SegSliceThreshold(th_im, ParticleAnalyzer.SHOW_NONE, true, low_thr);
 		Roi [] sRois=rm.getRoisAsArray();
 		
@@ -328,7 +328,7 @@ public class Job_ERESSegm_new implements PlugIn {
 		ImagePlus th_im=ps.getTopHatImg(im_cent, tophat_rad);
 		if (Debug)
 			th_im.show();
-		RoiManager rm=ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator2D.getEmptyRm();
 		ps.SegSliceThreshold(th_im, ParticleAnalyzer.SHOW_NONE, true, low_thr);
 		Roi [] sRois=rm.getRoisAsArray();
 

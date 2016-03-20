@@ -46,8 +46,8 @@ public class DebugVisualiser{
 	}
 	
 	public ImageWindow addImage(ImagePlus _img,String _title){
+		_img.setTitle(_title);
 		ImageWindow wind=this.addImage(_img);
-		wind.setTitle(_title);
 		return wind;
 		
 	}

@@ -13,9 +13,9 @@ import ij.io.OpenDialog;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -54,7 +54,7 @@ public class OpenAndPlotFRAP implements PlugIn {
 	}
 	
 	private static void visualise(File _imFl) throws Exception{//expects that all initialisations are done
-		RoiManager rm=ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator2D.getEmptyRm();
 		ParticleQuantifier Pq=new ParticleQuantifier();
 		
 		if (!_imFl.isFile())throw new Exception("Input file does not exists");

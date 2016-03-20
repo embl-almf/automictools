@@ -11,8 +11,8 @@ import java.awt.Color;
 import java.io.File;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 
@@ -70,12 +70,12 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 		ZWidth=hZImg.getWidth()/pixRatio;
 		ZHeight=hZImg.getWidth()/pixRatio;
 		
-		zoomRoi=ROIManipulator.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
+		zoomRoi=ROIManipulator2D.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
 		tbl.svRoiTbl(_ind, zoomRoi, "Zoom.Roi",frapNm);
 		
 		if (!tbl.getBoolVal(_ind, "Success")) return;
 
-		rm=ROIManipulator.getEmptyRm();
+		rm=ROIManipulator2D.getEmptyRm();
 		hZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, frapEexpTag, "IMG"), true, false);
 		blRoi=rm.getRoi(1);
 		
@@ -83,7 +83,7 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 			throw new Exception("AFRAP_ExtractZoomRois.getCellRoi: bleach ROI not identidied");
 		
 		//calculate bleach position on low zoom image 
-		eresLPos=ROIManipulator.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
+		eresLPos=ROIManipulator2D.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
 		eLZoomRoi=new PointRoi(eresLPos[0],eresLPos[1]);
 		eLZoomRoi.setStrokeColor(Color.red);
 		eLZoomRoi.setStrokeWidth(2);

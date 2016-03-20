@@ -13,8 +13,8 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -177,7 +177,7 @@ public class Golgi_Offline_tester implements PlugIn {
 			else
 				res.nfragm=golgiSegs.length;
 			if(res.nfragm>0){
-				golgiTot=ROIManipulator.RoiUnion(golgiSegs);
+				golgiTot=ROIManipulator2D.RoiUnion(golgiSegs);
 				imAL.setPosition(2, 1, 1);
 				imAL.setRoi(golgiTot);
 				res.Golgi_mean_intens=imAL.getStatistics(ImageStatistics.MEAN).mean;

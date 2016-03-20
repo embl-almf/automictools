@@ -17,8 +17,8 @@ import java.io.File;
 import java.io.FileWriter;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 
 
@@ -187,7 +187,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 				continue;
 			fnm_TR2=InTbl.getFileName(i, "TR2");
 			// read experimental cell ROIs
-			InCells=ROIManipulator.flsToRois(expRoiAPth, ROIManipulator.cutExt(InTbl.getFileName(i, "AQ")));
+			InCells=ROIManipulator2D.flsToRois(expRoiAPth, ROIManipulator2D.cutExt(InTbl.getFileName(i, "AQ")));
 			if(InCells==null)
 				continue;
 			
@@ -220,7 +220,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 			
 			gst=analGolgi(img_AL, eres_pos[0], eres_pos[1], gFragms);//ERES position is considered
 			gst.addRecordToGFl(golgiCalcFl, fnm_TR2);
-			ROIManipulator.svRoisToFl(postRoiAPth, ROIManipulator.cutExt(fnm_TR2), gFragms);
+			ROIManipulator2D.svRoisToFl(postRoiAPth, ROIManipulator2D.cutExt(fnm_TR2), gFragms);
 
 			img_AL.changes=false;
 			img_AL.close();
@@ -230,14 +230,14 @@ public class AFrapAn_GolgiDist implements PlugIn {
 	}
 	
 	private double[] calcERESPos(double _xZoom,double _yZoom,ImagePlus _lZoomImg, File _frapFile)throws Exception{
-		RoiManager rm=ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator2D.getEmptyRm();
 		ImagePlus frapImg=LSMprocessor.OpenLSM(_frapFile, true, false);
 		
 		double pixRatio=_lZoomImg.getCalibration().pixelWidth/frapImg.getCalibration().pixelWidth;
 		double ZWidth=_lZoomImg.getWidth()/pixRatio;
 		double ZHeight=frapImg.getWidth()/pixRatio;
 
-		return ROIManipulator.calcERESPos(_xZoom, _yZoom, rm.getRoi(1), ZWidth, ZHeight, pixRatio);
+		return ROIManipulator2D.calcERESPos(_xZoom, _yZoom, rm.getRoi(1), ZWidth, ZHeight, pixRatio);
 	}
 	
 

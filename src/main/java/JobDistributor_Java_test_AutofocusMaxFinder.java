@@ -14,8 +14,8 @@ import java.awt.Color;
 import java.awt.Toolkit;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
 
 import java.io.File;
@@ -108,7 +108,7 @@ public class JobDistributor_Java_test_AutofocusMaxFinder extends RunJythonOnMoni
 		Line ln=new Line(0,maxind,img.getWidth(),maxind);
 		ln.setStrokeColor(Color.ORANGE);
 		img.setRoi(ln);
-		RoiManager rm=ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator2D.getEmptyRm();
 		rm.addRoi(ln);
 		//ovl.add(ln);
 		

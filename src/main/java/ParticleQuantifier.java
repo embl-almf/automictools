@@ -1,8 +1,8 @@
 import java.io.File;
 
-import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -204,7 +204,7 @@ public class ParticleQuantifier{
 		
 		Roi [] rs=null;
 		try{
-			rs=ROIManipulator.flsToRois(cellr_pth, cellr_fnm);
+			rs=ROIManipulator2D.flsToRois(cellr_pth, cellr_fnm);
 		}catch (Exception ex){
 			Utils.generErrMsg("ParticleQuantifier.main", ex);
 			return;
@@ -215,13 +215,13 @@ public class ParticleQuantifier{
 		
 		Roi [] spot_rs=null;
 		try{
-			spot_rs=ROIManipulator.flsToRois(sr_pth, sr_fnm);
+			spot_rs=ROIManipulator2D.flsToRois(sr_pth, sr_fnm);
 		}catch (Exception ex){
 			Utils.generErrMsg("ParticleQuantifier.main", ex);
 			return;
 		}
 		
-		RoiManager rm=ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator2D.getEmptyRm();
 		for (int i=0;i<spot_rs.length;i++){
 			spot_rs[i].setName("Spot"+(i+1));
 			rm.addRoi(spot_rs[i]);
@@ -232,7 +232,7 @@ public class ParticleQuantifier{
 		double[] res=null;
 		ParticleQuantifier pq=new ParticleQuantifier(1,3);
 		try{
-			Roi allRoi=ROIManipulator.RoiUnion(spot_rs);
+			Roi allRoi=ROIManipulator2D.RoiUnion(spot_rs);
 			res=pq.MeasureMultPart(projImg.getProcessor(),spot_rs,new ShapeRoi(allRoi), new ShapeRoi(cell_roi));
 		}catch (Exception ex){
 			IJ.error("Exception raised when running quantification procedure");

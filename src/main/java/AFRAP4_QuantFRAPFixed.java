@@ -9,8 +9,8 @@ import ij.gui.Roi;
 import java.io.File;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
 
 
@@ -64,7 +64,7 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 		}
 		if (fimg.getNDimensions()!=3) throw new Exception("AFRAP4_QuantFRAPFixed.quantFixed: wrong input image format"); //expect time stack with one channel
 
-		Roi blRoi=ROIManipulator.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];
+		Roi blRoi=ROIManipulator2D.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];
 		if (blRoi==null) throw new Exception("AFRAP4_QuantFRAPFixed.quantFixed: no bleach ROI");
 
 		TableModel FTbl=quantFrFixed(fimg, fl, blRoi);

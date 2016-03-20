@@ -21,8 +21,8 @@ import ij.io.OpenDialog;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -225,7 +225,7 @@ public class ERES_SteadyState_Analyzer implements PlugIn {
 		ImagePlus th_im=ps.getTopHatImg(proj_im, tophat_rad);
 		if(Debug)
 			th_im.show();
-		RoiManager rm=ROIManipulator.getEmptyRm();
+		RoiManager rm=ROIManipulator2D.getEmptyRm();
 		//IJ.run("Threshold...", "");
 		//IJ.setThreshold(th_im, low_thr, th_im.getStatistics().max);
 		//IJ.setAutoThreshold(th_im, "Mean dark");
@@ -256,7 +256,7 @@ public class ERES_SteadyState_Analyzer implements PlugIn {
 		double i1,i2,a1,a2;
 		ImageStatistics stat;
 		//ImageProcessor proc=_img.getProcessor();
-		Roi tr=ROIManipulator.RoiUnion(_rois);
+		Roi tr=ROIManipulator2D.RoiUnion(_rois);
 		_img.setRoi(tr);
 		stat=_img.getStatistics(ImageStatistics.AREA|ImageStatistics.MEAN);
 		a1=stat.area;

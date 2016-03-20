@@ -10,9 +10,9 @@ import ij.gui.Roi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
 
 import java.io.File;
@@ -119,7 +119,7 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 		Roi blRoi,eLZoomRoi, zoomRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=ROIManipulator.getEmptyRm();
+		rm=ROIManipulator2D.getEmptyRm();
 		
 		lZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "AL", "IMG"));
 		hZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "TR2", "IMG"), true, false);
@@ -135,10 +135,10 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 		ZWidth=hZImg.getWidth()/pixRatio;
 		ZHeight=hZImg.getWidth()/pixRatio;
 		
-		zoomRoi=ROIManipulator.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
+		zoomRoi=ROIManipulator2D.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
 		
 		//calculate bleach position on low zoom image 
-		eresLPos=ROIManipulator.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
+		eresLPos=ROIManipulator2D.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
 //		Rectangle blBounds=blRoi.getBounds();
 //		eLZoom_X=blBounds.x+blBounds.width/2;
 //		eLZoom_Y=blBounds.y+blBounds.height/2;
@@ -165,7 +165,7 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 	
 	private void svRoisTbl(int _dind, Roi[] _rs,RoiRecord _rRec, String _fnmNoExt)throws Exception{
 		if (_rs==null) return;
-		ROIManipulator.svRoisToFl(_rRec.dirApth, _fnmNoExt, _rs);
+		ROIManipulator2D.svRoisToFl(_rRec.dirApth, _fnmNoExt, _rs);
 //		//Add record to the table
 		tbl.setFileAPth(new File(_rRec.dirFl,_fnmNoExt+".zip"), _dind, _rRec.dirNm, "ROI");
 	}

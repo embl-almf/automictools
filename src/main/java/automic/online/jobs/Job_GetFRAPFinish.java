@@ -28,5 +28,6 @@ public class Job_GetFRAPFinish  extends Job_Default{
 	@Override
 	public void postProcessSuccess()throws Exception{
 		this.RecordSummDatasetSucc(true);
+		sharData.clear();
 	}
 }

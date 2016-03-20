@@ -25,9 +25,9 @@ import java.io.File;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.ArrayUtils;
 
-import ah.utils.ROIManipulator;
 import ah.utils.Utils;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 
 public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
@@ -198,7 +198,7 @@ public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
 		IJ.setForegroundColor(255, 255, 255);
 		IJ.setBackgroundColor(0, 0, 0);
 		Roi.setColor(Color.ORANGE);
-		rMan=ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator2D.getEmptyRm();
 		
 		
 		// create output folder

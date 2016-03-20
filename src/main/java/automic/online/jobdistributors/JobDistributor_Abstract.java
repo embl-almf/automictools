@@ -176,7 +176,9 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			return;
 		}
 
-		curImgJob.doJob(0,outTbl,imgFile,SharedData,true);
+		curImgJob.setSharedDt(SharedData);
+		curImgJob.doJob(0,outTbl,imgFile/*,SharedData*/,true);
+		SharedData=curImgJob.getSharedDt();
 		
 		if (showDemo&&curImgJob.getVisFlag())
 			curImgJob.visualise(xvis,yvis);

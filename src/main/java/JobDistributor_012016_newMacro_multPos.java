@@ -26,8 +26,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.TableModel;
@@ -249,7 +249,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 		if (showDemo&&imgTp.isNeeded())	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			ROIManipulator.svOvlToFl(imgFile.getParent(), ROIManipulator.cutExt(curImgFnm), ovl);
+			ROIManipulator2D.svOvlToFl(imgFile.getParent(), ROIManipulator2D.cutExt(curImgFnm), ovl);
 	}
 	
 	private void showImg(ImagePlus _img, int _dx, int _dy){
@@ -293,7 +293,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 				ovl.add(cs);
 			}
 		}
-		ROIManipulator.remSliceInfo(ovl);
+		ROIManipulator2D.remSliceInfo(ovl);
 	}
 	
 //	private void ProcessGldImg()throws Exception{
@@ -348,7 +348,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 //		zoneB.not(zoneA);
 
 		
-		ROIManipulator.remSliceInfo(ovl);
+		ROIManipulator2D.remSliceInfo(ovl);
 		
 //		if(AH_ROIManipulator.isEmptyRoi(zoneA)||AH_ROIManipulator.isEmptyRoi(zoneB)){
 //			AH_ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Zone definition problem");
@@ -366,7 +366,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 //			pts[2*ij+1]=ptsB[ij];
 //		}
 		
-		pts=ROIManipulator.genRandPoints(best_cell, pt_num);
+		pts=ROIManipulator2D.genRandPoints(best_cell, pt_num);
 
 		String xstr="";
 		String ystr="";
@@ -390,7 +390,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 			ovl.add(pr);
 		}
 		
-		ROIManipulator.remSliceInfo(ovl);
+		ROIManipulator2D.remSliceInfo(ovl);
 
 		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
 		//remedy because trigger job does not accept z position with script modified by Tischi

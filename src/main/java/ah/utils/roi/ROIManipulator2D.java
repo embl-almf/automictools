@@ -1,4 +1,4 @@
-package ah.utils;
+package ah.utils.roi;
 
 import ij.IJ;
 import ij.ImagePlus;
@@ -24,13 +24,13 @@ import java.util.Random;
 
 
 
-public class ROIManipulator {
+public class ROIManipulator2D /*extends ROIManipulator */{
 	public static final String ext="zip";
 	
 	private static EDM Edm=null;
 	private static Random rndGen=null;
 	
-	public ROIManipulator(){}
+	public ROIManipulator2D(){}
 	
 	public static RoiManager getEmptyRm(){
 		RoiManager rm=RoiManager.getInstance();

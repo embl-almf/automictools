@@ -4,8 +4,8 @@ package automic.online.jobs;
 import java.awt.Color;
 import java.awt.geom.Point2D;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -44,6 +44,7 @@ public class Job_GetCellYfp  extends Job_Default{
 		super.preProcessOnline();
 		yfpImg=LSMprocessor.OpenLSM(newImgFile);
 		negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		this.setSharedValue("Low zoom pixel size", yfpImg.getCalibration().pixelWidth);
 	}
 	
 	@Override
@@ -59,12 +60,12 @@ public class Job_GetCellYfp  extends Job_Default{
 		if (cellRois==null) return false;
 		cellRois=CellFlFilt.SelectCellFluorMaxPr(yfpImg, cellRois,1,100.0);
 		if ((cellRois==null)||(cellRois.length<1)) return false;
-		selCell=ROIManipulator.getRandRoi(cellRois);
+		selCell=ROIManipulator2D.getRandRoi(cellRois);
 
-		zoomPts=(selCell!=null)?ROIManipulator.genRandPoints(selCell, pnum):null;
+		zoomPts=(selCell!=null)?ROIManipulator2D.genRandPoints(selCell, pnum):null;
 		
 		//prepare for visualisation
-		ROIManipulator.remSliceInfo(cellRois);
+		ROIManipulator2D.remSliceInfo(cellRois);
 		for (Roi rcell:cellRois){
 			rcell.setStrokeColor((rcell.equals(selCell))?Color.yellow:Color.cyan);
 		}
@@ -83,17 +84,21 @@ public class Job_GetCellYfp  extends Job_Default{
 				ystr+=";";
 				zstr+=";";
 			}
+			xstr+=zoomPts[i].x;
+			ystr+=zoomPts[i].y;
+			zstr+=defZPos;
 		}
 		
-		
 		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
-		
 		svRoisForImg(newImgFile, cellRois);
+		this.setSharedValue("Selected Cell Roi", selCell);
+		this.setSharedValue("Zoom Points", zoomPts);
+		this.setSharedValue("Zoom Counter", -1);
 	}
 
 	@Override 
 	protected Overlay createOverlay(){
-		Overlay o=ROIManipulator.roisToOverlay(cellRois);
+		Overlay o=ROIManipulator2D.roisToOverlay(cellRois);
 		if (zoomPts!=null){
 			for (Point2D.Double pt:zoomPts)
 				o.add(new PointRoi(pt.x,pt.y));

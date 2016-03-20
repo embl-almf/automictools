@@ -10,8 +10,8 @@ import java.awt.geom.Point2D;
 import java.lang.Exception;
 import java.lang.Math;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.TIFprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableProcessor;
 
 
@@ -62,11 +62,11 @@ public class AFRAP3_GetGolgiData extends AFRAP_AbstractPlugin implements PlugIn{
 		int imH=img.getHeight();
 		ByteProcessor eresEDM;
 		
-		nucRoi=ROIManipulator.flsToRois(tbl.getFile(_dind, NucRoiTag, "ROI"))[0];
+		nucRoi=ROIManipulator2D.flsToRois(tbl.getFile(_dind, NucRoiTag, "ROI"))[0];
 //		cellRoi=AH_ROIManipulator.flsToRois(tbl.getFile(_dind, CellRoiTag, "ROI"))[0];
-		gldRois=ROIManipulator.flsToRois(tbl.getFile(_dind, GldRoiTag, "ROI"));
+		gldRois=ROIManipulator2D.flsToRois(tbl.getFile(_dind, GldRoiTag, "ROI"));
 		gldBRoi=gldRois[(int)tbl.getNumVal(_dind, GldIndTag)];
-		allGld=ROIManipulator.RoiUnion(gldRois);
+		allGld=ROIManipulator2D.RoiUnion(gldRois);
 		
 		if((nucRoi==null)/*||(cellRoi==null)*/||(gldBRoi==null)||(gldRois==null))
 			throw new Exception("AFRAP3_GetGolgiData.DoWithDataset:regions are not identified");
@@ -80,7 +80,7 @@ public class AFRAP3_GetGolgiData extends AFRAP_AbstractPlugin implements PlugIn{
 		for (int i=0;i<nsdat;i++){
 			ex=(int)subTbl.getNumVal(i,ERES_X_tag);
 			ey=(int)subTbl.getNumVal(i,ERES_Y_tag);
-			eresEDM=ROIManipulator.makeEDMProcessor(imW, imH, ex,ey);
+			eresEDM=ROIManipulator2D.makeEDMProcessor(imW, imH, ex,ey);
 			eresEDM.setRoi(gldBRoi);
 			bdist=eresEDM.getStatistics().min;
 			subTbl.setNumVal(bdist, i, "BiggestDist");
@@ -92,7 +92,7 @@ public class AFRAP3_GetGolgiData extends AFRAP_AbstractPlugin implements PlugIn{
 				subTbl.setFactVal("N", i, "ECateg");
 			}else{//calculate on which side of the Golgi ERES is located
 				gPoint=this.getCloseststGPoint(eresEDM, bdist, gldBRoi);
-				if(!ROIManipulator.objOnTheWay(ex, ey,gPoint.getX(),gPoint.getY(), nucRoi)){
+				if(!ROIManipulator2D.objOnTheWay(ex, ey,gPoint.getX(),gPoint.getY(), nucRoi)){
 					subTbl.setFactVal("A", i, "ECateg");
 				}else{
 					subTbl.setFactVal("B", i, "ECateg");
@@ -100,7 +100,7 @@ public class AFRAP3_GetGolgiData extends AFRAP_AbstractPlugin implements PlugIn{
 			}
 		}
 		
-		tbl.svSubTblToTbl(_dind,subTbl,"SubTablesDist", ROIManipulator.cutExt(tbl.getFileName(_dind, SubTblTxtTag, "TXT")));
+		tbl.svSubTblToTbl(_dind,subTbl,"SubTablesDist", ROIManipulator2D.cutExt(tbl.getFileName(_dind, SubTblTxtTag, "TXT")));
 	}
 	
 	private Point2D.Double getCloseststGPoint(ByteProcessor _imp, double _dist, Roi _gRoi){

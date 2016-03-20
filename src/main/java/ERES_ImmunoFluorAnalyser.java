@@ -17,9 +17,9 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.imagefiles.TIFprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -193,7 +193,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		if (DEBUG)
 			chanImg.show();
 		resStack.addSlice("DAPI",chanImg.getProcessor().duplicate());
-		rMan=ROIManipulator.getEmptyRm();
+		rMan=ROIManipulator2D.getEmptyRm();
 
 		ParticleSegmentor nucSegm=new ParticleSegmentor(nucMinSize);
 		ImagePlus nucMaskImg=nucSegm.SegSliceThreshold(chanImg, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
@@ -207,7 +207,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		IJ.run(chanImg, "8-bit", "");
 		ImageProcessor chanProc=chanImg.getProcessor();
 		if(nucRois!=null){
-			Roi allNuc=ROIManipulator.RoiUnion(nucRois);
+			Roi allNuc=ROIManipulator2D.RoiUnion(nucRois);
 			chanProc.setColor(Color.BLACK);
 			chanProc.fillOutside(allNuc);
 		}
@@ -327,7 +327,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		resImg.close();
 		//save ROIs
 		if(finNucRois!=null)
-			ROIManipulator.svRoisToFl(expRoisDirFl.getAbsolutePath(), ROIManipulator.cutExt(resImgFnm), finNucRois);
+			ROIManipulator2D.svRoisToFl(expRoisDirFl.getAbsolutePath(), ROIManipulator2D.cutExt(resImgFnm), finNucRois);
 
 	
 	}

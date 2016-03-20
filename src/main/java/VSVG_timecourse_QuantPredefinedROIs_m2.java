@@ -17,8 +17,8 @@ import java.io.File;
 
 import org.apache.commons.lang3.ArrayUtils;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.TIFprocessor;
+import ah.utils.roi.ROIManipulator2D;
 
 public class VSVG_timecourse_QuantPredefinedROIs_m2 implements PlugIn {
 
@@ -122,7 +122,7 @@ public class VSVG_timecourse_QuantPredefinedROIs_m2 implements PlugIn {
 		}
 
 		//get ROIs
-		segRois=ROIManipulator.flsToRois(postRoisDirFl.getAbsolutePath(), inTbl.getStringValue("Dataset", _ind));
+		segRois=ROIManipulator2D.flsToRois(postRoisDirFl.getAbsolutePath(), inTbl.getStringValue("Dataset", _ind));
 		sliceNum=segRois[0].getPosition();
 		outTbl.setStringValue(Integer.toString(sliceNum), "SliceNum", 0);
 		

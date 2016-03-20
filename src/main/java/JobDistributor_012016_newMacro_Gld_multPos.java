@@ -30,8 +30,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.table.TableModel;
@@ -256,7 +256,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 		if (showDemo&&imgTp.isNeeded())	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			ROIManipulator.svOvlToFl(imgFile.getParent(), ROIManipulator.cutExt(curImgFnm), ovl);
+			ROIManipulator2D.svOvlToFl(imgFile.getParent(), ROIManipulator2D.cutExt(curImgFnm), ovl);
 	}
 	
 	private void showImg(ImagePlus _img, int _dx, int _dy){
@@ -300,7 +300,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 				ovl.add(cs);
 			}
 		}
-		ROIManipulator.remSliceInfo(ovl);
+		ROIManipulator2D.remSliceInfo(ovl);
 	}
 	
 	private void ProcessGldImg()throws Exception{
@@ -308,11 +308,11 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 //			cell_sort=Job_CellFlFilt.SelectCellFluorMaxPr(img, cell_sort, 1, 30.0);
 		if (cell_sort!=null){
 			cell_sort=CellFlFilt.SelectCellGld(img, cell_sort,2);
-			ROIManipulator.addOvlToOvl(ovl, CellFlFilt.getOvl());
+			ROIManipulator2D.addOvlToOvl(ovl, CellFlFilt.getOvl());
 		}
 		if(cell_sort!=null)
-			ROIManipulator.addRoisToOvl(ovl, cell_sort);
-		ROIManipulator.remSliceInfo(ovl);
+			ROIManipulator2D.addRoisToOvl(ovl, cell_sort);
+		ROIManipulator2D.remSliceInfo(ovl);
 	}
 	
 	
@@ -338,11 +338,11 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 		}
 		ImagePlus gldImg=LSMprocessor.OpenLSM(outTbl.getFile(0, ImgType.CellsmCherry.getColTag(), "IMG"));
 		Roi [] gldRois=GolgiSegm.SegGolgiMax(gldImg, best_cell, 1);
-		Roi bigGld=ROIManipulator.selBiggestRoi(gldImg, gldRois);
+		Roi bigGld=ROIManipulator2D.selBiggestRoi(gldImg, gldRois);
 		bigGld.setStrokeWidth(2);
 		bigGld.setStrokeColor(Color.PINK);
 		ovl.add(bigGld);
-		Roi allGld=ROIManipulator.RoiUnion(gldRois);
+		Roi allGld=ROIManipulator2D.RoiUnion(gldRois);
 		allGld.setStrokeColor(Color.PINK);
 		ovl.add(allGld);
 		
@@ -355,17 +355,17 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 		zoneB.not(zoneA);
 
 		
-		ROIManipulator.remSliceInfo(ovl);
+		ROIManipulator2D.remSliceInfo(ovl);
 		
-		if(ROIManipulator.isEmptyRoi(zoneA)||ROIManipulator.isEmptyRoi(zoneB)){
+		if(ROIManipulator2D.isEmptyRoi(zoneA)||ROIManipulator2D.isEmptyRoi(zoneB)){
 			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Zone definition problem");
 			this.RecordSummDatasetSucc(false);
 			return;
 		}
 
 		Point2D.Double [] ptsA,ptsB;
-		ptsA=ROIManipulator.genRandPoints(zoneA, pt_num/2);
-		ptsB=ROIManipulator.genRandPoints(zoneB, pt_num/2);
+		ptsA=ROIManipulator2D.genRandPoints(zoneA, pt_num/2);
+		ptsB=ROIManipulator2D.genRandPoints(zoneB, pt_num/2);
 		
 		pts=new Point2D.Double [pt_num];
 		for (int ij=0;ij<pt_num/2;ij++){
@@ -397,7 +397,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 			ovl.add(pr);
 		}
 		
-		ROIManipulator.remSliceInfo(ovl);
+		ROIManipulator2D.remSliceInfo(ovl);
 
 		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
 		//remedy because trigger job does not accept z position with script modified by Tischi

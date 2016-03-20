@@ -13,8 +13,8 @@ import ij.gui.ShapeRoi;
 import java.io.File;
 import java.lang.Exception;
 
-import ah.utils.ROIManipulator;
 import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
 
 
@@ -129,7 +129,7 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 		ImagePlus fimg=LSMprocessor.OpenLSM(fl);
 		if (fimg==null) return AnalysisResult.NO_EXP_FILE;
 		if (fimg.getNDimensions()!=3)return AnalysisResult.WRONG_EXP_DIM; //expect time stack with one channel
-		Roi blRoi=ROIManipulator.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];
+		Roi blRoi=ROIManipulator2D.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];
 		if (blRoi==null) return AnalysisResult.NO_BROI;
 
 		Roi[] trRois=trackBEres(fimg, blRoi);
