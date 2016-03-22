@@ -25,13 +25,15 @@ public class Job_AutofocusInit  extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
-		super.preProcessOnline();
+		curTbl.cleanRec(curDInd);
+		curTbl.setFileAPth(newImgFile, curDInd, imgColumnNm, "IMG");
+		//super.preProcessOnline();
 		String Exper_nm=newImgFile.getName();
 		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
 		this.setSharedValue("Experiment Name", Exper_nm);
 		
 		img=LSMprocessor.OpenLSM(newImgFile);
-		curTbl.cleanRec(curDInd);
+		
 	}
 	
 	@Override

@@ -11,6 +11,7 @@ import java.awt.Toolkit;
 import java.lang.Exception;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -26,9 +27,9 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	public static int xvis=Toolkit.getDefaultToolkit().getScreenSize().width-600;
 	public static int yvis=120;
 			
-	private static String pth="";
+	protected static String pth="";
 
-	private static boolean showDemo=true;
+	protected static boolean showDemo=true;
 	private static boolean analChange=false;
 	
 	private TableModel outTbl=null;
@@ -139,6 +140,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	public JobDistributor_Abstract(){
 		super();
 		JobList=new ArrayList<Job_Default>();
+		SharedData=new HashMap<String, Object>();
 	}
 	
 	public void addImgJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{

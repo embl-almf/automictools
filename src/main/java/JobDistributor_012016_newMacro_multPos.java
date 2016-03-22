@@ -522,7 +522,7 @@ public class JobDistributor_012016_newMacro_multPos extends RunJythonOnMonitored
 		// run the plugin
 		pth="C:\\Halavatyi_Work\\temp_data\\Afrap";
 		showDemo=true;
-		pt_num=4;
+		pt_num=1;
 		IJ.runPlugIn(clazz.getName(),"no dialog");
 		//IJ.runPlugIn(clazz.getName(),"");
 

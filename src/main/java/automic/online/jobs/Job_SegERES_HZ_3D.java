@@ -1,5 +1,6 @@
 package automic.online.jobs;
 
+import java.awt.geom.Point2D;
 import java.io.File;
 
 import ah.utils.imagefiles.LSMprocessor;
@@ -20,7 +21,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	public static final String INPUT_IMG_TAG="HZ.YFP";
 	
 	double integrIntensMin=1500;
-	double integrIntensMax=5000;
+	double integrIntensMax=15000;
 	int minBorderXY=15;
 	int minEresDist=10;
 	
@@ -52,24 +53,30 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	protected void cleanIterOutput(){
 		segPop=null;
 		filtInds=null;
-
 		selPoint=null;
 	}
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
+		
 		inImg=LSMprocessor.OpenLSM(newImgFile);
+		
+		zoomIndex=(Integer)getSharedValue("Zoom Counter");
+		zoomIndex++;
+		setSharedValue("Zoom Counter",zoomIndex);
+		pixRatio=(Double)getSharedValue("Low zoom pixel size")/inImg.getCalibration().pixelWidth;
 		//TO DO: put zoom coordinates to the table
+		Point2D.Double[] zoompts=(Point2D.Double[])this.getSharedValue("Zoom Points");
+		curTbl.setNumVal(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
+		curTbl.setNumVal(zoompts[zoomIndex].getY(), curDInd, "Zoom.Y");
+		
+		super.preProcessOnline();
 		
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
 		inImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
-		zoomIndex=(Integer)getSharedValue("Zoom Counter");
-		zoomIndex++;
-		setSharedValue("Zoom Counter",zoomIndex);
-		pixRatio=(Double)getSharedValue("Low zoom pixel size")/inImg.getCalibration().pixelWidth;
 	}
 
 	

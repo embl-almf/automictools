@@ -9,7 +9,7 @@ import java.lang.Exception;
 
 /**
  * creates and manages log file for online FRAP acquisition
- * @author Alex
+ * @author Aliaksandr Halavatyi
  *
  */
 public class ExceptionWriter{

@@ -20,8 +20,8 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		super.addImgJob(Job_Default.class,		"DE_2_", "Z1.A647",	false);
 		super.addImgJob(Job_GetCellYfp.class,	"DE_3_", "Z1.YFP",	true);
 		
-		super.addImgJob(Job_SegERES_HZ_3D.class,	"TR1_1_", "HZ.YFP",	true);
-		super.addImgJob(Job_GetFRAPFinish.class,"TR2_1_", "HZ.YFP",	false);
+		super.addImgJob(Job_SegERES_HZ_3D.class,"TR1_1_", "HZ.YFP",	true);
+		super.addImgJob(Job_GetFRAPFinish.class,"TR2_1_", "FRAP.YFP",false);
 		
 	}
 	
@@ -70,6 +70,11 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		//new WaitForUserDialog("test Maven project").show();
 		
 		// run the plugin
+		
+		pth="C:\\Halavatyi_Work\\temp_data\\Afrap";
+		showDemo=true;
+		//pt_num=1;
+
 		IJ.runPlugIn(clazz.getName(),"no dialog");
 		//IJ.runPlugIn(clazz.getName(),"");
 

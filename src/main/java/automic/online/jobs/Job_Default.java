@@ -268,13 +268,13 @@ public class Job_Default {
 
 		
 	protected static void svRoisForImg(File _imgFl,Roi[] _rs)throws Exception{
-		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.changeExt(_imgFl.getName()), _rs);
+		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.cutExt(_imgFl.getName()), _rs);
 	}
 
 	protected static void svRoiForImg(File _imgFl,Roi _r)throws Exception{
 		Roi[] rs=new Roi[1];
 		rs[0]=_r;
-		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.changeExt(_imgFl.getName()), rs);
+		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.cutExt(_imgFl.getName()), rs);
 	}
 
 	protected static void svRoisForImg3D(File _imgFl,RoiSelector3D _rSel)throws Exception{
