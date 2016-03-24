@@ -146,6 +146,20 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 	
 	
 	public static void populToFl(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
+		// fast fix: change object names if empty
+		Object3D obj;
+		int counter=0;
+		
+		int nobj=_r3pop.getNbObjects();
+		for(int i=0;i<nobj;i++){
+			obj=_r3pop.getObject(i);
+			if(obj.getName().equals("")){
+				obj.setName("obj"+counter);
+				counter++;
+			}
+		}
+		
+		//
 		_r3pop.saveObjects(new File(_pth,_fileNmNoExt+"."+fileExt).getAbsolutePath());
 		
 	}
