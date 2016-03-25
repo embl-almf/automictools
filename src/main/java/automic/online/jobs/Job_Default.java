@@ -3,6 +3,9 @@ import java.io.File;
 import java.util.Date;
 //import java.util.HashMap;
 import java.util.Map;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+
 
 import ah.utils.DebugVisualiser;
 //import ah.utils.ROIManipulator3D;
@@ -25,6 +28,7 @@ import ij.gui.Roi;
  */
 public class Job_Default {
 	
+	private static final DateFormat dtForm=new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 	protected File newImgFile;
 	
 //	public static boolean saveOvl;
@@ -288,7 +292,7 @@ public class Job_Default {
 	
 	protected void RecordSummDatasetSucc(boolean _succ)throws Exception{
 		String Exper_nm=(String)getSharedValue("Experiment Name");// newImgFile.getName();
-		curTbl.setValue(new Date().toString(), 0, "Date.Time");
+		curTbl.setValue(dtForm.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
 		
 		curTbl.setBoolVal(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);

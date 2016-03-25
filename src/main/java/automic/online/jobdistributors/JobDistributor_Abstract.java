@@ -42,7 +42,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private File imgFile=null;
 	
 	private List<Job_Default> JobList=null;
-	private Map<String,Object> SharedData=null;
+	protected Map<String,Object> SharedData=null;
 	
 	public Job_Default getJobByFTag(String _fTag){
 		for (Job_Default job:JobList){

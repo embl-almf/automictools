@@ -6,6 +6,8 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.lang.Exception;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 
 /**
  * creates and manages log file for online FRAP acquisition
@@ -13,6 +15,8 @@ import java.lang.Exception;
  *
  */
 public class ExceptionWriter{
+	private static final DateFormat dtForm=new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+	
 	private static final String file_nm="OnlineExceptLog.txt";
 	private File fl;
 	private static final String delim="\t";
@@ -32,7 +36,7 @@ public class ExceptionWriter{
 
 			BufferedWriter bufsumfl = new BufferedWriter(new FileWriter(fl));
 		
-			bufsumfl.write("Date and time");
+			bufsumfl.write("Date.and.time");
 			bufsumfl.write(delim);
 			bufsumfl.write("FileName");
 			bufsumfl.write(delim);
@@ -48,7 +52,7 @@ public class ExceptionWriter{
 	    try{
 	    	BufferedWriter bufsumfl = new BufferedWriter(new FileWriter(fl,true));
 	    	bufsumfl.newLine();
-	    	bufsumfl.write(new Date().toString());
+	    	bufsumfl.write(dtForm.format(new Date())/*new Date().toString()*/);
 	    	bufsumfl.write(delim);
 	    	bufsumfl.write(_fnm);
 	    	bufsumfl.write(delim);

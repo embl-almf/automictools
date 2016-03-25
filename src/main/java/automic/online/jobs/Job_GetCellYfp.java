@@ -16,7 +16,7 @@ import process.cellseg.CellFlFilt;
 import process.cellseg.FRAPCellSegm;
 
 public class Job_GetCellYfp  extends Job_Default{
-	public static int pnum=1;
+	public static int pnum=4;
 	
 	public static String YFPTag="Z1.YFP";
 	public static String NegMaskTag="Z1.A647";
@@ -44,6 +44,7 @@ public class Job_GetCellYfp  extends Job_Default{
 		super.preProcessOnline();
 		yfpImg=LSMprocessor.OpenLSM(newImgFile);
 		negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		//pnum=(Integer)this.getSharedValue("Number of zoom points");
 		this.setSharedValue("Low zoom pixel size", yfpImg.getCalibration().pixelWidth);
 	}
 	

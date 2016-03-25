@@ -12,6 +12,7 @@ import ij.ImageJ;
 import ij.ImagePlus;
 
 import ij.gui.Overlay;
+import ij.measure.Calibration;
 import mcib3d.geom.Point3D;
 import mcib3d.image3d.ImageHandler;
 import mcib3d.geom.Objects3DPopulation;
@@ -20,10 +21,10 @@ import process.spotseg.ERESSegm_3D;
 public class Job_SegERES_HZ_3D extends Job_Default{
 	public static final String INPUT_IMG_TAG="HZ.YFP";
 	
-	double integrIntensMin=1500;
+	double integrIntensMin=2000;
 	double integrIntensMax=15000;
 	int minBorderXY=15;
-	int minEresDist=10;
+	int minEresDist=5;
 	
 	private ImagePlus inImg;
 	
@@ -88,7 +89,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		ImageHandler cleanHand=null;
 		
 		//segment ERES 3D
-		this.showDebug(inImg, "Original");
+		this.showDebug(inImg.duplicate(), "Original");
 		segPop=Segm.Seg3D(inImg);
 		cleanHand=Segm.getCleanedImageHandler();
 		showDebug(cleanHand.getImagePlus(), "Smoothed and back subtr");
@@ -122,6 +123,12 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		//calculate focus point in 3D
 		//currently center of mass of the selected particle
 		selPoint=PSelector.getSelectedObject(0).getCenterAsPoint();
+		
+		//if(Debug){
+		//	//Overlay ovl=this.createOverlay();
+		//	//this.visualiseImg(inImg, ovl, 1000, 120);
+		//	this.visualise(1000, 120);
+		//}
 		return true;
 	}
 	
@@ -136,7 +143,13 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	 */
 	@Override
 	public void visualise(int _xvis,int _yvis){
-		this.visualiseImg(inImg, getOverlay(), _yvis, _yvis);
+		this.visualiseImg(inImg, getOverlay(), _xvis, _yvis);
+
+		if (selPoint==null) return;
+		int sliceNum=selPoint.getRoundZ()+1;
+		if(sliceNum<1) sliceNum=1;
+		if(sliceNum>inImg.getZ()) sliceNum=inImg.getZ();
+		inImg.setZ(selPoint.getRoundZ()+1);
 	}
 	
 	/**
@@ -155,6 +168,15 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	@Override
 	public void postProcessOffline(){
 		IJ.run("Synchronize Windows", "");
+
+		System.out.println("Selected point: ");
+		System.out.println("x="+selPoint.getX());
+		System.out.println("y="+selPoint.getY());
+		System.out.println("z="+selPoint.getZ());
+		
+		inImg.setCalibration(new Calibration());
+		
+		this.visualise(1000, 120);
 	}
 	
 	
@@ -167,8 +189,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA/Analysis Dec2015/summary_gr1_mov_HZRois.txt";
-		final String imgFnm="gr1_TR1_1_W0001_P0001_T0001.lsm";
+		final String tblAPth="C:/tempDat/24032016-AutoFRAP-Sec23 -protocolTests/summary_gr1n_.txt";
+		final String imgFnm="gr1n_TR1_1_W0001_P0002_T0001.lsm";
 		Job_SegERES_HZ_3D testJob=new Job_SegERES_HZ_3D();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));

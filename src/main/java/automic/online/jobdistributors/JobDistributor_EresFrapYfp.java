@@ -13,7 +13,9 @@ import automic.online.jobs.Job_GetFRAPFinish;
 import automic.table.TableModel;
 
 public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implements PlugIn {
-
+	//private static int pnum=6;
+	
+	
 	@Override
 	protected void fillJobList(){
 		super.addImgJob(Job_AutofocusInit.class,"DE_1_","AFocus",	true);
@@ -22,6 +24,8 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		
 		super.addImgJob(Job_SegERES_HZ_3D.class,"TR1_1_", "HZ.YFP",	true);
 		super.addImgJob(Job_GetFRAPFinish.class,"TR2_1_", "FRAP.YFP",false);
+		
+		//SharedData.put("Number of zoom points", pnum);
 		
 	}
 	
@@ -73,7 +77,7 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		
 		pth="C:\\Halavatyi_Work\\temp_data\\Afrap";
 		showDemo=true;
-		//pt_num=1;
+		//pnum=1;
 
 		IJ.runPlugIn(clazz.getName(),"no dialog");
 		//IJ.runPlugIn(clazz.getName(),"");
