@@ -81,10 +81,10 @@ public class RoiSelector3D extends RoiFilter3D{
 		
 		int testInd;
 		for (int i=0;i<_nsel;i++){
-			testInd=rand.nextInt(nPassed);
+			testInd=passedInds[rand.nextInt(nPassed)];
 
 			while(Selected[testInd])
-				testInd=rand.nextInt(nPassed);
+				testInd=passedInds[rand.nextInt(nPassed)];
 			
 			Selected[testInd]=true;
 		}

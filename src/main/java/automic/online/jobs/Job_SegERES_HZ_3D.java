@@ -167,7 +167,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="C:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA/Analysis Dec2015/summary_gr1_mov_HZRois.txt";
+		final String tblAPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA/Analysis Dec2015/summary_gr1_mov_HZRois.txt";
 		final String imgFnm="gr1_TR1_1_W0001_P0001_T0001.lsm";
 		Job_SegERES_HZ_3D testJob=new Job_SegERES_HZ_3D();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
