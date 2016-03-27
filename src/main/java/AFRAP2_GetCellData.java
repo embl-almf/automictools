@@ -164,7 +164,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		Roi cellRoi;
 		int nFragm;
 		
-		if (!tbl.getBoolVal(_dind, "Success"))return;//do not process unselected datasets
+		if (!tbl.getBooleanValue(_dind, "Success"))return;//do not process unselected datasets
 		gldImg=TIFprocessor.OpenTIF(tbl.getFile(_dind, "mCherryMProj", "IMG"));
 		if (gldImg==null)
 			throw new Exception ("AFRAP3_GetGolgiData.DoWithDataset: Golgi image is not opened");
@@ -176,7 +176,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		
 		gRois=GolgiSegm.SegGolgi(gldImg, cellRoi, 1, 1);//this.segmGolgi(gldImg);
 		nFragm=gRois.length;
-		tbl.setNumVal(nFragm, _dind, "NGfragm");
+		tbl.setNumericValue(nFragm, _dind, "NGfragm");
 		if (nFragm==0) return;//stop processing here if no fragments were segmented
 		
 		ImageProcessor gldProc=gldImg.getProcessor();
@@ -194,8 +194,8 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		biggestRoi.setStrokeWidth(2);
 			
 		tbl.svRoisTbl(_dind, gRois, "GolgiRois", String.format("Golgi_%04d", (_dind+1)));
-		tbl.setNumVal(biggestArea, _dind, "BiggestSz");
-		tbl.setNumVal(biggestIndex, _dind, "BiggestGIndex");
+		tbl.setNumericValue(biggestArea, _dind, "BiggestSz");
+		tbl.setNumericValue(biggestIndex, _dind, "BiggestGIndex");
 		
 	}
 

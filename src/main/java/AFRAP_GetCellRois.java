@@ -61,7 +61,7 @@ public class AFRAP_GetCellRois implements PlugIn {
 			IJ.log("i="+i);
 			getCellRoi(i);
 		}
-		tbl.writeNew(outSummNm,true);
+		tbl.writeNewFile(outSummNm,true);
 	}
 	
 	private void getCellRoi(int _ind)throws Exception{
@@ -95,7 +95,7 @@ public class AFRAP_GetCellRois implements PlugIn {
 		ROIManipulator2D.svRoisToFl(roipth, cellNm, cellRoiSv);
 		
 		//Add record to the table
-		tbl.setFileAPth(new File(roipth,cellNm+".zip"), _ind, "Cell", "ROI");
+		tbl.setFileAbsolutePath(new File(roipth,cellNm+".zip"), _ind, "Cell", "ROI");
 	}
 	
 

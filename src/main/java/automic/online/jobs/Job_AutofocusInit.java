@@ -25,8 +25,8 @@ public class Job_AutofocusInit  extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
-		curTbl.cleanRec(curDInd);
-		curTbl.setFileAPth(newImgFile, curDInd, imgColumnNm, "IMG");
+		curTbl.cleanRecord(curDInd);
+		curTbl.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 		//super.preProcessOnline();
 		String Exper_nm=newImgFile.getName();
 		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));

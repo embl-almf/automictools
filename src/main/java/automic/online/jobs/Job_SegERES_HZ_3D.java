@@ -68,8 +68,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		pixRatio=(Double)getSharedValue("Low zoom pixel size")/inImg.getCalibration().pixelWidth;
 		//TO DO: put zoom coordinates to the table
 		Point2D.Double[] zoompts=(Point2D.Double[])this.getSharedValue("Zoom Points");
-		curTbl.setNumVal(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
-		curTbl.setNumVal(zoompts[zoomIndex].getY(), curDInd, "Zoom.Y");
+		curTbl.setNumericValue(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
+		curTbl.setNumericValue(zoompts[zoomIndex].getY(), curDInd, "Zoom.Y");
 		
 		super.preProcessOnline();
 		

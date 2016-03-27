@@ -60,7 +60,7 @@ public abstract class AFRAP_AbstractPlugin implements PlugIn {
 		}
 		
 		if(outSummNm!=null)
-			tbl.writeNew(outSummNm,true);
+			tbl.writeNewFile(outSummNm,true);
 		rm.setVisible(true);
 	}
 	

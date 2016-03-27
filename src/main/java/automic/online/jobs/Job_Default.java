@@ -234,7 +234,7 @@ public class Job_Default {
 	 * By default does nothing. Override only when required
 	 */
 	protected void preProcessOnline()throws Exception{
-		curTbl.setFileAPth(newImgFile, curDInd, imgColumnNm, "IMG");
+		curTbl.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 	}
 	
 	protected void preProcessOffline()throws Exception{
@@ -247,13 +247,13 @@ public class Job_Default {
 	}
 
 	public void testJobMicTable(String _imgNm, String _imgTag, TableModel _tbl)throws Exception{
-		final int dind=_tbl.getDIndByFnm(_imgNm, _imgTag, "IMG");
+		final int dind=_tbl.getDataIndexByFileName(_imgNm, _imgTag, "IMG");
 		this.testJobMicTable(dind, _tbl);
 	}
 	
 	public void testJobMicTable(String _imgNm, String _imgTag, File _tblFl)throws Exception{
 		TableModel tbl=new TableModel(_tblFl);
-		final int dind=tbl.getDIndByFnm(_imgNm, _imgTag, "IMG");
+		final int dind=tbl.getDataIndexByFileName(_imgNm, _imgTag, "IMG");
 		this.testJobMicTable(dind, tbl);
 		
 	}
@@ -292,10 +292,10 @@ public class Job_Default {
 	
 	protected void RecordSummDatasetSucc(boolean _succ)throws Exception{
 		String Exper_nm=(String)getSharedValue("Experiment Name");// newImgFile.getName();
-		curTbl.setValue(dtForm.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
+		curTbl.setStringValue(dtForm.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
 		
-		curTbl.setBoolVal(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
+		curTbl.setBooleanValue(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
 		curTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 }

@@ -106,7 +106,7 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 	protected void DoWithDataset(int _dind)throws Exception{
 		
 		
-		if (!tbl.getBoolVal(_dind, "Success")){
+		if (!tbl.getBooleanValue(_dind, "Success")){
 			IJ.log("Success=0");
 			return;
 		}
@@ -115,7 +115,7 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 		}catch (Exception ex){
 			AnRes=AnalysisResult.UNKNOWN_EXCEPTION;
 		}
-		tbl.setFactVal(AnRes.getErrMsg(), _dind, "AnalysisMsg");
+		tbl.setFactorValue(AnRes.getErrMsg(), _dind, "AnalysisMsg");
 		IJ.log(AnRes.getErrMsg());
 	}
 	
@@ -219,8 +219,8 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 		
 		//put numbers to the table
 		for (int i=0;i<n_fr;i++){
-			FrTbl.setNumVal(time[i], i, "Time");
-			FrTbl.setNumVal(intens[i], i, "Intens");
+			FrTbl.setNumericValue(time[i], i, "Time");
+			FrTbl.setNumericValue(intens[i], i, "Intens");
 		}
 		
 		return FrTbl;

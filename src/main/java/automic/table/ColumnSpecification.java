@@ -13,11 +13,11 @@ import java.util.regex.Pattern;
  *Contains List of column names, Tags for different column types and methods for manipulation with column names 
  */
 @SuppressWarnings("serial")
-public class ColSpec{
+public class ColumnSpecification{
 	public static final List<String> fileTypes=Arrays.asList("IMG","ROI","TXT");			//identifiable types of files
-	public static final List<String> valTypes=Arrays.asList("NUM","BOOL","FACT");// = {};	//identifiable types of values
-	public static final int nFileTypes=fileTypes.size();
-	public static final int nValTypes= valTypes.size();
+	public static final List<String> valueTypes=Arrays.asList("NUM","BOOL","FACT");// = {};	//identifiable types of values
+//	private static final int nFileTypes=fileTypes.size();
+//	private static final int nValTypes= valueTypes.size();
 	
 	private List<String> columnNames;// = {};
 	private Map<String,List<String>> fileTags;
@@ -41,7 +41,7 @@ public class ColSpec{
 
 	private static final Map<String,Pattern> PatternsVal=new HashMap<String,Pattern>(){
 		{
-			for (String tp:valTypes)
+			for (String tp:valueTypes)
 				this.put(tp,Pattern.compile(tagPattern+"_"+tp));
 		}
 	};
@@ -52,22 +52,22 @@ public class ColSpec{
 //	private Pattern[] PatternsVals=new Pattern[nValTypes];		//pattern for value headers
 	//these patterns have to be non-modifiable. can we make them we fix them and initialise in the beginning? Method genStaticFields has to be called only once and not each time when instance is created
 	
-	public ColSpec(){
+	public ColumnSpecification(){
 		initialiseMaps();
 		columnNames=new ArrayList<String>();
 	}
 
-	public ColSpec(List<String> _colNames){
+	public ColumnSpecification(List<String> _colNames){
 		initialiseMaps();
 		columnNames=_colNames;
 		identifyTags(columnNames);
 	}
 	
-	public ColSpec(String[] _colNames){
+	public ColumnSpecification(String[] _colNames){
 		this(new ArrayList<String>(Arrays.asList(_colNames)));
 	}
 	
-	public ColSpec(String [] _imgTags, String[] _roiTags,String[] _txtTags,
+	public ColumnSpecification(String [] _imgTags, String[] _roiTags,String[] _txtTags,
 			   String[] _numTags, String[] _boolTags, String[] _factTags, String[] _otherNames){
 		
 		initialiseMaps();
@@ -119,7 +119,7 @@ public class ColSpec{
 				columnNames.add("FileName_"+tg+"_"+tp);
 			}
 		
-		for (String tp:valTypes)
+		for (String tp:valueTypes)
 			for (String tg:valTags.get(tp))
 				columnNames.add(tg+"_"+tp);
 
@@ -132,8 +132,8 @@ public class ColSpec{
 		fileTags=new HashMap<String,List<String>>(fileTypes.size()+1,1);
 		for (String tp:fileTypes)
 			fileTags.put(tp, new ArrayList<String>());//  .add(new ArrayList<String>());
-		valTags=new HashMap<String,List<String>>(valTypes.size()+1,1);
-		for (String tp:valTypes)
+		valTags=new HashMap<String,List<String>>(valueTypes.size()+1,1);
+		for (String tp:valueTypes)
 			valTags.put(tp, new ArrayList<String>());//.add(new ArrayList<String>());
 		
 	}
@@ -141,18 +141,18 @@ public class ColSpec{
 	/**
 	 * identify tags belonging to the different categories
 	 */
-	private void identifyTags(List<String> _cNames){
-		for (String cn:_cNames){
+	private void identifyTags(List<String> _columnNames){
+		for (String cn:_columnNames){
 			identifyTag(cn);
 		}//for (String cn:columnNames)
 	}
 	
-	private void identifyTag(String _cName){
+	private void identifyTag(String _columnName){
 		Matcher mt=null;
 		String testTag; 
 		
 		for(String tp:fileTypes){
-			mt=PatternsFPth.get(tp).matcher(_cName);
+			mt=PatternsFPth.get(tp).matcher(_columnName);
 			if(mt.matches()){
 				testTag=mt.group(1);
 //				if(!columnNames.contains(PatternsFnm.get(tp).pattern().replace(tagPattern,testTag)))
@@ -161,8 +161,8 @@ public class ColSpec{
 				return;
 			}
 		}
-		for(String tp:valTypes){
-			mt=PatternsVal.get(tp).matcher(_cName);
+		for(String tp:valueTypes){
+			mt=PatternsVal.get(tp).matcher(_columnName);
 			if(mt.matches()){
 				valTags.get(tp).add(mt.group(1));
 				return;
@@ -170,31 +170,31 @@ public class ColSpec{
 		}
 	}
 	
-	public void AddCols(String[] _colNms){
-		if (_colNms==null) return;
-		for (String s:_colNms)
+	public void addColumns(String[] _columnNames){
+		if (_columnNames==null) return;
+		for (String s:_columnNames)
 			columnNames.add(s);
-		this.identifyTags(Arrays.asList(_colNms));
+		this.identifyTags(Arrays.asList(_columnNames));
 	}
 	
-	public void addCol(String _colNm){
-		if (_colNm==null) return;
-		columnNames.add(_colNm);
-		this.identifyTag(_colNm);
+	public void addColumn(String _columnName){
+		if (_columnName==null) return;
+		columnNames.add(_columnName);
+		this.identifyTag(_columnName);
 	}
 	
-	public void addFileCol(String _tag, String _type){
+	public void addFileColumns(String _tag, String _type){
 		fileTags.get(_type).add(_tag);
 		columnNames.add(PatternsFPth.get(_type).pattern().replace(tagPattern,_tag));
 		columnNames.add(PatternsFnm.get(_type).pattern().replace(tagPattern,_tag));
 	}
 	
-	public void addValCol(String _tag, String _type){
+	public void addValueColumn(String _tag, String _type){
 		valTags.get(_type).add(_tag);
 		columnNames.add(PatternsVal.get(_type).pattern().replace(tagPattern,_tag));
 	}
 	
-	public int getNCol(){
+	public int getColumnsNumber(){
 		return columnNames.size();
 	}
 	public boolean hasFileTag(String _tag, String _type){
@@ -204,7 +204,7 @@ public class ColSpec{
 		
 	}
 
-	public boolean hasValTag(String _tag, String _type){
+	public boolean hasValueTag(String _tag, String _type){
 //		int typeInd=valTypes.indexOf(_type);
 //		if (typeInd<0) return false;
 		return valTags.get(_type).contains(_tag);
@@ -220,29 +220,29 @@ public class ColSpec{
 		return String.class;
 	}
 	
-	public boolean isColumnBoolean(int _colInd){
-		return PatternsVal.get("BOOL").matcher(columnNames.get(_colInd)).matches();
+	public boolean isColumnBoolean(int _columnIndex){
+		return PatternsVal.get("BOOL").matcher(columnNames.get(_columnIndex)).matches();
 	}
 	
-	public boolean isColumnNumeric(int _colInd){
-		return PatternsVal.get("NUM").matcher(columnNames.get(_colInd)).matches();
+	public boolean isColumnNumeric(int _columnIndex){
+		return PatternsVal.get("NUM").matcher(columnNames.get(_columnIndex)).matches();
 	}
 	
-	public int getColInd(String _columnName){
+	public int getColumnIndex(String _columnName){
 		return columnNames.indexOf(_columnName);
 	}
 	
-	public int getPathColInd(String _tag, String _type){
+	public int getPathColumnIndex(String _tag, String _type){
 		String expectNm=PatternsFPth.get(_type).pattern().replace(tagPattern,_tag);
 		return columnNames.indexOf(expectNm);
 	}
 
-	public int getFileColInd(String _tag, String _type){
+	public int getFileColumnIndex(String _tag, String _type){
 		String expectNm=PatternsFnm.get(_type).pattern().replace(tagPattern,_tag);
 		return columnNames.indexOf(expectNm);
 	}
 	
-	public int getValColInd(String _tag, String _type){
+	public int getValueColumnIndex(String _tag, String _type){
 		String expectNm=PatternsVal.get(_type).pattern().replace(tagPattern,_tag);
 		return columnNames.indexOf(expectNm);
 	}
@@ -252,7 +252,7 @@ public class ColSpec{
 		return trgList.toArray(new String[trgList.size()]);
 	}
 
-	public String[] getValTags(String _type){
+	public String[] getValueTags(String _type){
 		List <String> trgList=valTags.get(_type);
 		return trgList.toArray(new String[trgList.size()]);
 	}
@@ -262,8 +262,8 @@ public class ColSpec{
 		return columnNames.toArray(new String[columnNames.size()]);
 	}
 	
-	public String getColName(int _ind){
-		return columnNames.get(_ind);
+	public String getColumnName(int _columnIndex){
+		return columnNames.get(_columnIndex);
 	}
 }
 

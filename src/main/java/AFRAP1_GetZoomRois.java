@@ -94,8 +94,8 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 		tbl.addFileColumns(ZoomRec.dirNm, "ROI");
 		tbl.addFileColumns(BleachRec.dirNm, "ROI");
 		tbl.addFileColumns(EPosRec.dirNm, "ROI");
-		tbl.addValColumn("ELzoom_X", "NUM");
-		tbl.addValColumn("ELzoom_Y", "NUM");
+		tbl.addValueColumn("ELzoom_X", "NUM");
+		tbl.addValueColumn("ELzoom_Y", "NUM");
 		
 		int ndat=tbl.getRowCount();
 		
@@ -103,11 +103,11 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 			IJ.log("i="+i);
 			getCellRoi(i);
 		}
-		tbl.writeNew(outSummNm,true);
+		tbl.writeNewFile(outSummNm,true);
 	}
 	
 	private void getCellRoi(int _ind)throws Exception{
-		if (!tbl.getBoolVal(_ind, "Success")) return;
+		if (!tbl.getBooleanValue(_ind, "Success")) return;
 		
 		ImagePlus lZImg,hZImg;
 		double ZWidth,ZHeight;
@@ -128,8 +128,8 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 		if (blRoi==null)
 			throw new Exception("AFRAP_ExtractZoomRois.getCellRoi: bleach ROI not identidied");
 		
-		zoomPosX=tbl.getNumVal(_ind, "Zoom_X");
-		zoomPosY=tbl.getNumVal(_ind, "Zoom_Y");
+		zoomPosX=tbl.getNumericValue(_ind, "Zoom_X");
+		zoomPosY=tbl.getNumericValue(_ind, "Zoom_Y");
 		
 		pixRatio=lZImg.getCalibration().pixelWidth/hZImg.getCalibration().pixelWidth;
 		ZWidth=hZImg.getWidth()/pixRatio;
@@ -151,8 +151,8 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 		this.svRoiTbl(_ind, blRoi, BleachRec,frapNm);
 		this.svRoiTbl(_ind, eLZoomRoi, EPosRec,frapNm);
 		this.svRoiTbl(_ind, zoomRoi, ZoomRec,frapNm);
-		tbl.setNumVal(eresLPos[0], _ind, "ELzoom_X");
-		tbl.setNumVal(eresLPos[1], _ind, "ELzoom_Y");
+		tbl.setNumericValue(eresLPos[0], _ind, "ELzoom_X");
+		tbl.setNumericValue(eresLPos[1], _ind, "ELzoom_Y");
 		
 	}
 	
@@ -167,7 +167,7 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 		if (_rs==null) return;
 		ROIManipulator2D.svRoisToFl(_rRec.dirApth, _fnmNoExt, _rs);
 //		//Add record to the table
-		tbl.setFileAPth(new File(_rRec.dirFl,_fnmNoExt+".zip"), _dind, _rRec.dirNm, "ROI");
+		tbl.setFileAbsolutePath(new File(_rRec.dirFl,_fnmNoExt+".zip"), _dind, _rRec.dirNm, "ROI");
 	}
 	
 

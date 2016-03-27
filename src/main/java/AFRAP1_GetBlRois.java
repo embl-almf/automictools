@@ -35,7 +35,7 @@ public class AFRAP1_GetBlRois extends AFRAP_AbstractPlugin implements PlugIn {
 	}
 	
 	private void getBlRoi(int _ind,String frImgTag)throws Exception{
-		if (!tbl.getBoolVal(_ind, "Success")) return;
+		if (!tbl.getBooleanValue(_ind, "Success")) return;
 		
 		RoiManager rm;
 		Roi blRoi;

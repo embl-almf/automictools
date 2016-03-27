@@ -80,15 +80,15 @@ public class TableProcessor extends TableModel {
 
 		if (_adNums!=null)
 			for (String nm:_adNums)
-				super.addValColumn(nm, "NUM");//AddCol(nm,"NUM");
+				super.addValueColumn(nm, "NUM");//AddCol(nm,"NUM");
 
 		if (_adBools!=null)
 			for (String nm:_adBools)
-				super.addValColumn(nm, "BOOL");//AddCol(nm,"BOOL");
+				super.addValueColumn(nm, "BOOL");//AddCol(nm,"BOOL");
 
 		if (_adFacts!=null)
 			for (String nm:_adFacts)
-				super.addValColumn(nm, "FACT");//AddCol(nm,"FACT");
+				super.addValueColumn(nm, "FACT");//AddCol(nm,"FACT");
 
 		if (_adFields!=null)
 			for (String nm:_adFields)
@@ -102,7 +102,7 @@ public class TableProcessor extends TableModel {
 		File iFl=new File(iRec.dirApth,_fnmNoExt+".tif");
 		TIFprocessor.SaveTIF(_img, iFl, true);
 		//Add record to the table
-		setFileAPth(iFl, _dind, _imgTag, "IMG");
+		setFileAbsolutePath(iFl, _dind, _imgTag, "IMG");
 	}
 	
 	public void svRoiTbl(int _dind, Roi _r,String _roiTag, String _fnmNoExt)throws Exception{
@@ -118,16 +118,16 @@ public class TableProcessor extends TableModel {
 		if (rRec==null) throw new Exception("AutoMicTableProcessor.svRoisTbl: wrond Roi tag");
 		ROIManipulator2D.svRoisToFl(rRec.dirApth, _fnmNoExt, _rs);
 		//Add record to the table
-		setFileAPth(new File(rRec.dirFl,_fnmNoExt+"."+ROIManipulator2D.ext), _dind, _roiTag, "ROI");
+		setFileAbsolutePath(new File(rRec.dirFl,_fnmNoExt+"."+ROIManipulator2D.ext), _dind, _roiTag, "ROI");
 	}
 	
 	public void svSubTblToTbl(int _dind, TableModel _subTbl,String _recTag, String _fnmNoExt)throws Exception{
 		if (_subTbl==null) return;
 		FileRecord sRec=AdTxtMap.get(_recTag);
 		if (sRec==null) throw new Exception("AutoMicTableProcessor.svSubTblToTbl: wrond File record tag");
-		_subTbl.writeNew(_fnmNoExt+".txt", true);
+		_subTbl.writeNewFile(_fnmNoExt+".txt", true);
 		//Add record to the table
-		setFileAPth(new File(sRec.dirApth,_fnmNoExt+".txt"), _dind, _recTag, "TXT");
+		setFileAbsolutePath(new File(sRec.dirApth,_fnmNoExt+".txt"), _dind, _recTag, "TXT");
 	}
 
 	/**

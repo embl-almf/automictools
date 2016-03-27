@@ -45,7 +45,7 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 	@Override
 	protected void DoWithDataset(int _dind)throws Exception{
 		
-		if (!tbl.getBoolVal(_dind, "Success")){
+		if (!tbl.getBooleanValue(_dind, "Success")){
 			IJ.log("Success=0");
 			return;
 		}
@@ -83,8 +83,8 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 		
 		//put numbers to the table
 		for (int i=0;i<n_fr;i++){
-			FrTbl.setNumVal(time[i], i, "Time");
-			FrTbl.setNumVal(intens[i], i, "Intens");
+			FrTbl.setNumericValue(time[i], i, "Time");
+			FrTbl.setNumericValue(intens[i], i, "Intens");
 		}
 		
 		return FrTbl;

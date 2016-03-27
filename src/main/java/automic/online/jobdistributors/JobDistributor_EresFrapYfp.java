@@ -46,10 +46,10 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		
 		outTbl.addFileColumns("Sel.Cell", "ROI");
 		
-		outTbl.addValColumn("Zoom.X", "NUM");
-		outTbl.addValColumn("Zoom.Y", "NUM");
+		outTbl.addValueColumn("Zoom.X", "NUM");
+		outTbl.addValueColumn("Zoom.Y", "NUM");
 		
-		outTbl.addValColumn("Success", "BOOL");
+		outTbl.addValueColumn("Success", "BOOL");
 		
 		outTbl.addRow(new Object[outTbl.getColumnCount()]);
 		return outTbl;

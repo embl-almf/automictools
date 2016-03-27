@@ -58,7 +58,7 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 	}
 	
 	private void getZoomRois(int _ind)throws Exception{
-		if (!tbl.getBoolVal(_ind, "Success")) return;
+		if (!tbl.getBooleanValue(_ind, "Success")) return;
 		
 		ImagePlus lZImg,hZImg;
 		double ZWidth,ZHeight;
@@ -84,8 +84,8 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		if (blRoi==null)
 			throw new Exception("AFRAP_ExtractZoomRois.getCellRoi: bleach ROI not identidied");
 		
-		zoomPosX=tbl.getNumVal(_ind, "Zoom_X");
-		zoomPosY=tbl.getNumVal(_ind, "Zoom_Y");
+		zoomPosX=tbl.getNumericValue(_ind, "Zoom_X");
+		zoomPosY=tbl.getNumericValue(_ind, "Zoom_Y");
 		
 		pixRatio=lZImg.getCalibration().pixelWidth/hZImg.getCalibration().pixelWidth;
 		ZWidth=hZImg.getWidth()/pixRatio;
@@ -102,8 +102,8 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		tbl.svRoiTbl(_ind, blRoi, "BleachRois",frapNm);
 		tbl.svRoiTbl(_ind, zoomRoi, "ZoomRois",frapNm);
 		tbl.svRoiTbl(_ind, eLZoomRoi, "EPosRoi",frapNm);
-		tbl.setNumVal(eresLPos[0], _ind, "ELzoom_X");
-		tbl.setNumVal(eresLPos[1], _ind, "ELzoom_Y");
+		tbl.setNumericValue(eresLPos[0], _ind, "ELzoom_X");
+		tbl.setNumericValue(eresLPos[1], _ind, "ELzoom_Y");
 		
 	}
 	

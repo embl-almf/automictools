@@ -233,7 +233,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		chbImgListener=new ChbShImgListener();
 		chbRoiListener=new ChbShRoiListener();
 		
-		//get tags for images and Rois
+		//get tags for images and ROIs
 		ImgTags=tbModel.getFileTags("IMG");
 		PostRoiTags=tbModel.getFileTags("ROI");
 		nImg=(ImgTags==null)?0:ImgTags.length;
@@ -364,7 +364,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		paramBox.add(chbUseful);
 		chbUseful.setAlignmentX(Box.LEFT_ALIGNMENT);
 		chbUseful.addItemListener(new ChbUseListener());
-		chbUseful.setEnabled(tbModel.hasValTag(successWord, "BOOL"));
+		chbUseful.setEnabled(tbModel.hasValueTag(successWord, "BOOL"));
 		if (chbUseful.isEnabled())
 			chbUseful.addItemListener(new ChbUseListener());
 		chbFitImg=new JCheckBox("Fit image to the frame");
@@ -551,7 +551,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
             defOutTblNm= gd.getNextString();
         	if (defOutTblNm==null)return;
         	try{
-        		tbModel.writeNew(defOutTblNm, true);//RecordFileHandler.WriteFile(new File(fnm), datas);
+        		tbModel.writeNewFile(defOutTblNm, true);//RecordFileHandler.WriteFile(new File(fnm), datas);
         	}catch (Exception ex){
         		new WaitForUserDialog("Unable to create a file");
         		return;
@@ -685,7 +685,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 			rfl=new File(outRoiApth,fnmNoExt+".zip");
 		}while (rfl.exists());
 		
-		tbModel.setFileAPth(rfl, cur_ind, outRoiTg, "ROI");
+		tbModel.setFileAbsolutePath(rfl, cur_ind, outRoiTg, "ROI");
 		ROIManipulator2D.svRoisToFl(outRoiApth, fnmNoExt, Rs);
 		rMan.runCommand("Reset");
     }
@@ -698,7 +698,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     			dsets.scrollRectToVisible(dsets.getCellRect(cur_ind,0, true));//!!!selected string always visible 
     			if ((cur_ind>-1)&&(chbUseful.isEnabled())){
     				try{
-    					chbUseful.setSelected(tbModel.getBoolVal(cur_ind, successWord));
+    					chbUseful.setSelected(tbModel.getBooleanValue(cur_ind, successWord));
     				}catch (Exception ex){
     					Utils.generErrMsg("ManualMicControlFrame_.ListHandler:Problem with accessing data usability flag",ex);
     				}
@@ -713,7 +713,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     class ChbUseListener implements ItemListener{
     	public void itemStateChanged(ItemEvent e) {
     		try{
-    			tbModel.setBoolVal((e.getStateChange()==ItemEvent.SELECTED),cur_ind, successWord);
+    			tbModel.setBooleanValue((e.getStateChange()==ItemEvent.SELECTED),cur_ind, successWord);
     		}catch (Exception ex){
 				Utils.generErrMsg("ManualMicControlFrame_.ChbUseListener:Unable to change success flag",ex);
 			}

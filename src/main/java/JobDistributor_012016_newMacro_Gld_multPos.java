@@ -236,11 +236,11 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 			this.showImg(img, 0, 0);
 
 		if (imgTp==ImgType.AutoFocus)
-			outTbl.cleanRec(0);
+			outTbl.cleanRecord(0);
 		if (imgTp==ImgType.ZoomStackYFP)
 			this.CleanHighZoomRec();
 			
-		outTbl.setFileAPth(imgFile, 0, imgTp.getColTag(), "IMG");
+		outTbl.setFileAbsolutePath(imgFile, 0, imgTp.getColTag(), "IMG");
 		
 		switch (imgTp) { //perform action depending on the image class
 			case AutoFocus: 	ProcessAutofocus();		break;
@@ -406,17 +406,17 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 	}
 	
 	private void CleanHighZoomRec()throws Exception{
-		outTbl.cleanRecField(0,"Zoom.X_NUM");
-		outTbl.cleanRecField(0,"Zoom.Y_NUM");
-		outTbl.cleanFileRec(0, ImgType.ZoomStackYFP.colTag, "IMG");
-		outTbl.cleanFileRec(0, ImgType.FrapYFP.colTag, "IMG");
+		outTbl.cleanRecordField(0,"Zoom.X_NUM");
+		outTbl.cleanRecordField(0,"Zoom.Y_NUM");
+		outTbl.cleanFileRecord(0, ImgType.ZoomStackYFP.colTag, "IMG");
+		outTbl.cleanFileRecord(0, ImgType.FrapYFP.colTag, "IMG");
 	}
 	
 	private void ProcessZoomImg()throws Exception{
 		best_eres=null;
 //		this.CleanHighZoomRec();
-		outTbl.setNumVal(pts[counter].getX(), 0, "Zoom.X");// .setStringValue(Double.toString(pts[counter].getX()), "Zoom_X", 0);
-		outTbl.setNumVal(pts[counter].getY(), 0, "Zoom.Y");//.setStringValue(Double.toString(pts[counter].getY()), "Zoom_Y", 0);
+		outTbl.setNumericValue(pts[counter].getX(), 0, "Zoom.X");// .setStringValue(Double.toString(pts[counter].getX()), "Zoom_X", 0);
+		outTbl.setNumericValue(pts[counter].getY(), 0, "Zoom.Y");//.setStringValue(Double.toString(pts[counter].getY()), "Zoom_Y", 0);
 		double pixRatio=lPixSz/img.getCalibration().pixelWidth;
 		IJ.run(img, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		Roi [] good_eres=null;
@@ -451,10 +451,10 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 	}
 	
 	private void RecordSummDatasetSucc(boolean _succ)throws Exception{
-		outTbl.setValue(new Date().toString(), 0, "Date.Time");
+		outTbl.setStringValue(new Date().toString(), 0, "Date.Time");
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
 		
-		outTbl.setBoolVal(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
+		outTbl.setBooleanValue(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
 		outTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 	

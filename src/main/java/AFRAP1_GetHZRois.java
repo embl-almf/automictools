@@ -63,8 +63,8 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 		lZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, z1EexpTag, "IMG"));
 		hZImg=LSMprocessor.OpenLSM(hzFile);
 		
-		zoomPosX=tbl.getNumVal(_ind, "Zoom.X");
-		zoomPosY=tbl.getNumVal(_ind, "Zoom.Y");
+		zoomPosX=tbl.getNumericValue(_ind, "Zoom.X");
+		zoomPosY=tbl.getNumericValue(_ind, "Zoom.Y");
 		
 		pixRatio=lZImg.getCalibration().pixelWidth/hZImg.getCalibration().pixelWidth;
 		ZWidth=hZImg.getWidth()/pixRatio;
@@ -73,7 +73,7 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 		zoomRoi=ROIManipulator2D.getZoomRoi(zoomPosX, zoomPosY, ZWidth, ZHeight);
 		tbl.svRoiTbl(_ind, zoomRoi, "Zoom.Roi",frapNm);
 		
-		if (!tbl.getBoolVal(_ind, "Success")) return;
+		if (!tbl.getBooleanValue(_ind, "Success")) return;
 
 		rm=ROIManipulator2D.getEmptyRm();
 		hZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, frapEexpTag, "IMG"), true, false);
@@ -90,8 +90,8 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 
 		tbl.svRoiTbl(_ind, blRoi, "Bleach.Roi",frapNm);
 		tbl.svRoiTbl(_ind, eLZoomRoi, "EPos.Roi",frapNm);
-		tbl.setNumVal(eresLPos[0], _ind, "ELzoom.X");
-		tbl.setNumVal(eresLPos[1], _ind, "ELzoom.Y");
+		tbl.setNumericValue(eresLPos[0], _ind, "ELzoom.X");
+		tbl.setNumericValue(eresLPos[1], _ind, "ELzoom.Y");
 		
 	}
 	

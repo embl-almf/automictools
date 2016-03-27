@@ -51,7 +51,7 @@ public class AFRAP3_GetGolgiData extends AFRAP_AbstractPlugin implements PlugIn{
 	
 	@Override
 	protected void DoWithDataset(int _dind)throws Exception{
-		if (!tbl.getBoolVal(_dind, "Success"))return;
+		if (!tbl.getBooleanValue(_dind, "Success"))return;
 		
 		ImagePlus img=TIFprocessor.OpenTIF(tbl.getFile(_dind,GldImgTag, "IMG"));
 		
@@ -65,7 +65,7 @@ public class AFRAP3_GetGolgiData extends AFRAP_AbstractPlugin implements PlugIn{
 		nucRoi=ROIManipulator2D.flsToRois(tbl.getFile(_dind, NucRoiTag, "ROI"))[0];
 //		cellRoi=AH_ROIManipulator.flsToRois(tbl.getFile(_dind, CellRoiTag, "ROI"))[0];
 		gldRois=ROIManipulator2D.flsToRois(tbl.getFile(_dind, GldRoiTag, "ROI"));
-		gldBRoi=gldRois[(int)tbl.getNumVal(_dind, GldIndTag)];
+		gldBRoi=gldRois[(int)tbl.getNumericValue(_dind, GldIndTag)];
 		allGld=ROIManipulator2D.RoiUnion(gldRois);
 		
 		if((nucRoi==null)/*||(cellRoi==null)*/||(gldBRoi==null)||(gldRois==null))
@@ -78,24 +78,24 @@ public class AFRAP3_GetGolgiData extends AFRAP_AbstractPlugin implements PlugIn{
 		Point2D.Double gPoint;
 		//calculate Golgi distances
 		for (int i=0;i<nsdat;i++){
-			ex=(int)subTbl.getNumVal(i,ERES_X_tag);
-			ey=(int)subTbl.getNumVal(i,ERES_Y_tag);
+			ex=(int)subTbl.getNumericValue(i,ERES_X_tag);
+			ey=(int)subTbl.getNumericValue(i,ERES_Y_tag);
 			eresEDM=ROIManipulator2D.makeEDMProcessor(imW, imH, ex,ey);
 			eresEDM.setRoi(gldBRoi);
 			bdist=eresEDM.getStatistics().min;
-			subTbl.setNumVal(bdist, i, "BiggestDist");
+			subTbl.setNumericValue(bdist, i, "BiggestDist");
 			eresEDM.setRoi(allGld);
-			subTbl.setNumVal(eresEDM.getStatistics().min, i, "ClosestDist");
+			subTbl.setNumericValue(eresEDM.getStatistics().min, i, "ClosestDist");
 			if(bdist<1){
-				subTbl.setFactVal("G", i, "ECateg");
+				subTbl.setFactorValue("G", i, "ECateg");
 			}else if(nucRoi.contains(ex, ey)){
-				subTbl.setFactVal("N", i, "ECateg");
+				subTbl.setFactorValue("N", i, "ECateg");
 			}else{//calculate on which side of the Golgi ERES is located
 				gPoint=this.getCloseststGPoint(eresEDM, bdist, gldBRoi);
 				if(!ROIManipulator2D.objOnTheWay(ex, ey,gPoint.getX(),gPoint.getY(), nucRoi)){
-					subTbl.setFactVal("A", i, "ECateg");
+					subTbl.setFactorValue("A", i, "ECateg");
 				}else{
-					subTbl.setFactVal("B", i, "ECateg");
+					subTbl.setFactorValue("B", i, "ECateg");
 				}
 			}
 		}

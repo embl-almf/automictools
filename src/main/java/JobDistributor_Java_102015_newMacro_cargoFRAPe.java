@@ -241,11 +241,11 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		}
 
 		if (imgTp==ImgType.AutoFocus)
-			outTbl.cleanRec(0);
+			outTbl.cleanRecord(0);
 		if (imgTp==ImgType.ZoomStackCFP)
 			this.CleanHighZoomRec();
 			
-		outTbl.setFileAPth(imgFile, 0, imgTp.getColTag(), "IMG");
+		outTbl.setFileAbsolutePath(imgFile, 0, imgTp.getColTag(), "IMG");
 		
 		switch (imgTp) { //perform action depending on the image class
 			case AutoFocus: ProcessAutofocus();  break;
@@ -397,19 +397,19 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		else{
 			best_cell=null;
 			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable cell is not found");
-			outTbl.setBoolVal(false, 0, "Success");//rec.addRecordToFl(false);
+			outTbl.setBooleanValue(false, 0, "Success");//rec.addRecordToFl(false);
 			outTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 		}
 	}
 	
 	private void CleanHighZoomRec()throws Exception{
-		outTbl.cleanRecField(0,"Zoom_X_NUM");
-		outTbl.cleanRecField(0,"Zoom_Y_NUM");
-		outTbl.cleanFileRec(0, ImgType.ZoomStackCFP.colTag, "IMG");
-		outTbl.cleanFileRec(0, ImgType.ZoomStackYFP.colTag, "IMG");
-		outTbl.cleanFileRec(0, ImgType.ZoomStackCFPpre.colTag, "IMG");
-		outTbl.cleanFileRec(0, ImgType.FrapYFP.colTag, "IMG");
-		outTbl.cleanFileRec(0, ImgType.ZoomStackCFPpost.colTag, "IMG");
+		outTbl.cleanRecordField(0,"Zoom_X_NUM");
+		outTbl.cleanRecordField(0,"Zoom_Y_NUM");
+		outTbl.cleanFileRecord(0, ImgType.ZoomStackCFP.colTag, "IMG");
+		outTbl.cleanFileRecord(0, ImgType.ZoomStackYFP.colTag, "IMG");
+		outTbl.cleanFileRecord(0, ImgType.ZoomStackCFPpre.colTag, "IMG");
+		outTbl.cleanFileRecord(0, ImgType.FrapYFP.colTag, "IMG");
+		outTbl.cleanFileRecord(0, ImgType.ZoomStackCFPpost.colTag, "IMG");
 	}
 	
 	private void ProcessZoomImg()throws Exception{
@@ -418,8 +418,8 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		imgCFP.show();
 		best_eres=null;
 //		this.CleanHighZoomRec();
-		outTbl.setNumVal(pts[counter].getX(), 0, "Zoom_X");// .setStringValue(Double.toString(pts[counter].getX()), "Zoom_X", 0);
-		outTbl.setNumVal(pts[counter].getY(), 0, "Zoom_Y");//.setStringValue(Double.toString(pts[counter].getY()), "Zoom_Y", 0);
+		outTbl.setNumericValue(pts[counter].getX(), 0, "Zoom_X");// .setStringValue(Double.toString(pts[counter].getX()), "Zoom_X", 0);
+		outTbl.setNumericValue(pts[counter].getY(), 0, "Zoom_Y");//.setStringValue(Double.toString(pts[counter].getY()), "Zoom_Y", 0);
 		double pixRatio=lPixSz/img.getCalibration().pixelWidth;
 		IJ.run(img, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		Roi [] good_eres=null;
@@ -446,7 +446,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		}
 		else{
 			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable ERES is not found");
-			outTbl.setBoolVal(false, 0, "Success");//.setSuccess(0, false);//rec.addRecordToFl(false);
+			outTbl.setBooleanValue(false, 0, "Success");//.setSuccess(0, false);//rec.addRecordToFl(false);
 			outTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 		}
 		counter+=1;
@@ -454,7 +454,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 	
 	private void RecordSummDatasetSucc()throws Exception{
 		//outTbl.setFileApth(0, imgFile, "TR2");//rec.setTR2path(imgFile.getAbsolutePath());
-		outTbl.setBoolVal(true, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
+		outTbl.setBooleanValue(true, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
 		outTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 	
