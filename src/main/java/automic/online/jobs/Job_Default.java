@@ -247,13 +247,13 @@ public class Job_Default {
 	}
 
 	public void testJobMicTable(String _imgNm, String _imgTag, TableModel _tbl)throws Exception{
-		final int dind=_tbl.getDataIndexByFileName(_imgNm, _imgTag, "IMG");
+		final int dind=_tbl.getRowIndexByFileName(_imgNm, _imgTag, "IMG");
 		this.testJobMicTable(dind, _tbl);
 	}
 	
 	public void testJobMicTable(String _imgNm, String _imgTag, File _tblFl)throws Exception{
 		TableModel tbl=new TableModel(_tblFl);
-		final int dind=tbl.getDataIndexByFileName(_imgNm, _imgTag, "IMG");
+		final int dind=tbl.getRowIndexByFileName(_imgNm, _imgTag, "IMG");
 		this.testJobMicTable(dind, tbl);
 		
 	}

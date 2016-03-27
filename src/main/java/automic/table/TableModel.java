@@ -47,13 +47,13 @@ public class TableModel extends DefaultTableModel {
 
 	/**
 	 * Create table without any columns and rows
-	 * @param _rpth place where summary files will be stored and relative to which PathName data are calculated
+	 * @param _rootPath place where summary files will be stored and relative to which PathName data are calculated
 	 */
-	public TableModel(String _rpth){
+	public TableModel(String _rootPath){
 		super();
 		Utils.checkJavaVersion(1.7);
 		colSpec=new ColumnSpecification();
-		this.setRootPath(_rpth);
+		this.setRootPath(_rootPath);
 	}
 	
 //	/**
@@ -67,44 +67,36 @@ public class TableModel extends DefaultTableModel {
 //		rootpath=new File(_rpth).getAbsolutePath();
 //	}
 	
-	protected TableModel(int _dnum, ColumnSpecification _colSpec, String _rpth){
-    	super(_colSpec.getColumnNames(),_dnum);
+	protected TableModel(int _nRows, ColumnSpecification _colSpec, String _rootPath){
+    	super(_colSpec.getColumnNames(),_nRows);
     	Utils.checkJavaVersion(1.7);
     	colSpec=_colSpec;
-    	this.setRootPath(_rpth);
+    	this.setRootPath(_rootPath);
     }
 
 	/**
 	 * creates table with specified number of datasets and given columnNames. Sets RootPath
-	 * @param _dnum	number of datasets
-	 * @param _cNames columnnames
-	 * @param _rpth	rootpath
+	 * @param _nRow	number of datasets
+	 * @param _columnNames columnnames
+	 * @param _rootPath	rootpath
 	 */
-	public TableModel(int _dnum, List<String> _cNames, String _rpth){
-    	this (_dnum,new ColumnSpecification(_cNames),_rpth);
-//		ncol=colSpec.getNCol();
-//		sdata=new String[_dnum][];
-
-//		for (int j=0;j<_dnum;j++){
-//			sdata[j]=new String[ncol];		
-//		}
-//		data=(Object[][])sdata;
-		
+	public TableModel(int _nRow, List<String> _columnNames, String _rootPath){
+    	this (_nRow,new ColumnSpecification(_columnNames),_rootPath);
     }
     
 	/**
 	 * creates table with specified number of datasets and given columnNames. Sets RootPath
-	 * @param _dnum	number of datasets
-	 * @param _rpth	rootpath
-	 * @param _cNames columnnames
+	 * @param _nRows	number of datasets
+	 * @param _rootPath	rootpath
+	 * @param _columnNames columnnames
 	 */	
-	public TableModel(int _dnum, String [] _cNames, String _rpth){
-		this(_dnum,Arrays.asList(_cNames),_rpth);
+	public TableModel(int _nRows, String [] _columnNames, String _rootPath){
+		this(_nRows,Arrays.asList(_columnNames),_rootPath);
 	}
 
 	/**
 	 * creates table for which column tags for different datatypes are provided
-	 * @param _dnum			number of datasets (rows)
+	 * @param _nRows			number of datasets (rows)
 	 * @param _imgNames		image tags
 	 * @param _roiNames		ROI tags
 	 * @param _txtNames		TXT tags
@@ -112,13 +104,13 @@ public class TableModel extends DefaultTableModel {
 	 * @param _boolNames	tags for boolean columns
 	 * @param _factNames	tags for factor columns
 	 * @param _otherNames	tags for general (non-classified columns)
-	 * @param _rpth			rootpath
+	 * @param _rootPath			rootpath
 	 */
 	@Deprecated
-	public TableModel(int _dnum, String [] _imgNames, String[] _roiNames,
-							String[] _txtNames, String[] _numNames, String[] _boolNames,String[] _factNames, String[] _otherNames, String _rpth){
+	public TableModel(int _nRows, String [] _imgNames, String[] _roiNames,
+							String[] _txtNames, String[] _numNames, String[] _boolNames,String[] _factNames, String[] _otherNames, String _rootPath){
 
-		this(_dnum,new ColumnSpecification(_imgNames,_roiNames,_txtNames,_numNames,_boolNames,_factNames,_otherNames),_rpth);
+		this(_nRows,new ColumnSpecification(_imgNames,_roiNames,_txtNames,_numNames,_boolNames,_factNames,_otherNames),_rootPath);
 //		ncol=colSpec.getNCol();
 //		sdata=new String[_dnum][];
 
@@ -132,16 +124,16 @@ public class TableModel extends DefaultTableModel {
 	
 	/**
 	 * constructor from the text file. sets rootpath to the location of this file
-	 * @param _fl specifies file location
+	 * @param _inputFile specifies file location
 	 * @throws Exception if file does not exist or data could not be imported
 	 */
-	public TableModel(File _fl)throws Exception{
+	public TableModel(File _inputFile)throws Exception{
 		super(0,0);
 		Utils.checkJavaVersion(1.7);
-		if(!_fl.isFile()) throw new Exception("TableModel: File does not exist");
+		if(!_inputFile.isFile()) throw new Exception("TableModel: File does not exist");
 		BufferedReader buff_read=null;
 		try{
-			buff_read = new BufferedReader(new FileReader(_fl));
+			buff_read = new BufferedReader(new FileReader(_inputFile));
 		}catch (Exception e){
 			throw new Exception("TableModel: Unable to open input file.");
 		}
@@ -166,26 +158,26 @@ public class TableModel extends DefaultTableModel {
 //		data=lst.toArray(new String[lst.size()][]);
 //		sdata=(String[][])data;
 
-		rootpath=_fl.getParent();
+		rootpath=_inputFile.getParent();
 	}
 	
-	private Object[] decodeStringArray(String[] _sarr){
+	private Object[] decodeStringArray(String[] _stringArray){
 		int nCol=colSpec.getColumnsNumber();
 		Object[] oarr=new Object[nCol];
 		for (int i=0;i<nCol;i++){
-			if (_sarr[i].equals(NullString)){
+			if (_stringArray[i].equals(NullString)){
 				oarr[i]=null;
 				continue;
 			}
 			if (colSpec.isColumnBoolean(i)){
-				oarr[i]=(_sarr[i].equals("1"))?true:false;
+				oarr[i]=(_stringArray[i].equals("1"))?true:false;
 				continue;
 			}
 			if (colSpec.isColumnNumeric(i)){
-				oarr[i]=Double.parseDouble(_sarr[i]);
+				oarr[i]=Double.parseDouble(_stringArray[i]);
 				continue;
 			}
-			oarr[i]=_sarr[i];
+			oarr[i]=_stringArray[i];
 			
 		}
 		
@@ -204,15 +196,15 @@ public class TableModel extends DefaultTableModel {
 	}
 	
 	@Override
-	public Class<?> getColumnClass(int columnIndex){
+	public Class<?> getColumnClass(int _columnIndex){
 		//return String.class;
-		return colSpec.getColumnClass(columnIndex);
+		return colSpec.getColumnClass(_columnIndex);
 
 	}
 	
-	public void addColumn (String _colNm){
-		colSpec.addColumn((String)_colNm);
-		super.addColumn(_colNm);
+	public void addColumn (String _columnName){
+		colSpec.addColumn((String)_columnName);
+		super.addColumn(_columnName);
 		//Should fill with default values?
 	}
 	
@@ -225,17 +217,17 @@ public class TableModel extends DefaultTableModel {
 	
 	/**
 	 * adds several rows to the bottom of the table
-	 * @param _nrows number of the rows to add
+	 * @param _nRows number of the rows to add
 	 */
-	public void addRows(int _nrows){
+	public void addRows(int _nRows){
 		Object [] rowData=new Object[this.getColumnCount()];
-		for(int i=0;i<_nrows;i++)		
+		for(int i=0;i<_nRows;i++)		
 			this.addRow(rowData);
 	}
 
 	
-	public void addColumns (String[] _adTitles){
-		for (String title:_adTitles)
+	public void addColumns (String[] _adiiltionalTitles){
+		for (String title:_adiiltionalTitles)
 			this.addColumn(title);
 		
 //		if (_adTitles==null)return;
@@ -292,7 +284,7 @@ public class TableModel extends DefaultTableModel {
 		bufsumfl.close();
 	}
 	
-	public void addRecordToFile(String _fileName, int _dataIndex)throws Exception{
+	public void addRecordToFile(String _fileName, int _rowIndex)throws Exception{
 		File fl=new File(rootFl,_fileName);
 		fl.setReadable(true);
 		fl.setWritable(true);
@@ -304,18 +296,18 @@ public class TableModel extends DefaultTableModel {
 		for (int j=0;j<ncol;j++){
 			if (j>0)
 				bufsumfl.write(delim);
-			val=this.getValueAt(_dataIndex, j);
+			val=this.getValueAt(_rowIndex, j);
 			bufsumfl.write(this.codeObjectToString(val));
 		}
 		bufsumfl.close();
 	}
 	
-	public void writeRecordOnline(String _fileName, int _dataIndex)throws Exception{
-		//this.setStringValue(new Date().toString(), "Date_and_time", _dataIndex);
+	public void writeRecordOnline(String _fileName, int _rowIndex)throws Exception{
+		//this.setStringValue(new Date().toString(), "Date_and_time", _rowIndex);
 		//File fl=new File(_pth,_fileName);
 		if (!new File(rootFl,_fileName).exists())
 			this.writeNewFile(_fileName,false);
-		this.addRecordToFile(_fileName, _dataIndex);
+		this.addRecordToFile(_fileName, _rowIndex);
 	}
 	
 	/**
@@ -386,14 +378,14 @@ public class TableModel extends DefaultTableModel {
 	
 	/**
 	 * removes data in the single table row
-	 * @param _dataIndex index of the dataset (row of the table)
+	 * @param _rowIndex index of the dataset (row of the table)
 	 */
-	public void cleanRecord(int _dataIndex)/*throws Exception*/{
+	public void cleanRecord(int _rowIndex)/*throws Exception*/{
 		
 		int ncol=this.getColumnCount();
 		for (int j=0;j<ncol;j++)
-			this.setValueAt(null, _dataIndex, j);
-		this.fireTableRowsUpdated(_dataIndex, _dataIndex);//to update table in the viewer
+			this.setValueAt(null, _rowIndex, j);
+		this.fireTableRowsUpdated(_rowIndex, _rowIndex);//to update table in the viewer
 	}
 
 	public void cleanColumn(String _columnName)throws Exception{
@@ -411,67 +403,67 @@ public class TableModel extends DefaultTableModel {
 		this.fireTableDataChanged();//to update table in the viewer
 	}
 	
-	public void cleanRecordField(int _dataIndex, int _columnIndex)throws Exception{
-		this.checkTableIndexes(_dataIndex, _columnIndex);
-		this.setValueAt(null, _dataIndex, _columnIndex);
-		this.fireTableCellUpdated(_dataIndex, _columnIndex);//to update table in the viewer
+	public void cleanRecordField(int _rowIndex, int _columnIndex)throws Exception{
+		this.checkTableIndexes(_rowIndex, _columnIndex);
+		this.setValueAt(null, _rowIndex, _columnIndex);
+		this.fireTableCellUpdated(_rowIndex, _columnIndex);//to update table in the viewer
 	}
 	
-	public void cleanRecordField(int _dataIndex, String _columnName)throws Exception{
-		this.cleanRecordField(_dataIndex, colSpec.getColumnIndex(_columnName));
+	public void cleanRecordField(int _rowIndex, String _columnName)throws Exception{
+		this.cleanRecordField(_rowIndex, colSpec.getColumnIndex(_columnName));
 	}
 	
-	public void cleanFileRecord(int _dataIndex, String _tag, String _type)throws Exception{
+	public void cleanFileRecord(int _rowIndex, String _tag, String _type)throws Exception{
 		int ipth=colSpec.getPathColumnIndex(_tag, _type);
 		int ifnm=colSpec.getFileColumnIndex(_tag, _type);
 		
-		this.cleanRecordField(_dataIndex, ipth);
-		this.cleanRecordField(_dataIndex, ifnm);
+		this.cleanRecordField(_rowIndex, ipth);
+		this.cleanRecordField(_rowIndex, ifnm);
 		
 	}
 	
-	public String getStringValue(int _dataIndex, int _columnIndex)throws Exception{
-		this.checkTableIndexes(_dataIndex, _columnIndex);
+	public String getStringValue(int _rowIndex, int _columnIndex)throws Exception{
+		this.checkTableIndexes(_rowIndex, _columnIndex);
 
-		return (String)this.getValueAt(_dataIndex, _columnIndex);
+		return (String)this.getValueAt(_rowIndex, _columnIndex);
 	}
 	
-	public String getStringValue(int _dataIndex, String _columnName)throws Exception{
-		return this.getStringValue(_dataIndex, colSpec.getColumnIndex(_columnName));
+	public String getStringValue(int _rowIndex, String _columnName)throws Exception{
+		return this.getStringValue(_rowIndex, colSpec.getColumnIndex(_columnName));
 	}
 	
-	public void setStringValue(String _value, int _dataIndex, int _columnIndex)throws Exception{
-		this.checkTableIndexes(_dataIndex, _columnIndex);
-		this.setValueAt(_value, _dataIndex, _columnIndex);
-		this.fireTableCellUpdated(_dataIndex, _columnIndex);//to update table in the viewer
+	public void setStringValue(String _value, int _rowIndex, int _columnIndex)throws Exception{
+		this.checkTableIndexes(_rowIndex, _columnIndex);
+		this.setValueAt(_value, _rowIndex, _columnIndex);
+		this.fireTableCellUpdated(_rowIndex, _columnIndex);//to update table in the viewer
 		
 	}
 	
-	public void setStringValue(String _value, int _dataIndex, String _columnName)throws Exception{
-		this.setStringValue(_value, _dataIndex, colSpec.getColumnIndex(_columnName));
+	public void setStringValue(String _value, int _rowIndex, String _columnName)throws Exception{
+		this.setStringValue(_value, _rowIndex, colSpec.getColumnIndex(_columnName));
 	}
 	
-	public String getFileName(int _dataIndex, String _tag, String _type)throws Exception{
-		return this.getStringValue(_dataIndex, colSpec.getFileColumnIndex(_tag, _type));
+	public String getFileName(int _rowIndex, String _tag, String _type)throws Exception{
+		return this.getStringValue(_rowIndex, colSpec.getFileColumnIndex(_tag, _type));
 	}
 	
-	protected void setFileName(String _fileName,int _dataIndex, String _tag, String _type)throws Exception{
-		this.setStringValue(_fileName, _dataIndex,colSpec.getFileColumnIndex(_tag, _type));
+	protected void setFileName(String _fileName,int _rowIndex, String _tag, String _type)throws Exception{
+		this.setStringValue(_fileName, _rowIndex,colSpec.getFileColumnIndex(_tag, _type));
 	}
 
-	protected String getPathNameValue(int _dataIndex, String _tag, String _type)throws Exception{
-		return this.getStringValue(_dataIndex, colSpec.getPathColumnIndex(_tag, _type));
+	protected String getPathNameValue(int _rowIndex, String _tag, String _type)throws Exception{
+		return this.getStringValue(_rowIndex, colSpec.getPathColumnIndex(_tag, _type));
 	}
 	
-	protected void setPathNameValue(String _pathName, int _dataIndex, String _tag, String _type)throws Exception{
-		this.setStringValue(_pathName,_dataIndex, colSpec.getPathColumnIndex(_tag, _type));
+	protected void setPathNameValue(String _pathName, int _rowIndex, String _tag, String _type)throws Exception{
+		this.setStringValue(_pathName,_rowIndex, colSpec.getPathColumnIndex(_tag, _type));
 	}
 	
-	public double getNumericValue(int _dataIndex, String _tag)throws Exception{
+	public double getNumericValue(int _rowIndex, String _tag)throws Exception{
 		int columnIndex=colSpec.getValueColumnIndex(_tag, "NUM");
 		
-		this.checkTableIndexes(_dataIndex, columnIndex);
-		Object val=this.getValueAt(_dataIndex, columnIndex);
+		this.checkTableIndexes(_rowIndex, columnIndex);
+		Object val=this.getValueAt(_rowIndex, columnIndex);
 		
 		if(val==null)
 			return Double.NaN;
@@ -479,42 +471,42 @@ public class TableModel extends DefaultTableModel {
 		return (Double)val;
 	}
 	
-	public void setNumericValue(double _value,int _dataIndex, String _tag)throws Exception{
+	public void setNumericValue(double _value,int _rowIndex, String _tag)throws Exception{
 		int columnIndex=colSpec.getValueColumnIndex(_tag, "NUM");
-		this.checkTableIndexes(_dataIndex, columnIndex);
-		this.setValueAt(_value, _dataIndex, columnIndex);
-		this.fireTableCellUpdated(_dataIndex, columnIndex);//to update table in the viewer
+		this.checkTableIndexes(_rowIndex, columnIndex);
+		this.setValueAt(_value, _rowIndex, columnIndex);
+		this.fireTableCellUpdated(_rowIndex, columnIndex);//to update table in the viewer
 	}
 	
 	
 
-	public boolean getBooleanValue(int _dataIndex, String _tag)throws Exception{
+	public boolean getBooleanValue(int _rowIndex, String _tag)throws Exception{
 		int columnIndex=colSpec.getValueColumnIndex(_tag, "BOOL");
-		this.checkTableIndexes(_dataIndex, columnIndex);
-		return (Boolean)this.getValueAt(_dataIndex, columnIndex);//(sdata[_idat][icol].equals("1"))?true:false;
+		this.checkTableIndexes(_rowIndex, columnIndex);
+		return (Boolean)this.getValueAt(_rowIndex, columnIndex);//(sdata[_idat][icol].equals("1"))?true:false;
 	}
 	
-	public void setBooleanValue(boolean _value,int _dataIndex, String _tag)throws Exception{
+	public void setBooleanValue(boolean _value,int _rowIndex, String _tag)throws Exception{
 		int columnIndex=colSpec.getValueColumnIndex(_tag, "BOOL");
-		this.checkTableIndexes(_dataIndex, columnIndex);
-		this.setValueAt(_value,_dataIndex, columnIndex);
-		this.fireTableCellUpdated(_dataIndex, columnIndex);//to update table in the viewer
+		this.checkTableIndexes(_rowIndex, columnIndex);
+		this.setValueAt(_value,_rowIndex, columnIndex);
+		this.fireTableCellUpdated(_rowIndex, columnIndex);//to update table in the viewer
 	}
 
-	public String getFactorValue(int _dataIndex, String _tag)throws Exception{
-		return this.getStringValue(_dataIndex, colSpec.getValueColumnIndex(_tag, "FACT"));
+	public String getFactorValue(int _rowIndex, String _tag)throws Exception{
+		return this.getStringValue(_rowIndex, colSpec.getValueColumnIndex(_tag, "FACT"));
 	}
 	
-	public void setFactorValue(String _value,int _dataIndex, String _tag)throws Exception{
-		this.setStringValue(_value, _dataIndex, colSpec.getValueColumnIndex(_tag, "FACT"));
+	public void setFactorValue(String _value,int _rowIndex, String _tag)throws Exception{
+		this.setStringValue(_value, _rowIndex, colSpec.getValueColumnIndex(_tag, "FACT"));
 	}
 
 	
-	public File getFile(int _dataIndex, String _tag, String _type)throws Exception{
-		if ((_dataIndex<0)||(_dataIndex>(getRowCount()-1)))
+	public File getFile(int _rowIndex, String _tag, String _type)throws Exception{
+		if ((_rowIndex<0)||(_rowIndex>(getRowCount()-1)))
 			throw new Exception("TableModel.getFile: dataset index out of bounds");
-		String pth=this.getPathNameValue(_dataIndex, _tag, _type).replace(rootw,rootpath);
-		String fnm=getFileName(_dataIndex,_tag,_type);
+		String pth=this.getPathNameValue(_rowIndex, _tag, _type).replace(rootw,rootpath);
+		String fnm=getFileName(_rowIndex,_tag,_type);
 		if((pth==null)||(fnm==null))
 			return null;
 		if (pth.equals(NullString)||fnm.equals(NullString))
@@ -526,24 +518,24 @@ public class TableModel extends DefaultTableModel {
 //		return null;
 	}
 	
-	public String getFileAbsolutePath(int _dataIndex, String _tag, String _type)throws Exception{
-		File fl=getFile(_dataIndex,_tag,_type);
+	public String getFileAbsolutePath(int _rowIndex, String _tag, String _type)throws Exception{
+		File fl=getFile(_rowIndex,_tag,_type);
 		return (fl!=null)?fl.getAbsolutePath():null;
 	}
 	
-	public void setFileAbsolutePath(String _absoluteFolderPath,String _fileName,int _dataIndex,String _tag, String _type)throws Exception{
-		this.setFileAbsolutePath(Paths.get(_absoluteFolderPath,_fileName),_dataIndex, _tag, _type);
+	public void setFileAbsolutePath(String _absoluteFolderPath,String _fileName,int _rowIndex,String _tag, String _type)throws Exception{
+		this.setFileAbsolutePath(Paths.get(_absoluteFolderPath,_fileName),_rowIndex, _tag, _type);
 	}
 
-	public void setFileAbsolutePath(String _absolutePath,int _dataIndex,String _tag, String _type)throws Exception{
-		this.setFileAbsolutePath(Paths.get(_absolutePath),_dataIndex, _tag, _type);
+	public void setFileAbsolutePath(String _absolutePath,int _rowIndex,String _tag, String _type)throws Exception{
+		this.setFileAbsolutePath(Paths.get(_absolutePath),_rowIndex, _tag, _type);
 	}
 	
-	public void setFileAbsolutePath(File _file,int _dataIndex,String _tag, String _type)throws Exception{
-		this.setFileAbsolutePath(_file.toPath(), _dataIndex, _tag, _type);
+	public void setFileAbsolutePath(File _file,int _rowIndex,String _tag, String _type)throws Exception{
+		this.setFileAbsolutePath(_file.toPath(), _rowIndex, _tag, _type);
 	}
 	
-	public void setFileAbsolutePath(Path _absolutePath,int _dataIndex,String _tag, String _type)throws Exception{
+	public void setFileAbsolutePath(Path _absolutePath,int _rowIndex,String _tag, String _type)throws Exception{
 
 		String  rpth,fnm;
 		//Path rpath;
@@ -558,8 +550,8 @@ public class TableModel extends DefaultTableModel {
 			fnm=_absolutePath.getFileName().toString();
 		}
 		
-		this.setStringValue(rpth, _dataIndex, colSpec.getPathColumnIndex(_tag, _type));
-		this.setStringValue(fnm, _dataIndex, colSpec.getFileColumnIndex(_tag, _type));
+		this.setStringValue(rpth, _rowIndex, colSpec.getPathColumnIndex(_tag, _type));
+		this.setStringValue(fnm, _rowIndex, colSpec.getFileColumnIndex(_tag, _type));
 	}
 	
 	public void refresh(Object[][] objects){
@@ -587,7 +579,7 @@ public class TableModel extends DefaultTableModel {
 	 * @return			index of specified dataset, e.g. row index in the table (0 based)
 	 * @throws Exception	when specified column is not defined in this table
 	 */
-	public int getDataIndexByValue(Object _value,String _columnName)throws Exception{
+	public int getRowIndexByValue(Object _value,String _columnName)throws Exception{
 		int columnIndex=colSpec.getColumnIndex(_columnName);
 		this.checkColumnIndex(columnIndex);
 		final int dnum=getRowCount();
@@ -598,7 +590,7 @@ public class TableModel extends DefaultTableModel {
 		return -1;
 	}
 
-	public int getDataIndexByFileName(String _value,String _tag,String _type)throws Exception{
+	public int getRowIndexByFileName(String _value,String _tag,String _type)throws Exception{
 		int columnIndex=colSpec.getFileColumnIndex(_tag, _type);
 		this.checkColumnIndex(columnIndex);
 		final int dnum=getRowCount();

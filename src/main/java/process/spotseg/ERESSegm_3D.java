@@ -264,7 +264,7 @@ public class ERESSegm_3D implements PlugIn {
 		final String fileNm="gr1_TR1_1_W0001_P0001_T0001.lsm";
 		
 		TableModel tbl=new TableModel(new File(tblAPth));
-		final int dind=tbl.getDataIndexByFileName(fileNm, imgTag, "IMG");
+		final int dind=tbl.getRowIndexByFileName(fileNm, imgTag, "IMG");
 		testFile(tbl.getFile(dind, imgTag, "IMG"));
 	}
 	
