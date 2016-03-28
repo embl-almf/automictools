@@ -25,9 +25,10 @@ public class Job_AutofocusInit  extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
+		sharData.clear();
 		curTbl.cleanRecord(curDInd);
 		curTbl.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
-		//super.preProcessOnline();
+		
 		String Exper_nm=newImgFile.getName();
 		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
 		this.setSharedValue("Experiment Name", Exper_nm);
@@ -79,7 +80,7 @@ public class Job_AutofocusInit  extends Job_Default{
 	@Override
 	public void  postProcessSuccess()throws Exception{
 		ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+maxind,"","","","","");
-		svRoiForImg(newImgFile,ln);
+		saveRoiForImage(newImgFile,ln);
 	}
 	
 	/**

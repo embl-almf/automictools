@@ -67,7 +67,7 @@ public class TableModel extends DefaultTableModel {
 //		rootpath=new File(_rpth).getAbsolutePath();
 //	}
 	
-	protected TableModel(int _nRows, ColumnSpecification _colSpec, String _rootPath){
+	public TableModel(int _nRows, ColumnSpecification _colSpec, String _rootPath){
     	super(_colSpec.getColumnNames(),_nRows);
     	Utils.checkJavaVersion(1.7);
     	colSpec=_colSpec;
@@ -128,8 +128,9 @@ public class TableModel extends DefaultTableModel {
 	 * @throws Exception if file does not exist or data could not be imported
 	 */
 	public TableModel(File _inputFile)throws Exception{
-		super(0,0);
-		Utils.checkJavaVersion(1.7);
+		this(_inputFile.getParent());
+		//super(0,0);
+		//Utils.checkJavaVersion(1.7);
 		if(!_inputFile.isFile()) throw new Exception("TableModel: File does not exist");
 		BufferedReader buff_read=null;
 		try{
@@ -140,7 +141,7 @@ public class TableModel extends DefaultTableModel {
 		String fline;
 		fline=buff_read.readLine();// read title line
 		String[] splLine;
-		colSpec=new ColumnSpecification(/*fline.split(delim)*/);
+//		colSpec=new ColumnSpecification(/*fline.split(delim)*/);
 //		ncol=colSpec.getNCol();
 		splLine=fline.split(delim,-1);
 		for (String cn:splLine)
@@ -158,7 +159,7 @@ public class TableModel extends DefaultTableModel {
 //		data=lst.toArray(new String[lst.size()][]);
 //		sdata=(String[][])data;
 
-		rootpath=_inputFile.getParent();
+		//rootpath=_inputFile.getParent();
 	}
 	
 	private Object[] decodeStringArray(String[] _stringArray){
@@ -354,7 +355,7 @@ public class TableModel extends DefaultTableModel {
 				this.checkColumnIndex(columnIndex);
 				for (int iDat=0;iDat<nDat;iDat++){
 					pathString=(String)this.getValueAt(iDat, columnIndex);
-					if(pathString.equals(NullString))continue;
+					if(pathString==null)continue;
 					filePath=resolveRelativePath(Paths.get(pathString),oldPath);
 					this.setValueAt(relativizePath(filePath, rootPth).toString(), iDat, columnIndex);
 				}
@@ -501,26 +502,21 @@ public class TableModel extends DefaultTableModel {
 		this.setStringValue(_value, _rowIndex, colSpec.getValueColumnIndex(_tag, "FACT"));
 	}
 
-	
-	public File getFile(int _rowIndex, String _tag, String _type)throws Exception{
-		if ((_rowIndex<0)||(_rowIndex>(getRowCount()-1)))
-			throw new Exception("TableModel.getFile: dataset index out of bounds");
-		String pth=this.getPathNameValue(_rowIndex, _tag, _type).replace(rootw,rootpath);
+	public Path getFileAbsolutePath(int _rowIndex, String _tag, String _type)throws Exception{
+		String pth=this.getPathNameValue(_rowIndex, _tag, _type);
 		String fnm=getFileName(_rowIndex,_tag,_type);
-		if((pth==null)||(fnm==null))
-			return null;
-		if (pth.equals(NullString)||fnm.equals(NullString))
-			return null;
-		File fl=new File(pth,fnm);
-//		if (!fl.exists())
-//			throw new Exception ("AutoMicTableModel.getFile: Specified path does not exist");
-		return fl;
-//		return null;
+		if((pth==null)||(fnm==null)) return null;
+		return resolveRelativePath(Paths.get(pth,fnm),rootPth).normalize();
 	}
 	
-	public String getFileAbsolutePath(int _rowIndex, String _tag, String _type)throws Exception{
-		File fl=getFile(_rowIndex,_tag,_type);
-		return (fl!=null)?fl.getAbsolutePath():null;
+	public File getFile(int _rowIndex, String _tag, String _type)throws Exception{
+		Path path=this.getFileAbsolutePath(_rowIndex, _tag, _type);
+		return (path!=null)? path.toFile():null;
+	}
+	
+	public String getFileAbsolutePathString(int _rowIndex, String _tag, String _type)throws Exception{
+		Path path=this.getFileAbsolutePath(_rowIndex, _tag, _type);
+		return (path!=null)?path.toString():null;
 	}
 	
 	public void setFileAbsolutePath(String _absoluteFolderPath,String _fileName,int _rowIndex,String _tag, String _type)throws Exception{
@@ -546,7 +542,7 @@ public class TableModel extends DefaultTableModel {
 		else{
 		//	rpath=rootPth.relativize(_absolutePath.getParent());
 		//  rootWordPath.resolve(rpath).toString();
-			rpth=relativizePath(_absolutePath, rootPth).toString();
+			rpth=relativizePath(_absolutePath.getParent(), rootPth).toString();
 			fnm=_absolutePath.getFileName().toString();
 		}
 		
@@ -657,6 +653,15 @@ public class TableModel extends DefaultTableModel {
 		if (_columnIndex>=getColumnCount())
 			throw new IndexOutOfBoundsException("TableModel: column index is bigger then the number of available columns");
 	}
+	
+	public static String[] getFileTypes(){
+		List<String> typeList=ColumnSpecification.fileTypes;
+		return typeList.toArray(new String[typeList.size()]);
+	}
+	
+	public ColumnSpecification getColumnSpecification(){
+		return colSpec;
+	}
 
 	
 //    public Object getValueAt(int row, int col) {
@@ -724,7 +729,7 @@ public class TableModel extends DefaultTableModel {
 		tbModel.setNumericValue(33, 0, "Count");
 		tbModel.setStringValue("kaka*kuku", 0, "RegExp");
     	
-		System.out.println(tbModel.getFileAbsolutePath(0, "DAPI", "IMG"));
+		System.out.println(tbModel.getFileAbsolutePathString(0, "DAPI", "IMG"));
 		
 		System.out.println("test end");
     	

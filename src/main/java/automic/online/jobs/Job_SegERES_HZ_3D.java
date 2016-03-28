@@ -135,6 +135,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	
 	@Override
 	protected Overlay createOverlay(){
+		if(segPop.getNbObjects()<1)return new Overlay();
 		return ROIManipulator3D.selectorToOvl(PSelector);
 	}
 	
@@ -162,17 +163,20 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		String xroi=""+x+", "+(x+6);
 		String yroi=""+y+", "+(y+6);
 		ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Double.toString(selPoint.z),"circle","bleachAnalyse", xroi, yroi,"");
-		svRoisForImg3D(newImgFile, PSelector);
+		save3DRoisForImage(newImgFile, PSelector);
 	}
 
 	@Override
 	public void postProcessOffline(){
 		IJ.run("Synchronize Windows", "");
-
-		System.out.println("Selected point: ");
-		System.out.println("x="+selPoint.getX());
-		System.out.println("y="+selPoint.getY());
-		System.out.println("z="+selPoint.getZ());
+		if(selPoint!=null){
+			System.out.println("Selected point: ");
+			System.out.println("x="+selPoint.getX());
+			System.out.println("y="+selPoint.getY());
+			System.out.println("z="+selPoint.getZ());
+		}else{
+			System.out.println("No point was selected for FRAP");
+		}
 		
 		inImg.setCalibration(new Calibration());
 		
@@ -189,8 +193,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="C:/tempDat/24032016-AutoFRAP-Sec23 -protocolTests/summary_gr1n_.txt";
-		final String imgFnm="gr1n_TR1_1_W0001_P0002_T0001.lsm";
+		final String tblAPth="D:/tempDat/25032016-AutoFRAP-Sec23 -protocolTests/Processing28032016/summary_tst1_corr.txt";
+		final String imgFnm="tst1_TR1_1_W0001_P0004_T0001.lsm";
 		Job_SegERES_HZ_3D testJob=new Job_SegERES_HZ_3D();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));

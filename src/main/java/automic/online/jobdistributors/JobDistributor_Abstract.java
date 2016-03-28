@@ -37,7 +37,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private ExceptionWriter ewr=null;
 
 	private final Close_all_forced closer=new Close_all_forced();
-	private String Exper_nm=null;
+//	private String Exper_nm=null;
 	private String curImgFnm=null;
 	private File imgFile=null;
 	
@@ -62,21 +62,27 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	protected abstract void fillJobList();
 	protected abstract TableModel constructTabModel(String _rpth);
+	protected abstract void putProtocolPreferencesToDialog(GenericDialog _dialog);
+	protected abstract void getProtocolPreferencesFromDialog(GenericDialog _dialog);
+	
+	
 
-	protected void setExpNm(String _expNm){
-		Exper_nm=_expNm;
-	}
-
-	protected String getExpNm(){
-		return Exper_nm;
-	}
+//	protected void setExpNm(String _expNm){
+//		Exper_nm=_expNm;
+//	}
+//
+//	protected String getExpNm(){
+//		return Exper_nm;
+//	}
 
 	
 	@Override
 	public void run(String arg) {
 		if (!arg.equals("no dialog")){
-			if(!runStartDialog())
+			if(!runStartDialog()){
 				IJ.showMessage("Job distributor was aborted by user.");
+				return;
+			}
 		}
 		
 		try{
@@ -109,12 +115,14 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		GenericDialog gd_start=new GenericDialog("Monitoring startup");
 		gd_start.addCheckbox("Analyse changed files", Prefs.getBoolean("automic.JobDistributor_analChange", analChange));
 		gd_start.addCheckbox("Show demo", Prefs.getBoolean("automic.JobDistributor_showDemo", showDemo));
-
+		this.putProtocolPreferencesToDialog(gd_start);
+		
 		gd_start.showDialog();
       	if (gd_start.wasCanceled())
       		return false;
       	analChange=gd_start.getNextBoolean();
       	showDemo=gd_start.getNextBoolean();
+      	getProtocolPreferencesFromDialog(gd_start);
       	
 		DirectoryChooser.setDefaultDirectory(Prefs.getString("automic.JobDistributor_pth",pth));
 		DirectoryChooser dc = new DirectoryChooser ("Set root directory for Online Image Analysis");
@@ -143,7 +151,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		SharedData=new HashMap<String, Object>();
 	}
 	
-	public void addImgJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
+	public void addImageJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
 		Job_Default job;
 		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
 			Utils.generErrMsg("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
@@ -158,10 +166,14 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		}
 	}
 	
+	public void addImageJob(Job_Default _job,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
+		_job.initialise(_fileTag, _colTag, _visual);
+		JobList.add(_job);
+	}
+	
 	public List<Job_Default> getJobList(){
 		return JobList;
 	}
-	
 	
 	public void RunDistributor()throws Exception{
 		Job_Default curImgJob;
@@ -178,9 +190,9 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			return;
 		}
 
-		curImgJob.setSharedDt(SharedData);
-		curImgJob.doJob(0,outTbl,imgFile/*,SharedData*/,true);
-		SharedData=curImgJob.getSharedDt();
+		curImgJob.setSharedData(SharedData);
+		curImgJob.doJob(0,outTbl,imgFile,true);
+		SharedData=curImgJob.getSharedData();
 		
 		if (showDemo&&curImgJob.getVisFlag())
 			curImgJob.visualise(xvis,yvis);

@@ -2,7 +2,7 @@ package ah.utils.roi;
 
 import ah.utils.ArrIndUtils;
 import ij.ImagePlus;
-import ij.measure.Calibration;
+//import ij.measure.Calibration;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 import mcib3d.image3d.ImageHandler;
@@ -20,8 +20,8 @@ public class RoiFilter3D {
 	public static final int BORDER_IMG_Z=256;
 	public static final int BORDER_OBJ=512;
 	
-	//public static final int MEDIAN=256;
-	public static final int CLOSEST_DIST=512;
+	
+	public static final int CLOSEST_DIST=1024;
 	
 	protected ImagePlus img=null;
 	protected ImageHandler IHand=null;
@@ -221,11 +221,13 @@ public class RoiFilter3D {
 	}
 
 	private void filterThrBorderObj(double _min,double _max,boolean _inPixels){
-		Calibration tempCalib=null;
-		if (_inPixels){
-			tempCalib=objects.getCalibration();
-			objects.setCalibration(new Calibration());
-		}
+		if(nObj<2) return; //do not check neighbours if there is only one objects
+		
+		//Calibration tempCalib=null;
+		//if (_inPixels){
+		//	tempCalib=objects.getCalibration();
+		//	objects.setCalibration(new Calibration());
+		//}
 		
 		double val;
 		Object3D targ_obj,closest_obj;
@@ -242,8 +244,8 @@ public class RoiFilter3D {
 			}
 		}
 		
-		if (_inPixels)
-			objects.setCalibration(tempCalib);
+		//if (_inPixels)
+		//	objects.setCalibration(tempCalib);
 	}
 
 }

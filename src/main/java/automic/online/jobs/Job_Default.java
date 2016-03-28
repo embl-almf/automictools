@@ -1,14 +1,12 @@
 package automic.online.jobs;
 import java.io.File;
 import java.util.Date;
-//import java.util.HashMap;
 import java.util.Map;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
 
 import ah.utils.DebugVisualiser;
-//import ah.utils.ROIManipulator3D;
 import ah.utils.Utils;
 import ah.utils.roi.ROIManipulator2D;
 import ah.utils.roi.RoiSelector3D;
@@ -81,11 +79,11 @@ public class Job_Default {
 		return _fnm.indexOf(fileTag)>0;
 	}
 	
-	public Map<String,Object> getSharedDt(){
+	public Map<String,Object> getSharedData(){
 		return sharData;
 	}
 	
-	public void setSharedDt(Map<String,Object> _sharedDt){
+	public void setSharedData(Map<String,Object> _sharedDt){
 		sharData=_sharedDt;
 	}
 	
@@ -185,7 +183,7 @@ public class Job_Default {
 		_img.show();
 	}
 	
-	public boolean getProcSucc(){
+	public boolean getProcessingSuccess(){
 		return this.processingSuccess;
 	}
 	
@@ -202,8 +200,8 @@ public class Job_Default {
 	 */
 	protected void postProcessFail()throws Exception{
 		ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable object is not found");
-		this.RecordSummDatasetSucc(false);
-		sharData.clear();
+		this.recordSummaryDataset(false);
+		
 	}
 	
 	protected void postProcessOffline(){
@@ -223,7 +221,7 @@ public class Job_Default {
 
 		//in test case do not clean table and do not write output
 		
-		this.doJob(_dind, _tbl, null,/*new HashMap<String, Object>(),*/ false);
+		this.doJob(_dind, _tbl, null, false);
 		
 		Debug=tempDebug;
 	}
@@ -271,26 +269,26 @@ public class Job_Default {
 	}
 
 		
-	protected static void svRoisForImg(File _imgFl,Roi[] _rs)throws Exception{
+	protected static void saveRoisForImage(File _imgFl,Roi[] _rs)throws Exception{
 		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.cutExt(_imgFl.getName()), _rs);
 	}
 
-	protected static void svRoiForImg(File _imgFl,Roi _r)throws Exception{
+	protected static void saveRoiForImage(File _imgFl,Roi _r)throws Exception{
 		Roi[] rs=new Roi[1];
 		rs[0]=_r;
 		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.cutExt(_imgFl.getName()), rs);
 	}
 
-	protected static void svRoisForImg3D(File _imgFl,RoiSelector3D _rSel)throws Exception{
+	protected static void save3DRoisForImage(File _imgFl,RoiSelector3D _rSel)throws Exception{
 		_rSel.saveWithTags(_imgFl.getParent(),ROIManipulator2D.cutExt(_imgFl.getName()));
 	}
 	
-	protected static Roi[] getRoisForImg(File _imgFl)throws Exception{
+	protected static Roi[] getRoisForImage(File _imgFl)throws Exception{
 		File roiFl=new File(_imgFl.getParent(),ROIManipulator2D.changeExt(_imgFl.getName()));
 		return (roiFl.exists())?ROIManipulator2D.flsToRois(roiFl):null;
 	}
 	
-	protected void RecordSummDatasetSucc(boolean _succ)throws Exception{
+	protected void recordSummaryDataset(boolean _succ)throws Exception{
 		String Exper_nm=(String)getSharedValue("Experiment Name");// newImgFile.getName();
 		curTbl.setStringValue(dtForm.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);

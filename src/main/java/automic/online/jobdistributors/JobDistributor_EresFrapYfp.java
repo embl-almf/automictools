@@ -1,32 +1,38 @@
 package automic.online.jobdistributors;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import ij.IJ;
 import ij.ImageJ;
+import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
 import automic.online.jobs.Job_Default;
 import automic.online.jobs.Job_AutofocusInit;
 import automic.online.jobs.Job_GetCellYfp;
+import automic.online.jobs.Job_GetCellYfpCfp;
 import automic.online.jobs.Job_SegERES_HZ_3D;
+import automic.online.jobs.Job_SegERES_HZ_3D_Cargo;
 import automic.online.jobs.Job_GetFRAPFinish;
 import automic.table.TableModel;
 
 public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implements PlugIn {
-	//private static int pnum=6;
+	private static int zoomPointNumber=4;
 	
 	
 	@Override
 	protected void fillJobList(){
-		super.addImgJob(Job_AutofocusInit.class,"DE_1_","AFocus",	true);
-		super.addImgJob(Job_Default.class,		"DE_2_", "Z1.A647",	false);
-		super.addImgJob(Job_GetCellYfp.class,	"DE_3_", "Z1.YFP",	true);
+		super.addImageJob(Job_AutofocusInit.class,	"DE_1_","AFocus",	true);
+		super.addImageJob(Job_Default.class,		"DE_2_", "Z1.A647",	false);
+
+		Job_GetCellYfp jobCellYfp=new Job_GetCellYfp();
+		jobCellYfp.setNumberOfFocusPoints(zoomPointNumber);
+		super.addImageJob(jobCellYfp,				"DE_3_", "Z1.YFP",	true);
 		
-		super.addImgJob(Job_SegERES_HZ_3D.class,"TR1_1_", "HZ.YFP",	true);
-		super.addImgJob(Job_GetFRAPFinish.class,"TR2_1_", "FRAP.YFP",false);
-		
-		//SharedData.put("Number of zoom points", pnum);
-		
+		super.addImageJob(Job_SegERES_HZ_3D.class,	"TR1_1_", "HZ.YFP",	true);
+		super.addImageJob(Job_GetFRAPFinish.class,	"TR2_1_", "FRAP.YFP",false);
+				
 	}
 	
 	
@@ -54,7 +60,14 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		outTbl.addRow(new Object[outTbl.getColumnCount()]);
 		return outTbl;
 	}
-
+	
+	protected void putProtocolPreferencesToDialog(GenericDialog _dialog){
+		_dialog.addNumericField("Number of zoom positions", zoomPointNumber, 0);
+	}
+	
+	protected void getProtocolPreferencesFromDialog(GenericDialog _dialog){
+		zoomPointNumber=(int)_dialog.getNextNumber();
+	}
 
 
 	/**
@@ -75,12 +88,20 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		
 		// run the plugin
 		
-		pth="C:\\Halavatyi_Work\\temp_data\\Afrap";
+		pth="D:/tempDat/AutoFRAP_test";
 		showDemo=true;
 		//pnum=1;
 
-		IJ.runPlugIn(clazz.getName(),"no dialog");
+		IJ.runPlugIn(clazz.getName(),""/*"no dialog"*/);
 		//IJ.runPlugIn(clazz.getName(),"");
 
 	}
+	
+	
+//	super.addImageJob(Job_AutofocusInit.class,"DE_1_","AFocus",	true);
+//	super.addImageJob(Job_Default.class,		"DE_2_", "Z1.A647",	false);
+//	super.addImageJob(Job_GetCellYfpCfp.class,"DE_3_", "Z1.YFP",	true);
+//	
+//	super.addImageJob(Job_SegERES_HZ_3D_Cargo.class,"TR1_1_", "HZ.YFP",	true);
+//	super.addImageJob(Job_GetFRAPFinish.class,"TR2_1_", "FRAP.YFP",false);
 }

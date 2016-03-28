@@ -16,7 +16,7 @@ import process.cellseg.CellFlFilt;
 import process.cellseg.FRAPCellSegm;
 
 public class Job_GetCellYfp  extends Job_Default{
-	public static int pnum=4;
+	private int numberOfFocusPoints=2;
 	
 	public static String YFPTag="Z1.YFP";
 	public static String NegMaskTag="Z1.A647";
@@ -54,7 +54,6 @@ public class Job_GetCellYfp  extends Job_Default{
 		negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
 	}
 
-	
 	@Override
 	protected boolean runProcessing()throws Exception{
 		cellRois=FRAPCellSegm.SegmCellsRed_Stack(negImg, 1);
@@ -63,7 +62,7 @@ public class Job_GetCellYfp  extends Job_Default{
 		if ((cellRois==null)||(cellRois.length<1)) return false;
 		selCell=ROIManipulator2D.getRandRoi(cellRois);
 
-		zoomPts=(selCell!=null)?ROIManipulator2D.genRandPoints(selCell, pnum):null;
+		zoomPts=(selCell!=null)?ROIManipulator2D.genRandPoints(selCell, numberOfFocusPoints):null;
 		
 		//prepare for visualisation
 		ROIManipulator2D.remSliceInfo(cellRois);
@@ -79,7 +78,7 @@ public class Job_GetCellYfp  extends Job_Default{
 		//form  comma-separated strings with coordinates
 		String xstr="", ystr="", zstr="";
 		// submit 3d points in future
-		for (int i=0;i<pnum;i++){
+		for (int i=0;i<numberOfFocusPoints;i++){
 			if (i>0){
 				xstr+=";";
 				ystr+=";";
@@ -91,7 +90,7 @@ public class Job_GetCellYfp  extends Job_Default{
 		}
 		
 		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
-		svRoisForImg(newImgFile, cellRois);
+		saveRoisForImage(newImgFile, cellRois);
 		this.setSharedValue("Selected Cell Roi", selCell);
 		this.setSharedValue("Zoom Points", zoomPts);
 		this.setSharedValue("Zoom Counter", -1);
@@ -115,6 +114,14 @@ public class Job_GetCellYfp  extends Job_Default{
 		this.visualiseImg(negImg, o, _xvis, _yvis+550);
 		
 		//make 2 images syncronised?
+	}
+	
+	public int getNumberOfFocusPoints(){
+		return numberOfFocusPoints;
+	}
+	
+	public void setNumberOfFocusPoints(int _pointsNumber){
+		numberOfFocusPoints=_pointsNumber;
 	}
 	
 	/**
