@@ -307,7 +307,7 @@ public class JobDistributor_122015_newMacro_Gld_multPos extends RunJythonOnMonit
 //			cell_sort=Job_CellFlFilt.SelectCellFluorMaxPr(img, cell_sort, 1, 30.0);
 		if (cell_sort!=null){
 			cell_sort=CellFlFilt.SelectCellGld(img, cell_sort,2);
-			ROIManipulator2D.addOvlToOvl(ovl, CellFlFilt.getOvl());
+			ROIManipulator2D.addOvlToOvl(ovl, CellFlFilt.getOverlay());
 		}
 		if(cell_sort!=null)
 			ROIManipulator2D.addRoisToOvl(ovl, cell_sort);

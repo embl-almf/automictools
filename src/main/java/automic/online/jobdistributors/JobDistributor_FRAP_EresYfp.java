@@ -1,8 +1,6 @@
 package automic.online.jobdistributors;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import ij.IJ;
 import ij.ImageJ;
@@ -10,14 +8,12 @@ import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
 import automic.online.jobs.Job_Default;
 import automic.online.jobs.Job_AutofocusInit;
-import automic.online.jobs.Job_GetCellYfp;
-import automic.online.jobs.Job_GetCellYfpCfp;
+import automic.online.jobs.Job_GetCell_EresYfp;
 import automic.online.jobs.Job_SegERES_HZ_3D;
-import automic.online.jobs.Job_SegERES_HZ_3D_Cargo;
 import automic.online.jobs.Job_GetFRAPFinish;
 import automic.table.TableModel;
 
-public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implements PlugIn {
+public class JobDistributor_FRAP_EresYfp extends JobDistributor_Abstract implements PlugIn {
 	private static int zoomPointNumber=4;
 	
 	
@@ -26,7 +22,7 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 		super.addImageJob(Job_AutofocusInit.class,	"DE_1_","AFocus",	true);
 		super.addImageJob(Job_Default.class,		"DE_2_", "Z1.A647",	false);
 
-		Job_GetCellYfp jobCellYfp=new Job_GetCellYfp();
+		Job_GetCell_EresYfp jobCellYfp=new Job_GetCell_EresYfp();
 		jobCellYfp.setNumberOfFocusPoints(zoomPointNumber);
 		super.addImageJob(jobCellYfp,				"DE_3_", "Z1.YFP",	true);
 		
@@ -75,7 +71,7 @@ public class JobDistributor_EresFrapYfp extends JobDistributor_Abstract implemen
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = JobDistributor_EresFrapYfp.class;
+		Class<?> clazz = JobDistributor_FRAP_EresYfp.class;
 		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		//System.setProperty("plugins.dir", pluginsDir);

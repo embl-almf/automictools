@@ -15,7 +15,7 @@ import ij.gui.Roi;
 import process.cellseg.CellFlFilt;
 import process.cellseg.FRAPCellSegm;
 
-public class Job_GetCellYfp  extends Job_Default{
+public class Job_GetCell_EresYfp  extends Job_Default{
 	private int numberOfFocusPoints=2;
 	
 	public static String YFPTag="Z1.YFP";
@@ -134,7 +134,7 @@ public class Job_GetCellYfp  extends Job_Default{
 		
 		String tblPth="C:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA";
 		String tblFnm="summary_gr1_.txt";
-		Job_GetCellYfp testJob=new Job_GetCellYfp();
+		Job_GetCell_EresYfp testJob=new Job_GetCell_EresYfp();
 		testJob.initialise(null, YFPTag, false);
 		testJob.testJobMicTable(7, tblPth, tblFnm);
 	}

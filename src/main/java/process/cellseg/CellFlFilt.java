@@ -37,6 +37,7 @@ public class CellFlFilt implements PlugIn{
 	private static ZProjector MaxPr=null;
 	
 	private static Overlay resOvl;
+	private static Roi[] golgiRois;
 	
 	
 	@Override
@@ -177,10 +178,13 @@ public class CellFlFilt implements PlugIn{
 		return lsel2.toArray(new Roi[n2]);
 	}
 	
-	public static Overlay getOvl(){
+	public static Overlay getOverlay(){
 		return resOvl;
 	}
 
+	public static Roi[] getGolgiRois(){
+		return golgiRois;
+	}
 	
 	/**
 	 * Main method for debugging.
