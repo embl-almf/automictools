@@ -3,6 +3,7 @@ package automic.online.jobs;
 import java.awt.geom.Point2D;
 import java.io.File;
 
+import ah.utils.DebugVisualiserSettings;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.roi.ROIManipulator3D;
 import ah.utils.roi.RoiSelector3D;
@@ -13,26 +14,40 @@ import ij.ImagePlus;
 
 import ij.gui.Overlay;
 import ij.measure.Calibration;
+import ij.plugin.Duplicator;
 import mcib3d.geom.Point3D;
 import mcib3d.image3d.ImageHandler;
 import mcib3d.geom.Objects3DPopulation;
 import process.spotseg.ERESSegm_3D;
 
 public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
-	public static final String INPUT_IMG_TAG="HZ.YFP";
+	public static final String INPUT_IMG_TAG="HZ.YFPCFP";
+	
+	int eresChanelNumber=2;
+	int vsvgChanelNumber=1;
 	
 	double integrIntensMin=2000;
 	double integrIntensMax=15000;
 	int minBorderXY=15;
 	int minEresDist=5;
 	
-	private ImagePlus inImg;
+	private ImagePlus inputImage;
+//	private ImagePlus eresImage;
+//	private ImagePlus vsvgImage;
 	
-	Objects3DPopulation segPop=null; //population of segmented objects
+	Objects3DPopulation segmentedEresPopulation=null; //population of segmented objects
+	Objects3DPopulation segmentedVsvgPopulation=null; //population of segmented objects
+
 	boolean[] filtInds=null;		 //flags for objects that pass filters
 	
-	private ERESSegm_3D Segm=null;
-	private RoiSelector3D PSelector=null;
+	private ERESSegm_3D segmentorERES=null;
+	private ERESSegm_3D segmentorVSVG=null;
+
+	private RoiSelector3D EresSelector=null;
+	private RoiSelector3D VsvgSelector=null;
+	
+	
+	private Duplicator duplicator; 
 	
 	Point3D selPoint;
 	int zoomIndex=-1;
@@ -45,27 +60,41 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	 */
 	public	Job_SegERES_HZ_3D_Cargo(){
 		super();
-		Segm=new ERESSegm_3D();
-		Segm.setFiltParams(1,1,10.0,4.0,3.0,2.0);
-		Segm.setSegLocalGauss();
+		segmentorERES=new ERESSegm_3D();
+		segmentorERES.setFiltParams(1,1,10.0,4.0,3.0,2.0);
+		segmentorERES.setSegLocalGauss();
+
+		segmentorVSVG=new ERESSegm_3D();
+		segmentorVSVG.setFiltParams(1,1,10.0,4.0,3.0,2.0);
+		segmentorVSVG.setSegLocalGauss();
+
+		duplicator=new Duplicator();
 	}
 	
 	@Override
 	protected void cleanIterOutput(){
-		segPop=null;
+		segmentedEresPopulation=null;
+		segmentedVsvgPopulation=null;
 		filtInds=null;
 		selPoint=null;
+//		eresImage=null;
+//		vsvgImage=null;
 	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings() {
+		return new DebugVisualiserSettings(3,10,10,2);
+	};
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
 		
-		inImg=LSMprocessor.OpenLSM(newImgFile);
+		inputImage=LSMprocessor.OpenLSM(newImgFile);
 		
 		zoomIndex=(Integer)getSharedValue("Zoom Counter");
 		zoomIndex++;
 		setSharedValue("Zoom Counter",zoomIndex);
-		pixRatio=(Double)getSharedValue("Low zoom pixel size")/inImg.getCalibration().pixelWidth;
+		pixRatio=(Double)getSharedValue("Low zoom pixel size")/inputImage.getCalibration().pixelWidth;
 		//TO DO: put zoom coordinates to the table
 		Point2D.Double[] zoompts=(Point2D.Double[])this.getSharedValue("Zoom Points");
 		curTbl.setNumericValue(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
@@ -77,7 +106,11 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		inImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
+		if(newImgFile==null){
+			inputImage=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
+		}else{
+			inputImage=LSMprocessor.OpenLSM(newImgFile);
+		}
 	}
 
 	
@@ -86,57 +119,70 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	 */
 	@Override
 	protected boolean runProcessing()throws Exception{
-		ImageHandler cleanHand=null;
+		
+		ImagePlus eresInputImage=duplicator.run(inputImage, eresChanelNumber, eresChanelNumber, 1, inputImage.getNSlices(), 1, 1);
+		ImagePlus vsvgInputImage=duplicator.run(inputImage, vsvgChanelNumber, vsvgChanelNumber, 1, inputImage.getNSlices(), 1, 1);
+		
+		ImageHandler cleanEresHandler=null;
+		ImageHandler cleanVsvgHandler=null;
 		
 		//segment ERES 3D
-		this.showDebug(inImg.duplicate(), "Original");
-		segPop=Segm.Seg3D(inImg);
-		cleanHand=Segm.getCleanedImageHandler();
-		showDebug(cleanHand.getImagePlus(), "Smoothed and back subtr");
+		segmentedEresPopulation=segmentorERES.Seg3D(eresInputImage);
+		cleanEresHandler=segmentorERES.getCleanedImageHandler();
 		
-		if(segPop.getNbObjects()<1)	return false;
-		PSelector=new RoiSelector3D(segPop);
-		showDebug(inImg.duplicate(), "Segmented",ROIManipulator3D.selectorToOvl(PSelector));
+		//segment VSVG 3D
+		segmentedVsvgPopulation=segmentorVSVG.Seg3D(vsvgInputImage);
+		cleanVsvgHandler=segmentorVSVG.getCleanedImageHandler();
 		
+		this.showDebug(eresInputImage.duplicate(), "ERES Original");
+		this.showDebug(vsvgInputImage.duplicate(), "VSVG Original");
+		
+		showDebug(cleanEresHandler.getImagePlus(), "ERES Smoothed and back subtr");
+		showDebug(cleanVsvgHandler.getImagePlus(), "VSVG Smoothed and back subtr");
+
+		EresSelector=new RoiSelector3D(segmentedEresPopulation);
+		VsvgSelector=new RoiSelector3D(segmentedVsvgPopulation);
+		
+		showDebug(eresInputImage.duplicate(), "Segmented ERES",ROIManipulator3D.selectorToOvl(EresSelector));
+		showDebug(vsvgInputImage.duplicate(), "Segmented VSVG",ROIManipulator3D.selectorToOvl(VsvgSelector));
+		
+		
+		if(segmentedEresPopulation.getNbObjects()<1)	return false;
+
 		//filter  ERES 3D by integr intensity
-		PSelector.setImageHandler(cleanHand);
-		PSelector.filterThr(RoiSelector3D.INTEGRATED, integrIntensMin, integrIntensMax, true);
-		showDebug(inImg.duplicate(), "Integrated intensity filter",ROIManipulator3D.selectorToOvl(PSelector));
+		EresSelector.setImageHandler(cleanEresHandler);
+		EresSelector.filterThr(RoiSelector3D.INTEGRATED, integrIntensMin, integrIntensMax, true);
+		showDebug(eresInputImage.duplicate(), "Integrated intensity filter",ROIManipulator3D.selectorToOvl(EresSelector));
 
 		
 		//filter ERES 3D by position relative to XY borders
-		PSelector.filterThr(RoiSelector3D.BORDER_IMG_XY, this.minBorderXY, 10*inImg.getWidth(), true);
-		showDebug(inImg.duplicate(), "BorderFilter",ROIManipulator3D.selectorToOvl(PSelector));
+		EresSelector.filterThr(RoiSelector3D.BORDER_IMG_XY, this.minBorderXY, 10*inputImage.getWidth(), true);
+		showDebug(eresInputImage.duplicate(), "BorderFilter",ROIManipulator3D.selectorToOvl(EresSelector));
 
 		//filter ERES to be within defined cell area(implement later)
-		PSelector.filterThr(RoiSelector3D.BORDER_OBJ, this.minEresDist, 10*inImg.getWidth(), true);
-		showDebug(inImg.duplicate(), "InterERES distance filter",ROIManipulator3D.selectorToOvl(PSelector));
+		EresSelector.filterThr(RoiSelector3D.BORDER_OBJ, this.minEresDist, 10*inputImage.getWidth(), true);
+		showDebug(eresInputImage.duplicate(), "InterERES distance filter",ROIManipulator3D.selectorToOvl(EresSelector));
 		
 		
 		//filter ERES 3D by being in focus within the stack
 
 		
 		//select random ERES from remaining structures
-		if(PSelector.getNPassed()<1) return false;
-		PSelector.selectRandomObjects(1);
+		if(EresSelector.getNPassed()<1) return false;
+		EresSelector.selectRandomObjects(1);
 		
 		//calculate focus point in 3D
 		//currently center of mass of the selected particle
-		selPoint=PSelector.getSelectedObject(0).getCenterAsPoint();
+		selPoint=EresSelector.getSelectedObject(0).getCenterAsPoint();
 		
-		//if(Debug){
-		//	//Overlay ovl=this.createOverlay();
-		//	//this.visualiseImg(inImg, ovl, 1000, 120);
-		//	this.visualise(1000, 120);
-		//}
 		return true;
 	}
 	
 	
 	@Override
 	protected Overlay createOverlay(){
-		if(segPop.getNbObjects()<1)return new Overlay();
-		return ROIManipulator3D.selectorToOvl(PSelector);
+		if(segmentedEresPopulation.getNbObjects()<1)return new Overlay();
+		return ROIManipulator3D.selectorToOvl(EresSelector);
 	}
 	
 	/**
@@ -144,13 +190,13 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	 */
 	@Override
 	public void visualise(int _xvis,int _yvis){
-		this.visualiseImg(inImg, getOverlay(), _xvis, _yvis);
+		this.visualiseImg(inputImage, getOverlay(), _xvis, _yvis);
 
 		if (selPoint==null) return;
 		int sliceNum=selPoint.getRoundZ()+1;
 		if(sliceNum<1) sliceNum=1;
-		if(sliceNum>inImg.getZ()) sliceNum=inImg.getZ();
-		inImg.setZ(selPoint.getRoundZ()+1);
+		if(sliceNum>inputImage.getZ()) sliceNum=inputImage.getZ();
+		inputImage.setZ(selPoint.getRoundZ()+1);
 	}
 	
 	/**
@@ -163,7 +209,7 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 		String xroi=""+x+", "+(x+6);
 		String yroi=""+y+", "+(y+6);
 		ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Double.toString(selPoint.z),"circle","bleachAnalyse", xroi, yroi,"");
-		save3DRoisForImage(newImgFile, PSelector);
+		save3DRoisForImage(newImgFile, EresSelector);
 	}
 
 	@Override
@@ -178,9 +224,9 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 			System.out.println("No point was selected for FRAP");
 		}
 		
-		inImg.setCalibration(new Calibration());
+		inputImage.setCalibration(new Calibration());
 		
-		this.visualise(1000, 120);
+		this.visualise(1300, 120);
 	}
 	
 	
@@ -193,11 +239,12 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="D:/tempDat/25032016-AutoFRAP-Sec23 -protocolTests/Processing28032016/summary_tst1_corr.txt";
-		final String imgFnm="tst1_TR1_1_W0001_P0004_T0001.lsm";
+		final String imagePath="C:/tempDat/VSVG experiments/14032016--newImgJobsForFRAPCargo/high zoom tests 1803";
+		final String imageFileName="2 chan no aver 7 slices.lsm";
 		Job_SegERES_HZ_3D_Cargo testJob=new Job_SegERES_HZ_3D_Cargo();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
-		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));
+		testJob.testImageFile(new File(imagePath,imageFileName));
+		
 	}
 
 }

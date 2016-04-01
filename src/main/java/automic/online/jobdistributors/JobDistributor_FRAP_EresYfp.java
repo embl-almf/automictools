@@ -2,8 +2,6 @@ package automic.online.jobdistributors;
 
 import java.util.List;
 
-import ij.IJ;
-import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
 import automic.online.jobs.Job_Default;
@@ -14,7 +12,8 @@ import automic.online.jobs.Job_GetFRAPFinish;
 import automic.table.TableModel;
 
 public class JobDistributor_FRAP_EresYfp extends JobDistributor_Abstract implements PlugIn {
-	private static int zoomPointNumber=4;
+	//protocol specific settings
+	private static int zoomPointNumber;
 	
 	
 	@Override
@@ -31,7 +30,7 @@ public class JobDistributor_FRAP_EresYfp extends JobDistributor_Abstract impleme
 				
 	}
 	
-	
+	@Override
 	protected TableModel constructTabModel(String _rpth){
 		TableModel outTbl=new TableModel(_rpth);
 
@@ -40,11 +39,6 @@ public class JobDistributor_FRAP_EresYfp extends JobDistributor_Abstract impleme
 		List<Job_Default> JobList=this.getJobList();
 		for (Job_Default job:JobList)
 			outTbl.addFileColumns(job.getColTag(), "IMG");
-		
-//		for (HashJobImg hjob:JobList){
-//			job=hjob.getJob();
-//			for (tagDef tDef)
-//		}
 		
 		outTbl.addFileColumns("Sel.Cell", "ROI");
 		
@@ -57,41 +51,30 @@ public class JobDistributor_FRAP_EresYfp extends JobDistributor_Abstract impleme
 		return outTbl;
 	}
 	
+	@Override
 	protected void putProtocolPreferencesToDialog(GenericDialog _dialog){
 		_dialog.addNumericField("Number of zoom positions", zoomPointNumber, 0);
 	}
-	
+
+	@Override
 	protected void getProtocolPreferencesFromDialog(GenericDialog _dialog){
 		zoomPointNumber=(int)_dialog.getNextNumber();
 	}
-
-
-	/**
-	 * main method for debugging
-	 */
-	public static void main(String[] args) {
-		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = JobDistributor_FRAP_EresYfp.class;
-		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
-		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
-		//System.setProperty("plugins.dir", pluginsDir);
-
-		// start ImageJ
-		new ImageJ();
-		//DEBUG=true;
-		//Debug.run(plugin, parameters);
-		//new WaitForUserDialog("test Maven project").show();
-		
-		// run the plugin
-		
-		pth="D:/tempDat/AutoFRAP_test";
-		showDemo=true;
-		//pnum=1;
-
-		IJ.runPlugIn(clazz.getName(),""/*"no dialog"*/);
-		//IJ.runPlugIn(clazz.getName(),"");
-
+	
+	@Override
+	protected boolean showDialogInDebugRun(){
+		return false;
 	}
+	
+	@Override
+	protected void setDebugConfiguration(){
+		final String searchPath="C:/tempDat/AutoFRAP_test";
+		this.setGeneralOptions(searchPath, true, false);
+		
+		zoomPointNumber=4;
+	}
+
+
 	
 	
 //	super.addImageJob(Job_AutofocusInit.class,"DE_1_","AFocus",	true);

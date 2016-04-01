@@ -1,28 +1,42 @@
 package automic.online.jobs;
 
 
-import java.awt.Color;
 import java.awt.geom.Point2D;
+import java.io.File;
 
-import ah.utils.Utils;
+import ah.utils.DebugVisualiserSettings;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
+import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.Overlay;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
-import process.cellseg.CellFlFilt;
+import ij.gui.ShapeRoi;
+import ij.plugin.RoiEnlarger;
+import ij.process.ImageProcessor;
+import process.cellseg.CellDescriptor;
+import process.cellseg.CellSelector;
 import process.cellseg.FRAPCellSegm;
 
 public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
-	private int numberOfFocusPoints=2;
+	public static final String golgiRarticleTag="Golgi";
+	
+	public static double min_YFP_range=100;
+	public static int max_n_Gfragm=7;
+	public static double min_Gld_range=30;
+	public static double min_Gld_ratio=0.01;
+	public static double max_Gld_ratio=0.5;
+	public static int enlargeBigGolgi=10;
+	
+	private int numberOfFocusPoints=6;
 	private boolean inOut=true;
 	
 	public static String YFPTag="Z1.YFP";
 	public static String NegMaskTag="Z1.A647";
-	public static String GolgiTag="Z1.mCherry";
+	public static String GolgiImageTag="Z1.mCherry";
 	
 	private ImagePlus yfpImg=null;
 	private ImagePlus negImg=null;
@@ -30,9 +44,11 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 	
 	Roi[] cellRois=null;
 	Roi[] golgiRois=null;
-	Roi selCell=null;
+	//Roi selCell=null;
+	CellDescriptor selectedCell;
+	CellSelector cellSelector;
 
-	Point2D.Double[] zoomPts=null;
+	Point2D.Double[] zoomPoints=null;
 	private static final double defZPos=1.0;
 	
 	@Override
@@ -41,8 +57,9 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 		negImg=null;
 		gldImg=null;
 		cellRois=null;
-		selCell=null;
-		zoomPts=null;
+		selectedCell=null;//selCell=null;
+		cellSelector=null;
+		zoomPoints=null;
 		golgiRois=null;
 	}
 
@@ -51,7 +68,7 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 		super.preProcessOnline();
 		yfpImg=LSMprocessor.OpenLSM(newImgFile);
 		negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
-		gldImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, GolgiTag, "IMG"));
+		gldImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, GolgiImageTag, "IMG"));
 
 		
 		this.setSharedValue("Low zoom pixel size", yfpImg.getCalibration().pixelWidth);
@@ -61,40 +78,72 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 	protected void preProcessOffline()throws Exception{
 		yfpImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, YFPTag, "IMG"));
 		negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
-		gldImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, GolgiTag, "IMG"));
+		gldImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, GolgiImageTag, "IMG"));
 	}
 
 	@Override
 	protected boolean runProcessing()throws Exception{
+		showDebug(negImg.duplicate(), "Negative mask raw");
+		showDebug(yfpImg.duplicate(), "ERES image raw");
+		showDebug(gldImg.duplicate(), "Golgi image raw");
+		
 		cellRois=FRAPCellSegm.SegmCellsRed_Stack(negImg, 1);
+		
 		if (cellRois==null) return false;
-		
-		cellRois=CellFlFilt.SelectCellGld(gldImg, cellRois,1);
-		golgiRois=CellFlFilt.getGolgiRois();
-		if ((cellRois==null)||(cellRois.length<1)) return false;
-		
-		cellRois=CellFlFilt.SelectCellFluorMaxPr(yfpImg, cellRois,1,100.0);
-		if ((cellRois==null)||(cellRois.length<1)) return false;
-		selCell=ROIManipulator2D.getRandRoi(cellRois);
-
-		//ParticleFilterer
-		
-		
-		
-		zoomPts=(selCell!=null)?ROIManipulator2D.genRandPoints(selCell, numberOfFocusPoints):null;
-		
-
-		
-		
-		
-		//prepare for visualisation
 		ROIManipulator2D.remSliceInfo(cellRois);
-		for (Roi rcell:cellRois){
-			rcell.setStrokeColor((rcell.equals(selCell))?Color.yellow:Color.cyan);
+		cellSelector=new CellSelector(cellRois);
+		showDebug(negImg.duplicate(), "Segmented Cells", cellSelector.getOverlay());
+		
+		cellSelector.selectCellFluorescenceRangeOnMaxProjection(yfpImg, min_YFP_range);
+		showDebug(yfpImg.duplicate(), "Filtered YFP fluorescence", cellSelector.getOverlay());
+		if(cellSelector.getPassedNumber()<1) return false;
+		
+		ImagePlus golgiMaxProjection=cellSelector.segmentGolgies(gldImg, golgiRarticleTag);
+		ImageProcessor golgiMaxProcessor=golgiMaxProjection.getProcessor();
+		showDebug(golgiMaxProjection, "Golgi segmented", cellSelector.getOverlay());
+		if(cellSelector.getPassedNumber()<1) return false;
+		
+		cellSelector.selectCellFluorescenceRange(golgiMaxProcessor, min_Gld_range);
+		cellSelector.selectParticleNumber(golgiRarticleTag, 1, max_n_Gfragm);
+		cellSelector.selectParticleAreaFraction(golgiRarticleTag, golgiMaxProcessor, min_Gld_ratio, max_Gld_ratio);
+		showDebug(golgiMaxProjection.duplicate(), "Golgi filtered", cellSelector.getOverlay());
+		if(cellSelector.getPassedNumber()<1) return false;
+		
+		selectedCell=cellSelector.selectRandomPassedCell();
+
+		
+		Roi[] golgiRois=selectedCell.getObjectRoiArray(golgiRarticleTag);
+		Roi bigGld=ROIManipulator2D.selBiggestRoi( golgiMaxProjection, golgiRois);
+		bigGld.setStrokeWidth(2);
+		
+		ShapeRoi shapeGld=new ShapeRoi(RoiEnlarger.enlarge(bigGld, 10));
+		ShapeRoi zoneA=new ShapeRoi(selectedCell.getCellRoi());
+		zoneA.and(shapeGld);
+		ShapeRoi zoneB=new ShapeRoi(selectedCell.getCellRoi());
+		zoneB.not(zoneA);
+		
+		if(ROIManipulator2D.isEmptyRoi(zoneA)||ROIManipulator2D.isEmptyRoi(zoneB)) return false;
+		
+		Point2D.Double [] ptsA,ptsB;
+		ptsA=ROIManipulator2D.genRandPoints(zoneA, numberOfFocusPoints/2);
+		ptsB=ROIManipulator2D.genRandPoints(zoneB, numberOfFocusPoints/2);
+		
+		zoomPoints=new Point2D.Double[numberOfFocusPoints];
+		for (int ij=0;ij<numberOfFocusPoints/2;ij++){
+			zoomPoints[2*ij]=ptsA[ij];
+			zoomPoints[2*ij+1]=ptsB[ij];
 		}
+		
+		for (Point2D.Double pt:zoomPoints)
+			selectedCell.addCellObject(new PointRoi(pt.x,pt.y),"ZoomRoi");
 		
 		return true;
 	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings() {
+		return new DebugVisualiserSettings(-2,10,10,3);
+	};
 	
 	@Override
 	protected void postProcessSuccess()throws Exception{
@@ -107,34 +156,29 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 				ystr+=";";
 				zstr+=";";
 			}
-			xstr+=zoomPts[i].x;
-			ystr+=zoomPts[i].y;
+			xstr+=zoomPoints[i].x;
+			ystr+=zoomPoints[i].y;
 			zstr+=defZPos;
 		}
 		
 		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
 		saveRoisForImage(newImgFile, cellRois);
-		this.setSharedValue("Selected Cell Roi", selCell);
-		this.setSharedValue("Zoom Points", zoomPts);
+		this.setSharedValue("Selected Cell Roi", selectedCell.getCellRoi()/*selCell*/);
+		this.setSharedValue("Zoom Points", zoomPoints);
 		this.setSharedValue("Zoom Counter", -1);
 	}
+	
+	@Override
+	public void postProcessOffline(){
+		this.visualise(1100, 120);
+		IJ.run("Synchronize Windows", "");
+	}
+	
 
 	@Override 
-	protected Overlay createOverlay(){
-		Overlay overlay=ROIManipulator2D.roisToOverlay(cellRois);
-		if (golgiRois!=null){
-			try{
-				ROIManipulator2D.addRoisToOvl(overlay, golgiRois);
-			}catch (Exception ex){
-				Utils.generErrMsg("Can not merge overlays", ex);
-			}
-		}
-		if (zoomPts!=null){
-			for (Point2D.Double pt:zoomPts)
-				overlay.add(new PointRoi(pt.x,pt.y));
-		}
-
-		return overlay;
+	protected Overlay createOverlay()throws Exception{
+		if (cellSelector==null) return new Overlay();
+		return cellSelector.getOverlay();
 	}
 
 	@Override
@@ -171,10 +215,11 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		String tblPth="C:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA";
-		String tblFnm="summary_gr1_.txt";
+		String tblPth="C:/tempDat/2colExp/30032016-AutoFRAP-2col-newProtocolTest-toDelete";
+		String tblFnm="summary_1p1_.txt";
 		Job_GetCell_EresYfp_mCherryGolgi testJob=new Job_GetCell_EresYfp_mCherryGolgi();
 		testJob.initialise(null, YFPTag, false);
-		testJob.testJobMicTable(7, tblPth, tblFnm);
+		//testJob.testJobMicTable(1, tblPth, tblFnm);
+		testJob.testJobMicTable("1p1_DE_4_W0001_P0001_T0001.lsm", YFPTag, new File(tblPth,tblFnm));
 	}
 }

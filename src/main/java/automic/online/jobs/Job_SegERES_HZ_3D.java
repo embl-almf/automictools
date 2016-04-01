@@ -193,8 +193,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="D:/tempDat/25032016-AutoFRAP-Sec23 -protocolTests/Processing28032016/summary_tst1_corr.txt";
-		final String imgFnm="tst1_TR1_1_W0001_P0004_T0001.lsm";
+		final String tblAPth="C:/tempDat/2colExp/Jan-Feb2016/12032016-AutoFRAP-2col-control/summary_gr1_.txt";
+		final String imgFnm="gr1_TR1_1_W0001_P0007_T0001.lsm";
 		Job_SegERES_HZ_3D testJob=new Job_SegERES_HZ_3D();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));

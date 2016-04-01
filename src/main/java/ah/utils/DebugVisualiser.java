@@ -26,6 +26,10 @@ public class DebugVisualiser{
 		Winds=new ArrayList<ImageWindow>();
 	}
 	
+	public DebugVisualiser(DebugVisualiserSettings _options){
+		this(_options.zoomIterations,_options.firstXPosition,_options.firstYPosition,_options.numberOfWindowsPerColumn);
+	}
+	
 	public ImageWindow addImage(ImagePlus _img){
 		
 		_img.resetDisplayRange();
@@ -53,8 +57,15 @@ public class DebugVisualiser{
 	}
 	
 	private void placeAndAddWindow(ImageWindow _wind){
-		for(int i=0;i<zoomIter;i++)
-			IJ.run(_wind.getImagePlus(),"In [+]", "");
+		if(zoomIter>0){
+			for(int i=0;i<zoomIter;i++)
+				IJ.run(_wind.getImagePlus(),"In [+]", "");
+		}else if(zoomIter<0){
+			for(int i=0;i<(-zoomIter);i++)
+				IJ.run(_wind.getImagePlus(),"Out [-]", "");
+		}
+		
+		
 		int wnum=Winds.size();
 		if(wnum==0){
 			wd=_wind.getWidth();

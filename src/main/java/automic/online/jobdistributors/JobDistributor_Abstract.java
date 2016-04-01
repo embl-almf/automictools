@@ -1,6 +1,7 @@
 package automic.online.jobdistributors;
 
 import ij.IJ;
+import ij.ImageJ;
 import ij.Prefs;
 import ij.io.DirectoryChooser;
 import ij.plugin.PlugIn;
@@ -27,10 +28,10 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	public static int xvis=Toolkit.getDefaultToolkit().getScreenSize().width-600;
 	public static int yvis=120;
 			
-	protected static String pth="";
+	protected String exrerimentFolderPath="";
 
-	protected static boolean showDemo=true;
-	private static boolean analChange=false;
+	protected boolean showDemo=true;
+	private boolean analChange=false;
 	
 	private TableModel outTbl=null;
 	private int except_cnt=0;
@@ -64,33 +65,34 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	protected abstract TableModel constructTabModel(String _rpth);
 	protected abstract void putProtocolPreferencesToDialog(GenericDialog _dialog);
 	protected abstract void getProtocolPreferencesFromDialog(GenericDialog _dialog);
-	
+	protected abstract void 	setDebugConfiguration();
+	protected abstract boolean 	showDialogInDebugRun();
 	
 
-//	protected void setExpNm(String _expNm){
-//		Exper_nm=_expNm;
-//	}
-//
-//	protected String getExpNm(){
-//		return Exper_nm;
-//	}
-
+	protected void setGeneralOptions(String _rootPath,boolean _showDemo, boolean _analyseChengedFiles){
+		this.exrerimentFolderPath=_rootPath;
+		this.analChange=_analyseChengedFiles;
+		this.showDemo=_showDemo;
+	}
 	
 	@Override
 	public void run(String arg) {
-		if (!arg.equals("no dialog")){
+		if ((!arg.equals("Debug run"))||showDialogInDebugRun()){
 			if(!runStartDialog()){
 				IJ.showMessage("Job distributor was aborted by user.");
 				return;
 			}
 		}
+		else{//debug without dialog in run
+			this.setDebugConfiguration();
+		}
 		
 		try{
 			//Start monitoring
 			IJ.log("Start monitoring");
-			this.setWatchpath(pth);
+			this.setWatchpath(exrerimentFolderPath);
 			this.fillJobList();
-			outTbl=this.constructTabModel(pth);
+			outTbl=this.constructTabModel(exrerimentFolderPath);
 			//outTbl.setRootPath(pth);
 			try{
 				this.startMonitoring();
@@ -124,23 +126,23 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
       	showDemo=gd_start.getNextBoolean();
       	getProtocolPreferencesFromDialog(gd_start);
       	
-		DirectoryChooser.setDefaultDirectory(Prefs.getString("automic.JobDistributor_pth",pth));
+		DirectoryChooser.setDefaultDirectory(Prefs.getString("automic.JobDistributor_pth",exrerimentFolderPath));
 		DirectoryChooser dc = new DirectoryChooser ("Set root directory for Online Image Analysis");
-		pth = dc.getDirectory();
-		if (pth==null)
+		exrerimentFolderPath = dc.getDirectory();
+		if (exrerimentFolderPath==null)
 			return false;
-		pth=new File(pth).getAbsolutePath();//needed to remove last "\\" that sometimes appears in the path
+		exrerimentFolderPath=new File(exrerimentFolderPath).getAbsolutePath();//needed to remove last "\\" that sometimes appears in the path
     //
 		IJ.log("Input parameters");
 		IJ.log("Analyse changed files: "+ analChange);
 		IJ.log("Show demo: "+ showDemo);
-		IJ.log("Root directory: "+ pth);
+		IJ.log("Root directory: "+ exrerimentFolderPath);
 		IJ.log("*******");
     //
 		//save prefecences for future use
 		Prefs.set("automic.JobDistributor_analChange", analChange);
 		Prefs.set("automic.JobDistributor_showDemo", showDemo);
-		Prefs.set("automic.JobDistributor_pth", pth);
+		Prefs.set("automic.JobDistributor_pth", exrerimentFolderPath);
 		
 		return true;
 	}
@@ -231,5 +233,36 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		ewr=new ExceptionWriter(getWatchpath());
 	}
 
-	//abstract method does not assume debugging "main" method
+	/**
+	 * main method for debugging.
+	 * Sets debug configuration via the method defined for each JobDistributor implementation
+	 * Then executes JobDistributor
+	 * 
+	 */
+	public static void main(String[] args) {
+		// set the plugins.dir property to make the plugin appear in the Plugins menu
+		Class<?> clazz = JobDistributor_FRAP_EresYfp.class;
+		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
+		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
+		//System.setProperty("plugins.dir", pluginsDir);
+
+		// start ImageJ
+		new ImageJ();
+		//DEBUG=true;
+		//Debug.run(plugin, parameters);
+		//new WaitForUserDialog("test Maven project").show();
+		
+		// run the plugin
+		
+		//exrerimentFolderPath="D:/tempDat/AutoFRAP_test";
+		//showDemo=true;
+		//pnum=1;
+		//setDebugConfiguration();
+		
+
+		IJ.runPlugIn(clazz.getName(),"Debug run");
+		//IJ.runPlugIn(clazz.getName(),"");
+
+	}
+
 }

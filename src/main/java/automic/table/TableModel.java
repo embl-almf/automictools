@@ -590,8 +590,11 @@ public class TableModel extends DefaultTableModel {
 		int columnIndex=colSpec.getFileColumnIndex(_tag, _type);
 		this.checkColumnIndex(columnIndex);
 		final int dnum=getRowCount();
+		Object testValue;
 		for (int i=0;i<dnum;i++){
-			if (this.getValueAt(i, columnIndex).equals(_value))
+			testValue=this.getValueAt(i, columnIndex);
+			if(testValue==null) continue;
+			if (testValue.equals(_value))
 				return i;
 		}
 		return -1;

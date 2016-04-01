@@ -27,7 +27,7 @@ public class RoiFilter3D {
 	protected ImageHandler IHand=null;
 	protected Objects3DPopulation objects=null;
 	protected boolean[] Passed;
-	protected static int nObj;
+	protected int nObj;
 	
 	public RoiFilter3D(Objects3DPopulation _r3pop){
 		if (_r3pop==null)

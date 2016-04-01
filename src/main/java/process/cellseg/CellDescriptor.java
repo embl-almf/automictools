@@ -13,7 +13,7 @@ import ah.utils.Utils;
 import ah.utils.roi.ROIManipulator2D;
 import ij.gui.Roi;
 
-public class CellRois {
+public class CellDescriptor {
 	public static String cellRoiTag="cellRoi";
 	public static String nucleusRoiTag="nucleusRoi";
 	public static String golgiRoiTag="nucleusRoi";
@@ -25,17 +25,17 @@ public class CellRois {
 	private Map<String,List<Roi>> cellObjectMap;
 	//private	List<Roi> golgiRois=null;
 	
-	private CellRois(){
+	private CellDescriptor(){
 		cellObjectMap=new HashMap<String,List<Roi>>();
 		//golgiRois=new ArrayList<Roi>();
 	}
 	
-	public CellRois (Roi _cellRoi){
+	public CellDescriptor (Roi _cellRoi){
 		this();
 		this.setCellRoi(_cellRoi);
 	}
 	
-	public CellRois (Roi[] _candRois){
+	public CellDescriptor (Roi[] _candRois){
 		this();
 		this.sortRoiArray(_candRois);
 	}
@@ -88,11 +88,11 @@ public class CellRois {
 		
 		for(Roi roi:_roisToSort){
 			String roiName=roi.getName();
-			if(roiName.equals(cellRoiTag)){
+			if(roiName.startsWith(cellRoiTag)){
 				this.setCellRoi(roi);
 				continue;
 			}
-			if(roiName.equals(nucleusRoiTag)){
+			if(roiName.startsWith(nucleusRoiTag)){
 				this.setNucleusRoi(roi);
 				continue;
 			}
@@ -105,14 +105,14 @@ public class CellRois {
 		}
 	}
 	
-	public List<Roi> getRoiListCoded(){
+	public List<Roi> getRoiListCoded(int _cellIndex){
 		List<Roi> exportList=new ArrayList<Roi>();
 		if(cellRoi!=null){
-			cellRoi.setName(cellRoiTag);
+			cellRoi.setName(cellRoiTag+String.format("_%1$04d",_cellIndex));
 			exportList.add(cellRoi);
 		}
 		if(nucleusRoi!=null){
-			nucleusRoi.setName(nucleusRoiTag);
+			nucleusRoi.setName(nucleusRoiTag+String.format("_%1$04d",_cellIndex));
 			exportList.add(nucleusRoi);
 		}
 		
@@ -121,10 +121,21 @@ public class CellRois {
 			int counter=0;
 			for (Roi roi:cellObjectMap.get(type)){
 				counter++;
-				roi.setName(type+String.format("_%1$04d", counter));
+				roi.setName(type+String.format("_%1$04d_%2$04d", counter,_cellIndex));
 				exportList.add(roi);
 			}
 		}
 		return exportList;
+	}
+	
+	
+	public static CellDescriptor[] convertCellRois(Roi[] _cellRois){
+		if(_cellRois==null) return null;
+		int nRois=_cellRois.length;
+		CellDescriptor[] resultArray=new CellDescriptor[nRois];
+		for (int i=0;i<nRois;i++){
+			resultArray[i]=new CellDescriptor(_cellRois[i]);
+		}
+		return resultArray;
 	}
 }

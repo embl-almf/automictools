@@ -7,6 +7,7 @@ import java.text.SimpleDateFormat;
 
 
 import ah.utils.DebugVisualiser;
+import ah.utils.DebugVisualiserSettings;
 import ah.utils.Utils;
 import ah.utils.roi.ROIManipulator2D;
 import ah.utils.roi.RoiSelector3D;
@@ -31,6 +32,8 @@ public class Job_Default {
 	
 //	public static boolean saveOvl;
 	DebugVisualiser DebugVis=null;
+	
+
 	
 	private boolean processingSuccess;	//flag that determines whether last processing round was successful
 	
@@ -100,6 +103,9 @@ public class Job_Default {
 	 * runs image processing
 	 */
 	public void doJob(int _dind, TableModel _tbl, File _newImgFile,/* Map<String,Object> _shapedDt,*/ boolean _svOutput)throws Exception{
+		if(Debug)
+			DebugVis=new DebugVisualiser(this.getDebugVisualiserSettings());
+		
 		this.cleanIterOutput();
 		curTbl=_tbl;
 		curDInd=_dind;
@@ -148,7 +154,7 @@ public class Job_Default {
 	protected boolean runProcessing()throws Exception{return true;}
 	
 	
-	protected Overlay createOverlay(){
+	protected Overlay createOverlay()throws Exception{
 		return null;
 	}
 	
@@ -179,7 +185,7 @@ public class Job_Default {
 		}
 		ImageWindow.setNextLocation(_xvis, _yvis);
 		_img.setRoi((Roi)null);
-		_img.setOverlay(_ovl);
+		_img.setOverlay(_ovl.duplicate());
 		_img.show();
 	}
 	
@@ -208,6 +214,16 @@ public class Job_Default {
 		
 	}
 	
+	
+
+	public void testImageFile(File _newImageFile)throws Exception{
+		boolean tempDebug=Debug;
+		Debug=true;
+		
+		this.doJob(-1, null, _newImageFile, false);
+		
+		Debug=tempDebug;
+	}
 	
 	/**
 	 * test job on the given DataSet in the table
@@ -256,10 +272,15 @@ public class Job_Default {
 		
 	}
 	
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		 return new DebugVisualiserSettings(3, 10,10,2);
+	}
+	
+	
 	protected void showDebug(ImagePlus _img, String _title)throws Exception{
 		if (!Debug) return;
 		//this.visualise(0,0);
-		if (DebugVis==null) DebugVis=new DebugVisualiser(3,10,10,2);
+		//if (DebugVis==null) DebugVis=new DebugVisualiser(_zoomIterations,_firstX,_firstY,_numberOfWindowsPerColumn);
 		DebugVis.addImage(_img, _title);
 	}
 	

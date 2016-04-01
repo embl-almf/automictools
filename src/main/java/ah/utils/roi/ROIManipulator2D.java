@@ -19,8 +19,8 @@ import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.geom.Point2D;
 import java.io.File;
+import java.util.List;
 import java.util.Random;
-
 
 
 
@@ -348,6 +348,15 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 			_resOvl.add(r);
 		
 	}
+
+	public static void addRoiListToOvl(Overlay _resOvl, List<Roi> _adRois)throws Exception{
+		if ((_resOvl==null)||(_adRois==null))
+			throw new Exception("ROIManipulator:addRoiListToOvl: one of inputs is null");
+		for (Roi r:_adRois)
+			_resOvl.add(r);
+		
+	}
+
 	
 	public static void addOvlToOvl(Overlay _resOvl, Overlay _adOvl)throws Exception{
 		if ((_resOvl==null)||(_adOvl==null))
@@ -355,8 +364,9 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 		Roi[] adRois=_adOvl.toArray();
 		if(adRois!=null)
 			addRoisToOvl(_resOvl,adRois);
-		
 	}
+	
+	
 	
 	public static boolean objOnTheWay(Point2D.Double _st,Point2D.Double _end, Roi _robj)throws Exception{
 		return objOnTheWay(_st.getX(),_st.getY(),_end.getX(),_end.getY(),_robj);
@@ -440,5 +450,11 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 		if (rndGen==null)
 			rndGen=new Random();
 		return _candRois[rndGen.nextInt(_candRois.length)];
+	}
+	
+	public static void paintRoisStroke(Roi[] _rois,Color _newStrokeColor){
+		if(_rois==null) return;
+		for (Roi r:_rois)
+			r.setStrokeColor(_newStrokeColor);
 	}
 }

@@ -3,6 +3,7 @@ package process.spotseg;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
+import ij.plugin.Duplicator;
 import ij.plugin.PlugIn;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
@@ -223,16 +224,35 @@ public class ERESSegm_3D implements PlugIn {
 			IJ.error("Can not open test image");
 			return;
 		}
-			img.show();
-			Debug=true;
+		img.show();
+		Debug=true;
 	}	
 
+	public static void testFileChannel(File _Fl,int _channel){
+		testFile(_Fl);
+		
+		ImagePlus img=IJ.getImage();
+		img.hide();
+		
+		img=new Duplicator().run(img, _channel, _channel, 1, img.getNSlices(), 1, 1);
+		img.show();
+	}	
+	
+	
 	public static void testFilePath(){
 		// path to the test image
-		String in_pth="C:\\Halavatyi_Work\\temp_data\\Afrap";
-		String in_fnm="gr1_TR1_1_W0001_P0024_T0001.lsm";
+		String in_pth="C:/tempDat/VSVG experiments/14032016--newImgJobsForFRAPCargo/high zoom tests 1803";
+		String in_fnm="2 chan no aver 7 slices.lsm";
 		testFile(new File (in_pth,in_fnm));
 	}
+
+	public static void testFilePathChannel(){
+		// path to the test image
+		String in_pth="C:/tempDat/VSVG experiments/14032016--newImgJobsForFRAPCargo/high zoom tests 1803";
+		String in_fnm="2 chan no aver 7 slices.lsm";
+		testFileChannel(new File (in_pth,in_fnm),1);
+	}
+
 	
 	public static void testFileName()throws Exception{
 		File targFl=null;
@@ -296,7 +316,8 @@ public class ERESSegm_3D implements PlugIn {
 		//	ImageWindow.setNextLocation((int)Toolkit.getDefaultToolkit().getScreenSize().getWidth()-600,120);
 		
 //		testFilePath();
-		testFileName();
+		testFilePathChannel();
+//		testFileName();
 //		testMicTable();
 		
 		Debug=true;
