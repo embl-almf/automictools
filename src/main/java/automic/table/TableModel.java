@@ -2,6 +2,7 @@ package automic.table;
 
 import ij.IJ;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.io.BufferedReader;
@@ -230,19 +231,6 @@ public class TableModel extends DefaultTableModel {
 	public void addColumns (String[] _adiiltionalTitles){
 		for (String title:_adiiltionalTitles)
 			this.addColumn(title);
-		
-//		if (_adTitles==null)return;
-//		int nAd=_adTitles.length;
-//		if (nAd==0)return;
-//		colSpec.AddCols(_adTitles);
-//		ncol+=nAd;
-//		String [] AdData=new String[nAd];
-//		for (int i=0;i<nAd;i++)
-//			AdData[i]=NullString;
-//		
-//		int ndata=this.getRowCount();
-//		for (int j=0;j<ndata;j++)
-//			sdata[j]=ArrayUtils.addAll(sdata[j], AdData);
 	}
 	
 	public void addFileColumns(String _tag, String _type){
@@ -304,8 +292,6 @@ public class TableModel extends DefaultTableModel {
 	}
 	
 	public void writeRecordOnline(String _fileName, int _rowIndex)throws Exception{
-		//this.setStringValue(new Date().toString(), "Date_and_time", _rowIndex);
-		//File fl=new File(_pth,_fileName);
 		if (!new File(rootFl,_fileName).exists())
 			this.writeNewFile(_fileName,false);
 		this.addRecordToFile(_fileName, _rowIndex);
@@ -361,6 +347,16 @@ public class TableModel extends DefaultTableModel {
 				}
 			}
 		}
+	}
+	
+	/**
+	 * checks if provided path refers to the same location as rootpath of this tablemodel
+	 * @param _testPath
+	 * @return
+	 * @throws Exception
+	 */
+	public boolean isRootPath(String _testPath)throws Exception{
+		return Files.isSameFile(rootPth, Paths.get(_testPath));
 	}
 	
 	private static Path relativizePath(Path _absolutePath,Path _referencePath){
@@ -664,6 +660,14 @@ public class TableModel extends DefaultTableModel {
 	
 	public ColumnSpecification getColumnSpecification(){
 		return colSpec;
+	}
+	
+	public int getColumnIndex(String _columnName){
+		return colSpec.getColumnIndex(_columnName);
+	}
+	
+	public Object getValueAt(int _rowIndex, String _columnName){
+		return this.getValueAt(_rowIndex, this.getColumnIndex(_columnName));
 	}
 
 	

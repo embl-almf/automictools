@@ -7,15 +7,14 @@ import java.util.Iterator;
 import org.apache.commons.io.FileUtils;
 
 import automic.table.TableModel;
+import automic.table.TableTools;
 import automic.table.TableValidator;
 import ij.ImageJ;
 
 public class TestTools {
 	
-	public static void moveTableModel(String _oldLocation,String _oldFileName,String _newLocation,String _newFileName)throws Exception{
-		TableModel tbModel=new TableModel(new File(_oldLocation,_oldFileName));
-		tbModel.setRootPathDeep(_newLocation);
-		tbModel.writeNewFile(_newFileName, true);
+	public static void processCargoProtocol(){
+		
 	}
 	
 	public static void getMissedHZFiles(String _sumFileLocation, String _uncorrectedFileName, String _correctedFileName)throws Exception{
@@ -86,7 +85,7 @@ public class TestTools {
     	String correctedTableFileName="summary_tst1_corr.txt";
     	
     	
-    	moveTableModel(rowTableLocation,rowTableFileName,processTableLocation,movedTableFileName);
+    	TableTools.moveTable(rowTableLocation,rowTableFileName,processTableLocation,movedTableFileName);
     	getMissedHZFiles(processTableLocation, movedTableFileName, correctedTableFileName);
     	
     	TableValidator.validateAll(processTableLocation,correctedTableFileName, rowTableLocation);
