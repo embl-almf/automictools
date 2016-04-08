@@ -1,12 +1,16 @@
 package automic.online.jobs;
 
 
+import java.awt.Polygon;
 import java.awt.geom.Point2D;
 import java.io.File;
+
+
 
 import ah.utils.DebugVisualiserSettings;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.roi.ROIManipulator2D;
+//import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
 import ij.IJ;
 import ij.ImageJ;
@@ -15,15 +19,15 @@ import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
-import ij.gui.ShapeRoi;
+//import ij.gui.ShapeRoi;
 import ij.gui.WaitForUserDialog;
 import ij.plugin.Duplicator;
-import ij.plugin.RoiEnlarger;
+//import ij.plugin.RoiEnlarger;
 import ij.plugin.ZProjector;
-import ij.process.ImageProcessor;
+//import ij.process.ImageProcessor;
 import process.cellseg.CellDescriptor;
-import process.cellseg.CellSelector;
-import process.cellseg.FRAPCellSegm;
+//import process.cellseg.CellSelector;
+//import process.cellseg.FRAPCellSegm;
 
 public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 	int yfpChanelNumber=2;
@@ -36,14 +40,14 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 	private int numberOfFocusPoints=6;
 	
 	public static String CFPYFPImageTag="Z1.CFPYFP";
-	public static String NegMaskTag="Z1.A647";
+	//public static String NegMaskTag="Z1.A647";
 	
 	private ImagePlus cfpyfpImg=null;
-	private ImagePlus negImg=null;
+	//private ImagePlus negImg=null;
 	
 	Roi[] cellRois=null;
 	CellDescriptor selectedCell;
-	CellSelector cellSelector;
+	//CellSelector cellSelector;
 
 	Point2D.Double[] zoomPoints=null;
 	private static final double defZPos=1.0;
@@ -58,10 +62,10 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 	@Override
 	protected void cleanIterOutput(){
 		cfpyfpImg=null;
-		negImg=null;
+		//negImg=null;
 		cellRois=null;
 		selectedCell=null;//selCell=null;
-		cellSelector=null;
+		//cellSelector=null;
 		zoomPoints=null;
 	}
 
@@ -69,7 +73,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
 		cfpyfpImg=LSMprocessor.OpenLSM(newImgFile);
-		negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
 		
 		this.setSharedValue("Low zoom pixel size", cfpyfpImg.getCalibration().pixelWidth);
 	}
@@ -77,7 +81,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 	@Override
 	protected void preProcessOffline()throws Exception{
 		cfpyfpImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, CFPYFPImageTag, "IMG"));
-		negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
 	}
 
 	@Override
@@ -96,7 +100,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 		ImageWindow.setNextLocation(1100,120);
 		yfpImgMax.show();
 		
-		ImageWindow.setNextLocation(1100,670);
+		ImageWindow.setNextLocation(500,120);
 		cfpImgMax.show();
 		
 		IJ.run("Synchronize Windows", "");
@@ -105,6 +109,9 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 		new WaitForUserDialog ("Select Zoom Points").show();
 		
 		ImagePlus currentImage=IJ.getImage();
+		if (currentImage==null)return false;
+		Roi selectedRoi=currentImage.getRoi();
+		
 		
 		yfpImgMax.changes=false;
 		yfpImgMax.close();
@@ -112,14 +119,13 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 		cfpImgMax.changes=false;
 		cfpImgMax.close();
 		
-		if (currentImage==null)return false;
 		
-		Roi selectedRoi=currentImage.getRoi();
 		if (selectedRoi==null) return false;
 		if(!(selectedRoi instanceof PointRoi))	return false;
-		PointRoi selectedPoints=(PointRoi)selectedRoi;
+		Polygon pointPolygon=selectedRoi.getPolygon();
 		
-		//numberOfFocusPoints=selectedPoints.
+		numberOfFocusPoints=pointPolygon.npoints;
+		if (numberOfFocusPoints<1) return false;
 		
 		
 //		showDebug(negImg.duplicate(), "Negative mask raw");
@@ -145,8 +151,19 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 //
 //		zoomPoints=ROIManipulator2D.genRandPoints(selectedCell.getCellRoi(), numberOfFocusPoints);
 //		
-		for (Point2D.Double pt:zoomPoints)
-			selectedCell.addCellObject(new PointRoi(pt.x,pt.y),"ZoomRoi");
+		selectedCell=new CellDescriptor((Roi)null);
+		
+		int x,y;
+		zoomPoints=new Point2D.Double[numberOfFocusPoints];
+		for (int i=0;i<numberOfFocusPoints;i++){
+			x=pointPolygon.xpoints[i];
+			y=pointPolygon.ypoints[i];
+			zoomPoints[i]=new Point2D.Double(x, y);
+			selectedCell.addCellObject(new PointRoi(x,y),"ZoomRoi");
+		}
+		
+		//for (Point2D.Double pt:zoomPoints)
+		//	selectedCell.addCellObject(new PointRoi(pt.x,pt.y),"ZoomRoi");
 		
 		return true;
 	}
@@ -174,7 +191,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 		
 		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
 		saveRoisForImage(newImgFile, cellRois);
-		this.setSharedValue("Selected Cell Roi", selectedCell.getCellRoi()/*selCell*/);
+		this.setSharedValue("Selected Cell Roi", new Roi(0,0,cfpyfpImg.getWidth(),cfpyfpImg.getHeight())/*selectedCell.getCellRoi()*//*selCell*/);
 		this.setSharedValue("Zoom Points", zoomPoints);
 		this.setSharedValue("Zoom Counter", -1);
 	}
@@ -188,15 +205,19 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 
 	@Override 
 	protected Overlay createOverlay()throws Exception{
-		if (cellSelector==null) return new Overlay();
-		return cellSelector.getOverlay();
+		Overlay o=new Overlay();
+		if(selectedCell==null) return o;
+		ROIManipulator2D.addRoiListToOvl(o, selectedCell.getRoiListCoded(0));
+		return o;
+		//if (cellSelector==null) return new Overlay();
+		//return cellSelector.getOverlay();
 	}
 
 	@Override
 	public void visualise(int _xvis, int _yvis){
 		Overlay o=getOverlay();
 		this.visualiseImg(cfpyfpImg, o, _xvis, _yvis);
-		this.visualiseImg(negImg, o, _xvis, _yvis+550);
+		//this.visualiseImg(negImg, o, _xvis, _yvis+550);
 		
 		//make 2 images syncronised?
 	}
@@ -223,11 +244,11 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		String tblPth="C:/tempDat/2colExp/30032016-AutoFRAP-2col-newProtocolTest-toDelete";
-		String tblFnm="summary_1p1_.txt";
+		String tblPth="C:/tempDat/VSVG experiments/01042016-AutoFRAP-cargo/living";
+		String tblFnm="summary_gr1_.txt";
 		Job_GetZoomPoints_EresYfp_VsvgCfp_manual testJob=new Job_GetZoomPoints_EresYfp_VsvgCfp_manual();
 		testJob.initialise(null, CFPYFPImageTag, false);
 		//testJob.testJobMicTable(1, tblPth, tblFnm);
-		testJob.testJobMicTable("1p1_DE_4_W0001_P0001_T0001.lsm", CFPYFPImageTag, new File(tblPth,tblFnm));
+		testJob.testJobMicTable("gr1_DE_3_W0001_P0001_T0001.lsm", CFPYFPImageTag, new File(tblPth,tblFnm));
 	}
 }

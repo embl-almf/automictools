@@ -1,6 +1,7 @@
 package automic.table;
 
 import java.io.File;
+import java.text.DateFormat;
 import java.util.Vector;
 
 /**
@@ -33,56 +34,55 @@ public class TableTools{
 	 * @param _mergedFileName
 	 * @throws Exception if headers of some tables (number of columns or column names) are not the same 
 	 */
-	public static void mergeTables(String _inputLocation, String[] _inputFileNames, String _newLocation, String _mergedFileName)throws Exception{
+	public static TableModel mergeTables(String _inputLocation, String[] _inputFileNames, String _mergedRootPath)throws Exception{
 		final String summColumnName="InputTableName";
 		final int nInputFiles=_inputFileNames.length;
-		TableModel mergeTable=new TableModel(new File(_inputLocation,_inputFileNames[0]));
-		addColumn(mergeTable, summColumnName, _inputFileNames[0]);
+		TableModel mergedTable=new TableModel(new File(_inputLocation,_inputFileNames[0]));
+		addColumn(mergedTable, summColumnName, _inputFileNames[0]);
 
 		TableModel addTable;
 		for (int iFile=1;iFile<nInputFiles;iFile++){
 			addTable=new TableModel(new File(_inputLocation,_inputFileNames[iFile]));
 			addColumn(addTable, summColumnName, _inputFileNames[iFile]);
-			copyAllRows(mergeTable, addTable);
+			copyAllRows(mergedTable, addTable);
 		}
 		
-		if (!_inputLocation.equals(_newLocation))
-			mergeTable.setRootPathDeep(_newLocation);
+		if (!_inputLocation.equals(_mergedRootPath))
+			mergedTable.setRootPathDeep(_mergedRootPath);
 		
-		mergeTable.writeNewFile(_mergedFileName, true);
+		return mergedTable;
 	}
 	
 	/**
 	 * 
 	 * @param _conditionTableFile
 	 * @param _tableFileTag
-	 * @param _newLocation
+	 * @param _mergedRootPath
 	 * @param _mergedFileName
 	 * @throws Exception
 	 */
-	public static void mergeTables(File _conditionTableFile, String _tableFileTag, String _newLocation, String _mergedFileName)throws Exception{
+	public static TableModel mergeTables(TableModel _conditionTable, String _tableFileTag, String _mergedRootPath)throws Exception{
 		
-		TableModel _conditionTable=new TableModel(_conditionTableFile);
-		if(!_conditionTable.isRootPath(_newLocation))
-			_conditionTable.setRootPathDeep(_newLocation);
+		if(!_conditionTable.isRootPath(_mergedRootPath))
+			_conditionTable.setRootPathDeep(_mergedRootPath);
 		final int nInputFiles=_conditionTable.getRowCount();
 		
-		TableModel mergeTable=new TableModel(_conditionTable.getFile(0, _tableFileTag, "TXT"));
-		if(!mergeTable.isRootPath(_newLocation))
-			mergeTable.setRootPathDeep(_newLocation);
-		addColumnsFromTable(mergeTable,_conditionTable,0);
+		TableModel mergedTable=new TableModel(_conditionTable.getFile(0, _tableFileTag, "TXT"));
+		if(!mergedTable.isRootPath(_mergedRootPath))
+			mergedTable.setRootPathDeep(_mergedRootPath);
+		addColumnsFromTable(mergedTable,_conditionTable,0);
 		
 		TableModel addTable;
 		for (int iFile=1;iFile<nInputFiles;iFile++){
 			addTable=new TableModel(_conditionTable.getFile(iFile, _tableFileTag, "TXT"));
-			if(!addTable.isRootPath(_newLocation))
-				addTable.setRootPathDeep(_newLocation);
+			if(!addTable.isRootPath(_mergedRootPath))
+				addTable.setRootPathDeep(_mergedRootPath);
 			addColumnsFromTable(addTable,_conditionTable,iFile);
-			copyAllRows(mergeTable, addTable);
+			copyAllRows(mergedTable, addTable);
 			
 		}
 		
-		mergeTable.writeNewFile(_mergedFileName, true);
+		return mergedTable;
 	}
 	
 	/**
@@ -91,33 +91,32 @@ public class TableTools{
 	 * @param _rawTablesLocation
 	 * @param _tagColumnName
 	 * @param _tableNameTemplate
-	 * @param _newLocation
+	 * @param _mergedRootPath
 	 * @param _mergedFileName
 	 * @throws Exception
 	 */
-	public static void mergeTables(File _conditionTableFile,String _rawTablesLocation, String _tagColumnName,String _tableNameTemplate, String _newLocation, String _mergedFileName)throws Exception{
+	public static TableModel mergeTables(TableModel _conditionTable,String _rawTablesLocation, String _tagColumnName,String _tableNameTemplate, String _mergedRootPath)throws Exception{
 		
-		TableModel _conditionTable=new TableModel(_conditionTableFile);
-		if(!_conditionTable.isRootPath(_newLocation))
-			_conditionTable.setRootPathDeep(_newLocation);
+		if(!_conditionTable.isRootPath(_mergedRootPath))
+			_conditionTable.setRootPathDeep(_mergedRootPath);
 		final int nInputFiles=_conditionTable.getRowCount();
 		
-		TableModel mergeTable=new TableModel(new File(_rawTablesLocation,String.format(_tableNameTemplate, _conditionTable.getStringValue(0, _tagColumnName))));
-		if(!mergeTable.isRootPath(_newLocation))
-			mergeTable.setRootPathDeep(_newLocation);
-		addColumnsFromTable(mergeTable,_conditionTable,0);
+		TableModel mergedTable=new TableModel(new File(_rawTablesLocation,String.format(_tableNameTemplate, _conditionTable.getStringValue(0, _tagColumnName))));
+		if(!mergedTable.isRootPath(_mergedRootPath))
+			mergedTable.setRootPathDeep(_mergedRootPath);
+		addColumnsFromTable(mergedTable,_conditionTable,0);
 		
 		TableModel addTable;
 		for (int iFile=1;iFile<nInputFiles;iFile++){
 			addTable=new TableModel(new File(_rawTablesLocation,String.format(_tableNameTemplate, _conditionTable.getStringValue(iFile, _tagColumnName))));
-			if(!addTable.isRootPath(_newLocation))
-				addTable.setRootPathDeep(_newLocation);
+			if(!addTable.isRootPath(_mergedRootPath))
+				addTable.setRootPathDeep(_mergedRootPath);
 			addColumnsFromTable(addTable,_conditionTable,iFile);
-			copyAllRows(mergeTable, addTable);
+			copyAllRows(mergedTable, addTable);
 			
 		}
 		
-		mergeTable.writeNewFile(_mergedFileName, true);
+		return mergedTable;
 	}
 	
 	public static void copyRow(TableModel _toTable, TableModel _fromTable, int _rowIndex)throws Exception{
@@ -168,6 +167,43 @@ public class TableTools{
 		return true;
 	}
 	
+	public static void tableTimeDelayInHours(TableModel _table, String _startColumnName, String _endColumnName, String _delayColumnTag)throws Exception{
+		DateFormat format=TableSettings.dateTimeFormat;
+		_table.addValueColumn(_delayColumnTag, "NUM");
+		int nData=_table.getRowCount();
+		String startString,endString;
+		for (int i=0;i<nData;i++){
+			startString=_table.getStringValue(i, _startColumnName);
+			endString=_table.getStringValue(i, _endColumnName);
+			if ((startString==null)||(endString==null))
+				continue;
+			_table.setNumericValue(timeDelayInHours(startString, endString, format), i, _delayColumnTag);
+		}
+	}
+
+	public static void tableTimeDelayInMinutes(TableModel _table, String _startColumnName, String _endColumnName, String _delayColumnTag)throws Exception{
+		DateFormat format=TableSettings.dateTimeFormat;
+		_table.addValueColumn(_delayColumnTag, "NUM");
+		int nData=_table.getRowCount();
+		String startString,endString;
+		for (int i=0;i<nData;i++){
+			startString=_table.getStringValue(i, _startColumnName);
+			endString=_table.getStringValue(i, _endColumnName);
+			if ((startString==null)||(endString==null))
+				continue;
+			_table.setNumericValue(timeDelayInMinutes(startString, endString, format), i, _delayColumnTag);
+		}
+	}
+	
+	public static double timeDelayInHours(String _dateTimeStart, String _dateTimeEnd, DateFormat _dateTimeFormat)throws Exception{
+		return (_dateTimeFormat.parse(_dateTimeEnd).getTime()-_dateTimeFormat.parse(_dateTimeStart).getTime())/(double)3600000;
+	}
+
+	public static double timeDelayInMinutes(String _dateTimeStart, String _dateTimeEnd, DateFormat _dateTimeFormat)throws Exception{
+		return (_dateTimeFormat.parse(_dateTimeEnd).getTime()-_dateTimeFormat.parse(_dateTimeStart).getTime())/(double)60000;
+	}
+
+	
 	/**
 	 * simple test/debug code
 	 */
@@ -177,11 +213,14 @@ public class TableTools{
 		String mergeTablePath="C:/tempDat/VSVG experiments/01042016-AutoFRAP-cargo/living/Process1";
 		String mergeTableName="summary_merge.txt";
 		
-		TableTools.mergeTables(rawTablePath, rawTableNames, mergeTablePath, mergeTableName);
+		TableModel mergedTable1=TableTools.mergeTables(rawTablePath, rawTableNames, mergeTablePath);
+		mergedTable1.writeNewFile(mergeTableName, true);
 		
 		String globalExperimentTableName="summary_global_manual.txt";
 		String mergeTableName2="summary_merge2.txt";
-		TableTools.mergeTables(new File(rawTablePath,globalExperimentTableName), "ExpTable", mergeTablePath, mergeTableName2);
+		TableModel mergedTable2=TableTools.mergeTables(new TableModel(new File(rawTablePath,globalExperimentTableName)), "ExpTable", mergeTablePath);
+		mergedTable2.writeNewFile(mergeTableName2, true);
+		System.out.println("Test end 1");
 	}
 	
 }

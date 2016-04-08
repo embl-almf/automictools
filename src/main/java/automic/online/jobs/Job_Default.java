@@ -2,9 +2,6 @@ package automic.online.jobs;
 import java.io.File;
 import java.util.Date;
 import java.util.Map;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-
 
 import ah.utils.DebugVisualiser;
 import ah.utils.DebugVisualiserSettings;
@@ -13,6 +10,7 @@ import ah.utils.roi.ROIManipulator2D;
 import ah.utils.roi.RoiSelector3D;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.table.TableModel;
+import automic.table.TableSettings;
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
@@ -27,7 +25,6 @@ import ij.gui.Roi;
  */
 public class Job_Default {
 	
-	private static final DateFormat dtForm=new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 	protected File newImgFile;
 	
 //	public static boolean saveOvl;
@@ -311,7 +308,7 @@ public class Job_Default {
 	
 	protected void recordSummaryDataset(boolean _succ)throws Exception{
 		String Exper_nm=(String)getSharedValue("Experiment Name");// newImgFile.getName();
-		curTbl.setStringValue(dtForm.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
+		curTbl.setStringValue(TableSettings.dateTimeFormat.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
 		
 		curTbl.setBooleanValue(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);

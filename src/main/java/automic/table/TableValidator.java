@@ -251,10 +251,10 @@ public class TableValidator implements PlugIn {
 		//ImagePlus image = IJ.openImage("http://imagej.net/images/clown.jpg");
 		//image.show();
 		
-		summ_pth="D:/tempDat/AutoFRAP_test";
-		img_pth="D:/tempDat/AutoFRAP_test";
+		summ_pth="C:/tempDat/VSVG experiments/01042016-AutoFRAP-cargo/living\\Process1";
+		img_pth="C:/tempDat/VSVG experiments/01042016-AutoFRAP-cargo/living";
 
-		summ_fnm="summary_gr1n_.txt";
+		summ_fnm="summary_MergedConditioned.txt";
 		
 		IJ.runPlugIn(clazz.getName(), "no dialog");
 
