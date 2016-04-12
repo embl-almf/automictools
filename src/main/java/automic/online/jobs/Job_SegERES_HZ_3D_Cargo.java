@@ -21,15 +21,18 @@ import mcib3d.geom.Objects3DPopulation;
 import process.spotseg.ERESSegm_3D;
 
 public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
-	public static final String INPUT_IMG_TAG="HZ.YFPCFP";
+	public static final String INPUT_IMG_TAG="HZ.CFPYFP";
+	public static String FRAP_IMG_TAG="FRAP.YFP";
 	
 	int eresChanelNumber=2;
 	int vsvgChanelNumber=1;
 	
-	double integrIntensMin=2000;
+	double integrIntensMin=1000;
 	double integrIntensMax=15000;
+	double peakIntensMin=50;
 	int minBorderXY=15;
 	int minEresDist=5;
+	double maxDistanceCarrier=1.9;
 	
 	private ImagePlus inputImage;
 //	private ImagePlus eresImage;
@@ -88,7 +91,7 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
-		
+		this.cleanHZRecord();
 		inputImage=LSMprocessor.OpenLSM(newImgFile);
 		
 		zoomIndex=(Integer)getSharedValue("Zoom Counter");
@@ -134,38 +137,66 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 		segmentedVsvgPopulation=segmentorVSVG.Seg3D(vsvgInputImage);
 		cleanVsvgHandler=segmentorVSVG.getCleanedImageHandler();
 		
-		this.showDebug(eresInputImage.duplicate(), "ERES Original");
-		this.showDebug(vsvgInputImage.duplicate(), "VSVG Original");
 		
-		showDebug(cleanEresHandler.getImagePlus(), "ERES Smoothed and back subtr");
-		showDebug(cleanVsvgHandler.getImagePlus(), "VSVG Smoothed and back subtr");
+		this.showDebug(eresInputImage, "ERES Original",true);
+		this.showDebug(vsvgInputImage, "VSVG Original",true);
+		
+		showDebug(cleanEresHandler.getImagePlus(), "ERES Smoothed and back subtr",false);
+		showDebug(cleanVsvgHandler.getImagePlus(), "VSVG Smoothed and back subtr",false);
 
 		EresSelector=new RoiSelector3D(segmentedEresPopulation);
 		VsvgSelector=new RoiSelector3D(segmentedVsvgPopulation);
 		
-		showDebug(eresInputImage.duplicate(), "Segmented ERES",ROIManipulator3D.selectorToOvl(EresSelector));
-		showDebug(vsvgInputImage.duplicate(), "Segmented VSVG",ROIManipulator3D.selectorToOvl(VsvgSelector));
-		
+		showDebug(eresInputImage, "Segmented ERES",true,EresSelector);
+		showDebug(vsvgInputImage, "Segmented VSVG",true,VsvgSelector);
+
+		//if Debug show mask ERES and VSVG images
+		if(Debug){
+			showDebug(segmentorERES.getMaskImage(),"ERES mask", true);
+			showDebug(segmentorVSVG.getMaskImage(),"VSVG mask", true);
+		}
+
 		
 		if(segmentedEresPopulation.getNbObjects()<1)	return false;
-
-		//filter  ERES 3D by integr intensity
+		if(segmentedVsvgPopulation.getNbObjects()<1)	return false;
+		
+		
+		//filter peak intensity on original image
+		EresSelector.setImagePlus(eresInputImage);
+		EresSelector.filterThr(RoiSelector3D.MAX, peakIntensMin, 254, true);
+		showDebug(eresInputImage, "Peak ERES filter on original image",true,EresSelector);
+		
+		//filter peak intensity on cleaned and filtered image
 		EresSelector.setImageHandler(cleanEresHandler);
+		EresSelector.filterThr(RoiSelector3D.MAX, peakIntensMin, 254, true);
+		showDebug(eresInputImage, "Peak ERES on filtered amd cleaned image",true,EresSelector);
+		
+		
+		//filter  ERES 3D by integr intensity
+		//EresSelector.setImageHandler(cleanEresHandler);
 		EresSelector.filterThr(RoiSelector3D.INTEGRATED, integrIntensMin, integrIntensMax, true);
-		showDebug(eresInputImage.duplicate(), "Integrated intensity filter",ROIManipulator3D.selectorToOvl(EresSelector));
+		showDebug(eresInputImage, "Integrated intensity filter",true,EresSelector);
 
 		
 		//filter ERES 3D by position relative to XY borders
-		EresSelector.filterThr(RoiSelector3D.BORDER_IMG_XY, this.minBorderXY, 10*inputImage.getWidth(), true);
-		showDebug(eresInputImage.duplicate(), "BorderFilter",ROIManipulator3D.selectorToOvl(EresSelector));
+		EresSelector.filterThr(RoiSelector3D.BORDER_IMG_XY, this.minBorderXY, Double.POSITIVE_INFINITY, true);
+		showDebug(eresInputImage, "BorderFilter",true,EresSelector);
 
 		//filter ERES to be within defined cell area(implement later)
-		EresSelector.filterThr(RoiSelector3D.BORDER_OBJ, this.minEresDist, 10*inputImage.getWidth(), true);
-		showDebug(eresInputImage.duplicate(), "InterERES distance filter",ROIManipulator3D.selectorToOvl(EresSelector));
+		EresSelector.filterThr(RoiSelector3D.BORDER_OBJ, this.minEresDist, Double.POSITIVE_INFINITY, true);
+		showDebug(eresInputImage, "InterERES distance filter",true,EresSelector);
 		
 		
 		//filter ERES 3D by being in focus within the stack
+		EresSelector.filterDistanceRefPopulation(segmentedVsvgPopulation, 0, maxDistanceCarrier, true);
+		showDebug(eresInputImage, "ERES-to carrier distance filter",true,EresSelector);
+		
 
+		
+		
+		//filter ERES by finding VSVG carrier in its vicinity
+		
+		
 		
 		//select random ERES from remaining structures
 		if(EresSelector.getNPassed()<1) return false;
@@ -234,6 +265,15 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 //		inImg=_img;
 //	}
 //	
+	
+	private void cleanHZRecord()throws Exception{
+		curTbl.cleanFileRecord(0, INPUT_IMG_TAG, "IMG");
+		curTbl.cleanFileRecord(0, FRAP_IMG_TAG, "IMG");
+		curTbl.cleanRecordField(0, "Zoom.X_NUM");
+		curTbl.cleanRecordField(0, "Zoom.Y_NUM");
+		curTbl.cleanRecordField(0, "Success_BOOL");
+	}
+
 	
 	public static void main(String[] args)throws Exception{
 		// start ImageJ

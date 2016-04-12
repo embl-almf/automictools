@@ -212,6 +212,10 @@ public class ERESSegm_3D implements PlugIn {
 		return handClean.getImagePlus();
 	}
 	
+	public ImagePlus getMaskImage(){
+		return SegSpots.getLabelImage().getImagePlus();
+	}
+	
 //	public static void Measure_3D(){
 //		
 //	}

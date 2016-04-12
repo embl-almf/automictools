@@ -1,4 +1,5 @@
 
+
 import ij.IJ;
 import ij.plugin.PlugIn;
 import ij.plugin.frame.RoiManager;
@@ -14,19 +15,19 @@ import java.io.File;
 public abstract class AFRAP_AbstractPlugin implements PlugIn {
 //	private static boolean DEBUG=true;
 	//Parameters of the analysis. To be returned afterwards from menu.
-	protected static String sumpth;
-	protected static String inSummNm;
-	protected static String outSummNm;
+	public static String sumpth;
+	public static String inSummNm;
+	public static String outSummNm;
 	
-	TableProcessor tbl=null;
+	protected TableProcessor tbl=null;
 	
-	protected String[] AdditImages={};
-	protected String[] AdditRois={};
-	protected String[] AdditTxts={};
-	protected String[] AdditNums={};
-	protected String[] AdditBools={};
-	protected String[] AdditFacts={};
-	protected String[] AdditFields={};
+	public String[] AdditImages={};
+	public String[] AdditRois={};
+	public String[] AdditTxts={};
+	public String[] AdditNums={};
+	public String[] AdditBools={};
+	public String[] AdditFacts={};
+	public String[] AdditFields={};
 
 	protected abstract void InitialiseAnalysis();
 	

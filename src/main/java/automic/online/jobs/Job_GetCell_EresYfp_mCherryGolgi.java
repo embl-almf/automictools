@@ -83,30 +83,30 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 
 	@Override
 	protected boolean runProcessing()throws Exception{
-		showDebug(negImg.duplicate(), "Negative mask raw");
-		showDebug(yfpImg.duplicate(), "ERES image raw");
-		showDebug(gldImg.duplicate(), "Golgi image raw");
+		showDebug(negImg, "Negative mask raw",true);
+		showDebug(yfpImg, "ERES image raw",true);
+		showDebug(gldImg, "Golgi image raw",true);
 		
 		cellRois=FRAPCellSegm.SegmCellsRed_Stack(negImg, 1);
 		
 		if (cellRois==null) return false;
 		ROIManipulator2D.remSliceInfo(cellRois);
 		cellSelector=new CellSelector(cellRois);
-		showDebug(negImg.duplicate(), "Segmented Cells", cellSelector.getOverlay());
+		showDebug(negImg, "Segmented Cells",true, cellSelector.getOverlay());
 		
 		cellSelector.selectCellFluorescenceRangeOnMaxProjection(yfpImg, min_YFP_range);
-		showDebug(yfpImg.duplicate(), "Filtered YFP fluorescence", cellSelector.getOverlay());
+		showDebug(yfpImg, "Filtered YFP fluorescence",true, cellSelector.getOverlay());
 		if(cellSelector.getPassedNumber()<1) return false;
 		
 		ImagePlus golgiMaxProjection=cellSelector.segmentGolgies(gldImg, golgiRarticleTag);
 		ImageProcessor golgiMaxProcessor=golgiMaxProjection.getProcessor();
-		showDebug(golgiMaxProjection, "Golgi segmented", cellSelector.getOverlay());
+		showDebug(golgiMaxProjection, "Golgi segmented",false, cellSelector.getOverlay());
 		if(cellSelector.getPassedNumber()<1) return false;
 		
 		cellSelector.selectCellFluorescenceRange(golgiMaxProcessor, min_Gld_range);
 		cellSelector.selectParticleNumber(golgiRarticleTag, 1, max_n_Gfragm);
 		cellSelector.selectParticleAreaFraction(golgiRarticleTag, golgiMaxProcessor, min_Gld_ratio, max_Gld_ratio);
-		showDebug(golgiMaxProjection.duplicate(), "Golgi filtered", cellSelector.getOverlay());
+		showDebug(golgiMaxProjection, "Golgi filtered",true, cellSelector.getOverlay());
 		if(cellSelector.getPassedNumber()<1) return false;
 		
 		selectedCell=cellSelector.selectRandomPassedCell();

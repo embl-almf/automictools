@@ -5,6 +5,7 @@ import ij.io.DirectoryChooser;
 import ij.io.OpenDialog;
 import ij.measure.ResultsTable;
 import ij.plugin.PlugIn;
+import ij.text.TextWindow;
 
 import java.io.File;
 import java.nio.file.Paths;
@@ -24,6 +25,9 @@ public class TableValidator implements PlugIn {
 	private static String summ_pth="";
 	private static String summ_fnm="";
 	private static String img_pth="";
+	
+	private static TextWindow outputWindow=null;
+	private static int outputCounter=0;
 	
 	/**
 	 * method is called by ImageJ GUI. Appearing dialogs specify locations of summary file
@@ -53,9 +57,15 @@ public class TableValidator implements PlugIn {
 	}
 
 	public static void validateAll(String _summaryFolderPath,String _summaryFileName, String _experimentFolderPath)throws Exception{
+		createNewOutputWindow();
 		checkFilesInFolder(_experimentFolderPath);
 		validateSummaryFile(new File(_summaryFolderPath,_summaryFileName), _experimentFolderPath);
-		
+	}
+	
+	private static void createNewOutputWindow(){
+		outputCounter++;
+		outputWindow=new TextWindow("TableModel Validation output "+outputCounter,"Start Validation",600,500);
+		outputWindow.setLocation(5, 130);
 	}
 	
 	
@@ -73,14 +83,18 @@ public class TableValidator implements PlugIn {
 	}
 	
 	public static void validateTableModel(TableModel _tableModel, String _experimentFolderPath)throws Exception{
-		IJ.log("Start table validation");
+		if(outputWindow==null)
+			createNewOutputWindow();
+		
+		outputWindow.append("Start table validation");
 
 		int ndat=_tableModel.getRowCount();
-		IJ.log("Summary file contains: "+ndat+" datasets. ");
-		IJ.log("Generating results table with file information (TYPE/TAG/NUMBER LISTED/NUMBER UNIQUE/NUMBER EXISTS/IN ROOT FOLDER)");
+		outputWindow.append("Summary file contains: "+ndat+" datasets. ");
+		outputWindow.append("Generating results table with file information (TYPE/TAG/NUMBER LISTED/NUMBER UNIQUE/NUMBER EXISTS/IN ROOT FOLDER)");
 		
 		
 		ResultsTable resultsTable=new ResultsTable();
+		
 		
 		final String[] fileTypes=TableModel.getFileTypes();
 		
@@ -152,27 +166,30 @@ public class TableValidator implements PlugIn {
 		resultsTable.addValue("NUMBER EXISTS", fileNumberExists);
 		resultsTable.addValue("IN ROOT FOLDER", fileNumberInRootFolder);
 		
-		resultsTable.show("File counts in TableModel");
-		IJ.log("End table validation");
+		resultsTable.show("File counts in TableModel "+outputCounter);
+		outputWindow.append("End table validation");
 		
 	}
 	
 	public static void checkFilesInFolder(String _folderPath){
-		IJ.log("Start Experiment Folder Information");
+		if(outputWindow==null)
+			createNewOutputWindow();
+
+		outputWindow.append("Start Experiment Folder Information");
 		
 		//count lsm files in the folder
 		File rootFile=new File(_folderPath);
 		Collection<File> files=getFileCollection(rootFile);
-		IJ.log("Specified experimental folder contains "+files.size()+" files, including:");
+		outputWindow.append("Specified experimental folder contains "+files.size()+" files, including:");
 		for (String ext:fileExtensions){
-			IJ.log(" - "+ext+" :"+ countRemoveFilesExtension(files, ext)+" files;");
+			outputWindow.append(" - "+ext+" :"+ countRemoveFilesExtension(files, ext)+" files;");
 		}
-		IJ.log(" - Unspecified extension files :"+files.size()+":");
+		outputWindow.append(" - Unspecified extension files :"+files.size()+":");
 		for (File file:files){
-			IJ.log("-- "+file.getAbsolutePath());
+			outputWindow.append("-- "+file.getAbsolutePath());
 		}
 		
-		IJ.log("End Experiment Folder Information");
+		outputWindow.append("End Experiment Folder Information");
 	}
 	
 	/**

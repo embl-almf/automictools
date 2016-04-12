@@ -126,31 +126,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 		
 		numberOfFocusPoints=pointPolygon.npoints;
 		if (numberOfFocusPoints<1) return false;
-		
-		
-//		showDebug(negImg.duplicate(), "Negative mask raw");
-//		showDebug(cfpImg.duplicate(), "VSVG image raw");
-//		showDebug(yfpImg.duplicate(), "ERES image raw");
-//		
-//		cellRois=FRAPCellSegm.SegmCellsRed_Stack(negImg, 1);
-//		
-//		if (cellRois==null) return false;
-//		ROIManipulator2D.remSliceInfo(cellRois);
-//		cellSelector=new CellSelector(cellRois);
-//		showDebug(negImg.duplicate(), "Segmented Cells", cellSelector.getOverlay());
-//		
-//		cellSelector.selectCellFluorescenceRangeOnMaxProjection(yfpImg, min_YFP_range);
-//		showDebug(yfpImg.duplicate(), "Filtered YFP fluorescence", cellSelector.getOverlay());
-//		if(cellSelector.getPassedNumber()<1) return false;
-//
-//		cellSelector.selectCellFluorescenceRangeOnMaxProjection(cfpImg, min_CFP_range);
-//		showDebug(cfpImg.duplicate(), "Filtered CFP fluorescence", cellSelector.getOverlay());
-//		if(cellSelector.getPassedNumber()<1) return false;
-//
-//		selectedCell=cellSelector.selectRandomPassedCell();
-//
-//		zoomPoints=ROIManipulator2D.genRandPoints(selectedCell.getCellRoi(), numberOfFocusPoints);
-//		
+
 		selectedCell=new CellDescriptor((Roi)null);
 		
 		int x,y;

@@ -2,6 +2,8 @@ package automic.table;
 
 import java.io.File;
 import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Vector;
 
 /**
@@ -201,6 +203,31 @@ public class TableTools{
 
 	public static double timeDelayInMinutes(String _dateTimeStart, String _dateTimeEnd, DateFormat _dateTimeFormat)throws Exception{
 		return (_dateTimeFormat.parse(_dateTimeEnd).getTime()-_dateTimeFormat.parse(_dateTimeStart).getTime())/(double)60000;
+	}
+	
+	/**
+	 * removes duplicated file records for the given fileTag and fileType. Always keeps the first record.
+	 * Use case - correcting experimental table when some fields are not cleaned during acquisition
+	 * @param _table
+	 * @param _fileTag
+	 * @param _fileType
+	 * @throws Exception
+	 */
+	public static void removeDuplicatedFiles(TableModel _table,String _fileTag, String _fileType)throws Exception{
+		List<String> absoluteFileList=new ArrayList<String>();
+		int nData=_table.getRowCount();
+		
+		String testPath;
+		for (int i=0;i<nData;i++){
+			testPath=_table.getFileAbsolutePathString(i, _fileTag, _fileType);
+			if(testPath==null) continue;
+			if(absoluteFileList.contains(testPath)){
+				_table.cleanFileRecord(i, _fileTag, _fileType);
+			}else{
+				absoluteFileList.add(testPath);
+			}
+		}
+			
 	}
 
 	

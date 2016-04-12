@@ -75,23 +75,23 @@ public class Job_GetCell_EresYfp_VsvgCfp  extends Job_Default{
 		ImagePlus yfpImg=dupllicateChannelStack(cfpyfpImg, yfpChanelNumber);
 		ImagePlus cfpImg=dupllicateChannelStack(cfpyfpImg, cfpChanelNumber);
 		
-		showDebug(negImg.duplicate(), "Negative mask raw");
-		showDebug(cfpImg.duplicate(), "VSVG image raw");
-		showDebug(yfpImg.duplicate(), "ERES image raw");
+		showDebug(negImg, "Negative mask raw",true);
+		showDebug(cfpImg, "VSVG image raw",true);
+		showDebug(yfpImg, "ERES image raw",true);
 		
 		cellRois=FRAPCellSegm.SegmCellsRed_Stack(negImg, 1);
 		
 		if (cellRois==null) return false;
 		ROIManipulator2D.remSliceInfo(cellRois);
 		cellSelector=new CellSelector(cellRois);
-		showDebug(negImg.duplicate(), "Segmented Cells", cellSelector.getOverlay());
+		showDebug(negImg, "Segmented Cells",true, cellSelector.getOverlay());
 		
 		cellSelector.selectCellFluorescenceRangeOnMaxProjection(yfpImg, min_YFP_range);
-		showDebug(yfpImg.duplicate(), "Filtered YFP fluorescence", cellSelector.getOverlay());
+		showDebug(yfpImg, "Filtered YFP fluorescence",true, cellSelector.getOverlay());
 		if(cellSelector.getPassedNumber()<1) return false;
 
 		cellSelector.selectCellFluorescenceRangeOnMaxProjection(cfpImg, min_CFP_range);
-		showDebug(cfpImg.duplicate(), "Filtered CFP fluorescence", cellSelector.getOverlay());
+		showDebug(cfpImg, "Filtered CFP fluorescence",true, cellSelector.getOverlay());
 		if(cellSelector.getPassedNumber()<1) return false;
 
 		selectedCell=cellSelector.selectRandomPassedCell();

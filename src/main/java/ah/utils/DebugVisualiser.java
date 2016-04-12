@@ -3,6 +3,7 @@ package ah.utils;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
+import ij.gui.Overlay;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,8 +54,22 @@ public class DebugVisualiser{
 		_img.setTitle(_title);
 		ImageWindow wind=this.addImage(_img);
 		return wind;
-		
 	}
+	
+	public ImageWindow addImage(ImagePlus _img,String _title,boolean _imageCopy){
+		if(_imageCopy)
+			return this.addImage(_img.duplicate(), _title);
+		else
+			return this.addImage(_img, _title);
+	}
+	
+	public ImageWindow addImage(ImagePlus _img,String _title,boolean _imageCopy, Overlay _overlay){
+		ImageWindow window=this.addImage(_img, _title, _imageCopy);
+		window.getImagePlus().setOverlay(_overlay);
+		return window;
+	}
+
+	
 	
 	private void placeAndAddWindow(ImageWindow _wind){
 		if(zoomIter>0){

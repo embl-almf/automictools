@@ -20,9 +20,11 @@ import process.spotseg.ERESSegm_3D;
 
 public class Job_SegERES_HZ_3D extends Job_Default{
 	public static final String INPUT_IMG_TAG="HZ.YFP";
+	public static String FRAP_IMG_TAG="FRAP.YFP";
 	
-	double integrIntensMin=2000;
+	double integrIntensMin=1000;
 	double integrIntensMax=15000;
+	double peakIntensMin=50;
 	int minBorderXY=15;
 	int minEresDist=5;
 	
@@ -59,7 +61,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
-		
+		this.cleanHZRecord();
 		inImg=LSMprocessor.OpenLSM(newImgFile);
 		
 		zoomIndex=(Integer)getSharedValue("Zoom Counter");
@@ -89,28 +91,38 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		ImageHandler cleanHand=null;
 		
 		//segment ERES 3D
-		this.showDebug(inImg.duplicate(), "Original");
+		this.showDebug(inImg, "Original",true);
 		segPop=Segm.Seg3D(inImg);
 		cleanHand=Segm.getCleanedImageHandler();
-		showDebug(cleanHand.getImagePlus(), "Smoothed and back subtr");
+		showDebug(cleanHand.getImagePlus(), "Smoothed and back subtr",false);
 		
 		if(segPop.getNbObjects()<1)	return false;
 		PSelector=new RoiSelector3D(segPop);
-		showDebug(inImg.duplicate(), "Segmented",ROIManipulator3D.selectorToOvl(PSelector));
+		showDebug(inImg, "Segmented",true,PSelector);
+		
+		//filter peak intensity on original image
+		PSelector.setImagePlus(inImg);
+		PSelector.filterThr(RoiSelector3D.MAX, peakIntensMin, 254, true);
+		showDebug(inImg, "Peak filter on original image",true,PSelector);
+		
+		//filter peak intensity on cleaned and filtered image
+		PSelector.setImageHandler(cleanHand);
+		PSelector.filterThr(RoiSelector3D.MAX, peakIntensMin, 254, true);
+		showDebug(inImg, "Peak filter on filtered amd cleaned image",true,PSelector);
 		
 		//filter  ERES 3D by integr intensity
-		PSelector.setImageHandler(cleanHand);
+		//PSelector.setImageHandler(cleanHand);
 		PSelector.filterThr(RoiSelector3D.INTEGRATED, integrIntensMin, integrIntensMax, true);
-		showDebug(inImg.duplicate(), "Integrated intensity filter",ROIManipulator3D.selectorToOvl(PSelector));
+		showDebug(inImg, "Integrated intensity filter",true,PSelector);
 
 		
 		//filter ERES 3D by position relative to XY borders
 		PSelector.filterThr(RoiSelector3D.BORDER_IMG_XY, this.minBorderXY, 10*inImg.getWidth(), true);
-		showDebug(inImg.duplicate(), "BorderFilter",ROIManipulator3D.selectorToOvl(PSelector));
+		showDebug(inImg, "BorderFilter",true,PSelector);
 
 		//filter ERES to be within defined cell area(implement later)
 		PSelector.filterThr(RoiSelector3D.BORDER_OBJ, this.minEresDist, 10*inImg.getWidth(), true);
-		showDebug(inImg.duplicate(), "InterERES distance filter",ROIManipulator3D.selectorToOvl(PSelector));
+		showDebug(inImg, "InterERES distance filter",true,PSelector);
 		
 		
 		//filter ERES 3D by being in focus within the stack
@@ -183,6 +195,14 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		this.visualise(1000, 120);
 	}
 	
+	private void cleanHZRecord()throws Exception{
+		curTbl.cleanFileRecord(0, INPUT_IMG_TAG, "IMG");
+		curTbl.cleanFileRecord(0, FRAP_IMG_TAG, "IMG");
+		curTbl.cleanRecordField(0, "Zoom.X_NUM");
+		curTbl.cleanRecordField(0, "Zoom.Y_NUM");
+		curTbl.cleanRecordField(0, "Success_BOOL");
+	}
+	
 	
 //	public void setInputImg(ImagePlus _img){
 //		inImg=_img;
@@ -193,8 +213,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="C:/tempDat/2colExp/Jan-Feb2016/12032016-AutoFRAP-2col-control/summary_gr1_.txt";
-		final String imgFnm="gr1_TR1_1_W0001_P0007_T0001.lsm";
+		final String tblAPth="C:/tempDat/2colExp/Jan-Feb2016/30032016-AutoFRAP-2col-newProtocolTest/summary_gr1_.txt";
+		final String imgFnm="gr1_TR1_1_W0001_P0009_T0001.lsm";
 		Job_SegERES_HZ_3D testJob=new Job_SegERES_HZ_3D();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));

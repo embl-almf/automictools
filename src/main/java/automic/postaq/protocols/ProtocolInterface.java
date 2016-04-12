@@ -1,0 +1,20 @@
+package automic.postaq.protocols;
+
+public interface ProtocolInterface {
+	/**
+	 * run processing protocol
+	 */
+	public abstract void runProtocol()throws Exception;
+
+	/**
+	 * parses array of strings to the class input. Will be run when arguments are set via console
+	 * @param _args is array of strings to parse
+	 */
+	public abstract void parseConsoleInput(String[] _args);
+	
+	
+	/**
+	 * set default input arguments (for the test runs with IDE)
+	 */
+	public abstract void parseDefaultInput();
+}

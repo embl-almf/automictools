@@ -7,6 +7,7 @@ import ah.utils.DebugVisualiser;
 import ah.utils.DebugVisualiserSettings;
 import ah.utils.Utils;
 import ah.utils.roi.ROIManipulator2D;
+import ah.utils.roi.ROIManipulator3D;
 import ah.utils.roi.RoiSelector3D;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.table.TableModel;
@@ -274,19 +275,24 @@ public class Job_Default {
 	}
 	
 	
-	protected void showDebug(ImagePlus _img, String _title)throws Exception{
+	protected void showDebug(ImagePlus _img, String _title, boolean _imageCopy)throws Exception{
 		if (!Debug) return;
 		//this.visualise(0,0);
 		//if (DebugVis==null) DebugVis=new DebugVisualiser(_zoomIterations,_firstX,_firstY,_numberOfWindowsPerColumn);
-		DebugVis.addImage(_img, _title);
+		DebugVis.addImage(_img, _title,_imageCopy);
 	}
 	
-	protected void showDebug(ImagePlus _img, String _title, Overlay _ovl)throws Exception{
-		this.showDebug(_img, _title);
-		_img.setOverlay(_ovl);
+	protected void showDebug(ImagePlus _img, String _title, boolean _imageCopy , Overlay _ovl)throws Exception{
+		if (!Debug) return;
+		DebugVis.addImage(_img, _title,_imageCopy,_ovl);
 	}
 
-		
+	protected void showDebug(ImagePlus _img, String _title, boolean _imageCopy , RoiSelector3D _selector)throws Exception{
+		if (!Debug) return;
+		DebugVis.addImage(_img, _title,_imageCopy,ROIManipulator3D.selectorToOvl(_selector));
+	}
+
+	
 	protected static void saveRoisForImage(File _imgFl,Roi[] _rs)throws Exception{
 		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.cutExt(_imgFl.getName()), _rs);
 	}
