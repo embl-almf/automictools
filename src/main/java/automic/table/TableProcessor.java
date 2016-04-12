@@ -13,12 +13,13 @@ import ah.utils.roi.ROIManipulator2D;
 import java.io.File;
 
 /**
- * Last Modified: 21/02/2016
+ * Last Modified: 12/04/2016
  * @author Aliaksandr Halavatyi
  */
 
 @SuppressWarnings("serial")
-public class TableProcessor extends TableModel {
+public class TableProcessor{
+	TableModel table;
 //	private static boolean DEBUG=true;
 	
 	class FileRecord{
@@ -30,7 +31,7 @@ public class TableProcessor extends TableModel {
 		public FileRecord(String _type,String _dirName){
 			type=_type;
 			dirNm=_dirName;
-			dirFl=new File(getRootPath(),dirNm);
+			dirFl=new File(table.getRootPath(),dirNm);
 			dirApth=dirFl.getAbsolutePath();
 		}
 		
@@ -44,6 +45,9 @@ public class TableProcessor extends TableModel {
 	private Map<String, FileRecord> AdRoiMap;
 	private Map<String, FileRecord> AdTxtMap;
 
+	public TableProcessor(TableModel _table){
+		table=_table;
+	}
 	
 	public TableProcessor(File _fl, String[] _adImgs, String [] _adRois, String [] _adTxts,String[] _adNums, String[] _adBools, String[] _adFacts, String[] _adFields)throws Exception{
 		super(_fl);

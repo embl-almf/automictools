@@ -8,7 +8,7 @@ import java.lang.Exception;
 
 import ah.utils.Utils;
 import ah.utils.roi.ROIManipulator2D;
-import automic.table.TableProcessor;
+import automic.table.TableProcessor_obsolete;
 
 import java.io.File;
 
@@ -19,7 +19,7 @@ public abstract class AFRAP_AbstractPlugin implements PlugIn {
 	public static String inSummNm;
 	public static String outSummNm;
 	
-	protected TableProcessor tbl=null;
+	protected TableProcessor_obsolete tbl=null;
 	
 	public String[] AdditImages={};
 	public String[] AdditRois={};
@@ -50,7 +50,7 @@ public abstract class AFRAP_AbstractPlugin implements PlugIn {
 		
 		InitialiseAnalysis();
 		
-		tbl= new TableProcessor(new File(sumpth,inSummNm),AdditImages,AdditRois,AdditTxts,AdditNums,AdditBools,AdditFacts,AdditFields);
+		tbl= new TableProcessor_obsolete(new File(sumpth,inSummNm),AdditImages,AdditRois,AdditTxts,AdditNums,AdditBools,AdditFacts,AdditFields);
 		
 		int ndat=tbl.getRowCount();
 		

@@ -12,7 +12,7 @@ import java.lang.Math;
 
 import ah.utils.imagefiles.TIFprocessor;
 import ah.utils.roi.ROIManipulator2D;
-import automic.table.TableProcessor;
+import automic.table.TableProcessor_obsolete;
 
 
 
@@ -55,7 +55,7 @@ public class AFRAP3_GetGolgiData extends AFRAP_AbstractPlugin implements PlugIn{
 		
 		ImagePlus img=TIFprocessor.OpenTIF(tbl.getFile(_dind,GldImgTag, "IMG"));
 		
-		TableProcessor subTbl=new TableProcessor(tbl.getFile(_dind, SubTblTxtTag, "TXT"),null,null,null,SubAdNums,null,SubAdFact,null);
+		TableProcessor_obsolete subTbl=new TableProcessor_obsolete(tbl.getFile(_dind, SubTblTxtTag, "TXT"),null,null,null,SubAdNums,null,SubAdFact,null);
 		Roi nucRoi/*,cellRoi*/,gldBRoi,allGld;
 		Roi[] gldRois;
 		int imW=img.getWidth();

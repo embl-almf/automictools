@@ -6,6 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
 
+import AFRAP1_GetZoomRois.RoiRecord;
+import ij.gui.Roi;
+
 /**
  * class summarises static methods to move, merge and reorganise tables
  * @author Aliaksandr Halavatyi
@@ -249,5 +252,4 @@ public class TableTools{
 		mergedTable2.writeNewFile(mergeTableName2, true);
 		System.out.println("Test end 1");
 	}
-	
 }
