@@ -41,7 +41,7 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 		return rm;
 	}
 	
-	public static void svRoisToFl(String _pth, String _fileNmNoExt,Roi [] _rois){
+	public static void saveRoisToFile(String _pth, String _fileNmNoExt,Roi [] _rois){
 		
 		int p,c,z,t;
 		
@@ -136,33 +136,25 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 	}
 	
 	public static void svOvlToFl(String _pth, String _fileNmNoExt,Overlay _ovl){
-		svRoisToFl(_pth,_fileNmNoExt,_ovl.toArray());
+		saveRoisToFile(_pth,_fileNmNoExt,_ovl.toArray());
 	}
 	
-	public static String cutExt(String _nameWithExt){
-		return _nameWithExt.substring(0, _nameWithExt.lastIndexOf('.'));
-	}
-
-	public static String changeExt(String _nameWithExt){
-		return cutExt(_nameWithExt)+"."+ext;
-	}
-	
-	public static Roi getZoomRoi(double _xZm,double _yZm,double _zoom_sz_X, double _zoom_sz_Y){
-		if ((_xZm<0)||(_yZm<0)) return null;
-		return new Roi(_xZm-_zoom_sz_X/2,_yZm-_zoom_sz_Y/2,_zoom_sz_X,_zoom_sz_Y);
+	public static Roi getZoomRoi(double _xCenter,double _yCenter,double _zoomWidth, double _zoomHeight){
+		if ((_xCenter<0)||(_yCenter<0)) return null;
+		return new Roi(_xCenter-_zoomWidth/2,_yCenter-_zoomHeight/2,_zoomWidth,_zoomHeight);
 	}
 	
 	
-	public static double [] calcERESPos(double _xZm,double _yZm, Roi _broi,double _zoom_sz_X,double _zoom_sz_Y, double _pixRatio){
+	public static Point2D.Double calcERESPos(double _xZm,double _yZm, Roi _broi,double _zoom_sz_X,double _zoom_sz_Y, double _pixRatio){
 		if ((_xZm<0)||(_yZm<0)||(_broi==null)) return null;
 		
-		double [] res=new double[2];
+		Point2D.Double res=new Point2D.Double();
 		
 		Rectangle blBounds=_broi.getBounds();
 		double blx=blBounds.x+blBounds.width/2;
 		double bly=blBounds.y+blBounds.height/2;
-		res[0]=_xZm-_zoom_sz_X/2+blx/_pixRatio;
-		res[1]=_yZm-_zoom_sz_Y/2+bly/_pixRatio;
+		res.x=_xZm-_zoom_sz_X/2+blx/_pixRatio;
+		res.y=_yZm-_zoom_sz_Y/2+bly/_pixRatio;
 		
 		return res;
 	}

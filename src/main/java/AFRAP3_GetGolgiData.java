@@ -10,6 +10,7 @@ import java.awt.geom.Point2D;
 import java.lang.Exception;
 import java.lang.Math;
 
+import ah.utils.FileUtils;
 import ah.utils.imagefiles.TIFprocessor;
 import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableProcessor_obsolete;
@@ -100,7 +101,7 @@ public class AFRAP3_GetGolgiData extends AFRAP_AbstractPlugin implements PlugIn{
 			}
 		}
 		
-		tbl.svSubTblToTbl(_dind,subTbl,"SubTablesDist", ROIManipulator2D.cutExt(tbl.getFileName(_dind, SubTblTxtTag, "TXT")));
+		tbl.svSubTblToTbl(_dind,subTbl,"SubTablesDist", FileUtils.cutExtension(tbl.getFileName(_dind, SubTblTxtTag, "TXT")));
 	}
 	
 	private Point2D.Double getCloseststGPoint(ByteProcessor _imp, double _dist, Roi _gRoi){

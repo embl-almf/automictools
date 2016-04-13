@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import ah.utils.FileUtils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.roi.ParticleFilterer;
 import ah.utils.roi.ROIManipulator2D;
@@ -264,7 +265,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		if (showDemo&&imgTp.isNeeded())	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			ROIManipulator2D.svOvlToFl(imgFile.getParent(), ROIManipulator2D.cutExt(curImgFnm), ovl);
+			ROIManipulator2D.svOvlToFl(imgFile.getParent(), FileUtils.cutExtension(curImgFnm), ovl);
 	}
 	
 	

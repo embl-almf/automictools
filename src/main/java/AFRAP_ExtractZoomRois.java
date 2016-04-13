@@ -168,7 +168,7 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 	
 	private void svRoisTbl(int _dind, Roi[] _rs,RoiRecord _rRec, String _fnmNoExt)throws Exception{
 		if (_rs==null) return;
-		ROIManipulator2D.svRoisToFl(_rRec.dirApth, _fnmNoExt, _rs);
+		ROIManipulator2D.saveRoisToFile(_rRec.dirApth, _fnmNoExt, _rs);
 //		//Add record to the table
 		tbl.setFileAbsolutePath(new File(_rRec.dirFl,_fnmNoExt+".zip"), _dind, _rRec.dirNm, "ROI");
 	}

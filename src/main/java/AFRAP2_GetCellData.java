@@ -14,6 +14,7 @@ import ij.gui.Roi;
 import java.awt.Color;
 import java.lang.Exception;
 
+import ah.utils.FileUtils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.imagefiles.TIFprocessor;
 import ah.utils.roi.ROIManipulator2D;
@@ -82,7 +83,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		if(!imgFl.isFile()) return;
 		
 		//load corresponding Rois
-		expRois=ROIManipulator2D.flsToRois(imgFl.getParent(),ROIManipulator2D.cutExt(tbl.getFileName(_ind, rawImgTag, "IMG")));
+		expRois=ROIManipulator2D.flsToRois(imgFl.getParent(),FileUtils.cutExtension(tbl.getFileName(_ind, rawImgTag, "IMG")));
 		if (expRois==null) return;
 		
 		//identify cell Roi. Should be not a point roi with a yellow stroke
@@ -152,7 +153,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		for (int i=0;i<nRoi;i++){
 			svRois[i]=ROIManipulator2D.flsToRois(subTbl.getFile(i, oldPosTag, "ROI"))[0];
 		}
-		tbl.svRoisTbl(_ind, svRois, "FRAPLZmPos", ROIManipulator2D.cutExt(tbl.getFileName(_ind, rawImgTag, "IMG")));
+		tbl.svRoisTbl(_ind, svRois, "FRAPLZmPos", FileUtils.cutExtension(tbl.getFileName(_ind, rawImgTag, "IMG")));
 	}
 	
 	private void getGldData(int _dind)throws Exception{

@@ -1,21 +1,27 @@
 package automic.postaq.steps;
 
-import java.util.Map;
 
-import ah.utils.FileUtils;
+
+import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
+import automic.table.TableProcessor;
+import ij.plugin.frame.RoiManager;
 
 public abstract class PostAcquisitionStepRunner{
-	public static void run(TableModel _table,PostAcquisitionStepInterface _step, Map<String,Object> _inputSettings, String _outputTableName,int _saveoutputTableIterations)throws Exception{
-		_step.parseInputSettingValues(getInputValues(_inputSettings,_step.getInputSettingKeys()));
-		FileUtils.createCleanFolders(_table.getRootPath(),  _step.getOutputFolderNames());
+	
+	public static void run(PostAcquisitionStepInterface _step,TableModel _table, String _outputTableName,int _saveoutputTableIterations)throws Exception{
+		RoiManager roiManager= ROIManipulator2D.getEmptyRm();
+		roiManager.setVisible(false);
 		
-		_step.addNewColumnsToTheTable(_table);
+		TableProcessor tableProcessor=new TableProcessor(_table);
+		
+		_step.addNewColumnsToTableProcessor(tableProcessor);
 		
 		int counter=0;
 		int nData=_table.getRowCount();
 		for(int i=0;i<nData;i++){
-			_step.doWithDataset(_table, i);
+			System.out.println(String.format("Processing dataset %d out of %d",i+1,nData));
+			_step.doWithDataset(tableProcessor, i);
 			if(_outputTableName!=null){
 				counter++;
 				if(counter>=_saveoutputTableIterations){
@@ -24,28 +30,19 @@ public abstract class PostAcquisitionStepRunner{
 				}
 			}
 		}
-		if(_outputTableName!=null){
+		if(_outputTableName!=null)
 			_table.writeNewFile(_outputTableName, true);
-		}
+		
+		roiManager.setVisible(true);
 	}
 	
-	public static Object[] getInputValues(Map<String,Object> _inputSettings,String[] _keys) throws Exception{
-		if(_keys==null) return null;
-		int nInputs=_keys.length;
-		
-		Object[] inputValues=new Object[nInputs];
-		
-		for (int i=0;i<nInputs;i++){
-			String key=_keys[i];
-			if(key==null)
-				throw new Exception("Argument key can not be null");
-			Object value=_inputSettings.get(key);
-			if (value==null)
-				throw new Exception("Setting value for the key "+key+" is not defined");
-			inputValues[i]=value;
-		}
-		
-		return inputValues;
+	public static void printInputKeysToConsole(PostAcquisitionStepInterface _step){
+		String[] inputKeys=_step.getInputSettingKeys();
+		if (inputKeys==null) return;
+		for(String key:inputKeys)
+			System.out.println(key);
 	}
+	
+
 	
 }

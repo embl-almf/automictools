@@ -22,6 +22,7 @@ import java.lang.Exception;
 import java.io.File;
 import java.util.Random;
 
+import ah.utils.FileUtils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ExceptionWriter;
@@ -269,7 +270,7 @@ public class JobDistributor_Java implements PlugIn {
 			if (demo&&needImg)	
 				img.setOverlay(ovl);
 			if (ovl!=null)
-				ROIManipulator2D.svOvlToFl(roi_pth, ROIManipulator2D.cutExt(fnm), ovl);
+				ROIManipulator2D.svOvlToFl(roi_pth, FileUtils.cutExtension(fnm), ovl);
 		}
 		
 		public int getExceptCnt(){

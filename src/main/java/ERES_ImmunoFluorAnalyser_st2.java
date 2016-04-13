@@ -20,6 +20,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
+import ah.utils.FileUtils;
 import ah.utils.Utils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.imagefiles.TIFprocessor;
@@ -195,7 +196,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		//outTbl.setFileApth(0, inTbl.getFile(_ind, "AQ"), "AQ");
 		//outTbl.setFileApth(0, inTbl.getFile(_ind, "AL"), "AL");
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "TR1"), "TR1");
-		String inRoiFnm=ROIManipulator2D.cutExt(outTbl.getFileName(0, "TR1"));
+		String inRoiFnm=FileUtils.cutExtension(outTbl.getFileName(0, "TR1"));
 		int wnum=Utils.getNumTag(inRoiFnm, 'W');
 		outTbl.setStringValue(CondNms[wnum-1], "Condition", 0);
 		//create and write TR2 image
@@ -305,7 +306,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 			}
 
 			
-			ROIManipulator2D.svRoisToFl(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
+			ROIManipulator2D.saveRoisToFile(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
 			outTbl.AddRecToFl(outFl, 0);
 		}
 		
@@ -489,7 +490,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		resImg.close();
 		//save ROIs
 		if(finNucRois!=null)
-			ROIManipulator2D.svRoisToFl(expRoisDirFl.getAbsolutePath(), ROIManipulator2D.cutExt(resImgFnm), finNucRois);
+			ROIManipulator2D.saveRoisToFile(expRoisDirFl.getAbsolutePath(), FileUtils.cutExtension(resImgFnm), finNucRois);
 	}
 	
 	/**

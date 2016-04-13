@@ -116,7 +116,7 @@ public class TableProcessor_obsolete extends TableModel {
 		if (_rs==null) return;
 		FileRecord rRec=AdRoiMap.get(_roiTag);
 		if (rRec==null) throw new Exception("AutoMicTableProcessor.svRoisTbl: wrond Roi tag");
-		ROIManipulator2D.svRoisToFl(rRec.dirApth, _fnmNoExt, _rs);
+		ROIManipulator2D.saveRoisToFile(rRec.dirApth, _fnmNoExt, _rs);
 		//Add record to the table
 		setFileAbsolutePath(new File(rRec.dirFl,_fnmNoExt+"."+ROIManipulator2D.ext), _dind, _roiTag, "ROI");
 	}

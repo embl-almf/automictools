@@ -8,6 +8,9 @@ import ah.utils.Utils;
 import automic.table.TableTools;
 import automic.table.TableValidator;
 import ij.ImageJ;
+import automic.postaq.steps.PostAcquisitionStepInterface;
+import automic.postaq.steps.PostAcquisitionStepRunner;
+import automic.postaq.steps.Step_GetZoomRois;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 
@@ -16,6 +19,7 @@ public class Process_FRAP_Cargo implements ProtocolInterface {
 	public String subPathAnalysis;
 	public String globalExperimentTableName;
 	public String mergeTableName;
+	public String tempTableName;
 	
 
 	@Override
@@ -38,6 +42,16 @@ public class Process_FRAP_Cargo implements ProtocolInterface {
 		TableTools.tableTimeDelayInHours(mergedTable, "Date.Time.Infection", "Date.Time.Release", "Time.Incubation");
 		TableTools.tableTimeDelayInMinutes(mergedTable, "Date.Time.Release","Date.Time", "Time.Release");
 		
+		//getting zoom Rois
+		PostAcquisitionStepInterface step1=new Step_GetZoomRois();
+		//PostAcquisitionStepRunner.printInputKeysToConsole(step1);
+		step1.parseInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
+		step1.parseInputSettingValue("High Zoom Image Tag", "HZ.CFPYFP");
+		step1.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
+		step1.parseInputSettingValue("Zoom X tag", "Zoom.X");
+		step1.parseInputSettingValue("Zoom Y tag", "Zoom.Y");
+		PostAcquisitionStepRunner.run(step1,mergedTable, null/*tempTableName*/, 1);
+		
 		ManualControlFrame frame=new ManualControlFrame(mergedTable);
 		frame.setVisible(true);
 		
@@ -58,7 +72,8 @@ public class Process_FRAP_Cargo implements ProtocolInterface {
 		dataPath="C:/tempDat/VSVG experiments/12042016--AutoFRAP--cargo";
 		subPathAnalysis ="Process1";
 		globalExperimentTableName="summary_global_manual.txt";
-		mergeTableName="summary_MergedConditioned.txt";
+		mergeTableName="summary_Processed.txt";
+		tempTableName="summary_Processed_temp.txt";
 	}
 
 

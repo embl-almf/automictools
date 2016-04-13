@@ -5,6 +5,7 @@ import java.util.Map;
 
 import ah.utils.DebugVisualiser;
 import ah.utils.DebugVisualiserSettings;
+import ah.utils.FileUtils;
 import ah.utils.Utils;
 import ah.utils.roi.ROIManipulator2D;
 import ah.utils.roi.ROIManipulator3D;
@@ -294,21 +295,21 @@ public class Job_Default {
 
 	
 	protected static void saveRoisForImage(File _imgFl,Roi[] _rs)throws Exception{
-		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.cutExt(_imgFl.getName()), _rs);
+		ROIManipulator2D.saveRoisToFile(_imgFl.getParent(), FileUtils.cutExtension(_imgFl.getName()), _rs);
 	}
 
 	protected static void saveRoiForImage(File _imgFl,Roi _r)throws Exception{
 		Roi[] rs=new Roi[1];
 		rs[0]=_r;
-		ROIManipulator2D.svRoisToFl(_imgFl.getParent(), ROIManipulator2D.cutExt(_imgFl.getName()), rs);
+		ROIManipulator2D.saveRoisToFile(_imgFl.getParent(), FileUtils.cutExtension(_imgFl.getName()), rs);
 	}
 
 	protected static void save3DRoisForImage(File _imgFl,RoiSelector3D _rSel)throws Exception{
-		_rSel.saveWithTags(_imgFl.getParent(),ROIManipulator2D.cutExt(_imgFl.getName()));
+		_rSel.saveWithTags(_imgFl.getParent(),FileUtils.cutExtension(_imgFl.getName()));
 	}
 	
 	protected static Roi[] getRoisForImage(File _imgFl)throws Exception{
-		File roiFl=new File(_imgFl.getParent(),ROIManipulator2D.changeExt(_imgFl.getName()));
+		File roiFl=new File(_imgFl.getParent(),FileUtils.changeExtension(_imgFl.getName(),ROIManipulator2D.ext));
 		return (roiFl.exists())?ROIManipulator2D.flsToRois(roiFl):null;
 	}
 	

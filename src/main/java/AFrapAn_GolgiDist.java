@@ -12,11 +12,13 @@ import ij.process.ImageStatistics;
 import process.cellseg.GolgiSegm;
 
 import java.awt.Color;
+import java.awt.geom.Point2D;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.lang.Exception;
 
+import ah.utils.FileUtils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.roi.ROIManipulator2D;
 
@@ -176,7 +178,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 			return;
 		}
 		n_in_dat=InTbl.getRowCount();
-		double [] eres_pos;
+		Point2D.Double eres_pos;
 		String fnm_TR2;
 
 		IJ.log("Golgi quantifications started");
@@ -187,7 +189,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 				continue;
 			fnm_TR2=InTbl.getFileName(i, "TR2");
 			// read experimental cell ROIs
-			InCells=ROIManipulator2D.flsToRois(expRoiAPth, ROIManipulator2D.cutExt(InTbl.getFileName(i, "AQ")));
+			InCells=ROIManipulator2D.flsToRois(expRoiAPth, FileUtils.cutExtension(InTbl.getFileName(i, "AQ")));
 			if(InCells==null)
 				continue;
 			
@@ -218,9 +220,9 @@ public class AFrapAn_GolgiDist implements PlugIn {
 				continue;
 			}
 			
-			gst=analGolgi(img_AL, eres_pos[0], eres_pos[1], gFragms);//ERES position is considered
+			gst=analGolgi(img_AL, eres_pos.x, eres_pos.y, gFragms);//ERES position is considered
 			gst.addRecordToGFl(golgiCalcFl, fnm_TR2);
-			ROIManipulator2D.svRoisToFl(postRoiAPth, ROIManipulator2D.cutExt(fnm_TR2), gFragms);
+			ROIManipulator2D.saveRoisToFile(postRoiAPth, FileUtils.cutExtension(fnm_TR2), gFragms);
 
 			img_AL.changes=false;
 			img_AL.close();
@@ -229,7 +231,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 		IJ.log("Golgi quantifications finished. "+proc_count+" datasets");
 	}
 	
-	private double[] calcERESPos(double _xZoom,double _yZoom,ImagePlus _lZoomImg, File _frapFile)throws Exception{
+	private Point2D.Double calcERESPos(double _xZoom,double _yZoom,ImagePlus _lZoomImg, File _frapFile)throws Exception{
 		RoiManager rm=ROIManipulator2D.getEmptyRm();
 		ImagePlus frapImg=LSMprocessor.OpenLSM(_frapFile, true, false);
 		

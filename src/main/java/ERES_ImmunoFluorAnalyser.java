@@ -17,6 +17,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
+import ah.utils.FileUtils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.imagefiles.TIFprocessor;
 import ah.utils.roi.ROIManipulator2D;
@@ -327,7 +328,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		resImg.close();
 		//save ROIs
 		if(finNucRois!=null)
-			ROIManipulator2D.svRoisToFl(expRoisDirFl.getAbsolutePath(), ROIManipulator2D.cutExt(resImgFnm), finNucRois);
+			ROIManipulator2D.saveRoisToFile(expRoisDirFl.getAbsolutePath(), FileUtils.cutExtension(resImgFnm), finNucRois);
 
 	
 	}

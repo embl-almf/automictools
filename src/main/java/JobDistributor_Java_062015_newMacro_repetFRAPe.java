@@ -25,6 +25,7 @@ import java.io.File;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
+import ah.utils.FileUtils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
@@ -245,7 +246,7 @@ public class JobDistributor_Java_062015_newMacro_repetFRAPe extends RunJythonOnM
 		if (showDemo&&imgTp.isNeeded())	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			ROIManipulator2D.svOvlToFl(roi_pth, ROIManipulator2D.cutExt(curImgFnm), ovl);
+			ROIManipulator2D.svOvlToFl(roi_pth, FileUtils.cutExtension(curImgFnm), ovl);
 	}
 	
 	

@@ -4,21 +4,24 @@ import java.io.File;
 
 public abstract class FileUtils {
 
-	public static void createCleanFolders(String _rootPath,String[] _folderNames)throws Exception{
-		for(String folderName:_folderNames)
+	public static void createCleanFolders(String _rootPath,String[] _folderSubPaths)throws Exception{
+		for(String folderName:_folderSubPaths)
 			createCleanFolder(_rootPath, folderName);
 	}
 	
 	public static void createCleanFolder(String _rootPath,String _folderName) throws Exception{
-		File directoryFile=new File(_rootPath,_folderName);
-		if(directoryFile.isDirectory()){
-			System.out.println("[WARNING] Cleaning folder: "+directoryFile.toString());
-			cleanFolder(directoryFile);
+		createCleanFolder(new File(_rootPath,_folderName));
+	}
+	
+	public static void createCleanFolder(File _folderFile) throws Exception{
+		if(_folderFile.isDirectory()){
+			System.out.println("[WARNING] Cleaning folder: "+_folderFile.toString());
+			cleanFolder(_folderFile);
 		}else
-			if(!directoryFile.mkdir())
+			if(!_folderFile.mkdirs())
 				throw new Exception("Unable to create directory");
 	}
-
+ 
 	
 	public static void cleanFolder (File _folder){
 		if (!_folder.isDirectory()) return;
@@ -30,6 +33,15 @@ public abstract class FileUtils {
 				fl.delete();
 			
 		}
+	}
+	
+	
+	public static String cutExtension(String _nameWithExtension){
+		return _nameWithExtension.substring(0, _nameWithExtension.lastIndexOf('.'));
+	}
+
+	public static String changeExtension(String _nameWithExtension, String _newExtension){
+		return cutExtension(_nameWithExtension)+"."+_newExtension;
 	}
 
 }

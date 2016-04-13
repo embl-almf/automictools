@@ -8,6 +8,7 @@ import ij.gui.PointRoi;
 import ij.gui.Roi;
 
 import java.awt.Color;
+import java.awt.geom.Point2D;
 import java.lang.Exception;
 
 import ah.utils.Utils;
@@ -113,7 +114,7 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 		double ZWidth,ZHeight;
 		double zoomPosX,zoomPosY;
 //		double eLZoom_X,eLZoom_Y;
-		double [] eresLPos;
+		Point2D.Double eresLPos;
 		double pixRatio;
 		RoiManager rm;
 		Roi blRoi,eLZoomRoi, zoomRoi;
@@ -144,15 +145,15 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 //		eLZoom_Y=blBounds.y+blBounds.height/2;
 //		eLZoom_X=eLZoom_X-ZWidth/2+eLZoom_X/pixRatio;
 //		eLZoom_Y=eLZoom_Y-ZHeight/2+eLZoom_Y/pixRatio;
-		eLZoomRoi=new PointRoi(eresLPos[0],eresLPos[1]);
+		eLZoomRoi=new PointRoi(eresLPos.x,eresLPos.y);
 		eLZoomRoi.setStrokeColor(Color.red);
 		eLZoomRoi.setStrokeWidth(2);
 
 		this.svRoiTbl(_ind, blRoi, BleachRec,frapNm);
 		this.svRoiTbl(_ind, eLZoomRoi, EPosRec,frapNm);
 		this.svRoiTbl(_ind, zoomRoi, ZoomRec,frapNm);
-		tbl.setNumericValue(eresLPos[0], _ind, "ELzoom_X");
-		tbl.setNumericValue(eresLPos[1], _ind, "ELzoom_Y");
+		tbl.setNumericValue(eresLPos.x, _ind, "ELzoom_X");
+		tbl.setNumericValue(eresLPos.y, _ind, "ELzoom_Y");
 		
 	}
 	
@@ -165,7 +166,7 @@ public class AFRAP1_GetZoomRois implements PlugIn {
 	
 	private void svRoisTbl(int _dind, Roi[] _rs,RoiRecord _rRec, String _fnmNoExt)throws Exception{
 		if (_rs==null) return;
-		ROIManipulator2D.svRoisToFl(_rRec.dirApth, _fnmNoExt, _rs);
+		ROIManipulator2D.saveRoisToFile(_rRec.dirApth, _fnmNoExt, _rs);
 //		//Add record to the table
 		tbl.setFileAbsolutePath(new File(_rRec.dirFl,_fnmNoExt+".zip"), _dind, _rRec.dirNm, "ROI");
 	}

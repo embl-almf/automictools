@@ -280,7 +280,7 @@ public class Immuno_p150_NucCytoSegm implements PlugIn {
 			
 			//save cell Roi
 			rcell.setStrokeColor(Color.GREEN);
-			ROIManipulator2D.svRoisToFl(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
+			ROIManipulator2D.saveRoisToFile(postRoisDirFl.getAbsolutePath(), DSname, cellRoisSv);
 			
 			outTbl.AddRecToFl(outFl, 0);
 		}

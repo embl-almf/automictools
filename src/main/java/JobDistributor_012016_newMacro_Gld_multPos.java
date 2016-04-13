@@ -30,6 +30,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
+import ah.utils.FileUtils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ExceptionWriter;
@@ -256,7 +257,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 		if (showDemo&&imgTp.isNeeded())	
 			img.setOverlay(ovl);
 		if (ovl!=null)
-			ROIManipulator2D.svOvlToFl(imgFile.getParent(), ROIManipulator2D.cutExt(curImgFnm), ovl);
+			ROIManipulator2D.svOvlToFl(imgFile.getParent(), FileUtils.cutExtension(curImgFnm), ovl);
 	}
 	
 	private void showImg(ImagePlus _img, int _dx, int _dy){

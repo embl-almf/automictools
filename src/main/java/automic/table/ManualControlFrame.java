@@ -31,6 +31,7 @@ import javax.swing.border.BevelBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import ah.utils.FileUtils;
 import ah.utils.Utils;
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.imagefiles.TIFprocessor;
@@ -686,7 +687,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		}while (rfl.exists());
 		
 		tbModel.setFileAbsolutePath(rfl, cur_ind, outRoiTg, "ROI");
-		ROIManipulator2D.svRoisToFl(outRoiApth, fnmNoExt, Rs);
+		ROIManipulator2D.saveRoisToFile(outRoiApth, fnmNoExt, Rs);
 		rMan.runCommand("Reset");
     }
     
@@ -881,7 +882,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     	
     	try{
     		fl=tbModel.getFile(cur_ind, ImgTags[_imInd], "IMG");
-    		o=ROIManipulator.flsToOverlay(fl.getParent(), ROIManipulator2D.cutExt(fl.getName()));
+    		o=ROIManipulator.flsToOverlay(fl.getParent(), FileUtils.cutExtension(fl.getName()));
     	}catch(Exception ex){
     			//AH_Utils.generErrMsg("ManualMicControlFrame_.getExpOverlay: problem with getting correct path", ex);
     	}

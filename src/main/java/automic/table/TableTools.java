@@ -6,8 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
 
-import AFRAP1_GetZoomRois.RoiRecord;
-import ij.gui.Roi;
 
 /**
  * class summarises static methods to move, merge and reorganise tables

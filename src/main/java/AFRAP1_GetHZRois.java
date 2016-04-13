@@ -9,6 +9,7 @@ import ij.gui.PointRoi;
 import ij.gui.Roi;
 
 import java.awt.Color;
+import java.awt.geom.Point2D;
 import java.io.File;
 import java.lang.Exception;
 
@@ -49,7 +50,7 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 		ImagePlus lZImg,hZImg;
 		double ZWidth,ZHeight;
 		double zoomPosX,zoomPosY;
-		double [] eresLPos;
+		Point2D.Double eresLPos;
 		double pixRatio;
 		RoiManager rm;
 		Roi blRoi,eLZoomRoi, zoomRoi;
@@ -85,14 +86,14 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 		
 		//calculate bleach position on low zoom image 
 		eresLPos=ROIManipulator2D.calcERESPos(zoomPosX, zoomPosY, blRoi, ZWidth, ZHeight, pixRatio);
-		eLZoomRoi=new PointRoi(eresLPos[0],eresLPos[1]);
+		eLZoomRoi=new PointRoi(eresLPos.x,eresLPos.y);
 		eLZoomRoi.setStrokeColor(Color.red);
 		eLZoomRoi.setStrokeWidth(2);
 
 		tbl.svRoiTbl(_ind, blRoi, "Bleach.Roi",frapNm);
 		tbl.svRoiTbl(_ind, eLZoomRoi, "EPos.Roi",frapNm);
-		tbl.setNumericValue(eresLPos[0], _ind, "ELzoom.X");
-		tbl.setNumericValue(eresLPos[1], _ind, "ELzoom.Y");
+		tbl.setNumericValue(eresLPos.x, _ind, "ELzoom.X");
+		tbl.setNumericValue(eresLPos.y, _ind, "ELzoom.Y");
 		
 	}
 	
