@@ -244,6 +244,14 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	}
 
 	@Override
+	public void postProcessFail()throws Exception{
+		super.postProcessFail();
+		if((EresSelector!=null)&&(EresSelector.getNObjects()>0))
+			save3DRoisForImage(newImgFile, EresSelector);
+	}
+
+	
+	@Override
 	public void postProcessOffline(){
 		IJ.run("Synchronize Windows", "");
 		if(selPoint!=null){
@@ -278,12 +286,19 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	public static void main(String[] args)throws Exception{
 		// start ImageJ
 		new ImageJ();
-		
-		final String imagePath="C:/tempDat/VSVG experiments/14032016--newImgJobsForFRAPCargo/high zoom tests 1803";
-		final String imageFileName="2 chan no aver 7 slices.lsm";
+
+		final String tblAPth="C:/tempDat/VSVG experiments/12042016--AutoFRAP--cargo/Process1/summary_Processed.txt";
+		final String imgFnm="gr6_TR1_1_W0001_P0008_T0001.lsm";
 		Job_SegERES_HZ_3D_Cargo testJob=new Job_SegERES_HZ_3D_Cargo();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
-		testJob.testImageFile(new File(imagePath,imageFileName));
+		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));
+		
+		
+//		final String imagePath="C:/tempDat/VSVG experiments/14032016--newImgJobsForFRAPCargo/high zoom tests 1803";
+//		final String imageFileName="2 chan no aver 7 slices.lsm";
+//		Job_SegERES_HZ_3D_Cargo testJob=new Job_SegERES_HZ_3D_Cargo();
+//		testJob.initialise(null, INPUT_IMG_TAG, false);
+//		testJob.testImageFile(new File(imagePath,imageFileName));
 		
 	}
 

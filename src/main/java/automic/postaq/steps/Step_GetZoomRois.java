@@ -98,6 +98,9 @@ public class Step_GetZoomRois implements PostAcquisitionStepInterface {
 		eresLowZoomPoint=new PointRoi(eresLowZoomPosition.x,eresLowZoomPosition.y);
 		eresLowZoomPoint.setStrokeColor(Color.red);
 		eresLowZoomPoint.setStrokeWidth(2);
+		_tableProcessor.saveRoiToTable(_rowIndex, eresLowZoomPoint, "Eres.LZ.Position", fileName);
+		_tableProcessor.setValue(eresLowZoomPosition.x, _rowIndex, "Eres.LowZoom.X", "NUM");
+		_tableProcessor.setValue(eresLowZoomPosition.y, _rowIndex, "Eres.LowZoom.Y", "NUM");
 
 	}
 }

@@ -2,6 +2,8 @@ package ah.utils;
 
 import java.io.File;
 
+import ij.IJ;
+
 public abstract class FileUtils {
 
 	public static void createCleanFolders(String _rootPath,String[] _folderSubPaths)throws Exception{
@@ -15,7 +17,7 @@ public abstract class FileUtils {
 	
 	public static void createCleanFolder(File _folderFile) throws Exception{
 		if(_folderFile.isDirectory()){
-			System.out.println("[WARNING] Cleaning folder: "+_folderFile.toString());
+			IJ.log("[WARNING] Cleaning folder: "+_folderFile.toString());
 			cleanFolder(_folderFile);
 		}else
 			if(!_folderFile.mkdirs())

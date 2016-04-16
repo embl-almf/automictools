@@ -130,7 +130,7 @@ public class TableProcessor{
 			return table.getClassifiedValue(_rowIndex, _tag, _type);
 	}
 
-	public void getValue(Object _value,int _rowIndex, String _tag, String _type)throws Exception{
+	public void setValue(Object _value,int _rowIndex, String _tag, String _type)throws Exception{
 		if(_type==null)
 			table.setStringValue((String)_value, _rowIndex, _tag);
 		else

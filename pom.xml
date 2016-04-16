@@ -51,6 +51,10 @@
 			<groupId>sc.fiji</groupId>
 			<artifactId>3D_Viewer</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.rosuda.REngine</groupId>
+			<artifactId>Rserve</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -172,6 +176,11 @@
 				<groupId>sc.fiji</groupId>
 				<artifactId>3D_Viewer</artifactId>
 				<version>4.0.1</version>
+			</dependency>
+			<dependency>
+				<groupId>org.rosuda.REngine</groupId>
+				<artifactId>Rserve</artifactId>
+				<version>1.8.2-SNAPSHOT</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

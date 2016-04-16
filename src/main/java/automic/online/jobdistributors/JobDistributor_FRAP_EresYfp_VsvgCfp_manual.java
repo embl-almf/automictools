@@ -2,6 +2,8 @@ package automic.online.jobdistributors;
 
 import java.util.List;
 
+import ij.IJ;
+import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
 import automic.online.jobs.Job_Default;
@@ -67,16 +69,23 @@ public class JobDistributor_FRAP_EresYfp_VsvgCfp_manual extends JobDistributor_A
 		final String searchPath="C:/tempDat/AutoFRAP_test";
 		this.setGeneralOptions(searchPath, true, false);
 		
-		zoomPointNumber=4;
+		zoomPointNumber=6;
 	}
 
 
-	
-	
-//	super.addImageJob(Job_AutofocusInit.class,"DE_1_","AFocus",	true);
-//	super.addImageJob(Job_Default.class,		"DE_2_", "Z1.A647",	false);
-//	super.addImageJob(Job_GetCellYfpCfp.class,"DE_3_", "Z1.YFP",	true);
-//	
-//	super.addImageJob(Job_SegERES_HZ_3D_Cargo.class,"TR1_1_", "HZ.YFP",	true);
-//	super.addImageJob(Job_GetFRAPFinish.class,"TR2_1_", "FRAP.YFP",false);
+	/**
+	 * main method for debugging.
+	 * Sets debug configuration via the method defined for each JobDistributor implementation
+	 * Then executes JobDistributor
+	 * 
+	 */
+	public static void main(String[] args) {
+		Class<?> clazz = JobDistributor_FRAP_EresYfp_VsvgCfp_manual.class;
+
+		// start ImageJ
+		new ImageJ();
+
+		IJ.runPlugIn(clazz.getName(),"Debug run");
+		//IJ.runPlugIn(clazz.getName(),"");}
+	}
 }

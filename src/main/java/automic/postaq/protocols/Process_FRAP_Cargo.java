@@ -7,6 +7,7 @@ import java.nio.file.Paths;
 import ah.utils.Utils;
 import automic.table.TableTools;
 import automic.table.TableValidator;
+import ij.IJ;
 import ij.ImageJ;
 import automic.postaq.steps.PostAcquisitionStepInterface;
 import automic.postaq.steps.PostAcquisitionStepRunner;
@@ -55,7 +56,7 @@ public class Process_FRAP_Cargo implements ProtocolInterface {
 		ManualControlFrame frame=new ManualControlFrame(mergedTable);
 		frame.setVisible(true);
 		
-		new ImageJ();
+		//new ImageJ();
 	}
 
 	@Override
@@ -69,7 +70,7 @@ public class Process_FRAP_Cargo implements ProtocolInterface {
 	}
 	@Override
 	public void parseDefaultInput(){
-		dataPath="C:/tempDat/VSVG experiments/12042016--AutoFRAP--cargo";
+		dataPath="C:/tempDat/VSVG experiments/15042016--AutoFRAP--cargo";
 		subPathAnalysis ="Process1";
 		globalExperimentTableName="summary_global_manual.txt";
 		mergeTableName="summary_Processed.txt";
@@ -78,7 +79,8 @@ public class Process_FRAP_Cargo implements ProtocolInterface {
 
 
 	public static void main(String[] args){
-		System.out.println("Protocol start");
+		new ImageJ();
+		IJ.log("Protocol start");
 		Process_FRAP_Cargo ProtocolObject=new Process_FRAP_Cargo();
 		
 		if((args!=null)&&(args.length>0)){//parse input
@@ -93,7 +95,7 @@ public class Process_FRAP_Cargo implements ProtocolInterface {
 			Utils.generErrMsg("Protocol running exception", ex);
 		}
 		
-		System.out.println("Protocol end");
+		IJ.log("Protocol end");
 	}
 
 

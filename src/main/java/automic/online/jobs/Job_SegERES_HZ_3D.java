@@ -177,6 +177,13 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Double.toString(selPoint.z),"circle","bleachAnalyse", xroi, yroi,"");
 		save3DRoisForImage(newImgFile, PSelector);
 	}
+	
+	@Override
+	public void postProcessFail()throws Exception{
+		super.postProcessFail();
+		if((PSelector!=null)&&(PSelector.getNObjects()>0))
+			save3DRoisForImage(newImgFile, PSelector);
+	}
 
 	@Override
 	public void postProcessOffline(){

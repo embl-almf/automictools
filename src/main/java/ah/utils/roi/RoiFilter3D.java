@@ -66,6 +66,10 @@ public class RoiFilter3D {
 		return ArrIndUtils.getTrueInd(Passed);
 	};
 	
+	public int getNObjects(){
+		return nObj;
+	}
+	
 	public int getNPassed(){
 		return ArrIndUtils.getNTrue(Passed);
 	}

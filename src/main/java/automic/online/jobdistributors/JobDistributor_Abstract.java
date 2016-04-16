@@ -177,7 +177,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		return JobList;
 	}
 	
-	public void RunDistributor()throws Exception{
+	public void runDistributor()throws Exception{
 		Job_Default curImgJob;
 		
 		closer.run("");//IJ.run("Close all forced","");
@@ -207,7 +207,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			IJ.log("New file: " + fpth);
 			if (file.isFile() && fpth.substring(fpth.lastIndexOf(".")).equals(".lsm")){
 				imgFile=file;
-				RunDistributor();
+				runDistributor();
 			}
 		}
 		catch (Exception e){

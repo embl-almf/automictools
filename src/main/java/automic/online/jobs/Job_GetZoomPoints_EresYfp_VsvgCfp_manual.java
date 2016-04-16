@@ -166,7 +166,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 		}
 		
 		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
-		saveRoisForImage(newImgFile, cellRois);
+		saveRoisForImage(newImgFile, selectedCell.getObjectRoiArray("ZoomRoi"));
 		this.setSharedValue("Selected Cell Roi", new Roi(0,0,cfpyfpImg.getWidth(),cfpyfpImg.getHeight())/*selectedCell.getCellRoi()*//*selCell*/);
 		this.setSharedValue("Zoom Points", zoomPoints);
 		this.setSharedValue("Zoom Counter", -1);
