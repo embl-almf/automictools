@@ -55,6 +55,22 @@
 			<groupId>org.rosuda.REngine</groupId>
 			<artifactId>Rserve</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.scijava</groupId>
+			<artifactId>j3dcore</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.scijava</groupId>
+			<artifactId>j3dutils</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.scijava</groupId>
+			<artifactId>vecmath</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.github.mcib3d</groupId>
+			<artifactId>mcib3d-core</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -86,7 +102,39 @@
 					</execution>
 				</executions>
 				<configuration>
-					<mainClass>Process_Pixels</mainClass>
+					<mainClass>automic.postaq.protocols.ConsoleApp</mainClass>
+				</configuration>
+			</plugin>	
+			<plugin>
+			    <groupId>org.apache.maven.plugins</groupId>
+			    <artifactId>maven-dependency-plugin</artifactId>
+			    <executions>
+			        <execution>
+			            <id>copy-dependencies</id>
+			            <phase>prepare-package</phase>
+			            <goals>
+			                <goal>copy-dependencies</goal>
+			            </goals>
+			            <configuration>
+			                <outputDirectory>${project.build.directory}/dependencies</outputDirectory>
+			                <overWriteReleases>false</overWriteReleases>
+			                <overWriteSnapshots>false</overWriteSnapshots>
+			                <overWriteIfNewer>true</overWriteIfNewer>
+			            </configuration>
+			        </execution>
+			    </executions>
+			</plugin>		
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<archive>
+						<manifest>
+							<mainClass>automic.postaq.protocols.ConsoleApp</mainClass>
+							<addClasspath>true</addClasspath>
+							<classpathPrefix>dependencies/</classpathPrefix>
+						</manifest>
+					</archive>
 				</configuration>
 			</plugin>
 		</plugins>
@@ -120,6 +168,10 @@
 		<repository>
 			<id>imagej.snapshots</id>
 			<url>http://maven.imagej.net/content/repositories/snapshots</url>
+		</repository>
+		<repository>
+		    <id>jitpack.io</id>
+		    <url>https://jitpack.io</url>
 		</repository>
 	</repositories>
 
@@ -181,6 +233,26 @@
 				<groupId>org.rosuda.REngine</groupId>
 				<artifactId>Rserve</artifactId>
 				<version>1.8.2-SNAPSHOT</version>
+			</dependency>
+			<dependency>
+				<groupId>org.scijava</groupId>
+				<artifactId>j3dcore</artifactId>
+				<version>1.6.0-scijava-2</version>
+			</dependency>
+			<dependency>
+				<groupId>org.scijava</groupId>
+				<artifactId>j3dutils</artifactId>
+				<version>1.6.0-scijava-2</version>
+			</dependency>
+			<dependency>
+				<groupId>org.scijava</groupId>
+				<artifactId>vecmath</artifactId>
+				<version>1.6.0-scijava-2</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.mcib3d</groupId>
+				<artifactId>mcib3d-core</artifactId>
+				<version>3.74</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

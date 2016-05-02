@@ -40,11 +40,11 @@
 import java.awt.*;
 import javax.swing.*;
 
-import com.sun.j3d.utils.universe.*;
-import com.sun.j3d.utils.geometry.ColorCube;
-import javax.media.j3d.*;
-import javax.vecmath.*;
+import org.scijava.java3d.utils.universe.*;
 
+import org.scijava.java3d.utils.geometry.ColorCube;
+import org.scijava.java3d.*;
+import org.scijava.vecmath.*;
 
 public class HelloUniverse extends JFrame {
 

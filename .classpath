@@ -11,7 +11,7 @@
 			<attribute name="maven.pomderived" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER">
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-1.6">
 		<attributes>
 			<attribute name="maven.pomderived" value="true"/>
 		</attributes>
@@ -21,21 +21,13 @@
 			<attribute name="maven.pomderived" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="lib" path="src/test/mcib3d-suite/mcib3d_plugins3.6.jar">
+	<classpathentry including="**/*.java" kind="src" output="target/test-classes" path="src/test/java">
 		<attributes>
-			<attribute name="javadoc_location" value="jar:platform:/resource/AutoFRAP_ERES/src/test/mcib3d-suite/javadoc.zip!/"/>
+			<attribute name="optional" value="true"/>
+			<attribute name="maven.pomderived" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="lib" path="src/test/mcib3d-suite/mcib3d-core3.6.jar">
-		<attributes>
-			<attribute name="javadoc_location" value="jar:platform:/resource/AutoFRAP_ERES/src/test/mcib3d-suite/javadoc.zip!/"/>
-		</attributes>
-	</classpathentry>
+	<classpathentry kind="lib" path="src/test/mcib3d-suite/mcib3d_plugins3.6.jar"/>
 	<classpathentry kind="lib" path="src/test/Microscope_Communicator-1.1.2.jar"/>
-	<classpathentry kind="lib" path="src/test/jogamp-java3d/j3dcore.jar"/>
-	<classpathentry kind="lib" path="src/test/jogamp-java3d/j3dutils.jar"/>
-	<classpathentry kind="lib" path="src/test/jogamp-java3d/vecmath.jar"/>
-	<classpathentry kind="lib" path="src/test/jogamp-fat/jogamp-fat-test.jar"/>
-	<classpathentry kind="lib" path="src/test/jogamp-fat/jogamp-fat.jar"/>
 	<classpathentry kind="output" path="target/classes"/>
 </classpath>

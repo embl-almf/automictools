@@ -70,7 +70,7 @@ public class Process_FRAP_Cargo implements ProtocolInterface {
 	}
 	@Override
 	public void parseDefaultInput(){
-		dataPath="C:/tempDat/VSVG experiments/15042016--AutoFRAP--cargo";
+		dataPath="D:/tempDat/VSVG experiments/12042016--AutoFRAP--cargo";
 		subPathAnalysis ="Process1";
 		globalExperimentTableName="summary_global_manual.txt";
 		mergeTableName="summary_Processed.txt";
