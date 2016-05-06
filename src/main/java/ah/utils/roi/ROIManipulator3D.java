@@ -8,7 +8,7 @@ import ij.plugin.filter.ThresholdToSelection;
 import ij.process.ByteProcessor;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
-import mcib_plugins.tools.RoiManager3D_2;
+//import mcib_plugins.tools.RoiManager3D_2;
 
 import java.awt.Color;
 import java.io.File;
@@ -163,7 +163,7 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		_r3pop.saveObjects(new File(_pth,_fileNmNoExt+"."+fileExt).getAbsolutePath());
 		
 	}
-	
+/**	
 	public static void objToRMnan3D(Objects3DPopulation _r3pop){
 		 RoiManager3D_2 roimanager = new RoiManager3D_2();
  		 roimanager.setVisible(false);
@@ -172,7 +172,7 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 
  		 roimanager.setVisible(true);
 	}
-	
+**/	
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
 		Class<?> clazz = TIFprocessor.class;

@@ -72,7 +72,7 @@ public class ERESSegm_3D implements PlugIn {
 			IJ.log("Number of segmented spots is "+ Objects.getNbObjects());
 			ImagePlus segImg=new ImagePlus("Segmentation results", SegSpots.getLabelImage().getImageStack());
 			showDebug(segImg);
-			ROIManipulator3D.objToRMnan3D(Objects);
+			//ROIManipulator3D.objToRMnan3D(Objects);
 			
 			// test for the object centroid
 			if((Objects==null)||(Objects.getNbObjects()<1))

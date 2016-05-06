@@ -4,14 +4,14 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
 		http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-
+	<!--
 	<parent>
 		<groupId>net.imagej</groupId>
 		<artifactId>pom-imagej</artifactId>
-		<version>2.37</version>
+		<version>5.0</version>
 		<relativePath />
 	</parent>
-
+	-->
 	<groupId>ah.frap</groupId>
 	<version>1.0.0</version>
 
@@ -22,10 +22,6 @@
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>Auto_Threshold</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>commons-io</groupId>
-			<artifactId>commons-io</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>sc.fiji</groupId>
@@ -70,6 +66,14 @@
 		<dependency>
 			<groupId>com.github.mcib3d</groupId>
 			<artifactId>mcib3d-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.github.ssgpers</groupId>
+			<artifactId>CommMicroscope</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.directory.studio</groupId>
+			<artifactId>org.apache.commons.lang</artifactId>
 		</dependency>
 	</dependencies>
 
@@ -124,6 +128,8 @@
 			        </execution>
 			    </executions>
 			</plugin>		
+			
+			<!--
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>
@@ -137,6 +143,17 @@
 					</archive>
 				</configuration>
 			</plugin>
+			-->
+			
+			<plugin>
+        		<groupId>org.apache.maven.plugins</groupId>
+        		<artifactId>maven-compiler-plugin</artifactId>
+        		<version>3.5.1</version>
+        		<configuration>
+          			<source>1.7</source>
+          			<target>1.7</target>
+        		</configuration>
+      		</plugin>
 		</plugins>
 	</build>
 
@@ -157,6 +174,10 @@
 	</developers>
 	
 	<repositories>
+		<repository>
+		    <id>jitpack.io</id>
+		    <url>https://jitpack.io</url>
+		</repository>
   		<repository>
     		<id>imagej.public</id>
     		<url>http://maven.imagej.net/content/groups/public</url>
@@ -169,10 +190,7 @@
 			<id>imagej.snapshots</id>
 			<url>http://maven.imagej.net/content/repositories/snapshots</url>
 		</repository>
-		<repository>
-		    <id>jitpack.io</id>
-		    <url>https://jitpack.io</url>
-		</repository>
+
 	</repositories>
 
 
@@ -253,6 +271,16 @@
 				<groupId>com.github.mcib3d</groupId>
 				<artifactId>mcib3d-core</artifactId>
 				<version>3.74</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.ssgpers</groupId>
+				<artifactId>CommMicroscope</artifactId>
+				<version>master-SNAPSHOT</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.directory.studio</groupId>
+				<artifactId>org.apache.commons.lang</artifactId>
+				<version>2.6</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
