@@ -47,8 +47,8 @@ public class TableProcessor{
 		addtionalValueColumns=new HashMap<String, String>();
 	}
 	
-	public void addFileColumns(String _FolderSubPath, String _type)throws Exception{
-		FileRecord fileRecord=new FileRecord( _FolderSubPath, _type);
+	public void addFileColumns(String _folderSubPath, String _type)throws Exception{
+		FileRecord fileRecord=new FileRecord( _folderSubPath, _type);
 		String tag=fileRecord.tableTag;
 		table.addFileColumns(tag, _type);
 		addtionalFileRecords.put(tag, fileRecord);

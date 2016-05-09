@@ -29,7 +29,7 @@ public class ROIManipulator{
 		String roiExt=getZippedExt(_fl);
 		if(roiExt.equals("roi")){
 			return ROIManipulator2D.flsToOverlay(_fl);
-		}else if (roiExt.equals("roi3d")){
+		}else if (roiExt.equals("3droi")){
 			RoiSelector3D rsel=new RoiSelector3D(_fl);
 			return ROIManipulator3D.selectorToOvl(rsel);
 		}else

@@ -23,17 +23,14 @@ public abstract class FileUtils {
 			if(!_folderFile.mkdirs())
 				throw new Exception("Unable to create directory");
 	}
- 
-	
+ 	
 	public static void cleanFolder (File _folder){
 		if (!_folder.isDirectory()) return;
 		File[] fls=_folder.listFiles();
 		for(File fl:fls){
 			if(fl.isDirectory())
 				cleanFolder(fl);
-			else
-				fl.delete();
-			
+			fl.delete();
 		}
 	}
 	

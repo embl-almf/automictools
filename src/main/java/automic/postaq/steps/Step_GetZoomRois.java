@@ -22,6 +22,9 @@ public class Step_GetZoomRois implements PostAcquisitionStepInterface {
 	String zoomXTag;
 	String zoomYTag;
 	
+	public String getStepName(){
+		return "Get Zoom Rois";
+	}
 
 	@Override
 	public void addNewColumnsToTableProcessor(TableProcessor _tableProcessor)throws Exception{

@@ -9,7 +9,7 @@ public class ConsoleApp {
 		System.out.println(args.length);
 		for(int i=0;i<args.length;i++)
 			System.out.println(args[i]);
-		Process_FRAP_Cargo.main(new String[]{});
+		Process_FRAP_ERES.main(new String[]{});
 		
 	}
 }
