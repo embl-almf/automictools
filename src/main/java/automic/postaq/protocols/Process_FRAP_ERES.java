@@ -46,8 +46,8 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		
 		//getting zoom Rois
 		PostAcquisitionStepInterface step1=new Step_GetZoomRois();
-		step1.parseInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
-		step1.parseInputSettingValue("High Zoom Image Tag", "HZ.CFPYFP");
+		step1.parseInputSettingValue("Low Zoom Image Tag", "Z1.YFP");
+		step1.parseInputSettingValue("High Zoom Image Tag", "HZ.YFP");
 		step1.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step1.parseInputSettingValue("Zoom X tag", "Zoom.X");
 		step1.parseInputSettingValue("Zoom Y tag", "Zoom.Y");
@@ -58,7 +58,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		step2.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step2.parseInputSettingValue("Bleach ROI tag", "Bleach.Roi");
 		step2.parseInputSettingValue("Number of prebleach images", 10);
-		PostAcquisitionStepRunner.run(step2,mergedTable, null/*tempTableName*/, 1);
+		PostAcquisitionStepRunner.run(step2,mergedTable, /*null*/tempTableName, 1);
 		
 		//segment, track and quantify reference curves
 		
@@ -84,7 +84,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	}
 	@Override
 	public void parseDefaultInput(){
-		dataPath="C:/tempDat/VSVG experiments/15042016--AutoFRAP--cargo";
+		dataPath="C:/tempDat/Yoji-May2016/AutoFRAP--Sec23--test-03052016";
 		subPathAnalysis ="Process1";
 		globalExperimentTableName="summary_global_manual.txt";
 		mergeTableName="summary_Processed.txt";

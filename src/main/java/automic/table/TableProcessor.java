@@ -107,6 +107,13 @@ public class TableProcessor{
 		table.setFileAbsolutePath(txtRecord.folderAbsolutePath, _rowIndex, _tableTextTag, "TXT");
 	}
 	
+	public String getFolderAbsolutePath(String _fileColumnTag,String _fileColumnType)throws Exception{
+		FileRecord fileRecord=addtionalFileRecords.get(_fileColumnTag);
+		if ((fileRecord==null)||(!fileRecord.type.equals(_fileColumnType)))
+			throw new Exception("TableProcessor.saveTableToTable: wrond table record tag");
+		return fileRecord.folderAbsolutePath;
+	}
+	
 	public File getFile(int _rowIndex, String _tag, String _type)throws Exception{
 		return table.getFile(_rowIndex, _tag, _type);
 	}

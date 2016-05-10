@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import ah.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.ImageStack;
@@ -164,9 +165,9 @@ public class ParticleTracker{
 			
 		int curintens=1;
 		int maxintens=(int)(new ShortStatistics(_pmsk, ShortStatistics.MIN_MAX, null).max);
-		RoiManager trMan=new RoiManager(true);
+		RoiManager trMan=ROIManipulator2D.getEmptyRm();//new RoiManager(true);
 		
-		trMan.runCommand("Reset");
+		//trMan.runCommand("Reset");
 		Roi croi;
 		Rectangle crect;
 		//_imsk.updateAndRepaintWindow();//test

@@ -11,7 +11,7 @@ public abstract class PostAcquisitionStepRunner{
 	public static void run(PostAcquisitionStepInterface _step,TableModel _table, String _outputTableName,int _saveoutputTableIterations)throws Exception{
 		IJ.log("Running step: "+_step.getClass().getSimpleName());
 		RoiManager roiManager= ROIManipulator2D.getEmptyRm();
-		roiManager.setVisible(false);
+		//roiManager.setVisible(false);
 		
 		TableProcessor tableProcessor=new TableProcessor(_table);
 		
@@ -37,7 +37,7 @@ public abstract class PostAcquisitionStepRunner{
 
 		IJ.log("\\Update: DONE!");
 		
-		roiManager.setVisible(true);
+		//roiManager.setVisible(true);
 	}
 	
 	public static void printInputKeysToConsole(PostAcquisitionStepInterface _step){
