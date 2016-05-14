@@ -1,18 +1,18 @@
 package automic.postaq.protocols;
 
 import java.io.File;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import ah.utils.FileUtils;
 import ah.utils.Utils;
 import automic.table.TableTools;
-import automic.table.TableValidator;
+//import automic.table.TableValidator;
 import ij.IJ;
 import ij.ImageJ;
 import automic.postaq.steps.PostAcquisitionStepInterface;
 import automic.postaq.steps.PostAcquisitionStepRunner;
 import automic.postaq.steps.Step_GetZoomRois;
+import automic.postaq.steps.Step_PrepareFilesForFrapAnalyser;
 import automic.postaq.steps.Step_SegmentTrackQuantifyFrap;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
@@ -21,23 +21,45 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	public String dataPath;
 	public String subPathAnalysis;
 	public String globalExperimentTableName;
-	public String mergeTableName;
-	public String tempTableName;
+	public String mergeTableName="summary_Merged_step1.txt";
+	public String quantTableName="summary_Quantified_step2.txt";
+	public String finalTableName="summary_Quantified_step3.txt";
+	public String tempTableName="Summary_temp.txt";
+	
 	
 
 	@Override
-	public void runProtocol()throws Exception{
+	public void runProtocol(String _options)throws Exception{
 		
-		Path analysisPath=Paths.get(dataPath, subPathAnalysis);
-		FileUtils.createCleanFolder(analysisPath.toFile());
+		switch(_options){
+			case "step1":this.runStep1();break;
+			case "step2":this.runStep2();break;
+			case "step3":this.runStep3();break;
+			default:
+				this.runStep1();
+				this.runStep2();
+				this.runStep3();
+		}
+		//this.runStep1();
+		//this.runStep2();
+		//this.runStep3();
 		
-		TableModel mergedTable=TableTools.mergeTables(new TableModel(new File(dataPath,globalExperimentTableName)), dataPath, "TableTag", "summary_%s.txt", analysisPath.toString());
+		
+		
+		//new ImageJ();
+	}
+	
+	public void runStep1()throws Exception{
+		String analysisPath=this.getAnalysisPath();
+		FileUtils.createCleanFolder(new File(analysisPath));
+		
+		TableModel mergedTable=TableTools.mergeTables(new TableModel(new File(dataPath,globalExperimentTableName)), dataPath, "Experiment.Tag_FACT", "summary_%s.txt", analysisPath);
 		
 		mergedTable.writeNewFile(mergeTableName,true);
 		//TableValidator.validateAll(analysisPath.toString(), mergeTableName, dataPath);
 
 		//temporary cleaning of repeated FRAP file records because records were not cleaned properly on the fly
-		//TableTools.removeDuplicatedFiles(mergedTable, "FRAP.YFP", "IMG");
+		TableTools.removeDuplicatedFileInfo(mergedTable, "FRAP.YFP", "IMG");
 		mergedTable.writeNewFile(mergeTableName,true);
 		//TableValidator.validateAll(analysisPath.toString(), mergeTableName, dataPath);
 		
@@ -53,12 +75,20 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		step1.parseInputSettingValue("Zoom Y tag", "Zoom.Y");
 		PostAcquisitionStepRunner.run(step1,mergedTable, null/*tempTableName*/, 1);
 		
+		mergedTable.writeNewFile(mergeTableName,true);
+	}
+
+	public void runStep2()throws Exception{
+		
+		
+		TableModel quantTable=new TableModel(new File(getAnalysisPath(),this.mergeTableName));
+		
 		//segment, track and quantify bleached ERES
 		PostAcquisitionStepInterface step2=new Step_SegmentTrackQuantifyFrap();
 		step2.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step2.parseInputSettingValue("Bleach ROI tag", "Bleach.Roi");
 		step2.parseInputSettingValue("Number of prebleach images", 10);
-		PostAcquisitionStepRunner.run(step2,mergedTable, /*null*/tempTableName, 1);
+		PostAcquisitionStepRunner.run(step2,quantTable, /*null*/tempTableName, 1);
 		
 		//segment, track and quantify reference curves
 		
@@ -66,29 +96,46 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		
 		//combine FRAP curves with normalised reference curves
 		
-		mergedTable.writeNewFile(mergeTableName,true);
-		ManualControlFrame frame=new ManualControlFrame(mergedTable);
-		frame.setVisible(true);
-		
-		//new ImageJ();
+		quantTable.writeNewFile(this.quantTableName,true);
+	}
+	
+	public String getAnalysisPath(){
+		return Paths.get(dataPath, subPathAnalysis).toString();
 	}
 
+	public void runStep3()throws Exception{
+		TableModel mainTable=new TableModel(new File(getAnalysisPath(),this.quantTableName));
+		
+		PostAcquisitionStepInterface step3=new Step_PrepareFilesForFrapAnalyser();
+		step3.parseInputSettingValue("FRAP File Tag", "Quant.FRAP.Table");
+		step3.parseInputSettingValue("Ref File Tag", "Quant.Ref.Table");
+		step3.parseInputSettingValue("Ref Column Tag", "Ref");
+		step3.parseInputSettingValue("Factor Tag", "Experiment.Tag");
+
+		PostAcquisitionStepRunner.run(step3,mainTable, /*null*/tempTableName, 1);
+		
+		
+		
+		mainTable.writeNewFile(this.finalTableName, true);
+	}
+
+	
 	@Override
 	public void parseConsoleInput(String[] _args){
 		//TODO check if implementation works
 		dataPath=_args[0];
 		subPathAnalysis=_args[1];
 		globalExperimentTableName=_args[2];
-		mergeTableName=_args[3];
+		//mergeTableName=_args[3];
 		
 	}
 	@Override
 	public void parseDefaultInput(){
 		dataPath="C:/tempDat/Yoji-May2016/AutoFRAP--Sec23--test-03052016";
-		subPathAnalysis ="Process1";
+		subPathAnalysis ="Process_new5";
 		globalExperimentTableName="summary_global_manual.txt";
-		mergeTableName="summary_Processed.txt";
-		tempTableName="summary_Processed_temp.txt";
+		//mergeTableName="summary_Processed.txt";
+		//tempTableName="summary_Processed_temp.txt";
 	}
 
 
@@ -103,10 +150,26 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 			ProtocolObject.parseDefaultInput();
 		}
 		
+		String stepId="step2";
 		try{
-			ProtocolObject.runProtocol();
+			ProtocolObject.runProtocol(stepId);
 		}catch(Exception ex){
 			Utils.generErrMsg("Protocol running exception", ex);
+		}
+		
+		File tableFile;
+		switch(stepId){
+			case "step1":tableFile=new File(ProtocolObject.getAnalysisPath(),ProtocolObject.mergeTableName);break;
+			case "step2":tableFile=new File(ProtocolObject.getAnalysisPath(),ProtocolObject.quantTableName);break;
+			case "step3":tableFile=new File(ProtocolObject.getAnalysisPath(),ProtocolObject.finalTableName);break;
+			default:	 tableFile=new File(ProtocolObject.getAnalysisPath(),ProtocolObject.finalTableName);
+		}
+		
+		try{
+			ManualControlFrame frame=new ManualControlFrame(new TableModel(tableFile));
+			frame.setVisible(true);
+		}catch(Exception ex){
+			Utils.generErrMsg("Result visualisation crashed", ex);
 		}
 		
 		IJ.log("Protocol end");

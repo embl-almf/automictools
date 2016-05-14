@@ -162,8 +162,9 @@ public class ParticleTracker{
 			_pmsk.setRoi(_sel);//supposed to clear any selection if _sel==null
 		else
 			_pmsk.resetRoi();
-			
-		int curintens=1;
+		
+		int[] histogram=_pmsk.getHistogram();	
+		int curintens=0;
 		int maxintens=(int)(new ShortStatistics(_pmsk, ShortStatistics.MIN_MAX, null).max);
 		RoiManager trMan=ROIManipulator2D.getEmptyRm();//new RoiManager(true);
 		
@@ -172,7 +173,9 @@ public class ParticleTracker{
 		Rectangle crect;
 		//_imsk.updateAndRepaintWindow();//test
 		
-		while (curintens<=maxintens){
+		while (curintens<maxintens){
+			curintens++;
+			if (histogram[curintens]==0)continue;
 			_pmsk.setThreshold(curintens,curintens, _pmsk.getLutUpdateMode());
 			croi=ThrToSel.convert(_pmsk);
 			if (croi!=null){//test if it really gives null
@@ -189,14 +192,20 @@ public class ParticleTracker{
 					}
 				}
 			}
-			curintens++;
+			
 		}
 		_pmsk.resetThreshold();
 		return ManagerAsShapes(trMan);
 	}
 	
-	public ShapeRoi getRoiByValue(ShortProcessor _pmsk, int _val){
-		_pmsk.resetRoi();
+	public ShapeRoi getRoiByValue(ShortProcessor _pmsk, int _val,Roi _analysisRegion){
+		if(_analysisRegion==null)
+			_pmsk.resetRoi();
+		else
+			_pmsk.setRoi(_analysisRegion);
+		
+		if (_pmsk.getHistogram()[_val]==0) return null;
+		
 		_pmsk.setThreshold(_val,_val, _pmsk.getLutUpdateMode());
 		Roi croi=ThrToSel.convert(_pmsk);
 		if (croi==null) return null;
@@ -204,6 +213,11 @@ public class ParticleTracker{
 		if((crect.getWidth()==0)||(crect.getHeight()==0)) return null;
 
 		return new ShapeRoi(croi);
+	}
+	
+	public ShapeRoi getRoiByValue(ShortProcessor _pmsk, int _val){
+		return this.getRoiByValue(_pmsk, _val,null);
+		
 	}
 
 	public ShapeRoi getRoiByValue(ImageStack _stk, int _stkInd, int _val){

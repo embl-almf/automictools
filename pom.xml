@@ -28,14 +28,6 @@
 			<artifactId>fiji-scripting</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>loci</groupId>
-			<artifactId>bio-formats</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>loci</groupId>
-			<artifactId>loci_plugins</artifactId>
-		</dependency>
-		<dependency>
 			<groupId>org.jfree</groupId>
 			<artifactId>jfreechart</artifactId>
 		</dependency>
@@ -74,6 +66,10 @@
 		<dependency>
 			<groupId>org.apache.directory.studio</groupId>
 			<artifactId>org.apache.commons.lang</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ome</groupId>
+			<artifactId>bioformats_package</artifactId>
 		</dependency>
 	</dependencies>
 
@@ -120,7 +116,7 @@
 			                <goal>copy-dependencies</goal>
 			            </goals>
 			            <configuration>
-			                <outputDirectory>${project.build.directory}/dependencies</outputDirectory>
+			                <outputDirectory>${project.build.directory}/automic-dependencies</outputDirectory>
 			                <overWriteReleases>false</overWriteReleases>
 			                <overWriteSnapshots>false</overWriteSnapshots>
 			                <overWriteIfNewer>true</overWriteIfNewer>
@@ -138,7 +134,7 @@
 						<manifest>
 							<mainClass>automic.postaq.protocols.ConsoleApp</mainClass>
 							<addClasspath>true</addClasspath>
-							<classpathPrefix>dependencies/</classpathPrefix>
+							<classpathPrefix>automic-dependencies/</classpathPrefix>
 						</manifest>
 					</archive>
 				</configuration>
@@ -154,6 +150,7 @@
           			<target>1.7</target>
         		</configuration>
       		</plugin>
+      		
 		</plugins>
 	</build>
 
@@ -211,16 +208,6 @@
 				<groupId>sc.fiji</groupId>
 				<artifactId>fiji-scripting</artifactId>
 				<version>2.0.0-SNAPSHOT</version>
-			</dependency>
-			<dependency>
-				<groupId>loci</groupId>
-				<artifactId>bio-formats</artifactId>
-				<version>4.4.9</version>
-			</dependency>
-			<dependency>
-				<groupId>loci</groupId>
-				<artifactId>loci_plugins</artifactId>
-				<version>4.4.9</version>
 			</dependency>
 			<dependency>
 				<groupId>com.github.lucarosellini.rJava</groupId>
@@ -281,6 +268,11 @@
 				<groupId>org.apache.directory.studio</groupId>
 				<artifactId>org.apache.commons.lang</artifactId>
 				<version>2.6</version>
+			</dependency>
+			<dependency>
+				<groupId>ome</groupId>
+				<artifactId>bioformats_package</artifactId>
+				<version>5.1.8</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

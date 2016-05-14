@@ -51,6 +51,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 
 	Point2D.Double[] zoomPoints=null;
 	private static final double defZPos=1.0;
+	private int selectedZPos=1;
 	private ZProjector MaxProj;
 	
 	public Job_GetZoomPoints_EresYfp_VsvgCfp_manual(){
@@ -89,19 +90,23 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 		ImagePlus yfpImg=dupllicateChannelStack(cfpyfpImg, yfpChanelNumber);
 		ImagePlus cfpImg=dupllicateChannelStack(cfpyfpImg, cfpChanelNumber);
 		
-		MaxProj.setImage(yfpImg);
-		MaxProj.doProjection();
-		ImagePlus yfpImgMax=MaxProj.getProjection();
+		//MaxProj.setImage(yfpImg);
+		//MaxProj.doProjection();
+		//ImagePlus yfpImgMax=MaxProj.getProjection();
 		
-		MaxProj.setImage(cfpImg);
-		MaxProj.doProjection();
-		ImagePlus cfpImgMax=MaxProj.getProjection();
+		//MaxProj.setImage(cfpImg);
+		//MaxProj.doProjection();
+		//ImagePlus cfpImgMax=MaxProj.getProjection();
 		
 		ImageWindow.setNextLocation(1100,120);
-		yfpImgMax.show();
+		//yfpImgMax.show();
+		yfpImg.setSlice((int)defZPos+1);
+		yfpImg.show();
 		
 		ImageWindow.setNextLocation(500,120);
-		cfpImgMax.show();
+		//cfpImgMax.show();
+		cfpImg.setSlice((int)defZPos+1);
+		cfpImg.show();
 		
 		IJ.run("Synchronize Windows", "");
 		IJ.setTool("multipoint");
@@ -111,13 +116,14 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 		ImagePlus currentImage=IJ.getImage();
 		if (currentImage==null)return false;
 		Roi selectedRoi=currentImage.getRoi();
+		selectedZPos=currentImage.getSlice()-1;
 		
 		
-		yfpImgMax.changes=false;
-		yfpImgMax.close();
+		yfpImg.changes=false;//yfpImgMax.changes=false;
+		yfpImg.close();//yfpImgMax.close();
 
-		cfpImgMax.changes=false;
-		cfpImgMax.close();
+		cfpImg.changes=false;//cfpImgMax.changes=false;
+		cfpImg.close();//cfpImgMax.close();
 		
 		
 		if (selectedRoi==null) return false;
@@ -162,7 +168,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 			}
 			xstr+=zoomPoints[i].x;
 			ystr+=zoomPoints[i].y;
-			zstr+=defZPos;
+			zstr+=selectedZPos;//defZPos;
 		}
 		
 		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");

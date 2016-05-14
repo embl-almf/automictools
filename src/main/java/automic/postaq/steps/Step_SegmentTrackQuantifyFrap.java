@@ -1,6 +1,8 @@
 package automic.postaq.steps;
 
 
+import java.awt.Color;
+
 import ah.utils.imagefiles.LSMprocessor;
 import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
@@ -11,6 +13,7 @@ import ij.ImageStack;
 import ij.gui.Roi;
 import ij.gui.ShapeRoi;
 import ij.plugin.ChannelSplitter;
+import ij.plugin.RoiEnlarger;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import ij.process.ImageProcessor;
@@ -26,14 +29,19 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 	String frapImageTag;
 	String bleachRoiTag;
 	int nPrebleach;
+	final int maxEresJump=10;
 
 	//output parameters
 	String eresTrackRoiTag="Bleached.Eres.Track";
+	String refTrackRoiTag="Ref.Eres.Track";
+	String trackMaskTag="Track.Mask.Image";
 	String quantFrapTableTag="Quant.FRAP.Table";
+	String quantRefTableTag="Quant.Ref.Table";
 	
 	private static  RoiManager rMan;
 	private static ParticleSegmentor PSegm=null;
 	private static ParticleTracker PTrack=null;
+	ParticleQuantifier PQuant;
 	
 	//Analysis Exit codes
 	public static final int FINE_CODE=0;
@@ -88,9 +96,20 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 
 	@Override
 	public void addNewColumnsToTableProcessor(TableProcessor _tableProcessor)throws Exception{
+		_tableProcessor.addFileColumns(this.trackMaskTag, "IMG");
 		_tableProcessor.addFileColumns(eresTrackRoiTag, "ROI");
+		_tableProcessor.addFileColumns(refTrackRoiTag, "ROI");
 		_tableProcessor.addFileColumns(quantFrapTableTag, "TXT");
+		_tableProcessor.addFileColumns(quantRefTableTag, "TXT");
 		_tableProcessor.addValueColumn("Analysis.Result", null);
+	}
+	
+	@Override
+	public void doBeforeIteratingThroughDatasets(TableProcessor _tableProcessor){
+		rMan=ROIManipulator2D.getEmptyRm();
+		PSegm=new ParticleSegmentor(0,5);
+		PTrack=new ParticleTracker(/*out_pth*/null,this.maxEresJump,false);
+		PQuant=new ParticleQuantifier(1,2);
 	}
 	
 	@Override
@@ -114,11 +133,11 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 	
 	@Override
 	public void doWithDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
-		rMan=ROIManipulator2D.getEmptyRm();
-		PSegm=new ParticleSegmentor(0,5);
-		PTrack=new ParticleTracker(/*out_pth*/null,1/*max_step*/,false);
+		if(!(boolean)_tableProcessor.getValue(_rowIndex, "Success", "BOOL"))return;
 		
 		String frapImageFileApth;
+		
+		
 		
 		frapImageFileApth=_tableProcessor.getFileAbsolutePath(_rowIndex, frapImageTag, "IMG");
 		int outputCode=ProcFlERES(frapImageFileApth, "DS"+String.format("%04d", _rowIndex+1),_tableProcessor, _rowIndex);
@@ -219,11 +238,50 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 			return TRACK_ERR_CODE;
 		}
 		
+		ImageStack sseg=iseg.getStack();
+		
+		_tableProcessor.saveImageToTable(_rowIndex, iseg, this.trackMaskTag, _name);
+		
+		//get reference track
+		ShapeRoi unBleachedRoi=new ShapeRoi(new Roi(0,0,iseg.getWidth(),iseg.getHeight()));
+		unBleachedRoi=unBleachedRoi.not(new ShapeRoi(RoiEnlarger.enlarge(bl_roi, 10)));
+		int refInd=0;
+		ShortProcessor startProcessor=(ShortProcessor)sseg.getProcessor(1);
+		ShortProcessor endProcessor=(ShortProcessor)sseg.getProcessor(npoints);
+		for (int ind=1;ind<=sseg.getProcessor(1).getStatistics().max;ind++){
+			if ((PTrack.getRoiByValue(startProcessor, ind,unBleachedRoi)!=null)&&(PTrack.getRoiByValue(endProcessor, ind,unBleachedRoi)!=null)){
+				refInd=ind;
+				break;
+			}
+		}
+		if(refInd>0){
+			Roi[] ref_tr_rois=new Roi[npoints];
+			for (int j=0;j<npoints;j++){
+				ref_tr_rois[j]=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), refInd);
+				if(ref_tr_rois[j]!=null){
+					ref_tr_rois[j].setPosition(j+1);
+					ref_tr_rois[j].setStrokeColor(Color.ORANGE);
+				}
+			}
+			_tableProcessor.saveRoisToTable(_rowIndex, ref_tr_rois, this.refTrackRoiTag, _name);
+			double[] refIntens=PQuant.MeasureStackMov(init, ref_tr_rois, ref_tr_rois[0], null, null);
+			TableModel refTable=new TableModel(_tableProcessor.getFolderAbsolutePath(quantRefTableTag, "TXT"));
+			refTable.addValueColumn("Time.s", "NUM");
+			refTable.addValueColumn("Ref", "NUM");
+			for (int i=0;i<npoints;i++){
+				refTable.addRow();
+				refTable.setNumericValue(time[i], i, "Time.s");
+				refTable.setNumericValue(refIntens[i], i, "Ref");
+			}
+			_tableProcessor.saveTableToTable(_rowIndex, refTable, quantRefTableTag, _name);
+		}
+		
+		
 		//
 		
 		//find if the particle inside bleached roi at bleached time point
 		//iseg.setRoi(bl_roi);
-		ImageStack sseg=iseg.getStack();
+		
 		ShortProcessor cproc=(ShortProcessor)sseg.getProcessor(nPrebleach);
 		ShapeRoi[] cand=PTrack.CntMasksToSRois(cproc,new ShapeRoi(bl_roi));
 		ShapeRoi eroi=PTrack.ClosestSRoi(new ShapeRoi(bl_roi), cand);
@@ -235,6 +293,18 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 			iseg.close();
 			return NO_BL_PARTICLE_CODE;
 		}
+		
+		//get and save tracked Rois
+		Roi[] tr_rois=new Roi[npoints];
+		for (int j=0;j<npoints;j++){
+			tr_rois[j]=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), eind);
+			if(tr_rois[j]!=null){
+				tr_rois[j].setPosition(j+1);
+				tr_rois[j].setStrokeColor(Color.ORANGE);
+			}
+		}
+		_tableProcessor.saveRoisToTable(_rowIndex, tr_rois, eresTrackRoiTag, _name);
+		
 		
 		//check if the particle exists on the first and on the last frame
 		/**
@@ -249,14 +319,10 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 		}
 		
 		
-		Roi[] tr_rois=new Roi[npoints];
-		for (int j=0;j<npoints;j++){
-			tr_rois[j]=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), eind);
-		}
-		_tableProcessor.saveRoisToTable(_rowIndex, tr_rois, eresTrackRoiTag, _name);
+		
 		IJ.run(init, "Gaussian Blur...", "sigma=1 stack");
-		ParticleQuantifier pq=new ParticleQuantifier(1,2);
-		frap_intens=pq.MeasureStackMov(init, tr_rois, tr_rois[0], null, null);//QuantTrack(init,npoints,tr_rois);
+		
+		frap_intens=PQuant.MeasureStackMov(init, tr_rois, tr_rois[0], null, null);//QuantTrack(init,npoints,tr_rois);
 		if (frap_intens==null){
 			init.changes=false;
 			init.close();
@@ -266,26 +332,6 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 		}
 		ImageProcessor pinit=init.getStack().getProcessor(1);
 		pinit.setRoi(tr_rois[0]);
-
-		//ImageStatistics st=pinit.getStatistics();
-		//an_rec.integrated=st.mean*st.area;
-		//an_rec.msd=getMSD(init,tr_rois,npoints);
-		
-//		//put data to the datagrid
-//		DataGrid dg_out;
-//		dg_out=new DataGrid(npoints,2);
-//		dg_out.setHeaderValue(0, "Time");
-//		dg_out.setHeaderValue(1, "FRAP");
-//		
-//		dg_out.setColumnValues(0,time);
-//		dg_out.setColumnValues(1,frap_intens);
-//
-////save table
-//		try {
-//			dg_out.writeToFile(new File(out_fld, /*"frap_"+*/_name+".txt"));
-//		} catch (IOException e) {
-//			return WRITE_ERR_CODE;
-//		}	
 		
 		//
 		try {

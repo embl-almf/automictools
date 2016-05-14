@@ -22,6 +22,8 @@ public interface PostAcquisitionStepInterface {
 	
 	public abstract void parseInputSettingValue(String _key, Object _value)throws Exception;
 	
+	public abstract void doBeforeIteratingThroughDatasets(TableProcessor _tableProcessor)throws Exception;
+	
 	public abstract void doWithDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception;
 	
 	

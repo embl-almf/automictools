@@ -11,7 +11,9 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 //import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableModel;
@@ -459,6 +461,42 @@ public class TableModel extends DefaultTableModel {
 		int columnIndex=colSpec.getValueColumnIndex(_tag, _type);
 		this.checkTableIndexes(_rowIndex, columnIndex);
 		return this.getValueAt(_rowIndex, columnIndex);
+	}
+	
+//	public Object[] getClassifiedValueArray(String _tag,String _type){
+//		Object[] resultArray;
+//		int columnIndex=colSpec.getValueColumnIndex(_tag, _type);
+//		final int nData=this.getRowCount();
+//		
+//		//TO DO: make properly with class variable afterwards
+////		Class<?> colClass=colSpec.getColumnClass(columnIndex);
+////		colClass.g
+////		
+////		=new colClass //  [nData];
+//		switch (_type){
+//			case "NUM":	resultArray=new double[nData]; break;
+//			case "BOOL":
+//			case "FACT":
+//			default:
+//		}
+//		
+//		
+//		return resultArray;
+//	}
+	
+	public String[] getFactorArray(String _tag)throws Exception{
+		int columnIndex=colSpec.getValueColumnIndex(_tag, "FACT");
+		final int nData=this.getRowCount();
+		String[] resultArray=new String[nData];
+		for(int i=0;i<nData;i++)
+			resultArray[i]=(String)this.getValueAt(i, columnIndex);
+		return resultArray;
+	}
+
+	public String[] getUniqueFactorValues(String _tag)throws Exception{
+		String[] factorArray=this.getFactorArray(_tag);
+		Set<String> set = new LinkedHashSet<String>(Arrays.asList(factorArray));
+		return (String[])set.toArray(new String[set.size()]);
 	}
 	
 	public Path getFileAbsolutePath(int _rowIndex, String _tag, String _type)throws Exception{

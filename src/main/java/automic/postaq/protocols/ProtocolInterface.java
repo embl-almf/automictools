@@ -4,7 +4,7 @@ public interface ProtocolInterface {
 	/**
 	 * run processing protocol
 	 */
-	public abstract void runProtocol()throws Exception;
+	public abstract void runProtocol(String _options)throws Exception;
 
 	/**
 	 * parses array of strings to the class input. Will be run when arguments are set via console

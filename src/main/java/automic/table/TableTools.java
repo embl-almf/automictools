@@ -214,7 +214,7 @@ public class TableTools{
 	 * @param _fileType
 	 * @throws Exception
 	 */
-	public static void removeDuplicatedFiles(TableModel _table,String _fileTag, String _fileType)throws Exception{
+	public static void removeDuplicatedFileInfo(TableModel _table,String _fileTag, String _fileType)throws Exception{
 		List<String> absoluteFileList=new ArrayList<String>();
 		int nData=_table.getRowCount();
 		
@@ -229,6 +229,41 @@ public class TableTools{
 			}
 		}
 			
+	}
+	
+	public static double[] getAverageNumArray(TableModel _parentTable, String _childTableTag, String _numTag, String _factTag,String _factValue)throws Exception{
+		int npoints=0;
+		int nDataParent=_parentTable.getRowCount();
+		
+		
+		double [] result=null;
+		int fileCount=0;
+		
+		for (int i=0;i<nDataParent;i++){
+			if(!_parentTable.getFactorValue(i, _factTag).equals(_factValue)) continue;
+			File refFile=_parentTable.getFile(i, _childTableTag, "TXT");
+			if(refFile==null)continue;
+			TableModel refTable=new TableModel(refFile);
+			if(fileCount==0){
+				npoints=refTable.getRowCount();
+				result=new double[npoints];
+				for (int p=0;p<npoints;p++)
+					result[p]=refTable.getNumericValue(p, _numTag);
+				
+			}else{
+				for (int p=0;p<npoints;p++)
+					result[p]+=refTable.getNumericValue(p, _numTag);
+			}
+			fileCount++;
+		}
+		
+		if ((fileCount<1)||(npoints<1))
+			return null;
+		
+		for (int i=0;i<npoints;i++)
+			result[i]=result[i]/fileCount;
+
+		return result;
 	}
 
 	
@@ -250,4 +285,7 @@ public class TableTools{
 		mergedTable2.writeNewFile(mergeTableName2, true);
 		System.out.println("Test end 1");
 	}
+	
+	
+	
 }

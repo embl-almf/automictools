@@ -20,6 +20,7 @@ public abstract class PostAcquisitionStepRunner{
 		int counter=0;
 		int nData=_table.getRowCount();
 		IJ.log("");
+		_step.doBeforeIteratingThroughDatasets(tableProcessor);
 		for(int i=0;i<nData;i++){
 			IJ.log(String.format("\\Update: Processing dataset %d out of %d",i+1,nData));
 			_step.doWithDataset(tableProcessor, i);

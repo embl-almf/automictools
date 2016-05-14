@@ -1,4 +1,5 @@
 package ah.utils.imagefiles;
+
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.frame.RoiManager;
@@ -7,6 +8,7 @@ import loci.plugins.util.ROIHandler;
 import loci.formats.ImageReader;
 import loci.formats.MetadataTools;
 import loci.formats.meta.IMetadata;
+
 import loci.plugins.in.ImporterOptions;
 
 import java.lang.Exception;
@@ -119,7 +121,7 @@ public class LSMprocessor {
 			return;
 		}
 		for (int m=0; m<n_tpoints; m++)
-			_ttags[m]=omeMeta.getPlaneDeltaT(0,reader.getIndex(0,0,m));
+			_ttags[m]=omeMeta.getPlaneDeltaT(0,reader.getIndex(0,0,m)).value().doubleValue();
 		reader.close();
 		return;
 	}

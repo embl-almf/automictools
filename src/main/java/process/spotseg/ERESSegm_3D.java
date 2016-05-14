@@ -197,7 +197,6 @@ public class ERESSegm_3D implements PlugIn {
 		SegSpots.setSeeds(HandSeed);
 		SegSpots.show=false;//Debug;
 
-
 		SegSpots.setWatershed(true);
 		SegSpots.segmentAll();
 	
@@ -261,7 +260,7 @@ public class ERESSegm_3D implements PlugIn {
 	public static void testFileName()throws Exception{
 		File targFl=null;
 		String[] extensions = {"lsm"};
-//		final String dirPth="D:/tempDat/2colExp/22122015-AutoFRAP-2col-control";
+//		final String dirPth="C:/tempDat/2colExp/22122015-AutoFRAP-2col-control";
 //		final String imFnm="gr1_TR1_1_W0001_P0017_T0001.lsm";
 		final String dirPth="C:/tempDat/2colExp/Jan-Feb2016/22012016-AutoFRAP-2col-siRNA";
 		final String imFnm="gr1_TR1_1_W0001_P0133_T0001.lsm";
@@ -320,8 +319,8 @@ public class ERESSegm_3D implements PlugIn {
 		//	ImageWindow.setNextLocation((int)Toolkit.getDefaultToolkit().getScreenSize().getWidth()-600,120);
 		
 //		testFilePath();
-		testFilePathChannel();
-//		testFileName();
+//		testFilePathChannel();
+		testFileName();
 //		testMicTable();
 		
 		Debug=true;

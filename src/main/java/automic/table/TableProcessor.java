@@ -47,6 +47,10 @@ public class TableProcessor{
 		addtionalValueColumns=new HashMap<String, String>();
 	}
 	
+	public TableModel getTableModel(){
+		return table;
+	}
+	
 	public void addFileColumns(String _folderSubPath, String _type)throws Exception{
 		FileRecord fileRecord=new FileRecord( _folderSubPath, _type);
 		String tag=fileRecord.tableTag;
@@ -104,7 +108,7 @@ public class TableProcessor{
 		_childTable.setRootPathDeep(txtRecord.folderAbsolutePath);
 		_childTable.writeNewFile(_fileNameWithoutExtension+".txt", true);
 		//Add record to the table
-		table.setFileAbsolutePath(txtRecord.folderAbsolutePath, _rowIndex, _tableTextTag, "TXT");
+		table.setFileAbsolutePath(new File(txtRecord.folderAbsolutePath,_fileNameWithoutExtension+".txt"), _rowIndex, _tableTextTag, "TXT");
 	}
 	
 	public String getFolderAbsolutePath(String _fileColumnTag,String _fileColumnType)throws Exception{
@@ -142,6 +146,10 @@ public class TableProcessor{
 			table.setStringValue((String)_value, _rowIndex, _tag);
 		else
 			table.setClassifiedValue(_value, _rowIndex, _tag, _type);
+	}
+	
+	public String[] getUniqueFactorValues( String _factorTag)throws Exception{
+		return table.getUniqueFactorValues(_factorTag);
 	}
 
 	

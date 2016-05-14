@@ -79,6 +79,9 @@ public class RoiSelector3D extends RoiFilter3D{
 		if (nPassed<_nsel)
 			throw new Exception("RoiSelector3D.selectObjects: specified number of objects to select bigger that number of available objects");
 		
+		for (int i=0;i<nObj;i++)
+			Selected[i]=false;
+		
 		int testInd;
 		for (int i=0;i<_nsel;i++){
 			testInd=passedInds[rand.nextInt(nPassed)];

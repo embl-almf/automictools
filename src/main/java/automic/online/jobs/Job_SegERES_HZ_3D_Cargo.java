@@ -32,7 +32,14 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	double peakIntensMin=50;
 	int minBorderXY=15;
 	int minEresDist=5;
-	double maxDistanceCarrier=1.9;
+	double maxDistanceCarrier=4;
+	
+	private static int locThrCargo=0;
+	private static int seedThrCargo=40;
+	private static int vMinCargo=10;
+	private static int vMaxCargo=2000;
+	private static int maxRadCargo=10;//10;
+	private static double sdCargo=1;
 	
 	private ImagePlus inputImage;
 //	private ImagePlus eresImage;
@@ -63,13 +70,7 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	 */
 	public	Job_SegERES_HZ_3D_Cargo(){
 		super();
-		segmentorERES=new ERESSegm_3D();
-		segmentorERES.setFiltParams(1,1,10.0,4.0,3.0,2.0);
-		segmentorERES.setSegLocalGauss();
 
-		segmentorVSVG=new ERESSegm_3D();
-		segmentorVSVG.setFiltParams(1,1,10.0,4.0,3.0,2.0);
-		segmentorVSVG.setSegLocalGauss();
 
 		duplicator=new Duplicator();
 	}
@@ -122,6 +123,14 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	 */
 	@Override
 	protected boolean runProcessing()throws Exception{
+		segmentorERES=new ERESSegm_3D();
+		segmentorERES.setFiltParams(1,1,10.0,4.0,3.0,2.0);
+		segmentorERES.setSegLocalGauss();
+
+		segmentorVSVG=new ERESSegm_3D();
+		segmentorVSVG.setFiltParams(1,1,10.0,4.0,3.0,2.0);
+		segmentorVSVG.setSegLocalGauss(maxRadCargo, sdCargo, vMinCargo, vMaxCargo, seedThrCargo, locThrCargo);//.setSegLocalGauss();
+		
 		
 		ImagePlus eresInputImage=duplicator.run(inputImage, eresChanelNumber, eresChanelNumber, 1, inputImage.getNSlices(), 1, 1);
 		ImagePlus vsvgInputImage=duplicator.run(inputImage, vsvgChanelNumber, vsvgChanelNumber, 1, inputImage.getNSlices(), 1, 1);
@@ -187,25 +196,28 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 		showDebug(eresInputImage, "InterERES distance filter",true,EresSelector);
 		
 		
+		//first selection without considering VSVG
+		if(EresSelector.getNPassed()<1) return false;
+		EresSelector.selectRandomObjects(1);
+		Point3D preSelectedPoint=EresSelector.getSelectedObject(0).getCenterAsPoint();
+		
 		//filter ERES 3D by being in focus within the stack
+
+		
+		//filter ERES by finding VSVG carrier in its vicinity
 		EresSelector.filterDistanceRefPopulation(segmentedVsvgPopulation, 0, maxDistanceCarrier, true);
 		showDebug(eresInputImage, "ERES-to carrier distance filter",true,EresSelector);
 		
-
-		
-		
-		//filter ERES by finding VSVG carrier in its vicinity
-		
-		
-		
 		//select random ERES from remaining structures
-		if(EresSelector.getNPassed()<1) return false;
-		EresSelector.selectRandomObjects(1);
+		if(EresSelector.getNPassed()<1)
+			selPoint=preSelectedPoint;// false;
+		else{
+			EresSelector.selectRandomObjects(1);
 		
-		//calculate focus point in 3D
-		//currently center of mass of the selected particle
-		selPoint=EresSelector.getSelectedObject(0).getCenterAsPoint();
-		
+			//calculate focus point in 3D
+			//currently center of mass of the selected particle
+			selPoint=EresSelector.getSelectedObject(0).getCenterAsPoint();
+		}
 		return true;
 	}
 	
@@ -287,8 +299,8 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 
-		final String tblAPth="C:/tempDat/VSVG experiments/12042016--AutoFRAP--cargo/Process1/summary_Processed.txt";
-		final String imgFnm="gr6_TR1_1_W0001_P0008_T0001.lsm";
+		final String tblAPth="C:/tempDat/VSVG experiments/15042016--AutoFRAP--cargo/summary_gr2_.txt";
+		final String imgFnm="gr2_TR1_1_W0001_P0001_T0001.lsm";
 		Job_SegERES_HZ_3D_Cargo testJob=new Job_SegERES_HZ_3D_Cargo();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));

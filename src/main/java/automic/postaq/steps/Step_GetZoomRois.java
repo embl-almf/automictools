@@ -34,6 +34,11 @@ public class Step_GetZoomRois implements PostAcquisitionStepInterface {
 		_tableProcessor.addValueColumn("Eres.LowZoom.X", "NUM");
 		_tableProcessor.addValueColumn("Eres.LowZoom.Y", "NUM");
 	}
+
+	@Override
+	public void doBeforeIteratingThroughDatasets(TableProcessor _tableProcessor){
+		
+	}
 	
 	@Override
 	public String[] getInputSettingKeys(){
