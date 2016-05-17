@@ -42,7 +42,7 @@ public class ERESSegm_3D implements PlugIn {
 	private static float lmax_z=2.0f;
 	
 	private static int locThr=0;
-	private static int seedThr=40;
+	private static int seedThr=25;
 	private static int vMin=10;
 	private static int vMax=1000;
 	
@@ -77,7 +77,7 @@ public class ERESSegm_3D implements PlugIn {
 			// test for the object centroid
 			if((Objects==null)||(Objects.getNbObjects()<1))
 				return;
-			Object3D firstObj=Objects.getObject(10);
+			Object3D firstObj=Objects.getObject(0);//Objects.getObject(10);
 			System.out.println("Object center of mass is: ");
 			System.out.println(firstObj.getCenterAsPoint());
 			System.out.println("Area is: "+firstObj.getAreaPixels());
@@ -282,9 +282,9 @@ public class ERESSegm_3D implements PlugIn {
 	
 	public static void testMicTable()throws Exception{
 		
-		final String tblAPth="C:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA/Analysis Dec2015/summary_gr1_mov_HZRois.txt";
+		final String tblAPth="C:/tempDat/AFRAP CHX/12052016--AutoFRAP--Sec31--CXH/summary_exp1_.txt";
 		final String imgTag="HZ.YFP";
-		final String fileNm="gr1_TR1_1_W0001_P0001_T0001.lsm";
+		final String fileNm="exp1_TR1_1_W0001_P0012_T0001.lsm";
 		
 		TableModel tbl=new TableModel(new File(tblAPth));
 		final int dind=tbl.getRowIndexByFileName(fileNm, imgTag, "IMG");
@@ -320,8 +320,8 @@ public class ERESSegm_3D implements PlugIn {
 		
 //		testFilePath();
 //		testFilePathChannel();
-		testFileName();
-//		testMicTable();
+//		testFileName();
+		testMicTable();
 		
 		Debug=true;
 		IJ.runPlugIn(clazz.getName(), "no dialog");
