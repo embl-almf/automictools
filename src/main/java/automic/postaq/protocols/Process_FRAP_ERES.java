@@ -13,7 +13,8 @@ import automic.postaq.steps.PostAcquisitionStepInterface;
 import automic.postaq.steps.PostAcquisitionStepRunner;
 import automic.postaq.steps.Step_GetZoomRois;
 import automic.postaq.steps.Step_PrepareFilesForFrapAnalyser;
-import automic.postaq.steps.Step_SegmentTrackQuantifyFrap;
+//import automic.postaq.steps.Step_SegmentTrackQuantifyFrap;
+import automic.postaq.steps.Step_SegmentTrackQuantifyFrap_upd;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 
@@ -84,7 +85,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		TableModel quantTable=new TableModel(new File(getAnalysisPath(),this.mergeTableName));
 		
 		//segment, track and quantify bleached ERES
-		PostAcquisitionStepInterface step2=new Step_SegmentTrackQuantifyFrap();
+		PostAcquisitionStepInterface step2=new Step_SegmentTrackQuantifyFrap_upd();//new Step_SegmentTrackQuantifyFrap();
 		step2.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step2.parseInputSettingValue("Bleach ROI tag", "Bleach.Roi");
 		step2.parseInputSettingValue("Number of prebleach images", 10);
@@ -114,8 +115,6 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 
 		PostAcquisitionStepRunner.run(step3,mainTable, /*null*/tempTableName, 1);
 		
-		
-		
 		mainTable.writeNewFile(this.finalTableName, true);
 	}
 
@@ -131,8 +130,8 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	}
 	@Override
 	public void parseDefaultInput(){
-		dataPath="C:/tempDat/Yoji-May2016/AutoFRAP--Sec23--test-03052016";
-		subPathAnalysis ="Process_new5";
+		dataPath="C:/tempDat/2colExp/Jan-Feb2016/10042016-AutoFRAP-2col-newProtocolTest";
+		subPathAnalysis ="Analysis-17052016";
 		globalExperimentTableName="summary_global_manual.txt";
 		//mergeTableName="summary_Processed.txt";
 		//tempTableName="summary_Processed_temp.txt";
@@ -150,7 +149,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 			ProtocolObject.parseDefaultInput();
 		}
 		
-		String stepId="step2";
+		String stepId="step1";
 		try{
 			ProtocolObject.runProtocol(stepId);
 		}catch(Exception ex){

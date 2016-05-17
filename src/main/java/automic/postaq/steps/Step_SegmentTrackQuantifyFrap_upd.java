@@ -1,0 +1,400 @@
+package automic.postaq.steps;
+
+
+import java.awt.Color;
+
+import ah.utils.imagefiles.LSMprocessor;
+import ah.utils.roi.ROIManipulator2D;
+import automic.table.TableModel;
+import automic.table.TableProcessor;
+import ij.IJ;
+import ij.ImagePlus;
+import ij.ImageStack;
+import ij.gui.Roi;
+import ij.gui.ShapeRoi;
+import ij.plugin.ChannelSplitter;
+import ij.plugin.Duplicator;
+import ij.plugin.RoiEnlarger;
+//import ij.plugin.filter.ParticleAnalyzer;
+import ij.plugin.frame.RoiManager;
+import ij.process.ImageProcessor;
+import ij.process.ShortProcessor;
+//import process.segment.ParticleSegmentor;
+import process.spotseg.ERESSegm_3D;
+import unsorted.ParticleQuantifier;
+import unsorted.ParticleTracker;
+
+
+public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInterface {
+	
+	//input parameters
+	String frapImageTag;
+	String bleachRoiTag;
+	int nPrebleach;
+	final int maxEresJump=10;
+	final double quantificationRadius1=2;
+	final double quantificationRadius2=4;
+
+	//output parameters
+	String eresTrackRoiTag="Bleached.Eres.Track";
+	String refTrackRoiTag="Ref.Eres.Track";
+	String trackMaskTag="Track.Mask.Image";
+	String quantFrapTableTag="Quant.FRAP.Table";
+	String quantRefTableTag="Quant.Ref.Table";
+	
+	private static  RoiManager rMan;
+	//private static ParticleSegmentor PSegm=null;
+	private static ParticleTracker PTrack=null;
+	ParticleQuantifier PQuant;
+	
+	//Analysis Exit codes
+	public static final int FINE_CODE=0;
+	public static final int EMPTY_IMAGEPLUS_CODE=1;
+	public static final int NO_BL_PARTICLE_CODE=2;
+	public static final int NO_TRACK_CODE=4;
+	public static final int UNKNOWN_EXCEPTION_CODE=8;
+	public static final int NO_EXP_FILE_CODE=16;
+	public static final int WRONG_EXP_DIM_CODE=32;
+	public static final int TIME_TAGS_ERR_CODE=64;
+	public static final int SEGM_ERR_CODE=128;
+	public static final int TRACK_ERR_CODE=256;
+	public static final int QUANT_ERR_CODE=512;
+	public static final int WRITE_ERR_CODE=1024;
+	
+	public String getSuccessWord(int _succCode){
+		switch (_succCode){
+		case FINE_CODE:
+			return "Fine";
+		case EMPTY_IMAGEPLUS_CODE:
+			return "Empty Image";
+		case NO_BL_PARTICLE_CODE:
+			return "No bleached particle";
+		case NO_TRACK_CODE:
+			return "No continous FRAP track";
+		case UNKNOWN_EXCEPTION_CODE:
+			return "Unknown exception";
+		case NO_EXP_FILE_CODE:
+			return "No experimental file found";
+		case WRONG_EXP_DIM_CODE:
+			return "Wrong experimental dimensions";
+		case TIME_TAGS_ERR_CODE:
+			return "Failed extracting time tags";
+		case SEGM_ERR_CODE:
+			return "Segmentation error";
+		case TRACK_ERR_CODE:
+			return "Tracking error";
+		case QUANT_ERR_CODE:
+			return "Quantification error";
+		case WRITE_ERR_CODE:
+			return "Export analysis error";
+
+			
+		default:
+			return "Unknown code";
+		}
+	}
+	
+	public String getStepName(){
+		return "Segment track quantify FRAP";
+	}
+
+	@Override
+	public void addNewColumnsToTableProcessor(TableProcessor _tableProcessor)throws Exception{
+		_tableProcessor.addFileColumns(this.trackMaskTag, "IMG");
+		_tableProcessor.addFileColumns(eresTrackRoiTag, "ROI");
+		_tableProcessor.addFileColumns(refTrackRoiTag, "ROI");
+		_tableProcessor.addFileColumns(quantFrapTableTag, "TXT");
+		_tableProcessor.addFileColumns(quantRefTableTag, "TXT");
+		_tableProcessor.addValueColumn("Analysis.Result", null);
+	}
+	
+	@Override
+	public void doBeforeIteratingThroughDatasets(TableProcessor _tableProcessor){
+		rMan=ROIManipulator2D.getEmptyRm();
+		//PSegm=new ParticleSegmentor(0,5);
+		PTrack=new ParticleTracker(/*out_pth*/null,this.maxEresJump,false);
+		PQuant=new ParticleQuantifier(this.quantificationRadius1,this.quantificationRadius2);
+	}
+	
+	@Override
+	public String[] getInputSettingKeys(){
+		return new String []{
+			"FRAP Image Tag",
+			"Bleach ROI tag",
+			"Number of prebleach images"
+		};
+	}
+	
+	@Override
+	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+		switch(_key){
+			case "FRAP Image Tag":		frapImageTag=(String)_value;	break;
+			case "Bleach ROI tag":		bleachRoiTag=(String)_value;	break;
+			case "Number of prebleach images":	nPrebleach=(int)_value;	break;
+			default: throw new Exception("Parameter with unknown key");
+		}
+	}
+	
+	@Override
+	public void doWithDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
+		if(!(boolean)_tableProcessor.getValue(_rowIndex, "Success", "BOOL"))return;
+		
+		String frapImageFileApth;
+		
+		
+		
+		frapImageFileApth=_tableProcessor.getFileAbsolutePath(_rowIndex, frapImageTag, "IMG");
+		int outputCode=ProcFlERES(frapImageFileApth, "DS"+String.format("%04d", _rowIndex+1),_tableProcessor, _rowIndex);
+		
+		_tableProcessor.setValue(getSuccessWord(outputCode), _rowIndex, "Analysis.Result", null);
+		
+//		frapImage=LSMprocessor.OpenLSM(frapImageFile);
+//		IJ.run(frapImage, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
+//		
+//		if (frapImage.getNDimensions()!=3){//expect time stack with one channel
+//			frapImage.changes=false;
+//			frapImage.close();
+//			throw new Exception("Wrong dimension of experimental file");
+//		}
+//		
+//		int npoints=frapImage.getNFrames();
+//		
+//		//quantify FRAP region
+//		double [] time=new double[npoints];
+//		double [] frap_intens=null;
+//		
+//		//get time tags
+//		try{
+//			LSMprocessor.getTimeTags(frapImageFile.getAbsolutePath(), time);
+//		}catch (Exception e){
+//			frapImage.changes=false;
+//			frapImage.close();
+//			throw new Exception("Time tags extraction error");
+//		}
+	}
+	
+	private int ProcFlERES(String _in_file, String _name, TableProcessor _tableProcessor, int _rowIndex) throws Exception{//currently assume always one channel for simplicity
+		
+		rMan.reset();
+		ImagePlus init=null;
+		try{
+			init=LSMprocessor.OpenLSM(_in_file, true,false);
+		}catch (Exception e){
+			return NO_EXP_FILE_CODE;
+		}
+		IJ.run(init, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
+		
+		if (init==null)
+			return EMPTY_IMAGEPLUS_CODE;
+		
+		//get the first channel if more than one
+		if (init.getNChannels()>1){
+			int nc=init.getNChannels();
+			ImagePlus[] init_st=ChannelSplitter.split(init);
+			init.close();
+			init=init_st[0];
+			for(int j=1;j<nc;j++)
+				init_st[j].close();
+		}
+		
+		if (init.getNDimensions()!=3){//expect time stack with one channel
+			init.changes=false;
+			init.close();
+			return WRONG_EXP_DIM_CODE;
+		}
+		IJ.run(init, "Grays", "");// convert LUT to gray scale
+
+		int npoints=init.getNFrames();
+		
+		//quantify FRAP region
+		double [] time=new double[npoints];
+		double [] frap_intens=null;
+				
+		//get time tags
+		try{
+			LSMprocessor.getTimeTags(_in_file, time);
+		}catch (Exception e){
+			init.changes=false;
+			init.close();
+			return TIME_TAGS_ERR_CODE;
+		}
+		
+		//find upper left corner of the region to cut and position of the bleached ROI inside this region
+		Roi bl_roi=ROIManipulator2D.flsToRois(_tableProcessor.getFile(_rowIndex, bleachRoiTag, "ROI"))[0];
+		rMan.reset();
+		ImagePlus iseg=null;
+		try{
+			iseg=this.segmentEresStack(init);//PSegm.segstack(init, null, false, ParticleAnalyzer.SHOW_ROI_MASKS, "TopHat");
+		}catch (Exception ex){
+			init.changes=false;
+			init.close();
+			return SEGM_ERR_CODE;
+		}
+		
+		//tracking - get transformed file
+		try{
+			PTrack.matchstack(iseg, _name);
+		}catch (Exception ex){
+			init.changes=false;
+			init.close();
+			iseg.changes=false;
+			iseg.close();
+			return TRACK_ERR_CODE;
+		}
+		
+		ImageStack sseg=iseg.getStack();
+		
+		_tableProcessor.saveImageToTable(_rowIndex, iseg, this.trackMaskTag, _name);
+		
+		//get reference track
+		ShapeRoi unBleachedRoi=new ShapeRoi(new Roi(0,0,iseg.getWidth(),iseg.getHeight()));
+		unBleachedRoi=unBleachedRoi.not(new ShapeRoi(RoiEnlarger.enlarge(bl_roi, 10)));
+		int refInd=0;
+		ShortProcessor startProcessor=(ShortProcessor)sseg.getProcessor(1);
+		ShortProcessor endProcessor=(ShortProcessor)sseg.getProcessor(npoints);
+		for (int ind=1;ind<=sseg.getProcessor(1).getStatistics().max;ind++){
+			if ((PTrack.getRoiByValue(startProcessor, ind,unBleachedRoi)!=null)&&(PTrack.getRoiByValue(endProcessor, ind,unBleachedRoi)!=null)){
+				refInd=ind;
+				break;
+			}
+		}
+		if(refInd>0){
+			Roi[] ref_tr_rois=new Roi[npoints];
+			for (int j=0;j<npoints;j++){
+				ref_tr_rois[j]=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), refInd);
+				if(ref_tr_rois[j]!=null){
+					ref_tr_rois[j].setPosition(j+1);
+					ref_tr_rois[j].setStrokeColor(Color.ORANGE);
+				}
+			}
+			_tableProcessor.saveRoisToTable(_rowIndex, ref_tr_rois, this.refTrackRoiTag, _name);
+			double[] refIntens=PQuant.MeasureStackMov(init, ref_tr_rois, ref_tr_rois[0], null, null);
+			TableModel refTable=new TableModel(_tableProcessor.getFolderAbsolutePath(quantRefTableTag, "TXT"));
+			refTable.addValueColumn("Time.s", "NUM");
+			refTable.addValueColumn("Ref", "NUM");
+			for (int i=0;i<npoints;i++){
+				refTable.addRow();
+				refTable.setNumericValue(time[i], i, "Time.s");
+				refTable.setNumericValue(refIntens[i], i, "Ref");
+			}
+			_tableProcessor.saveTableToTable(_rowIndex, refTable, quantRefTableTag, _name);
+		}
+		
+		
+		//
+		
+		//find if the particle inside bleached roi at bleached time point
+		//iseg.setRoi(bl_roi);
+		
+		ShortProcessor cproc=(ShortProcessor)sseg.getProcessor(nPrebleach);
+		ShapeRoi[] cand=PTrack.CntMasksToSRois(cproc,new ShapeRoi(bl_roi));
+		ShapeRoi eroi=PTrack.ClosestSRoi(new ShapeRoi(bl_roi), cand);
+		int eind=PTrack.getRoiValue(cproc, eroi);
+		if ((eroi==null)||(eind==0)){
+			init.changes=false;
+			init.close();
+			iseg.changes=false;
+			iseg.close();
+			return NO_BL_PARTICLE_CODE;
+		}
+		
+		//get and save tracked Rois
+		Roi[] tr_rois=new Roi[npoints];
+		for (int j=0;j<npoints;j++){
+			tr_rois[j]=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), eind);
+			if(tr_rois[j]!=null){
+				tr_rois[j].setPosition(j+1);
+				tr_rois[j].setStrokeColor(Color.ORANGE);
+			}
+		}
+		_tableProcessor.saveRoisToTable(_rowIndex, tr_rois, eresTrackRoiTag, _name);
+		
+		
+		//check if the particle exists on the first and on the last frame
+		/**
+		 * change code in order to get parts of the tracks as well
+		 */
+		if ((PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(1), eind)==null)||(PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(npoints), eind)==null)){
+			init.changes=false;
+			init.close();
+			iseg.changes=false;
+			iseg.close();
+			return NO_TRACK_CODE;
+		}
+		
+		
+		
+		IJ.run(init, "Gaussian Blur...", "sigma=1 stack");
+		
+		frap_intens=PQuant.MeasureStackMov(init, tr_rois, tr_rois[0], null, null);//QuantTrack(init,npoints,tr_rois);
+		if (frap_intens==null){
+			init.changes=false;
+			init.close();
+			iseg.changes=false;
+			iseg.close();
+			return QUANT_ERR_CODE;
+		}
+		ImageProcessor pinit=init.getStack().getProcessor(1);
+		pinit.setRoi(tr_rois[0]);
+		
+		//
+		try {
+			TableModel outTable=new TableModel(_tableProcessor.getFolderAbsolutePath(quantFrapTableTag, "TXT"));
+			outTable.addValueColumn("Time.s", "NUM");
+			outTable.addValueColumn("FRAP", "NUM");
+			for (int i=0;i<npoints;i++){
+				outTable.addRow();
+				outTable.setNumericValue(time[i], i, "Time.s");
+				outTable.setNumericValue(frap_intens[i], i, "FRAP");
+			}
+			_tableProcessor.saveTableToTable(_rowIndex, outTable, quantFrapTableTag, _name);
+		} catch (Exception e) {
+			return WRITE_ERR_CODE;
+		}
+
+		rMan.runCommand("Reset");		
+		
+		init.changes=false;
+		init.close();
+		iseg.changes=false;
+		iseg.close();
+
+		return FINE_CODE;
+	}
+	
+	private ImagePlus segmentEresStack(ImagePlus _originalImage)throws Exception{
+		if(_originalImage==null)
+			throw new Exception("Input can not be null");
+		if(_originalImage.getNDimensions()!=3)
+			throw new Exception("Input image has to be a stack (nDimensions=3)");
+		_originalImage.setRoi((Roi)null);
+		
+		int nSlices=_originalImage.getStackSize();
+		Duplicator duplicator=new Duplicator();
+		ImageStack outputStack=new ImageStack(_originalImage.getWidth(),_originalImage.getHeight());
+		ImagePlus sliceImage,maskImage;
+
+		ERESSegm_3D EresSegmentor=new ERESSegm_3D();
+		EresSegmentor.setFiltParams(1,1,10.0,4.0,3.0,2.0);//put as parameters
+		EresSegmentor.setSegLocalGauss(10,1.285,4,50,40,0);//.setSegLocalGauss();
+		
+		for (int i=0;i<nSlices;i++){
+			sliceImage=duplicator.run(_originalImage, i+1, i+1);
+			sliceImage.show();
+			EresSegmentor.segment2D(sliceImage);
+			maskImage=EresSegmentor.getMaskImage();
+			maskImage.duplicate().show();
+			outputStack.addSlice("timestep "+(i+1),maskImage.getProcessor());
+		}
+
+		ImagePlus outputImage=new ImagePlus("mask stack",outputStack);
+		IJ.run(outputImage, "Grays", "");// convert LUT to gray scale
+		return outputImage;
+		
+	}
+	
+	private void clear2DImage(ImagePlus _image){
+		
+		
+	}
+}

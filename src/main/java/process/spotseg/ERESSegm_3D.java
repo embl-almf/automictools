@@ -67,7 +67,7 @@ public class ERESSegm_3D implements PlugIn {
 		try{
 			setFiltParams(1,1,10.0,4.0,3.0,2.0);
 			this.setSegLocalGauss(maxRad, sd,vMin,vMax,seedThr,locThr);
-			Objects3DPopulation Objects = Seg3D(im);
+			Objects3DPopulation Objects = segment3D(im);
 				
 			IJ.log("Number of segmented spots is "+ Objects.getNbObjects());
 			ImagePlus segImg=new ImagePlus("Segmentation results", SegSpots.getLabelImage().getImageStack());
@@ -167,7 +167,7 @@ public class ERESSegm_3D implements PlugIn {
 	}
 	
 	
-	public Objects3DPopulation Seg3D(ImagePlus _img) throws Exception{
+	public Objects3DPopulation segment3D(ImagePlus _img) throws Exception{
 		if (SegSpots==null)
 			throw new Exception("Spot segmentor is not yet configured");
 		
@@ -177,6 +177,42 @@ public class ERESSegm_3D implements PlugIn {
 		if (ndim!=3) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
 		int nZ=_img.getNSlices();
 		if (nZ<2) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
+		showDebug(_img,"Original");
+		ImageFloat HandOrig=new ImageByte(_img).convertToFloat(true);
+		ImageFloat HandSmooth=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, sm_xy,sm_xy, sm_z, ncpu,false);//.filterIntImage(HandOrig, FastFilters3D.MEDIAN, sm_xy, sm_z, ncpu,false);
+		ImagePlus imgSmooth=HandSmooth.getImagePlus();
+		showDebug(imgSmooth,"Filtered");
+		ImageFloat HandBack=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, sm_back_xy,sm_back_xy, sm_back_z, ncpu,false);//.filterIntImage(HandOrig, FastFilters3D.MEDIAN, sm_xy, sm_z, ncpu,false);
+		showDebug(HandBack.getImagePlus(),"BackGround");
+		handClean=(ImageFloat)HandSmooth.addImage(HandBack, 1, -1);
+		showDebug(handClean.getImagePlus(),"Cleaned");
+		
+		//ImageFloat HandSeed=FastFilters3D.filterFloatImage(HandClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false);
+		ImageShort HandSeed= new ImageShort(FastFilters3D.filterFloatImage(handClean,FastFilters3D.MAXLOCAL,lmax_xy,lmax_xy,lmax_z,ncpu,false),false);
+		showDebug(HandSeed.getImagePlus(),"Local maxima for seeds");
+		//segmentation
+		
+		//SegSpots=new Segment3DSpots(null,null);//new Segment3DSpots(HandClean,HandSeed);
+		SegSpots.setRawImage(handClean);
+		SegSpots.setSeeds(HandSeed);
+		SegSpots.show=false;//Debug;
+
+		SegSpots.setWatershed(true);
+		SegSpots.segmentAll();
+	
+		return new Objects3DPopulation(SegSpots.getObjects());
+	}
+	
+	public Objects3DPopulation segment2D(ImagePlus _img) throws Exception{
+		if (SegSpots==null)
+			throw new Exception("Spot segmentor is not yet configured");
+		
+		int ncpu=ThreadUtil.getNbCpus();
+		
+		int ndim=_img.getNDimensions();
+		if (ndim!=2) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
+		//int nZ=_img.getNSlices();
+		//if (nZ<2) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
 		showDebug(_img,"Original");
 		ImageFloat HandOrig=new ImageByte(_img).convertToFloat(true);
 		ImageFloat HandSmooth=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, sm_xy,sm_xy, sm_z, ncpu,false);//.filterIntImage(HandOrig, FastFilters3D.MEDIAN, sm_xy, sm_z, ncpu,false);

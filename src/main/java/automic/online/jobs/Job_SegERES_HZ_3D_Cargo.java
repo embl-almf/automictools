@@ -139,11 +139,11 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 		ImageHandler cleanVsvgHandler=null;
 		
 		//segment ERES 3D
-		segmentedEresPopulation=segmentorERES.Seg3D(eresInputImage);
+		segmentedEresPopulation=segmentorERES.segment3D(eresInputImage);
 		cleanEresHandler=segmentorERES.getCleanedImageHandler();
 		
 		//segment VSVG 3D
-		segmentedVsvgPopulation=segmentorVSVG.Seg3D(vsvgInputImage);
+		segmentedVsvgPopulation=segmentorVSVG.segment3D(vsvgInputImage);
 		cleanVsvgHandler=segmentorVSVG.getCleanedImageHandler();
 		
 		

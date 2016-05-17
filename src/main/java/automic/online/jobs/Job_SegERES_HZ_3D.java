@@ -92,7 +92,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		
 		//segment ERES 3D
 		this.showDebug(inImg, "Original",true);
-		segPop=Segm.Seg3D(inImg);
+		segPop=Segm.segment3D(inImg);
 		cleanHand=Segm.getCleanedImageHandler();
 		showDebug(cleanHand.getImagePlus(), "Smoothed and back subtr",false);
 		
