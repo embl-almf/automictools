@@ -7,8 +7,10 @@ import ah.utils.FileUtils;
 import ah.utils.Utils;
 import automic.table.TableTools;
 //import automic.table.TableValidator;
-import ij.IJ;
+//import ij.IJ;
 import ij.ImageJ;
+import ij.text.TextPanel;
+import ij.text.TextWindow;
 import automic.postaq.steps.PostAcquisitionStepInterface;
 import automic.postaq.steps.PostAcquisitionStepRunner;
 import automic.postaq.steps.Step_GetZoomRois;
@@ -19,6 +21,8 @@ import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 
 public class Process_FRAP_ERES implements ProtocolInterface {
+	static TextPanel outputTextPanel=null;
+	
 	public String dataPath;
 	public String subPathAnalysis;
 	public String globalExperimentTableName;
@@ -31,7 +35,11 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 
 	@Override
 	public void runProtocol(String _options)throws Exception{
+		if (outputTextPanel==null)
+			outputTextPanel=new TextWindow("FRAP analysis log","",400,300).getTextPanel();
+		PostAcquisitionStepRunner.setTextPanel(outputTextPanel);
 		
+		outputTextPanel.append("Protocol start");
 		switch(_options){
 			case "step1":this.runStep1();break;
 			case "step2":this.runStep2();break;
@@ -41,13 +49,8 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 				this.runStep2();
 				this.runStep3();
 		}
-		//this.runStep1();
-		//this.runStep2();
-		//this.runStep3();
 		
-		
-		
-		//new ImageJ();
+		outputTextPanel.append("Protocol end");
 	}
 	
 	public void runStep1()throws Exception{
@@ -130,8 +133,8 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	}
 	@Override
 	public void parseDefaultInput(){
-		dataPath="C:/tempDat/2colExp/Jan-Feb2016/10042016-AutoFRAP-2col-newProtocolTest";
-		subPathAnalysis ="Analysis-17052016";
+		dataPath="C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";
+		subPathAnalysis ="Analysis-17052016-upd";
 		globalExperimentTableName="summary_global_manual.txt";
 		//mergeTableName="summary_Processed.txt";
 		//tempTableName="summary_Processed_temp.txt";
@@ -140,7 +143,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 
 	public static void main(String[] args){
 		new ImageJ();
-		IJ.log("Protocol start");
+
 		Process_FRAP_ERES ProtocolObject=new Process_FRAP_ERES();
 		
 		if((args!=null)&&(args.length>0)){//parse input
@@ -149,7 +152,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 			ProtocolObject.parseDefaultInput();
 		}
 		
-		String stepId="step1";
+		String stepId="step2";
 		try{
 			ProtocolObject.runProtocol(stepId);
 		}catch(Exception ex){
@@ -171,6 +174,6 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 			Utils.generErrMsg("Result visualisation crashed", ex);
 		}
 		
-		IJ.log("Protocol end");
+		
 	}
 }
