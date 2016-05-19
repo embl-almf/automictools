@@ -231,6 +231,11 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 			return SEGM_ERR_CODE;
 		}
 		
+		//
+		iseg.show();
+		IJ.run(iseg, "Enhance Contrast...", "saturated=0.3");
+		//
+		
 		//tracking - get transformed file
 		try{
 			PTrack.matchstack(iseg, _name);
@@ -381,10 +386,11 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 		for (int i=0;i<nSlices;i++){
 			sliceImage=duplicator.run(_originalImage, i+1, i+1);
 			//sliceImage.show();
-			EresSegmentor.segment2D(sliceImage);
+			EresSegmentor.segment2D(sliceImage,false);
 			maskImage=EresSegmentor.getMaskImage();
 			//maskImage.duplicate().show();
-			outputStack.addSlice("timestep "+(i+1),maskImage.getProcessor());
+			outputStack.addSlice("timestep "+(i+1),maskImage.getProcessor().duplicate());
+			this.clear2DImage(maskImage);
 		}
 
 		ImagePlus outputImage=new ImagePlus("mask stack",outputStack);
@@ -394,7 +400,8 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 	}
 	
 	private void clear2DImage(ImagePlus _image){
-		
-		
+		_image.setRoi(new Roi(0,0,_image.getWidth(),_image.getHeight()));
+		IJ.run(_image, "Clear", "");
+		_image.setRoi((Roi)null);
 	}
 }

@@ -167,7 +167,7 @@ public class ERESSegm_3D implements PlugIn {
 	}
 	
 	
-	public Objects3DPopulation segment3D(ImagePlus _img) throws Exception{
+	public Objects3DPopulation segment3D(ImagePlus _img, boolean _watershed) throws Exception{
 		if (SegSpots==null)
 			throw new Exception("Spot segmentor is not yet configured");
 		
@@ -197,13 +197,17 @@ public class ERESSegm_3D implements PlugIn {
 		SegSpots.setSeeds(HandSeed);
 		SegSpots.show=false;//Debug;
 
-		SegSpots.setWatershed(true);
+		SegSpots.setWatershed(_watershed);
 		SegSpots.segmentAll();
 	
 		return new Objects3DPopulation(SegSpots.getObjects());
 	}
 	
-	public Objects3DPopulation segment2D(ImagePlus _img) throws Exception{
+	public Objects3DPopulation segment3D(ImagePlus _img) throws Exception{
+		return this.segment3D(_img, true);
+	}
+	
+	public Objects3DPopulation segment2D(ImagePlus _img, boolean _watershed) throws Exception{
 		if (SegSpots==null)
 			throw new Exception("Spot segmentor is not yet configured");
 		
@@ -233,10 +237,14 @@ public class ERESSegm_3D implements PlugIn {
 		SegSpots.setSeeds(HandSeed);
 		SegSpots.show=false;//Debug;
 
-		SegSpots.setWatershed(true);
+		SegSpots.setWatershed(_watershed);
 		SegSpots.segmentAll();
 	
 		return new Objects3DPopulation(SegSpots.getObjects());
+	}
+	
+	public Objects3DPopulation segment2D(ImagePlus _img) throws Exception{
+		return this.segment2D(_img,true);
 	}
 	
 	public ImageHandler getCleanedImageHandler(){

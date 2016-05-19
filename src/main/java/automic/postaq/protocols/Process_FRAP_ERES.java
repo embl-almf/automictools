@@ -31,6 +31,8 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	public String finalTableName="summary_Quantified_step3.txt";
 	public String tempTableName="Summary_temp.txt";
 	
+	public int processDatasets=-1;
+	
 	
 
 	@Override
@@ -77,7 +79,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		step1.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step1.parseInputSettingValue("Zoom X tag", "Zoom.X");
 		step1.parseInputSettingValue("Zoom Y tag", "Zoom.Y");
-		PostAcquisitionStepRunner.run(step1,mergedTable, null/*tempTableName*/, 1);
+		PostAcquisitionStepRunner.run(step1,mergedTable, null/*tempTableName*/, 1,processDatasets);
 		
 		mergedTable.writeNewFile(mergeTableName,true);
 	}
@@ -92,7 +94,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		step2.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step2.parseInputSettingValue("Bleach ROI tag", "Bleach.Roi");
 		step2.parseInputSettingValue("Number of prebleach images", 10);
-		PostAcquisitionStepRunner.run(step2,quantTable, /*null*/tempTableName, 1);
+		PostAcquisitionStepRunner.run(step2,quantTable, /*null*/tempTableName, 1,processDatasets);
 		
 		//segment, track and quantify reference curves
 		
@@ -116,7 +118,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		step3.parseInputSettingValue("Ref Column Tag", "Ref");
 		step3.parseInputSettingValue("Factor Tag", "Experiment.Tag");
 
-		PostAcquisitionStepRunner.run(step3,mainTable, /*null*/tempTableName, 1);
+		PostAcquisitionStepRunner.run(step3,mainTable, /*null*/tempTableName, 1,processDatasets);
 		
 		mainTable.writeNewFile(this.finalTableName, true);
 	}
@@ -133,9 +135,10 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	}
 	@Override
 	public void parseDefaultInput(){
-		dataPath="C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";
+		dataPath="D:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";
 		subPathAnalysis ="Analysis-17052016-upd";
 		globalExperimentTableName="summary_global_manual.txt";
+		processDatasets=5;
 		//mergeTableName="summary_Processed.txt";
 		//tempTableName="summary_Processed_temp.txt";
 	}
@@ -153,6 +156,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		}
 		
 		String stepId="step2";
+		
 		try{
 			ProtocolObject.runProtocol(stepId);
 		}catch(Exception ex){
@@ -173,7 +177,5 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		}catch(Exception ex){
 			Utils.generErrMsg("Result visualisation crashed", ex);
 		}
-		
-		
 	}
 }

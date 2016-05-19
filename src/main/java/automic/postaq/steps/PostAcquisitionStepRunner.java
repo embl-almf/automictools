@@ -11,7 +11,7 @@ public abstract class PostAcquisitionStepRunner{
 	static TextPanel outputTextPanel=null;
 	
 	
-	public static void run(PostAcquisitionStepInterface _step,TableModel _table, String _outputTableName,int _saveoutputTableIterations)throws Exception{
+	public static void run(PostAcquisitionStepInterface _step,TableModel _table, String _outputTableName,int _saveoutputTableIterations,int _processDatasets)throws Exception{
 		outputTextPanel.append("Running step: "+_step.getClass().getSimpleName());
 		RoiManager roiManager= ROIManipulator2D.getEmptyRm();
 		//roiManager.setVisible(false);
@@ -22,6 +22,8 @@ public abstract class PostAcquisitionStepRunner{
 		
 		int counter=0;
 		int nData=_table.getRowCount();
+		if((_processDatasets>0)&&(_processDatasets<nData))
+			nData=_processDatasets;
 		outputTextPanel.append("");
 		int outputLineIndex=outputTextPanel.getLineCount()-1;
 		_step.doBeforeIteratingThroughDatasets(tableProcessor);
@@ -43,6 +45,10 @@ public abstract class PostAcquisitionStepRunner{
 		outputTextPanel.setLine(outputLineIndex, "DONE!");//IJ.log("\\Update: DONE!");
 		
 		//roiManager.setVisible(true);
+	}
+	
+	public static void run(PostAcquisitionStepInterface _step,TableModel _table, String _outputTableName,int _saveoutputTableIterations)throws Exception{
+		run(_step,_table,_outputTableName,_saveoutputTableIterations,-1);
 	}
 	
 	public static void setTextPanel(TextPanel _textPanel){
