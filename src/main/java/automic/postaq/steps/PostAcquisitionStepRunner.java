@@ -22,8 +22,10 @@ public abstract class PostAcquisitionStepRunner{
 		
 		int counter=0;
 		int nData=_table.getRowCount();
-		if((_processDatasets>0)&&(_processDatasets<nData))
+		if((_processDatasets>0)&&(_processDatasets<nData)){
+			outputTextPanel.append(String.format("[WARNING]: Only first %d datasets from %d datasets will be processed", _processDatasets,nData));
 			nData=_processDatasets;
+		}
 		outputTextPanel.append("");
 		int outputLineIndex=outputTextPanel.getLineCount()-1;
 		_step.doBeforeIteratingThroughDatasets(tableProcessor);

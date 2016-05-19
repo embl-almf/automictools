@@ -386,7 +386,7 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 		for (int i=0;i<nSlices;i++){
 			sliceImage=duplicator.run(_originalImage, i+1, i+1);
 			//sliceImage.show();
-			EresSegmentor.segment2D(sliceImage,false);
+			EresSegmentor.segment2D(sliceImage,true);
 			maskImage=EresSegmentor.getMaskImage();
 			//maskImage.duplicate().show();
 			outputStack.addSlice("timestep "+(i+1),maskImage.getProcessor().duplicate());

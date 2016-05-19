@@ -2,6 +2,8 @@ package automic.postaq.protocols;
 
 import java.io.File;
 import java.nio.file.Paths;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 import ah.utils.FileUtils;
 import ah.utils.Utils;
@@ -21,6 +23,9 @@ import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 
 public class Process_FRAP_ERES implements ProtocolInterface {
+	private static final SimpleDateFormat dateTimeFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+	private static final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss:SSS");
+	
 	static TextPanel outputTextPanel=null;
 	
 	public String dataPath;
@@ -37,11 +42,14 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 
 	@Override
 	public void runProtocol(String _options)throws Exception{
+		long startTime,endTime,totalTime;
+		startTime=System.currentTimeMillis();
+		
 		if (outputTextPanel==null)
 			outputTextPanel=new TextWindow("FRAP analysis log","",400,300).getTextPanel();
 		PostAcquisitionStepRunner.setTextPanel(outputTextPanel);
 		
-		outputTextPanel.append("Protocol start");
+		outputTextPanel.append("Protocol start at "+dateTimeFormat.format(new Date(startTime)));
 		switch(_options){
 			case "step1":this.runStep1();break;
 			case "step2":this.runStep2();break;
@@ -52,7 +60,10 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 				this.runStep3();
 		}
 		
-		outputTextPanel.append("Protocol end");
+		endTime=System.currentTimeMillis();
+		totalTime=endTime-startTime;
+		outputTextPanel.append("Protocol end at "+dateTimeFormat.format(new Date(endTime)));
+		outputTextPanel.append("Execution time: "+timeFormat.format(new Date(totalTime)));
 	}
 	
 	public void runStep1()throws Exception{
@@ -135,7 +146,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	}
 	@Override
 	public void parseDefaultInput(){
-		dataPath="D:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";
+		dataPath="C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";
 		subPathAnalysis ="Analysis-17052016-upd";
 		globalExperimentTableName="summary_global_manual.txt";
 		processDatasets=5;
@@ -146,7 +157,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 
 	public static void main(String[] args){
 		new ImageJ();
-
+		
 		Process_FRAP_ERES ProtocolObject=new Process_FRAP_ERES();
 		
 		if((args!=null)&&(args.length>0)){//parse input
