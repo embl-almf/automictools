@@ -24,7 +24,7 @@ import automic.table.TableModel;
 
 public class Process_FRAP_ERES implements ProtocolInterface {
 	private static final SimpleDateFormat dateTimeFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
-	private static final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss:SSS");
+	//private static final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss:SSS");
 	
 	static TextPanel outputTextPanel=null;
 	
@@ -42,7 +42,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 
 	@Override
 	public void runProtocol(String _options)throws Exception{
-		long startTime,endTime,totalTime;
+		long startTime,endTime;
 		startTime=System.currentTimeMillis();
 		
 		if (outputTextPanel==null)
@@ -61,9 +61,8 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		}
 		
 		endTime=System.currentTimeMillis();
-		totalTime=endTime-startTime;
 		outputTextPanel.append("Protocol end at "+dateTimeFormat.format(new Date(endTime)));
-		outputTextPanel.append("Execution time: "+timeFormat.format(new Date(totalTime)));
+		outputTextPanel.append("Execution time: "+Utils.getTimeString(endTime-startTime));
 	}
 	
 	public void runStep1()throws Exception{
@@ -147,7 +146,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	@Override
 	public void parseDefaultInput(){
 		dataPath="C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";
-		subPathAnalysis ="Analysis-17052016-upd";
+		subPathAnalysis ="Analysis-AH";
 		globalExperimentTableName="summary_global_manual.txt";
 		processDatasets=5;
 		//mergeTableName="summary_Processed.txt";

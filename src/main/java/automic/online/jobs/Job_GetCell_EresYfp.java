@@ -65,7 +65,7 @@ public class Job_GetCell_EresYfp  extends Job_Default{
 		zoomPts=(selCell!=null)?ROIManipulator2D.genRandPoints(selCell, numberOfFocusPoints):null;
 		
 		//prepare for visualisation
-		ROIManipulator2D.remSliceInfo(cellRois);
+		ROIManipulator2D.removeSliceInfo(cellRois);
 		for (Roi rcell:cellRois){
 			rcell.setStrokeColor((rcell.equals(selCell))?Color.yellow:Color.cyan);
 		}

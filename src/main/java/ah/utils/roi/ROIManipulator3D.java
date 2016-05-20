@@ -32,7 +32,7 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 	public static final Color NONFILT_COLOR=Color.RED;
 	
 
-	public static Objects3DPopulation flToPopul(File _fl){
+	public static Objects3DPopulation fileToPopulation(File _fl){
 		Objects3DPopulation r3pop=new Objects3DPopulation();
 		r3pop.loadObjects(_fl.getAbsolutePath());
 		return r3pop;
@@ -43,8 +43,8 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 	 * @param _pth
 	 * @param _fileNmNoExt
 	 */
-	public static Objects3DPopulation flToPopul(String _pth, String _fileNmNoExt){
-		return flToPopul(new File(_pth,_fileNmNoExt+"."+fileExt));
+	public static Objects3DPopulation fileToPopulation(String _pth, String _fileNmNoExt){
+		return fileToPopulation(new File(_pth,_fileNmNoExt+"."+fileExt));
 	}
 	
 	/**
@@ -54,7 +54,7 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 	 * @param _col
 	 * @return
 	 */
-	public static Overlay populToOvl(Objects3DPopulation _r3pop, Color _col){
+	public static Overlay populationToOverlay(Objects3DPopulation _r3pop, Color _col){
 		Overlay ovl=new Overlay();
 		if (_r3pop==null||_r3pop.getNbObjects()<1) return ovl;
 
@@ -62,13 +62,13 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		int nObj=_r3pop.getNbObjects();//objs.length;
 		
 		for (int i=0;i<nObj;i++){
-			addObjToOvl(_r3pop.getObject(i), ovl,_col);
+			addObjectToOverlay(_r3pop.getObject(i), ovl,_col);
 
 		}
 		return ovl;
 	}
 	
-	public static Overlay selectorToOvl(RoiSelector3D _selector){
+	public static Overlay selectorToOverlay(RoiSelector3D _selector){
 		Overlay ovl=new Overlay();
 		Objects3DPopulation objs=_selector.getObjects();
 		int nObj=objs.getNbObjects();
@@ -82,21 +82,21 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		
 		for (int i=0;i<nObj;i++){
 			if (!passedFlags[i]){
-				addObjToOvl(objs.getObject(i),ovl,NONFILT_COLOR);
+				addObjectToOverlay(objs.getObject(i),ovl,NONFILT_COLOR);
 				continue;
 			}
 			
 			if (selFlags[i])
-				addObjToOvl(objs.getObject(i),ovl,SEL_COLOR);
+				addObjectToOverlay(objs.getObject(i),ovl,SEL_COLOR);
 			else
-				addObjToOvl(objs.getObject(i),ovl,PASS_COLOR);
+				addObjectToOverlay(objs.getObject(i),ovl,PASS_COLOR);
 		}
 		
 		
 		return ovl; 
 	}
 	
-	public static void addObjToOvl(Object3D _obj, Overlay _ovl,Color _col){
+	public static void addObjectToOverlay(Object3D _obj, Overlay _ovl,Color _col){
 		int zmin,zmax;
 		zmin=_obj.getZmin();
 		zmax=_obj.getZmax();
@@ -145,7 +145,7 @@ public class ROIManipulator3D/* extends ROIManipulator */{
     }
 	
 	
-	public static void populToFl(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
+	public static void populationToFile(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
 		// fast fix: change object names if empty
 		Object3D obj;
 		int counter=0;
@@ -204,8 +204,8 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		
 		IJ.resetMinAndMax(imgMask);
 		
-		Objects3DPopulation pp=flToPopul(pth, inRoi3Fnm);
-		Overlay ovl=populToOvl(pp,Color.PINK);
+		Objects3DPopulation pp=fileToPopulation(pth, inRoi3Fnm);
+		Overlay ovl=populationToOverlay(pp,Color.PINK);
 		imgMask.setOverlay(ovl);
 		
 		//test comment functionality
@@ -216,9 +216,9 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		System.out.println("New comment is: "+obj.getComment());
 		
 		String inRoi3Fnm_com=inRoi3Fnm+"comment";
-		ROIManipulator3D.populToFl(pth, inRoi3Fnm_com, pp);
+		ROIManipulator3D.populationToFile(pth, inRoi3Fnm_com, pp);
 		
-		Objects3DPopulation pp_new=ROIManipulator3D.flToPopul(pth, inRoi3Fnm_com);
+		Objects3DPopulation pp_new=ROIManipulator3D.fileToPopulation(pth, inRoi3Fnm_com);
 		Object3D obj_new=pp_new.getObject(0);
 		System.out.println("Comment after opening and saving file is: "+obj_new.getComment());
 				

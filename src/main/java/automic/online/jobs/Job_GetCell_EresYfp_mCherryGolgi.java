@@ -90,7 +90,7 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 		cellRois=FRAPCellSegm.SegmCellsRed_Stack(negImg, 1);
 		
 		if (cellRois==null) return false;
-		ROIManipulator2D.remSliceInfo(cellRois);
+		ROIManipulator2D.removeSliceInfo(cellRois);
 		cellSelector=new CellSelector(cellRois);
 		showDebug(negImg, "Segmented Cells",true, cellSelector.getOverlay());
 		

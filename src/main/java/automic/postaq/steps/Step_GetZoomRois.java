@@ -95,10 +95,13 @@ public class Step_GetZoomRois implements PostAcquisitionStepInterface {
 		_tableProcessor.saveRoiToTable(_rowIndex, zoomRoi, "Zoom.Roi", fileName);
 		
 		//getting bleach Roi
+		roiManager=ROIManipulator2D.getEmptyRm();
 		frapImageFile=_tableProcessor.getFile(_rowIndex, frapImageTag, "IMG");
 		if (frapImageFile==null) return;
 		LSMprocessor.OpenLSM(frapImageFile,true, false);
-		bleachRoi=roiManager.getRoi(1);
+		bleachRoi=roiManager.getRoisAsArray()[0];//.getRoi(1);
+		ROIManipulator2D.removeSliceInfo(bleachRoi);
+		bleachRoi.setPosition(0);
 		_tableProcessor.saveRoiToTable(_rowIndex, bleachRoi, "Bleach.Roi", fileName);
 		
 		//getting point Roi for position of bleached ERES on low zoom image

@@ -93,7 +93,7 @@ public class AFRAP_GetCellRois implements PlugIn {
 		
 		//save identified ROI(if any)
 		if (cellRoiSv[0]==null) return;
-		ROIManipulator2D.remSliceInfo(cellRoiSv);
+		ROIManipulator2D.removeSliceInfo(cellRoiSv);
 		ROIManipulator2D.saveRoisToFile(roipth, cellNm, cellRoiSv);
 		
 		//Add record to the table

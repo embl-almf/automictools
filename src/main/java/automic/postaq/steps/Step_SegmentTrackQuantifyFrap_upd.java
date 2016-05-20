@@ -19,6 +19,8 @@ import ij.plugin.RoiEnlarger;
 import ij.plugin.frame.RoiManager;
 import ij.process.ImageProcessor;
 import ij.process.ShortProcessor;
+import mcib3d.geom.Objects3DPopulation;
+import mcib3d.image3d.ImageShort;
 //import process.segment.ParticleSegmentor;
 import process.spotseg.ERESSegm_3D;
 import unsorted.ParticleQuantifier;
@@ -383,14 +385,19 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 		EresSegmentor.setFiltParams(1,1,10.0,4.0,3.0,2.0);//put as parameters
 		EresSegmentor.setSegLocalGauss(10,1.285,4,50,40,0);//.setSegLocalGauss();
 		
+		ImageShort emptyShortHandler=new ImageShort("Empty short image", _originalImage.getWidth(),_originalImage.getHeight(),1);
+		Objects3DPopulation segmentedObjects;
+		ImageShort maskHandler;
 		for (int i=0;i<nSlices;i++){
 			sliceImage=duplicator.run(_originalImage, i+1, i+1);
 			//sliceImage.show();
-			EresSegmentor.segment2D(sliceImage,true);
-			maskImage=EresSegmentor.getMaskImage();
+			segmentedObjects=EresSegmentor.segment2D(sliceImage,true);
+			maskHandler=emptyShortHandler.duplicate();
+			segmentedObjects.draw(maskHandler);
+			//maskImage=EresSegmentor.getMaskImage();
 			//maskImage.duplicate().show();
-			outputStack.addSlice("timestep "+(i+1),maskImage.getProcessor().duplicate());
-			this.clear2DImage(maskImage);
+			outputStack.addSlice("timestep "+(i+1),maskHandler.getImagePlus().getProcessor());//maskImage.getProcessor().duplicate());
+			//this.clear2DImage(maskImage);
 		}
 
 		ImagePlus outputImage=new ImagePlus("mask stack",outputStack);
@@ -398,6 +405,10 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 		return outputImage;
 		
 	}
+	
+	
+	
+	//private void addObjectsinImafeHandler()
 	
 	private void clear2DImage(ImagePlus _image){
 		_image.setRoi(new Roi(0,0,_image.getWidth(),_image.getHeight()));

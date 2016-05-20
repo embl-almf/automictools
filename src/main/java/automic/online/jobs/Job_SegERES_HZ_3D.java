@@ -148,7 +148,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	@Override
 	protected Overlay createOverlay(){
 		if(segPop.getNbObjects()<1)return new Overlay();
-		return ROIManipulator3D.selectorToOvl(PSelector);
+		return ROIManipulator3D.selectorToOverlay(PSelector);
 	}
 	
 	/**

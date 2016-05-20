@@ -31,7 +31,7 @@ public class ROIManipulator{
 			return ROIManipulator2D.flsToOverlay(_fl);
 		}else if (roiExt.equals("3droi")){
 			RoiSelector3D rsel=new RoiSelector3D(_fl);
-			return ROIManipulator3D.selectorToOvl(rsel);
+			return ROIManipulator3D.selectorToOverlay(rsel);
 		}else
 			throw new Exception("Undefined type of ROI files");
 	}

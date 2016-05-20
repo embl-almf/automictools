@@ -675,7 +675,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		}
 		//remove position tags if required
 		if (this.chbRemRoiPos.isSelected())
-			ROIManipulator2D.remSliceInfo(Rs);
+			ROIManipulator2D.removeSliceInfo(Rs);
 		
 		String fnmNoExt=null;
 		File rfl=null;

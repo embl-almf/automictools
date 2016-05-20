@@ -2,6 +2,7 @@ package ah.utils;
 
 import ij.IJ;
 
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -45,4 +46,17 @@ public abstract class Utils {
 		if(Double.parseDouble(System.getProperty("java.specification.version"))<_minVersion)
 			IJ.error("Wrong Java version. "+_minVersion+" or higher is required. Plugin might crash.");
 	}
+	
+	public static String getTimeString(long _timeLong){
+		long hours,minutes,seconds;
+		hours=TimeUnit.MILLISECONDS.toHours(_timeLong);
+		_timeLong-=TimeUnit.HOURS.toMillis(hours);
+		minutes=TimeUnit.MILLISECONDS.toMinutes(_timeLong);
+		_timeLong-=TimeUnit.MINUTES.toMillis(minutes);
+		seconds=TimeUnit.MILLISECONDS.toSeconds(_timeLong);
+		_timeLong-=TimeUnit.SECONDS.toMillis(seconds);
+		
+		return String.format("%dh %dmin %ds %dms",hours,minutes,seconds,_timeLong);
+	}
+	
 }

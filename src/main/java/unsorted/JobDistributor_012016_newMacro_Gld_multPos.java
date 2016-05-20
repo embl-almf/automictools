@@ -302,7 +302,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 				ovl.add(cs);
 			}
 		}
-		ROIManipulator2D.remSliceInfo(ovl);
+		ROIManipulator2D.removeSliceInfo(ovl);
 	}
 	
 	private void ProcessGldImg()throws Exception{
@@ -314,7 +314,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 		}
 		if(cell_sort!=null)
 			ROIManipulator2D.addRoisToOvl(ovl, cell_sort);
-		ROIManipulator2D.remSliceInfo(ovl);
+		ROIManipulator2D.removeSliceInfo(ovl);
 	}
 	
 	
@@ -357,7 +357,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 		zoneB.not(zoneA);
 
 		
-		ROIManipulator2D.remSliceInfo(ovl);
+		ROIManipulator2D.removeSliceInfo(ovl);
 		
 		if(ROIManipulator2D.isEmptyRoi(zoneA)||ROIManipulator2D.isEmptyRoi(zoneB)){
 			ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Zone definition problem");
@@ -399,7 +399,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 			ovl.add(pr);
 		}
 		
-		ROIManipulator2D.remSliceInfo(ovl);
+		ROIManipulator2D.removeSliceInfo(ovl);
 
 		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr, ystr, zstr,null,null,null,null,"");
 		//remedy because trigger job does not accept z position with script modified by Tischi

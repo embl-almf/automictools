@@ -290,7 +290,7 @@ public class Job_Default {
 
 	protected void showDebug(ImagePlus _img, String _title, boolean _imageCopy , RoiSelector3D _selector)throws Exception{
 		if (!Debug) return;
-		DebugVis.addImage(_img, _title,_imageCopy,ROIManipulator3D.selectorToOvl(_selector));
+		DebugVis.addImage(_img, _title,_imageCopy,ROIManipulator3D.selectorToOverlay(_selector));
 	}
 
 	

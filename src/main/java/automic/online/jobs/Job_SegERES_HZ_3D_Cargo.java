@@ -225,7 +225,7 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	@Override
 	protected Overlay createOverlay(){
 		if(segmentedEresPopulation.getNbObjects()<1)return new Overlay();
-		return ROIManipulator3D.selectorToOvl(EresSelector);
+		return ROIManipulator3D.selectorToOverlay(EresSelector);
 	}
 	
 	/**

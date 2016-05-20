@@ -109,19 +109,21 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 		return ovl;
 	}
 	
-	public static void remSliceInfo(Roi [] _rois){
-		if (_rois==null)return;
-		for (Roi r:_rois)
-			if (r!=null){
-				r.setPosition(0);
-				r.setPosition(0,0,0);
-			}
+	public static void removeSliceInfo(Roi _roi){
+		if (_roi==null)return;
+		_roi.setPosition(0);
+		_roi.setPosition(0,0,0);
 	}
 	
-	public static void remSliceInfo(Overlay _ovl){
-		if (_ovl==null)
-			return;
-		remSliceInfo(_ovl.toArray());
+	public static void removeSliceInfo(Roi [] _rois){
+		if (_rois==null)return;
+		for (Roi r:_rois)
+			removeSliceInfo(r);
+	}
+	
+	public static void removeSliceInfo(Overlay _ovl){
+		if (_ovl==null)return;
+		removeSliceInfo(_ovl.toArray());
 	}
 	
 	public static Overlay roisToOverlay(Roi[] _rs){

@@ -24,7 +24,7 @@ public class RoiSelector3D extends RoiFilter3D{
 	}
 	
 	public RoiSelector3D(File _fl) throws Exception{
-		super(ROIManipulator3D.flToPopul(_fl));
+		super(ROIManipulator3D.fileToPopulation(_fl));
 		Selected=new boolean[nObj];
 		for (int i=0;i<nObj;i++){
 			Selected[i]=objects.getObject(i).getComment().equals(selTag);
@@ -51,7 +51,7 @@ public class RoiSelector3D extends RoiFilter3D{
 	
 	public void saveWithTags(String _pth, String _fnmNoExt){
 		this.setCommentTags();
-		ROIManipulator3D.populToFl(_pth, _fnmNoExt, this.getObjects());
+		ROIManipulator3D.populationToFile(_pth, _fnmNoExt, this.getObjects());
 	}
 	
 	public boolean[] getSelectedFlags(){
