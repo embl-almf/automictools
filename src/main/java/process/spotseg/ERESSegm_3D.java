@@ -24,12 +24,12 @@ import org.apache.commons.io.FileUtils;
 
 import ah.utils.DebugVisualiser;
 import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator3D;
+//import ah.utils.roi.ROIManipulator3D;
 import automic.table.TableModel;
 
 
 public class ERESSegm_3D implements PlugIn {
-	private static boolean Debug=false;
+	private boolean Debug=false;
 	private DebugVisualiser DebugVis=null;
 	
 	private static float sm_xy=1.0f;			//median filter to remove noise
@@ -63,7 +63,7 @@ public class ERESSegm_3D implements PlugIn {
 	@Override
 	public void run(String arg){
 		ImagePlus im=IJ.getImage();
-
+		Debug=true;
 		try{
 			setFiltParams(1,1,10.0,4.0,3.0,2.0);
 			this.setSegLocalGauss(maxRad, sd,vMin,vMax,seedThr,locThr);
@@ -92,9 +92,11 @@ public class ERESSegm_3D implements PlugIn {
 	}
 	
 	public ERESSegm_3D(){
+		//SegSpots=new Segment3DSpots(null,null);
 		//Debug=false;
 	}
 	public ERESSegm_3D(boolean _debug){
+		this();
 		Debug=_debug;
 		
 	}
@@ -212,6 +214,7 @@ public class ERESSegm_3D implements PlugIn {
 			throw new Exception("Spot segmentor is not yet configured");
 		
 		int ncpu=ThreadUtil.getNbCpus();
+		if(ncpu>3) ncpu=3;
 		
 		int ndim=_img.getNDimensions();
 		if (ndim!=2) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
@@ -239,6 +242,9 @@ public class ERESSegm_3D implements PlugIn {
 
 		SegSpots.setWatershed(_watershed);
 		SegSpots.segmentAll();
+		
+		if (Debug)
+			showDebug(this.getMaskImage());
 	
 		return new Objects3DPopulation(SegSpots.getObjects());
 	}
@@ -272,7 +278,7 @@ public class ERESSegm_3D implements PlugIn {
 			return;
 		}
 		img.show();
-		Debug=true;
+		//Debug=true;
 	}	
 
 	public static void testFileChannel(File _Fl,int _channel){
@@ -335,6 +341,8 @@ public class ERESSegm_3D implements PlugIn {
 		testFile(tbl.getFile(dind, imgTag, "IMG"));
 	}
 	
+	
+	
 	/**
 	 * Main method for debugging.
 	 *
@@ -367,7 +375,7 @@ public class ERESSegm_3D implements PlugIn {
 //		testFileName();
 		testMicTable();
 		
-		Debug=true;
+		//Debug=true;
 		IJ.runPlugIn(clazz.getName(), "no dialog");
 	}
 

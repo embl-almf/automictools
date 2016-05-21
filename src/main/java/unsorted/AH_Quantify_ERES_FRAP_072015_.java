@@ -7,6 +7,7 @@ import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
 import ij.process.ShortProcessor;
 import process.segment.ParticleSegmentor;
+import process.track.ParticleTracker;
 import ij.io.*;
 import ij.plugin.ChannelSplitter;
 import ij.plugin.PlugIn;

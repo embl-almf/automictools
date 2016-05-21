@@ -1,5 +1,7 @@
 package automic.postaq.protocols;
 
+import java.io.File;
+
 public interface ProtocolInterface {
 	/**
 	 * run processing protocol
@@ -17,4 +19,6 @@ public interface ProtocolInterface {
 	 * set default input arguments (for the test runs with IDE)
 	 */
 	public abstract void parseDefaultInput();
+	
+	public abstract File getLastOutputTableFile();
 }

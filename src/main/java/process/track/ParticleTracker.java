@@ -1,4 +1,4 @@
-package unsorted;
+package process.track;
 import java.awt.Rectangle;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -8,11 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ah.utils.roi.ROIManipulator2D;
-import ij.IJ;
+//import ij.IJ;
 import ij.ImagePlus;
 import ij.ImageStack;
 import ij.process.ShortProcessor;
 import ij.process.ShortStatistics;
+import unsorted.DataGrid;
 import ij.gui.Roi;
 import ij.gui.ShapeRoi;
 import ij.plugin.filter.ThresholdToSelection;
@@ -289,10 +290,10 @@ public class ParticleTracker{
 	 * @param	_roi2 second operand	
 	 * @return	Returns the result of "OR" operation 	
 	 */
-	public ShapeRoi RoiUnion (ShapeRoi _roi1, ShapeRoi _roi2){
+	public ShapeRoi RoiUnion (ShapeRoi _roi1, ShapeRoi _roi2)throws Exception{
 		if ((_roi1==null)||(_roi2==null)){
-			IJ.error("Null input in the union function");
-			return null;
+			throw new Exception("Null input in the union function");
+			//return null;
 		}
 		ShapeRoi sroi1=(ShapeRoi)(_roi1.clone());
 		return sroi1.or(_roi2);
@@ -305,7 +306,7 @@ public class ParticleTracker{
 	 * @param	_ind indexes of the selected ROIs in the array or null	
 	 * @return	Returns the result of "OR" operation. Returns null if at least one of the input ROIs is null 	
 	 */
-	public ShapeRoi RoiUnion (ShapeRoi [] _rois, int [] _ind){
+	public ShapeRoi RoiUnion (ShapeRoi [] _rois, int [] _ind)throws Exception{
 		if (_rois==null)
 			return null;
 		int tot_rnum=_rois.length;
@@ -487,7 +488,7 @@ public class ParticleTracker{
 	 * @param	_sroi corresponding ShapeRoi
 	 * @return 	if minimum and maximum values in the ROI are the same return this value, otherwise return 0   
 	 */
-	public int getRoiValue(ShortProcessor _pcur, ShapeRoi _sroi){
+	public int getRoiValue(ShortProcessor _pcur, ShapeRoi _sroi)throws Exception{
 		if((_pcur==null)||(_sroi==null))
 			return 0;
 		_pcur.setRoi(_sroi);
@@ -495,10 +496,8 @@ public class ParticleTracker{
 		int m=(int)sstat.min;
 		if (((int)sstat.max==m)&&(m>0))
 			return m;
-		else{
-			IJ.error("Match error between count mask and the corresponding ROI");
-			return 0;
-		}
+		else
+			throw new Exception("Match error between count mask and the corresponding ROI");
 	}
 	
 	
@@ -510,16 +509,13 @@ public class ParticleTracker{
 	 * @param	_srois [] corresponding array of ShapeRois
 	 * @param	_inds [] predefined integer array for indexes should be the same size as size of _srois
 	 */
-	public void getRoisIndexes(ShortProcessor _pcur, ShapeRoi [] _srois, int [] _inds){
+	public void getRoisIndexes(ShortProcessor _pcur, ShapeRoi [] _srois, int [] _inds)throws Exception{
 		if((_pcur==null)||(_srois==null)||(_inds==null)){
-			IJ.error("Match error between count mask and the corresponding ROI when assigning array of indexes");
-			return;
+			throw new Exception("Match error between count mask and the corresponding ROI when assigning array of indexes");
 		}
 		int cnum=_srois.length;
-		if (_inds.length!=cnum){
-			IJ.error("Size of array for indexes should match soze of ROI arrays when assigning indexes");
-			return;
-		}
+		if (_inds.length!=cnum)
+			throw new Exception("Size of array for indexes should match soze of ROI arrays when assigning indexes");
 		for(int j=0; j<cnum; j++)
 			_inds[j]=getRoiValue(_pcur,_srois[j]);
 		
@@ -567,17 +563,15 @@ public class ParticleTracker{
 	 * @param	_sroi corresponding ShapeRoi
 	 * @param	_inew new index to fill in
 	 */
-	public void setRoiValue(ShortProcessor _pcur, ShapeRoi _sroi, int _inew){
+	public void setRoiValue(ShortProcessor _pcur, ShapeRoi _sroi, int _inew)throws Exception{
 
 		if (getRoiValue(_pcur,_sroi)!=0){
 			_pcur.setColor(_inew);
 			_pcur.fill(_sroi);
 			return;
 		}
-		else{
-			IJ.error("Match error between count mask and the corresponding ROI");
-			return;
-		}
+		else
+			throw new Exception("Match error between count mask and the corresponding ROI");
 	}
 	
 /**
@@ -599,7 +593,7 @@ public class ParticleTracker{
 	 * 
 	 * @throws	IOException if input does not correspond to what is expected.
 	 */
-	private void match2slices() throws IOException {
+	private void match2slices() throws Exception {
 		rnext=CntMasksToSRois(pnext,null);
 		int facurnum=(rthis==null)?0: rthis.length;
 		int fanextnum=(rnext==null)?0: rnext.length;
@@ -663,12 +657,11 @@ public class ParticleTracker{
 				}
 				switch (cnt){
 					case 0://can not be, produce error
-						IJ.error("Index mismatch");
-						break;
+						throw new Exception("Index mismatch");
 					case 1://one to one assignment, ok, just check index match
 						int k=getArrPos(mthis.nextind,n_ind);
 						if (mthis.currind[k]!=mnext.prevind[i])
-							IJ.error("Index mismatch");
+							throw new Exception("Index mismatch");
 						break;
 					default: //two or more assignments. Check merge and death events.
 						nroi=rnext[i];
@@ -701,7 +694,7 @@ public class ParticleTracker{
 								}
 							}
 							if(kk!=1)
-								IJ.error("Error on alignment step 3");
+								throw new Exception("Error on alignment step 3");
 						}else if (candd.length==1){//one overlap. One that overlaps continues, others die
 							froi=candd[0];
 							c_ind=getRoiValue(pthis,froi);
@@ -717,7 +710,7 @@ public class ParticleTracker{
 								}
 							}
 							if(kk!=1)
-								IJ.error("Error on alignment step 3");
+								throw new Exception("Error on alignment step 3");
 
 						}else{//more than one overlap. One that is the biggest continues, others overlapping merge, non-overlapping die
 							froi=BiggestRoi(candd);
@@ -737,7 +730,7 @@ public class ParticleTracker{
 								}
 							}
 							if(kk!=1)
-								IJ.error("Error on alignment step 3");
+								throw new Exception("Error on alignment step 3");
 						}
 						break;
 				}
@@ -747,7 +740,7 @@ public class ParticleTracker{
 		//step 4. redraw next, change indexes and update files
 		for(int i=0; i<fanextnum; i++){
 			if (mnext.prevind[i]==0){//error. Previous index can not be 0
-				IJ.error("Problem with previous indexes");
+				throw new Exception("Problem with previous indexes");
 			}else if(mnext.prevind[i]<0){//new focal adhesion
 				fatotnum++;
 				mnext.currind[i]=fatotnum;
@@ -766,7 +759,7 @@ public class ParticleTracker{
 	 * @param	_imask	initial image to segment
 	 * @throws	IOException if the input image does not correspond to what is expected.
 	 */
-	public void matchstack(ImagePlus _imask,String _out_nm) throws IOException {
+	public void matchstack(ImagePlus _imask,String _out_nm) throws Exception {
 		StartPart=new ArrayList<SelPart>();
 		EndPart=new ArrayList<SelPart>();
 		//check for the correct image and method input
@@ -888,7 +881,7 @@ public class ParticleTracker{
 	 * @param _currtind
 	 * @throws IOException
 	 */
-	private void WriteTxtFls(FAmatch _mcurr, FAmatch _mnext, int _currtind) throws IOException {
+	private void WriteTxtFls(FAmatch _mcurr, FAmatch _mnext, int _currtind) throws Exception {
 		if (!txtoutput) return;
 		
 		if (!((start_fl.exists())&&(end_fl.exists())))
@@ -900,7 +893,7 @@ public class ParticleTracker{
 		buffl = new BufferedWriter(new FileWriter(end_fl,true));
 		for (int j=0; j<ncurr; j++){
 			if (_mcurr.nextind[j]==0){
-				IJ.error("Problem with next indexes");
+				throw new Exception("Problem with next indexes");
 			}else if(_mcurr.nextind[j]<0){
 				buffl.newLine();
 				buffl.write(Integer.valueOf(_mcurr.currind[j]).toString());
@@ -924,7 +917,7 @@ public class ParticleTracker{
 		buffl = new BufferedWriter(new FileWriter(start_fl,true));		
 		for (int j=0; j<nnext; j++){
 			if (_mnext.prevind[j]==0){
-				IJ.error("Problem with previous indexes");
+				throw new Exception("Problem with previous indexes");
 			}else if(_mnext.prevind[j]<0){
 				buffl.newLine();
 				buffl.write(Integer.valueOf(_mnext.currind[j]).toString());
@@ -945,13 +938,13 @@ public class ParticleTracker{
 	    return;
 	}
 	
-	private void SaveStartEnd(FAmatch _mcurr, FAmatch _mnext, int _currtind) throws IOException {
+	private void SaveStartEnd(FAmatch _mcurr, FAmatch _mnext, int _currtind) throws Exception {
 		
 		//disappearance of existing FAs
 		int ncurr=_mcurr.fanum;
 		for (int j=0; j<ncurr; j++){
 			if (_mcurr.nextind[j]==0){
-				IJ.error("Problem with next indexes");
+				throw new Exception("Problem with next indexes");
 			}else if(_mcurr.nextind[j]==-1){
 				SelPart pr=new SelPart();
 				pr.SliceInd=_currtind;
@@ -968,7 +961,7 @@ public class ParticleTracker{
 		int nnext=_mnext.fanum;
 		for (int j=0; j<nnext; j++){
 			if (_mnext.prevind[j]==0){
-				IJ.error("Problem with previous indexes");
+				throw new Exception("Problem with previous indexes");
 			}else if(_mnext.prevind[j]==-1){
 				SelPart pr=new SelPart();
 				pr.SliceInd=_currtind+1;
@@ -984,7 +977,7 @@ public class ParticleTracker{
 	    return;
 	}
 	
-	public void LinkTracks(ImagePlus _simg,int _missingTNum, double _linkRad){
+	public void LinkTracks(ImagePlus _simg,int _missingTNum, double _linkRad)throws Exception{
 		int endSlice,startSlice;
 		ShapeRoi rend,rstart;
 		ShortProcessor pr_end;

@@ -23,8 +23,8 @@ import mcib3d.geom.Objects3DPopulation;
 import mcib3d.image3d.ImageShort;
 //import process.segment.ParticleSegmentor;
 import process.spotseg.ERESSegm_3D;
+import process.track.ParticleTracker;
 import unsorted.ParticleQuantifier;
-import unsorted.ParticleTracker;
 
 
 public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInterface {
@@ -234,8 +234,8 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 		}
 		
 		//
-		iseg.show();
-		IJ.run(iseg, "Enhance Contrast...", "saturated=0.3");
+		//iseg.duplicate().show();
+		//IJ.run(iseg, "Enhance Contrast...", "saturated=0.3");
 		//
 		
 		//tracking - get transformed file
@@ -267,12 +267,15 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 		}
 		if(refInd>0){
 			Roi[] ref_tr_rois=new Roi[npoints];
+			Roi refRoi;
 			for (int j=0;j<npoints;j++){
-				ref_tr_rois[j]=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), refInd);
-				if(ref_tr_rois[j]!=null){
-					ref_tr_rois[j].setPosition(j+1);
-					ref_tr_rois[j].setStrokeColor(Color.ORANGE);
+				refRoi=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), refInd);
+				if(refRoi!=null){
+					refRoi.setPosition(j+1);
+					refRoi.setStrokeColor(Color.ORANGE);
+					refRoi.setName(String.format("Ref%d", (j+1)));
 				}
+				ref_tr_rois[j]=refRoi;
 			}
 			_tableProcessor.saveRoisToTable(_rowIndex, ref_tr_rois, this.refTrackRoiTag, _name);
 			double[] refIntens=PQuant.MeasureStackMov(init, ref_tr_rois, ref_tr_rois[0], null, null);
@@ -307,12 +310,16 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 		
 		//get and save tracked Rois
 		Roi[] tr_rois=new Roi[npoints];
+		Roi frapRoi;
 		for (int j=0;j<npoints;j++){
-			tr_rois[j]=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), eind);
-			if(tr_rois[j]!=null){
-				tr_rois[j].setPosition(j+1);
-				tr_rois[j].setStrokeColor(Color.ORANGE);
+			frapRoi=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), eind);
+			if(frapRoi!=null){
+				frapRoi.setPosition(j+1);
+				frapRoi.setStrokeColor(Color.ORANGE);
+				frapRoi.setName(String.format("FRAP%d", (j+1)));
 			}
+			tr_rois[j]=frapRoi;
+			
 		}
 		_tableProcessor.saveRoisToTable(_rowIndex, tr_rois, eresTrackRoiTag, _name);
 		
@@ -379,16 +386,20 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 		int nSlices=_originalImage.getStackSize();
 		Duplicator duplicator=new Duplicator();
 		ImageStack outputStack=new ImageStack(_originalImage.getWidth(),_originalImage.getHeight());
-		ImagePlus sliceImage,maskImage;
+		ImagePlus sliceImage/*,maskImage*/;
 
 		ERESSegm_3D EresSegmentor=new ERESSegm_3D();
-		EresSegmentor.setFiltParams(1,1,10.0,4.0,3.0,2.0);//put as parameters
-		EresSegmentor.setSegLocalGauss(10,1.285,4,50,40,0);//.setSegLocalGauss();
+		EresSegmentor.setFiltParams(1,0,10.0,0,5.0,0);//put as parameters
+		
 		
 		ImageShort emptyShortHandler=new ImageShort("Empty short image", _originalImage.getWidth(),_originalImage.getHeight(),1);
 		Objects3DPopulation segmentedObjects;
 		ImageShort maskHandler;
 		for (int i=0;i<nSlices;i++){
+			
+			
+			EresSegmentor.setSegLocalGauss(10,1.285,4,50,30,0);//.setSegLocalGauss();
+
 			sliceImage=duplicator.run(_originalImage, i+1, i+1);
 			//sliceImage.show();
 			segmentedObjects=EresSegmentor.segment2D(sliceImage,true);

@@ -19,8 +19,8 @@ import ij.plugin.frame.RoiManager;
 import ij.process.ImageProcessor;
 import ij.process.ShortProcessor;
 import process.segment.ParticleSegmentor;
+import process.track.ParticleTracker;
 import unsorted.ParticleQuantifier;
-import unsorted.ParticleTracker;
 
 
 public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterface {

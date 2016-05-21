@@ -8,6 +8,7 @@ import ij.plugin.PlugIn;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.process.ShortProcessor;
 import process.segment.ParticleSegmentor;
+import process.track.ParticleTracker;
 import ij.gui.Roi;
 import ij.gui.ShapeRoi;
 
@@ -144,7 +145,7 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 		return AnalysisResult.FINE;
 	}
 	
-	private Roi[] trackBEres(ImagePlus _img, Roi _blRoi){
+	private Roi[] trackBEres(ImagePlus _img, Roi _blRoi)throws Exception{
 		int n_fr=_img.getNFrames();
 		
 		ImagePlus iseg=null;
