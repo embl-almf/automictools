@@ -28,7 +28,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	public String globalExperimentTableName;
 	public String mergeTableName="summary_Merged_step1.txt";
 	public String quantTableName="summary_Quantified_step2.txt";
-	public String finalTableName="summary_Quantified_step3.txt";
+	public String finalTableName="summary_Quantified_step3.txt";//"summary_Final_step3.txt";
 	public String tempTableName="Summary_temp.txt";
 	
 	public int processDatasets=-1;
@@ -80,15 +80,15 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		
 		//getting zoom Rois
 		PostAcquisitionStepInterface step1=new Step_GetZoomRois();
-		step1.parseInputSettingValue("Low Zoom Image Tag", "Z1.YFP");
-		step1.parseInputSettingValue("High Zoom Image Tag", "HZ.YFP");
+		step1.parseInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
+		step1.parseInputSettingValue("High Zoom Image Tag", "HZ.CFPYFP");
 		step1.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step1.parseInputSettingValue("Zoom X tag", "Zoom.X");
 		step1.parseInputSettingValue("Zoom Y tag", "Zoom.Y");
 		PostAcquisitionStepRunner.run(step1,mergedTable, null/*tempTableName*/, 1,processDatasets);
 		
 		mergedTable.writeNewFile(mergeTableName,true);
-		lastOutputTableFile=new File(analysisPath,mergeTableName); 
+		this.setLastOutputTableFile(new File(analysisPath,mergeTableName)); 
 	}
 
 	public void runStep2()throws Exception{
@@ -104,7 +104,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		PostAcquisitionStepRunner.run(step2,quantTable, /*null*/tempTableName, 1,processDatasets);
 		
 		quantTable.writeNewFile(this.quantTableName,true);
-		lastOutputTableFile=new File(this.getAnalysisPath(),quantTableName);
+		this.setLastOutputTableFile(new File(this.getAnalysisPath(),quantTableName));
 	}
 	
 	public String getAnalysisPath(){
@@ -123,7 +123,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		PostAcquisitionStepRunner.run(step3,mainTable, /*null*/tempTableName, 1,processDatasets);
 		
 		mainTable.writeNewFile(this.finalTableName, true);
-		lastOutputTableFile=new File(this.getAnalysisPath(),finalTableName);
+		this.setLastOutputTableFile(new File(this.getAnalysisPath(),finalTableName));
 	}
 
 	
@@ -139,10 +139,10 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	}
 	@Override
 	public void parseDefaultInput(){
-		dataPath="D:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";
-		subPathAnalysis ="Analysis-AH";
+		dataPath="C:/tempDat/VSVG experiments/14052016--AutoFRAP--Sec23--Cargo";
+		subPathAnalysis ="Analysis-22052016";
 		globalExperimentTableName="summary_global_manual.txt";
-		processDatasets=5;
+		processDatasets=-1;
 		//mergeTableName="summary_Processed.txt";
 		//tempTableName="summary_Processed_temp.txt";
 	}
@@ -150,6 +150,10 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	@Override
 	public File getLastOutputTableFile(){
 		return lastOutputTableFile;
+	}
+	
+	protected void setLastOutputTableFile(File _file){
+		lastOutputTableFile=_file;
 	}
 	
 //	public static void main(String[] args){

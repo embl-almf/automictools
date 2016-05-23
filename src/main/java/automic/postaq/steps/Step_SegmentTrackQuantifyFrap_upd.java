@@ -398,7 +398,7 @@ public class Step_SegmentTrackQuantifyFrap_upd implements PostAcquisitionStepInt
 		for (int i=0;i<nSlices;i++){
 			
 			
-			EresSegmentor.setSegLocalGauss(10,1.285,4,50,30,0);//.setSegLocalGauss();
+			EresSegmentor.setSegLocalGauss(10,1.285,4,50,45,0);//.setSegLocalGauss();
 
 			sliceImage=duplicator.run(_originalImage, i+1, i+1);
 			//sliceImage.show();
