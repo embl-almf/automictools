@@ -64,7 +64,7 @@ public class Step_PrepareFilesForFrapAnalyser implements PostAcquisitionStepInte
 	}
 	
 	@Override
-	public void doWithDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
+	public void doWithEachDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
 		File frapTableFile=_tableProcessor.getFile(_rowIndex, frapFileTag, "TXT");
 		if (frapTableFile==null) return;
 		

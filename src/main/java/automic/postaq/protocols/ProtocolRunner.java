@@ -58,14 +58,6 @@ public abstract class ProtocolRunner {
 		
 		runProtocol(protocolObject, args, stepId);
 		
-//		File tableFile;
-//		switch(stepId){
-//			case "step1":tableFile=new File(ProtocolObject.getAnalysisPath(),ProtocolObject.mergeTableName);break;
-//			case "step2":tableFile=new File(ProtocolObject.getAnalysisPath(),ProtocolObject.quantTableName);break;
-//			case "step3":tableFile=new File(ProtocolObject.getAnalysisPath(),ProtocolObject.finalTableName);break;
-//			default:	 tableFile=new File(ProtocolObject.getAnalysisPath(),ProtocolObject.finalTableName);
-//		}
-		
 		try{
 			ManualControlFrame frame=new ManualControlFrame(new TableModel(protocolObject.getLastOutputTableFile()));
 			frame.setVisible(true);

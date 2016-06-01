@@ -132,7 +132,7 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 	}
 	
 	@Override
-	public void doWithDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
+	public void doWithEachDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
 		if(!(boolean)_tableProcessor.getValue(_rowIndex, "Success", "BOOL"))return;
 		
 		String frapImageFileApth;

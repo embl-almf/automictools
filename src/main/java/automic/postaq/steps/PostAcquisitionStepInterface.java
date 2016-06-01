@@ -24,7 +24,7 @@ public interface PostAcquisitionStepInterface {
 	
 	public abstract void doBeforeIteratingThroughDatasets(TableProcessor _tableProcessor)throws Exception;
 	
-	public abstract void doWithDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception;
+	public abstract void doWithEachDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception;
 	
 	
 }

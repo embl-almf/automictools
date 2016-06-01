@@ -64,7 +64,7 @@ public class Step_GetZoomRois implements PostAcquisitionStepInterface {
 	}
 	
 	@Override
-	public void doWithDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
+	public void doWithEachDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
 		File highZoomImageFile,frapImageFile;
 		ImagePlus lowZoomImage,highZoomImage;
 		double zoomWidth,zoomHeight,pixelRatio;
