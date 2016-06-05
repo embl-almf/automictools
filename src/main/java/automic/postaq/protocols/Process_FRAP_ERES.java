@@ -71,16 +71,12 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		PostAcquisitionStepInterface step0=new Step_MergeMoveExtractPos();
 		step0.parseInputSettingValue("Analysis sub path", getAnalysisPath());
 		step0.parseInputSettingValue("Well Position File Tag", "AFocus");
-		step0.parseInputSettingValue("Well Position Regular Expression", "FRAP.YFP");
+		step0.parseInputSettingValue("Well Position Regular Expression", "[a-zA-Z0-9-_]+_W(?<Well>\\d+)_P(?<Position>\\d+)_T(?<TimePoint>\\d+).lsm");
 		step0.parseInputSettingValue("Well Column Name", "Well");
 		step0.parseInputSettingValue("Position Column Name", "Position");
 		PostAcquisitionStepRunner.run(step0,new File(getAnalysisPath(),this.mergeTableName), zoomRoiTableName, tempStepsWrite,processDatasets);
 		
 		this.setLastOutputTableFile(new File(getAnalysisPath(),zoomRoiTableName)); 
-
-		
-		
-		
 		
 		String analysisPath=getAnalysisPath();
 		FileUtils.createCleanFolder(new File(analysisPath));

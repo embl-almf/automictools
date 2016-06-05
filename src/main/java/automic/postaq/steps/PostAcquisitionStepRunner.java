@@ -17,7 +17,7 @@ public abstract class PostAcquisitionStepRunner{
 		
 		TableModel table=new TableModel(_inputTableFile);
 		TableProcessor tableProcessor=new TableProcessor(table);
-		
+		_step.doBeforeIteratingThroughDatasets(tableProcessor);
 		_step.addNewColumnsToTableProcessor(tableProcessor);
 		
 		int counter=0;
@@ -28,7 +28,7 @@ public abstract class PostAcquisitionStepRunner{
 		}
 		outputTextPanel.append("");
 		int outputLineIndex=outputTextPanel.getLineCount()-1;
-		_step.doBeforeIteratingThroughDatasets(tableProcessor);
+		
 		for(int i=0;i<nData;i++){
 			outputTextPanel.setLine(outputLineIndex, String.format("Processing dataset %d out of %d",i+1,nData));//IJ.log(String.format("\\Update: Processing dataset %d out of %d",i+1,nData));
 			_step.doWithEachDataset(tableProcessor, i);
