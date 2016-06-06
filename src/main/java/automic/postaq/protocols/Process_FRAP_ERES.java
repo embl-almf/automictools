@@ -10,10 +10,10 @@ import ah.utils.Utils;
 import automic.table.TableTools;
 import ij.text.TextPanel;
 import ij.text.TextWindow;
-import automic.postaq.steps.PostAcquisitionStepInterface;
+import automic.postaq.steps.PostAcquisitionAbstractStep;
 import automic.postaq.steps.PostAcquisitionStepRunner;
 import automic.postaq.steps.Step_GetZoomRois;
-import automic.postaq.steps.Step_MergeMoveExtractPos;
+import automic.postaq.steps.Step_MergeMoveCondition;
 import automic.postaq.steps.Step_PrepareFilesForFrapAnalyser;
 import automic.postaq.steps.Step_SegmentTrackQuantifyFrap_upd;
 import automic.table.TableModel;
@@ -68,10 +68,12 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	
 	public void runStep0()throws Exception{
 
-		PostAcquisitionStepInterface step0=new Step_MergeMoveExtractPos();
+		PostAcquisitionAbstractStep step0=new Step_MergeMoveCondition();
 		step0.parseInputSettingValue("Analysis sub path", getAnalysisPath());
 		step0.parseInputSettingValue("Well Position File Tag", "AFocus");
 		step0.parseInputSettingValue("Well Position Regular Expression", "[a-zA-Z0-9-_]+_W(?<Well>\\d+)_P(?<Position>\\d+)_T(?<TimePoint>\\d+).lsm");
+		step0.parseInputSettingValue("Experiment Table SubPath Template", "summary_%s.txt");
+		step0.parseInputSettingValue("Experiment Column Tag", "Experiment.Tag");
 		step0.parseInputSettingValue("Well Column Name", "Well");
 		step0.parseInputSettingValue("Position Column Name", "Position");
 		PostAcquisitionStepRunner.run(step0,new File(getAnalysisPath(),this.mergeTableName), zoomRoiTableName, tempStepsWrite,processDatasets);
@@ -99,7 +101,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	public void runStep1()throws Exception{
 		
 		//getting zoom Rois
-		PostAcquisitionStepInterface step1=new Step_GetZoomRois();
+		PostAcquisitionAbstractStep step1=new Step_GetZoomRois();
 		step1.parseInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
 		step1.parseInputSettingValue("High Zoom Image Tag", "HZ.CFPYFP");
 		step1.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
@@ -113,7 +115,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	public void runStep2()throws Exception{
 		
 		//segment, track and quantify bleached ERES
-		PostAcquisitionStepInterface step2=new Step_SegmentTrackQuantifyFrap_upd();//new Step_SegmentTrackQuantifyFrap();
+		PostAcquisitionAbstractStep step2=new Step_SegmentTrackQuantifyFrap_upd();//new Step_SegmentTrackQuantifyFrap();
 		step2.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step2.parseInputSettingValue("Bleach ROI tag", "Bleach.Roi");
 		step2.parseInputSettingValue("Number of prebleach images", 10);
@@ -128,7 +130,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 
 	public void runStep3()throws Exception{
 		
-		PostAcquisitionStepInterface step3=new Step_PrepareFilesForFrapAnalyser();
+		PostAcquisitionAbstractStep step3=new Step_PrepareFilesForFrapAnalyser();
 		step3.parseInputSettingValue("FRAP File Tag", "Quant.FRAP.Table");
 		step3.parseInputSettingValue("Ref File Tag", "Quant.Ref.Table");
 		step3.parseInputSettingValue("Ref Column Tag", "Ref");

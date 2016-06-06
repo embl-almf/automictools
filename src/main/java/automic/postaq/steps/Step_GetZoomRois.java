@@ -12,7 +12,7 @@ import ij.gui.PointRoi;
 import ij.gui.Roi;
 import ij.plugin.frame.RoiManager;
 
-public class Step_GetZoomRois implements PostAcquisitionStepInterface {
+public class Step_GetZoomRois extends PostAcquisitionAbstractStep {
 	private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
 	
 	//input parameters
@@ -27,18 +27,18 @@ public class Step_GetZoomRois implements PostAcquisitionStepInterface {
 	}
 
 	@Override
-	public void addNewColumnsToTableProcessor(TableProcessor _tableProcessor)throws Exception{
+	public void addNewColumnsToTableProcessor()throws Exception{
+		TableProcessor tableProcessor=getWorkingProcessor();
+		
 		for (String tag:outputRoiTags)
-			_tableProcessor.addFileColumns(tag, "ROI");
+			tableProcessor.addFileColumns(tag, "ROI");
 
-		_tableProcessor.addValueColumn("Eres.LowZoom.X", "NUM");
-		_tableProcessor.addValueColumn("Eres.LowZoom.Y", "NUM");
+		tableProcessor.addValueColumn("Eres.LowZoom.X", "NUM");
+		tableProcessor.addValueColumn("Eres.LowZoom.Y", "NUM");
 	}
 
 	@Override
-	public void doBeforeIteratingThroughDatasets(TableProcessor _tableProcessor){
-		
-	}
+	public void doBeforeIteratingThroughDatasets(){}
 	
 	@Override
 	public String[] getInputSettingKeys(){
@@ -64,7 +64,9 @@ public class Step_GetZoomRois implements PostAcquisitionStepInterface {
 	}
 	
 	@Override
-	public void doWithEachDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
+	public void doWithEachDataset(int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=getWorkingProcessor();
+		
 		File highZoomImageFile,frapImageFile;
 		ImagePlus lowZoomImage,highZoomImage;
 		double zoomWidth,zoomHeight,pixelRatio;
@@ -76,14 +78,14 @@ public class Step_GetZoomRois implements PostAcquisitionStepInterface {
 		final String fileName=String.format("Regions %05d", _rowIndex+1);
 		RoiManager roiManager=ROIManipulator2D.getEmptyRm();
 		
-		lowZoomImage=LSMprocessor.OpenLSM(_tableProcessor.getFile(_rowIndex, lowZoomImageTag, "IMG"));
+		lowZoomImage=LSMprocessor.OpenLSM(workingProcessor.getFile(_rowIndex, lowZoomImageTag, "IMG"));
 
 		//getting Zoom Roi
-		highZoomImageFile=_tableProcessor.getFile(_rowIndex, highZoomImageTag, "IMG");
+		highZoomImageFile=workingProcessor.getFile(_rowIndex, highZoomImageTag, "IMG");
 		if (highZoomImageFile==null) return;
 		
-		zoomPositionX=(Double)_tableProcessor.getValue(_rowIndex, zoomXTag, "NUM");
-		zoomPositionY=(Double)_tableProcessor.getValue(_rowIndex, zoomYTag, "NUM");
+		zoomPositionX=(Double)workingProcessor.getValue(_rowIndex, zoomXTag, "NUM");
+		zoomPositionY=(Double)workingProcessor.getValue(_rowIndex, zoomYTag, "NUM");
 		
 		highZoomImage=LSMprocessor.OpenLSM(highZoomImageFile);
 		
@@ -92,26 +94,26 @@ public class Step_GetZoomRois implements PostAcquisitionStepInterface {
 		zoomHeight=highZoomImage.getWidth()/pixelRatio;
 		
 		zoomRoi=ROIManipulator2D.getZoomRoi(zoomPositionX, zoomPositionY, zoomWidth, zoomHeight);
-		_tableProcessor.saveRoiToTable(_rowIndex, zoomRoi, "Zoom.Roi", fileName);
+		workingProcessor.saveRoiToTable(_rowIndex, zoomRoi, "Zoom.Roi", fileName);
 		
 		//getting bleach Roi
 		roiManager=ROIManipulator2D.getEmptyRm();
-		frapImageFile=_tableProcessor.getFile(_rowIndex, frapImageTag, "IMG");
+		frapImageFile=workingProcessor.getFile(_rowIndex, frapImageTag, "IMG");
 		if (frapImageFile==null) return;
 		LSMprocessor.OpenLSM(frapImageFile,true, false);
 		bleachRoi=roiManager.getRoisAsArray()[0];//.getRoi(1);
 		ROIManipulator2D.removeSliceInfo(bleachRoi);
 		bleachRoi.setPosition(0);
-		_tableProcessor.saveRoiToTable(_rowIndex, bleachRoi, "Bleach.Roi", fileName);
+		workingProcessor.saveRoiToTable(_rowIndex, bleachRoi, "Bleach.Roi", fileName);
 		
 		//getting point Roi for position of bleached ERES on low zoom image
 		eresLowZoomPosition=ROIManipulator2D.calcERESPos(zoomPositionX, zoomPositionY, bleachRoi, zoomWidth, zoomHeight, pixelRatio);
 		eresLowZoomPoint=new PointRoi(eresLowZoomPosition.x,eresLowZoomPosition.y);
 		eresLowZoomPoint.setStrokeColor(Color.red);
 		eresLowZoomPoint.setStrokeWidth(2);
-		_tableProcessor.saveRoiToTable(_rowIndex, eresLowZoomPoint, "Eres.LZ.Position", fileName);
-		_tableProcessor.setValue(eresLowZoomPosition.x, _rowIndex, "Eres.LowZoom.X", "NUM");
-		_tableProcessor.setValue(eresLowZoomPosition.y, _rowIndex, "Eres.LowZoom.Y", "NUM");
+		workingProcessor.saveRoiToTable(_rowIndex, eresLowZoomPoint, "Eres.LZ.Position", fileName);
+		workingProcessor.setValue(eresLowZoomPosition.x, _rowIndex, "Eres.LowZoom.X", "NUM");
+		workingProcessor.setValue(eresLowZoomPosition.y, _rowIndex, "Eres.LowZoom.Y", "NUM");
 
 	}
 }

@@ -1,0 +1,137 @@
+package automic.postaq.steps;
+
+import java.io.File;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import automic.table.TableModel;
+import automic.table.TableTools;
+
+public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
+	//input parameters
+	String analysisSubPath;
+	String wellPositionImageTag;
+	String wellPositionRegularExpression;
+	String experimentTableSubPathTemplate;
+	String experimentColumnTag;
+	String wellColumnTag;
+	
+	Pattern fileNamePattern;
+	
+	class ConditionMapper{
+		Map<String, Map<Integer,Integer>> manualTableIndexMap;
+		
+		public ConditionMapper(TableModel _conditionTable,String _experimentColumnTag,String _wellColumnTag)throws Exception{
+			manualTableIndexMap=new HashMap<String, Map<Integer,Integer>>();
+			
+			int manualTableRowCount=manualTable.getRowCount();
+			String expTag;
+			int well;
+			
+			Map<Integer,Integer> expMap;
+			for (int i=0;i<manualTableRowCount;i++){
+				expTag=manualTable.getFactorValue(i, experimentColumnTag);
+				
+				if (manualTableIndexMap.containsKey(expTag)){
+					expMap=manualTableIndexMap.get(expTag);
+				}else{
+					expMap=new HashMap<Integer,Integer>();
+					manualTableIndexMap.put(expTag, expMap);
+				}
+				well=(manualTable.hasValueTag(_wellColumnTag, "NUM"))?(int)manualTable.getNumericValue(i, wellColumnTag):1;
+				if(expMap.containsKey(well))
+					throw new Exception("Repeated Experiment-well pair in manual table");
+				expMap.put(well, i);
+				
+			}
+		}
+		
+		public void mapTable(TableModel _dataTable, String _experimentTag)throws Exception{
+			fileNamePattern=Pattern.compile(wellPositionRegularExpression);
+			Map<Integer,Integer> experimentMap=manualTableIndexMap.get(_experimentTag);
+			if (experimentMap==null)
+				throw new Exception("Error of the index map");
+			int rowCount=_dataTable.getRowCount();
+					
+			for (int rowIndex=0;rowIndex<rowCount;rowIndex++){
+				String fileName=_dataTable.getFileName(rowIndex, wellPositionImageTag, "IMG");
+				if(fileName==null) continue;
+				Matcher matcher=fileNamePattern.matcher(fileName);
+				if(!matcher.matches())
+					throw new Exception("No match to the file name");
+				int well=Integer.parseInt(matcher.group(wellColumnTag));
+				Integer conditionTableIndex=experimentMap.get(well);
+				if(conditionTableIndex==null)
+					throw new Exception("Underfined condition table index");
+				TableTools.addColumnsFromTable(_dataTable, getWorkingTable(), conditionTableIndex);
+			}
+		}
+		
+		public Collection<String> getExperimentTags(){
+			return manualTableIndexMap.keySet();
+		}
+	}	
+	
+	TableModel manualTable;
+	
+	public String getStepName(){
+		return "Marge and move table";
+	}
+
+	@Override
+	public void addNewColumnsToTableProcessor()throws Exception{}
+
+	@Override
+	public void doBeforeIteratingThroughDatasets()throws Exception{
+		manualTable=getWorkingTable();
+		String rootPath=manualTable.getRootPath();
+
+		ConditionMapper conditionMapper=new ConditionMapper(manualTable,experimentColumnTag,wellColumnTag);
+		
+		int expCount=0;
+		TableModel mergedTable=null, addTable=null;
+		for (String expTag:conditionMapper.getExperimentTags()){
+			addTable=new TableModel(new File(rootPath,String.format(experimentTableSubPathTemplate, expTag)));
+			conditionMapper.mapTable(addTable, expTag);
+			if(expCount==0){
+				mergedTable=addTable;
+			}else{
+				TableTools.copyAllRows(mergedTable, addTable);
+			}
+			expCount++;
+		}
+		
+		super.setWorkingTable(mergedTable);
+	}
+	
+	@Override
+	public String[] getInputSettingKeys(){
+		return new String []{
+			"Analysis sub path",
+			"Well Position File Tag",
+			"Well Position Regular Expression",
+			"Experiment Table SubPath Template",
+			"Experiment Column Tag",
+			"Well Column Tag",
+		};
+	}
+	
+	@Override
+	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+		switch(_key){
+			case "Analysis sub path":				analysisSubPath=(String)_value;		break;
+			case "Well Position File Tag":			wellPositionImageTag=(String)_value;break;
+			case "Well Position Regular Expression":wellPositionRegularExpression=(String)_value;	break;
+			case "Experiment Table SubPath Template": experimentTableSubPathTemplate=(String)_value;	break;
+			case "Experiment Column Tag":			experimentColumnTag=(String)_value;	break;
+			case "Well Column Tag":				wellColumnTag=(String)_value;		break;
+			default: throw new Exception("Parameter with unknown key");
+		}
+	}
+	
+	@Override
+	public void doWithEachDataset(int _rowIndex)throws Exception{}
+}

@@ -53,11 +53,8 @@ public abstract class ProtocolRunner {
 		
 		Process_FRAP_ERES protocolObject=new Process_FRAP_ERES();
 		
-		
 		String stepId="steps-all";
-		
 		runProtocol(protocolObject, args, stepId);
-		
 		try{
 			ManualControlFrame frame=new ManualControlFrame(new TableModel(protocolObject.getLastOutputTableFile()));
 			frame.setVisible(true);

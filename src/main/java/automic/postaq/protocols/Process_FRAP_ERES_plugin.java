@@ -38,13 +38,6 @@ public class Process_FRAP_ERES_plugin implements PlugIn {
 			}
 	    
 			analysisFolderName=gd_in.getNextString();
-			
-			//parse input
-			//EresFRAPProcessor.parseConsoleInput(new String[]{rootPath,analysisFolderName,inputTableFileName,"-1"});
-			//EresFRAPProcessor.dataPath=rootPath;
-			//EresFRAPProcessor.subPathAnalysis=analysisFolderName;
-			//EresFRAPProcessor.globalExperimentTableName=inputTableFileName;
-
 		}
 		try{
 			String[] consInput=new String[]{rootPath,analysisFolderName,inputTableFileName,"-1"};

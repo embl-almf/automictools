@@ -10,7 +10,7 @@ import automic.table.TableProcessor;
 import automic.table.TableTools;
 
 
-public class Step_PrepareFilesForFrapAnalyser implements PostAcquisitionStepInterface {
+public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractStep {
 	
 	//input parameters
 	String frapFileTag;
@@ -29,16 +29,17 @@ public class Step_PrepareFilesForFrapAnalyser implements PostAcquisitionStepInte
 	}
 
 	@Override
-	public void addNewColumnsToTableProcessor(TableProcessor _tableProcessor)throws Exception{
-		_tableProcessor.addFileColumns(this.outFrapTableTag, "TXT");
+	public void addNewColumnsToTableProcessor()throws Exception{
+		TableProcessor tableProcessor=getWorkingProcessor();
+		tableProcessor.addFileColumns(this.outFrapTableTag, "TXT");
 	}
 	
 	@Override
-	public void doBeforeIteratingThroughDatasets(TableProcessor _tableProcessor)throws Exception{
+	public void doBeforeIteratingThroughDatasets()throws Exception{
 		refColumnsMap=new HashMap<String,double[]>();
-		String[] uniqueFactorValues=_tableProcessor.getUniqueFactorValues(factTag);
+		String[] uniqueFactorValues=getWorkingTable().getUniqueFactorValues(factTag);
 		for(String factorValue:uniqueFactorValues){
-			refColumnsMap.put(factorValue, TableTools.getAverageNumArray(_tableProcessor.getTableModel(), refFileTag, refColumnTag,factTag, factorValue));
+			refColumnsMap.put(factorValue, TableTools.getAverageNumArray(getWorkingTable(), refFileTag, refColumnTag,factTag, factorValue));
 		}
 	}
 	
@@ -64,20 +65,22 @@ public class Step_PrepareFilesForFrapAnalyser implements PostAcquisitionStepInte
 	}
 	
 	@Override
-	public void doWithEachDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
-		File frapTableFile=_tableProcessor.getFile(_rowIndex, frapFileTag, "TXT");
+	public void doWithEachDataset(int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=getWorkingProcessor();
+		
+		File frapTableFile=workingProcessor.getFile(_rowIndex, frapFileTag, "TXT");
 		if (frapTableFile==null) return;
 		
 		TableModel frapTable=new TableModel(frapTableFile);
 		frapTable.addValueColumn(refColumnTag, "NUM");
 		int nData=frapTable.getRowCount();
-		String factorValue=(String)_tableProcessor.getValue(_rowIndex, this.factTag, "FACT");
+		String factorValue=(String)workingProcessor.getValue(_rowIndex, this.factTag, "FACT");
 		double[] refValues=refColumnsMap.get(factorValue);
 		if (refValues==null) return;
 		for (int i=0;i<nData;i++)
 			frapTable.setNumericValue(refValues[i], i, refColumnTag);
 		String name=String.format("%s-DS%04d", factorValue,_rowIndex+1);
-		_tableProcessor.saveTableToTable(_rowIndex, frapTable, outFrapTableTag, name);
+		workingProcessor.saveTableToTable(_rowIndex, frapTable, outFrapTableTag, name);
 	}
 	
 }

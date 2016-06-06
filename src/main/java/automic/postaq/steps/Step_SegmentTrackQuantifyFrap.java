@@ -23,7 +23,7 @@ import process.track.ParticleTracker;
 import unsorted.ParticleQuantifier;
 
 
-public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterface {
+public class Step_SegmentTrackQuantifyFrap extends PostAcquisitionAbstractStep {
 	
 	//input parameters
 	String frapImageTag;
@@ -95,17 +95,19 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 	}
 
 	@Override
-	public void addNewColumnsToTableProcessor(TableProcessor _tableProcessor)throws Exception{
-		_tableProcessor.addFileColumns(this.trackMaskTag, "IMG");
-		_tableProcessor.addFileColumns(eresTrackRoiTag, "ROI");
-		_tableProcessor.addFileColumns(refTrackRoiTag, "ROI");
-		_tableProcessor.addFileColumns(quantFrapTableTag, "TXT");
-		_tableProcessor.addFileColumns(quantRefTableTag, "TXT");
-		_tableProcessor.addValueColumn("Analysis.Result", null);
+	public void addNewColumnsToTableProcessor()throws Exception{
+		TableProcessor tableProcessor=getWorkingProcessor();
+		
+		tableProcessor.addFileColumns(this.trackMaskTag, "IMG");
+		tableProcessor.addFileColumns(eresTrackRoiTag, "ROI");
+		tableProcessor.addFileColumns(refTrackRoiTag, "ROI");
+		tableProcessor.addFileColumns(quantFrapTableTag, "TXT");
+		tableProcessor.addFileColumns(quantRefTableTag, "TXT");
+		tableProcessor.addValueColumn("Analysis.Result", null);
 	}
 	
 	@Override
-	public void doBeforeIteratingThroughDatasets(TableProcessor _tableProcessor){
+	public void doBeforeIteratingThroughDatasets(){
 		rMan=ROIManipulator2D.getEmptyRm();
 		PSegm=new ParticleSegmentor(0,5);
 		PTrack=new ParticleTracker(/*out_pth*/null,this.maxEresJump,false);
@@ -132,17 +134,19 @@ public class Step_SegmentTrackQuantifyFrap implements PostAcquisitionStepInterfa
 	}
 	
 	@Override
-	public void doWithEachDataset(TableProcessor _tableProcessor, int _rowIndex)throws Exception{
-		if(!(boolean)_tableProcessor.getValue(_rowIndex, "Success", "BOOL"))return;
+	public void doWithEachDataset(int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=getWorkingProcessor();
+		
+		if(!(boolean)workingProcessor.getValue(_rowIndex, "Success", "BOOL"))return;
 		
 		String frapImageFileApth;
 		
 		
 		
-		frapImageFileApth=_tableProcessor.getFileAbsolutePath(_rowIndex, frapImageTag, "IMG");
-		int outputCode=ProcFlERES(frapImageFileApth, "DS"+String.format("%04d", _rowIndex+1),_tableProcessor, _rowIndex);
+		frapImageFileApth=workingProcessor.getFileAbsolutePath(_rowIndex, frapImageTag, "IMG");
+		int outputCode=ProcFlERES(frapImageFileApth, "DS"+String.format("%04d", _rowIndex+1),workingProcessor, _rowIndex);
 		
-		_tableProcessor.setValue(getSuccessWord(outputCode), _rowIndex, "Analysis.Result", null);
+		workingProcessor.setValue(getSuccessWord(outputCode), _rowIndex, "Analysis.Result", null);
 		
 //		frapImage=LSMprocessor.OpenLSM(frapImageFile);
 //		IJ.run(frapImage, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");

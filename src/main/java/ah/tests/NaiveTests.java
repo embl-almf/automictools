@@ -388,13 +388,17 @@ public class NaiveTests {
 	}
 	
 	public static void mapKeyRepeat()throws Exception{
-		Map<String,String> testMap=new HashMap<String,String>();
-		testMap.put("k1", "v1");
-		testMap.put("k2", "v2");
-		testMap.put("k1", "v3");
+		Map<String,Integer> testMap=new HashMap<String,Integer>();
+		testMap.put("k1", 1);
+		testMap.put("k2", 2);
+		testMap.put("k1", 3);
 		
 		
 		System.out.println(testMap);
+		System.out.println(testMap.get("k1"));
+		Integer i3=testMap.get("k3");
+		System.out.println(testMap.get("k3"));
+		
 	}
 	
 	
