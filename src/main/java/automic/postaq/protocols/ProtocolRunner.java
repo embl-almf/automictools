@@ -3,23 +3,42 @@ package automic.postaq.protocols;
 
 import ah.utils.Utils;
 import ah.utils.roi.ROIManipulator2D;
+import automic.postaq.steps.PostAcquisitionStepRunner;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 import ij.IJ;
 import ij.ImageJ;
 import ij.WindowManager;
 import ij.plugin.frame.RoiManager;
+import ij.text.TextPanel;
+import ij.text.TextWindow;
 
 import java.awt.Window;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 public abstract class ProtocolRunner {
 	public static boolean hideLogAndRm=true;
+	static TextPanel outputTextPanel=null;
+	static ProtocolCombiner protocolCombiner;
+	static ProtocolInput protocolInput;
 	
-	
-	
-	public static void runProtocol(ProtocolInterface _protocol,String[] _input,String _options){
+	public static void runProtocol(ProtocolInterface _protocol,String[] _input,String _options)throws Exception{
+		protocolCombiner=new ProtocolCombiner(_protocol.getStepsArray());
+		
+		final SimpleDateFormat dateTimeFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+		
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
 		Window logWindow=null;
+		
+		long startTime,endTime;
+		startTime=System.currentTimeMillis();
+		
+		if (outputTextPanel==null)
+			outputTextPanel=new TextWindow("AutoMic analysis log","",400,300).getTextPanel();
+		PostAcquisitionStepRunner.setTextPanel(outputTextPanel);
+		
+		outputTextPanel.append("Protocol start at "+dateTimeFormat.format(new Date(startTime)));
 		
 		if(hideLogAndRm){
 			IJ.log("");
@@ -30,22 +49,36 @@ public abstract class ProtocolRunner {
 		try{
 			//_protocol.parseConsoleInput(_input);
 			if((_input!=null)&&(_input.length>0)){//parse input
-				_protocol.parseConsoleInput(_input);
+				parseConsoleInput(_input);
 			}else{//default hard-coded input
-				_protocol.parseDefaultInput();
+				parseDefaultInput();
 			}
-
-			_protocol.runProtocol(_options);
+			protocolCombiner.runProtocol();
+			//_protocol.runProtocol(_options);
 		}catch(Exception ex){
 			Utils.generErrMsg("Exception raised when running protocol "+_protocol.getClass().getName(), ex);
 		}
-		
-		
 		
 		if(hideLogAndRm){
 			logWindow.setVisible(true);
 			rMan.setVisible(true);
 		}
+		endTime=System.currentTimeMillis();
+		outputTextPanel.append("Protocol end at "+dateTimeFormat.format(new Date(endTime)));
+		outputTextPanel.append("Execution time: "+Utils.getTimeString(endTime-startTime));
+	
+	}
+	
+	//@Override
+	public static void parseConsoleInput(String[] _args){
+		protocolInput=new ProtocolInput(_args);
+	}
+	//@Override
+	public static void parseDefaultInput(){
+		protocolInput=new ProtocolInput();
+		protocolInput.dataPath="C:/tempDat/AFRAP CHX/12052016--AutoFRAP--Sec31--CHX";
+		protocolInput.subPathAnalysis ="Analysis-07062016";
+		protocolInput.globalExperimentTableName="summary_global_manual.txt";
 	}
 	
 	public static void main(String[] args)throws Exception{
@@ -53,10 +86,10 @@ public abstract class ProtocolRunner {
 		
 		Process_FRAP_ERES protocolObject=new Process_FRAP_ERES();
 		
-		String stepId="steps-all";
+		String stepId="step1";
 		runProtocol(protocolObject, args, stepId);
 		try{
-			ManualControlFrame frame=new ManualControlFrame(new TableModel(protocolObject.getLastOutputTableFile()));
+			ManualControlFrame frame=new ManualControlFrame(new TableModel(protocolCombiner.getLastOutputTableFile()));
 			frame.setVisible(true);
 		}catch(Exception ex){
 			Utils.generErrMsg("Result visualisation crashed", ex);

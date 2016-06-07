@@ -2,7 +2,7 @@ package automic.postaq.steps;
 
 import java.io.File;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -12,7 +12,7 @@ import automic.table.TableTools;
 
 public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 	//input parameters
-	String analysisSubPath;
+	String analysisPath;
 	String wellPositionImageTag;
 	String wellPositionRegularExpression;
 	String experimentTableSubPathTemplate;
@@ -25,7 +25,7 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 		Map<String, Map<Integer,Integer>> manualTableIndexMap;
 		
 		public ConditionMapper(TableModel _conditionTable,String _experimentColumnTag,String _wellColumnTag)throws Exception{
-			manualTableIndexMap=new HashMap<String, Map<Integer,Integer>>();
+			manualTableIndexMap=new LinkedHashMap<String, Map<Integer,Integer>>();
 			
 			int manualTableRowCount=manualTable.getRowCount();
 			String expTag;
@@ -38,7 +38,7 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 				if (manualTableIndexMap.containsKey(expTag)){
 					expMap=manualTableIndexMap.get(expTag);
 				}else{
-					expMap=new HashMap<Integer,Integer>();
+					expMap=new LinkedHashMap<Integer,Integer>();
 					manualTableIndexMap.put(expTag, expMap);
 				}
 				well=(manualTable.hasValueTag(_wellColumnTag, "NUM"))?(int)manualTable.getNumericValue(i, wellColumnTag):1;
@@ -55,6 +55,12 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 			if (experimentMap==null)
 				throw new Exception("Error of the index map");
 			int rowCount=_dataTable.getRowCount();
+			int dataColumnCount=_dataTable.getColumnCount();
+			int conditionColumnCount=manualTable.getColumnCount();
+			
+			for(String columnName:manualTable.getColumnNames())
+				_dataTable.addColumn(columnName);
+			
 					
 			for (int rowIndex=0;rowIndex<rowCount;rowIndex++){
 				String fileName=_dataTable.getFileName(rowIndex, wellPositionImageTag, "IMG");
@@ -66,7 +72,10 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 				Integer conditionTableIndex=experimentMap.get(well);
 				if(conditionTableIndex==null)
 					throw new Exception("Underfined condition table index");
-				TableTools.addColumnsFromTable(_dataTable, getWorkingTable(), conditionTableIndex);
+				for (int columnIndex=0;columnIndex<conditionColumnCount;columnIndex++){
+					_dataTable.setValueAt(manualTable.getValueAt(conditionTableIndex, columnIndex), rowIndex, columnIndex+dataColumnCount);
+				}
+				//TableTools.addColumnsFromTable(_dataTable, getWorkingTable(), conditionTableIndex);
 			}
 		}
 		
@@ -86,16 +95,19 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 
 	@Override
 	public void doBeforeIteratingThroughDatasets()throws Exception{
+		
+		
 		manualTable=getWorkingTable();
-		String rootPath=manualTable.getRootPath();
-
+		String oldRootPath=manualTable.getRootPath();
+		
 		ConditionMapper conditionMapper=new ConditionMapper(manualTable,experimentColumnTag,wellColumnTag);
 		
 		int expCount=0;
 		TableModel mergedTable=null, addTable=null;
 		for (String expTag:conditionMapper.getExperimentTags()){
-			addTable=new TableModel(new File(rootPath,String.format(experimentTableSubPathTemplate, expTag)));
+			addTable=new TableModel(new File(oldRootPath,String.format(experimentTableSubPathTemplate, expTag)));
 			conditionMapper.mapTable(addTable, expTag);
+			addTable.setRootPathDeep(analysisPath);
 			if(expCount==0){
 				mergedTable=addTable;
 			}else{
@@ -110,7 +122,7 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 	@Override
 	public String[] getInputSettingKeys(){
 		return new String []{
-			"Analysis sub path",
+			"Analysis path",
 			"Well Position File Tag",
 			"Well Position Regular Expression",
 			"Experiment Table SubPath Template",
@@ -122,7 +134,7 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 	@Override
 	public void parseInputSettingValue(String _key, Object _value)throws Exception{
 		switch(_key){
-			case "Analysis sub path":				analysisSubPath=(String)_value;		break;
+			case "Analysis path":				analysisPath=(String)_value;		break;
 			case "Well Position File Tag":			wellPositionImageTag=(String)_value;break;
 			case "Well Position Regular Expression":wellPositionRegularExpression=(String)_value;	break;
 			case "Experiment Table SubPath Template": experimentTableSubPathTemplate=(String)_value;	break;

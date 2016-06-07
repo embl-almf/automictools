@@ -43,7 +43,7 @@ public class Process_FRAP_ERES_plugin implements PlugIn {
 			String[] consInput=new String[]{rootPath,analysisFolderName,inputTableFileName,"-1"};
 			ProtocolRunner.hideLogAndRm=true;
 			ProtocolRunner.runProtocol(EresFRAPProcessor, consInput, "all steps");
-			EresFRAPProcessor.runProtocol(arg);
+			//EresFRAPProcessor.runProtocol(arg);
 		}catch (Exception e){
 			IJ.error("Exception raised when processing data.\nPlugin will stop");
 			return;
