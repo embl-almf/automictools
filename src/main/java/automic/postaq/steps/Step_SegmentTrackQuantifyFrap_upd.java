@@ -154,29 +154,6 @@ public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractSt
 		
 		workingProcessor.setValue(getSuccessWord(outputCode), _rowIndex, "Analysis.Result", null);
 		
-//		frapImage=LSMprocessor.OpenLSM(frapImageFile);
-//		IJ.run(frapImage, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
-//		
-//		if (frapImage.getNDimensions()!=3){//expect time stack with one channel
-//			frapImage.changes=false;
-//			frapImage.close();
-//			throw new Exception("Wrong dimension of experimental file");
-//		}
-//		
-//		int npoints=frapImage.getNFrames();
-//		
-//		//quantify FRAP region
-//		double [] time=new double[npoints];
-//		double [] frap_intens=null;
-//		
-//		//get time tags
-//		try{
-//			LSMprocessor.getTimeTags(frapImageFile.getAbsolutePath(), time);
-//		}catch (Exception e){
-//			frapImage.changes=false;
-//			frapImage.close();
-//			throw new Exception("Time tags extraction error");
-//		}
 	}
 	
 	private int ProcFlERES(String _in_file, String _name, TableProcessor _tableProcessor, int _rowIndex) throws Exception{//currently assume always one channel for simplicity
@@ -399,8 +376,8 @@ public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractSt
 		ImageShort emptyShortHandler=new ImageShort("Empty short image", _originalImage.getWidth(),_originalImage.getHeight(),1);
 		Objects3DPopulation segmentedObjects;
 		ImageShort maskHandler;
+
 		for (int i=0;i<nSlices;i++){
-			
 			
 			EresSegmentor.setSegLocalGauss(10,1.285,4,50,45,0);//.setSegLocalGauss();
 

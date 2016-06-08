@@ -44,25 +44,25 @@ public class ProtocolCombiner{
 			FileUtils.createCleanFolder(new File(analysisPath));
 		
 		for (int stepIndex=loopRange.start;stepIndex<loopRange.end;stepIndex++){
-			PostAcquisitionStepRunner.run(processingSteps.get(stepIndex), getStepInputFile(stepIndex), getStepOutputFileName(stepIndex), -1,input.startDataset, input.endDataset);
+			PostAcquisitionStepRunner.run(processingSteps.get(stepIndex), getStepInputFile(stepIndex), getStepOutputFile(stepIndex), -1,input.startDataset, input.endDataset);
 		}
 	}
 	
-	private String getStepOutputFileName(int _stepIndex){
-		String fileName=String.format("analysisSummary_%s_step%d",processingSteps.get(_stepIndex),_stepIndex);
+	private File getStepOutputFile(int _stepIndex){
+		String fileName=String.format("analysisSummary_%s_step%d",processingSteps.get(_stepIndex).getStepName(),_stepIndex);
 		if(_stepIndex==(processingSteps.size()-1))
 			fileName+="_final";
-		return fileName+".txt";
+		return new File(analysisPath,fileName+".txt");
 	}
 	
 	private File getStepInputFile(int _stepIndex){
 		if(_stepIndex==0)
 			return new File(input.dataPath,input.globalExperimentTableName);
-		return new File(analysisPath,getStepOutputFileName(_stepIndex-1));
+		return getStepOutputFile(_stepIndex-1);
 	}
 	
 	public File getLastOutputTableFile(){
-		return new File(analysisPath,getStepOutputFileName(loopRange.end-1));
+		return getStepOutputFile(loopRange.end-1);
 	}
 	
 }

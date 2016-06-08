@@ -1,6 +1,5 @@
 package automic.postaq.steps;
 
-
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
@@ -8,7 +7,6 @@ import java.util.Map;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.table.TableTools;
-
 
 public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractStep {
 	
@@ -82,5 +80,4 @@ public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractSte
 		String name=String.format("%s-DS%04d", factorValue,_rowIndex+1);
 		workingProcessor.saveTableToTable(_rowIndex, frapTable, outFrapTableTag, name);
 	}
-	
 }

@@ -4,19 +4,18 @@ import java.io.File;
 
 import ah.utils.IndexRange;
 import ah.utils.roi.ROIManipulator2D;
-import automic.table.TableModel;
 import ij.text.TextPanel;
 
 public abstract class PostAcquisitionStepRunner{
 	static TextPanel outputTextPanel=null;
 	
 	
-	public static void run(PostAcquisitionAbstractStep _step,File _inputTableFile, String _outputTableName,int _saveoutputTableIterations,int _startDatasetIndex,int _endDatasetIndex)throws Exception{
-		outputTextPanel.append("Running step: "+_step.getClass().getSimpleName());
+	public static void run(PostAcquisitionAbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations,int _startDatasetIndex,int _endDatasetIndex)throws Exception{
+		outputTextPanel.append("Running step: "+/*_step.getClass().getSimpleName()*/_step.getStepName());
 		ROIManipulator2D.getEmptyRm();
 		
 		
-		_step.setWorkingTable(new TableModel(_inputTableFile));
+		_step.initialise(_inputTableFile, _outputTableFile);
 		
 		_step.doBeforeIteratingThroughDatasets();
 		_step.addNewColumnsToTableProcessor();
@@ -35,23 +34,23 @@ public abstract class PostAcquisitionStepRunner{
 		for(int i=loopRange.start;i<loopRange.end;i++){
 			outputTextPanel.setLine(outputLineIndex, String.format("Processing dataset %d out of %d",i+1,nData));//IJ.log(String.format("\\Update: Processing dataset %d out of %d",i+1,nData));
 			_step.doWithEachDataset(i);
-			if(_outputTableName!=null){
+			if(_outputTableFile!=null){
 				counter++;
 				if(counter>=_saveoutputTableIterations){
-					_step.getWorkingTable().writeNewFile(_outputTableName, true);
+					_step.saveTableOutput();
 					counter=0;
 				}
 			}
 		}
 		
-		if(_outputTableName!=null)
-			_step.getWorkingTable().writeNewFile(_outputTableName, true);
+		if(_outputTableFile!=null)
+			_step.saveTableOutput();
 
-		outputTextPanel.setLine(outputLineIndex, "DONE!");//IJ.log("\\Update: DONE!");
+		outputTextPanel.setLine(outputLineIndex, "DONE!");
 	}
 	
-	public static void run(PostAcquisitionAbstractStep _step,File _inputTableFile, String _outputTableName,int _saveoutputTableIterations)throws Exception{
-		run(_step,_inputTableFile,_outputTableName,_saveoutputTableIterations,-1,-1);
+	public static void run(PostAcquisitionAbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations)throws Exception{
+		run(_step,_inputTableFile,_outputTableFile,_saveoutputTableIterations,-1,-1);
 	}
 	
 	public static void setTextPanel(TextPanel _textPanel){

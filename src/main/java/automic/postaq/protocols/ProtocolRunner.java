@@ -1,5 +1,4 @@
 package automic.postaq.protocols;
-//import java.io.File;
 
 import ah.utils.Utils;
 import ah.utils.roi.ROIManipulator2D;
@@ -21,7 +20,7 @@ public abstract class ProtocolRunner {
 	public static boolean hideLogAndRm=true;
 	static TextPanel outputTextPanel=null;
 	static ProtocolCombiner protocolCombiner;
-	static ProtocolInput protocolInput;
+
 	
 	public static void runProtocol(ProtocolInterface _protocol,String[] _input,String _options)throws Exception{
 		protocolCombiner=new ProtocolCombiner(_protocol.getStepsArray());
@@ -47,12 +46,12 @@ public abstract class ProtocolRunner {
 			rMan.setVisible(false);
 		}
 		try{
-			//_protocol.parseConsoleInput(_input);
 			if((_input!=null)&&(_input.length>0)){//parse input
-				parseConsoleInput(_input);
+				protocolCombiner.parseProtocolInput(new ProtocolInput(_input));
 			}else{//default hard-coded input
-				parseDefaultInput();
+				protocolCombiner.parseProtocolInput(getDefaultInput());
 			}
+			
 			protocolCombiner.runProtocol();
 			//_protocol.runProtocol(_options);
 		}catch(Exception ex){
@@ -69,16 +68,17 @@ public abstract class ProtocolRunner {
 	
 	}
 	
-	//@Override
-	public static void parseConsoleInput(String[] _args){
-		protocolInput=new ProtocolInput(_args);
-	}
-	//@Override
-	public static void parseDefaultInput(){
-		protocolInput=new ProtocolInput();
+	public static ProtocolInput getDefaultInput(){
+		ProtocolInput protocolInput=new ProtocolInput();
 		protocolInput.dataPath="C:/tempDat/AFRAP CHX/12052016--AutoFRAP--Sec31--CHX";
-		protocolInput.subPathAnalysis ="Analysis-07062016";
+		protocolInput.subPathAnalysis ="Analysis-08062016";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
+		//protocolInput.startStep=0;
+		//protocolInput.endStep=1;
+		//protocolInput.startDataset=0;
+		//protocolInput.endDataset=20;
+		
+		return protocolInput;
 	}
 	
 	public static void main(String[] args)throws Exception{
@@ -86,8 +86,8 @@ public abstract class ProtocolRunner {
 		
 		Process_FRAP_ERES protocolObject=new Process_FRAP_ERES();
 		
-		String stepId="step1";
-		runProtocol(protocolObject, args, stepId);
+		//String stepId="step1";
+		runProtocol(protocolObject, args, null);
 		try{
 			ManualControlFrame frame=new ManualControlFrame(new TableModel(protocolCombiner.getLastOutputTableFile()));
 			frame.setVisible(true);

@@ -1,14 +1,25 @@
 package automic.postaq.steps;
 
 
+import java.io.File;
+
 import automic.table.TableModel;
 //import automic.table.TableModel;
 import automic.table.TableProcessor;
 
 public abstract class PostAcquisitionAbstractStep {
-	 private TableModel workingTable=null;
-	 private TableProcessor workingProcessor=null;
+	private TableModel workingTable=null;
+	private TableProcessor workingProcessor=null;
 	
+	private File inputTableFile;
+	private File outputTableFile;
+	
+	public void initialise(File _inputTableFile, File _outputTableFile)throws Exception{
+		inputTableFile=_inputTableFile;
+		outputTableFile=_outputTableFile;
+		workingTable=new TableModel(inputTableFile);
+		workingProcessor=new TableProcessor(workingTable);
+	}
 	
 	public abstract String getStepName();
 	
@@ -18,11 +29,7 @@ public abstract class PostAcquisitionAbstractStep {
 	 */
 	public abstract void addNewColumnsToTableProcessor()throws Exception;
 	
-//	public abstract String[] getOutputFolderNames();
-	
 	public abstract String[] getInputSettingKeys();
-	
-	
 	
 	public abstract void parseInputSettingValue(String _key, Object _value)throws Exception;
 	
@@ -30,6 +37,10 @@ public abstract class PostAcquisitionAbstractStep {
 	
 	public abstract void doWithEachDataset(int _rowIndex)throws Exception;
 	
+	public void setWorkingTable(TableModel _table){
+		workingTable=_table;
+		workingProcessor=new TableProcessor(workingTable);
+	}
 	
 	public TableModel getWorkingTable(){
 		return workingTable;
@@ -39,10 +50,18 @@ public abstract class PostAcquisitionAbstractStep {
 		return workingProcessor;
 	}
 
-	
-	public void setWorkingTable(TableModel _table){
-		workingTable=_table;
-		workingProcessor=new TableProcessor(workingTable);
+	public String getAnalysisPath(){
+		return (outputTableFile!=null)?outputTableFile.getParent():null;
 	}
 	
+	public void saveTableOutput()throws Exception{
+		if (outputTableFile==null)
+			throw new Exception("Output Table file is not defined");
+		
+		if(!workingTable.isRootPath(outputTableFile.getParent()))
+			workingTable.setRootPathDeep(outputTableFile.getParent());
+		
+		workingTable.writeNewFile(outputTableFile.getName(), true);
+		
+	}
 }

@@ -12,7 +12,7 @@ import automic.table.TableTools;
 
 public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 	//input parameters
-	String analysisPath;
+	//String analysisPath;
 	String wellPositionImageTag;
 	String wellPositionRegularExpression;
 	String experimentTableSubPathTemplate;
@@ -87,7 +87,7 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 	TableModel manualTable;
 	
 	public String getStepName(){
-		return "Marge and move table";
+		return "Merge, move and condition table(s)";
 	}
 
 	@Override
@@ -95,7 +95,7 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 
 	@Override
 	public void doBeforeIteratingThroughDatasets()throws Exception{
-		
+		final String analysisPath=this.getAnalysisPath();
 		
 		manualTable=getWorkingTable();
 		String oldRootPath=manualTable.getRootPath();
@@ -122,7 +122,7 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 	@Override
 	public String[] getInputSettingKeys(){
 		return new String []{
-			"Analysis path",
+			//"Analysis path",
 			"Well Position File Tag",
 			"Well Position Regular Expression",
 			"Experiment Table SubPath Template",
@@ -134,7 +134,7 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 	@Override
 	public void parseInputSettingValue(String _key, Object _value)throws Exception{
 		switch(_key){
-			case "Analysis path":				analysisPath=(String)_value;		break;
+			//case "Analysis path":				analysisPath=(String)_value;		break;
 			case "Well Position File Tag":			wellPositionImageTag=(String)_value;break;
 			case "Well Position Regular Expression":wellPositionRegularExpression=(String)_value;	break;
 			case "Experiment Table SubPath Template": experimentTableSubPathTemplate=(String)_value;	break;

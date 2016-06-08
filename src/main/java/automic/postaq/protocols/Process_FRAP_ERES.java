@@ -22,7 +22,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 	
 	//private File lastOutputTableFile=null;
 	
-	ProtocolCombiner protocolCombiner;
+	//ProtocolCombiner protocolCombiner;
 	
 
 	@Override
@@ -33,7 +33,7 @@ public class Process_FRAP_ERES implements ProtocolInterface {
 		PostAcquisitionAbstractStep step;
 		
 		step=new Step_MergeMoveCondition();
-		step.parseInputSettingValue("Analysis path", protocolCombiner.analysisPath);
+		//step.parseInputSettingValue("Analysis path", protocolCombiner.analysisPath);
 		step.parseInputSettingValue("Well Position File Tag", "AFocus");
 		step.parseInputSettingValue("Well Position Regular Expression", "[a-zA-Z0-9-_]+_W(?<Well>\\d+)_P(?<Position>\\d+)_T(?<TimePoint>\\d+).lsm");
 		step.parseInputSettingValue("Experiment Table SubPath Template", "summary_%s.txt");
