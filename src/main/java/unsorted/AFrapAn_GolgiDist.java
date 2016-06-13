@@ -19,9 +19,9 @@ import java.io.File;
 import java.io.FileWriter;
 import java.lang.Exception;
 
-import ah.utils.FileUtils;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.FileUtils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 
 
@@ -207,7 +207,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 			if(targCell==null)
 				continue;
 			try{
-				img_AL=LSMprocessor.OpenLSM(InTbl.getFile(i, "AL"));
+				img_AL=LSMprocessor.openLSM(InTbl.getFile(i, "AL"));
 			}catch (Exception ex){
 				continue;
 			}
@@ -234,7 +234,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 	
 	private Point2D.Double calcERESPos(double _xZoom,double _yZoom,ImagePlus _lZoomImg, File _frapFile)throws Exception{
 		RoiManager rm=ROIManipulator2D.getEmptyRm();
-		ImagePlus frapImg=LSMprocessor.OpenLSM(_frapFile, true, false);
+		ImagePlus frapImg=LSMprocessor.openLSM(_frapFile, true, false);
 		
 		double pixRatio=_lZoomImg.getCalibration().pixelWidth/frapImg.getCalibration().pixelWidth;
 		double ZWidth=_lZoomImg.getWidth()/pixRatio;

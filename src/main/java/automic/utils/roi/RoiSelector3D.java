@@ -1,9 +1,9 @@
-package ah.utils.roi;
+package automic.utils.roi;
 
 import java.io.File;
 import java.util.Random;
 
-import ah.utils.ArrIndUtils;
+import automic.utils.ArrIndUtils;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 

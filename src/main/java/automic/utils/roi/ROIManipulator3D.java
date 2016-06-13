@@ -1,4 +1,4 @@
-package ah.utils.roi;
+package automic.utils.roi;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -13,8 +13,8 @@ import mcib3d.geom.Objects3DPopulation;
 import java.awt.Color;
 import java.io.File;
 
-import ah.utils.Utils;
-import ah.utils.imagefiles.TIFprocessor;
+import automic.utils.Utils;
+import automic.utils.imagefiles.TIFprocessor;
 
 
 

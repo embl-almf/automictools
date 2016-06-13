@@ -1,4 +1,4 @@
-package ah.utils.roi;
+package automic.utils.roi;
 
 import ij.IJ;
 import ij.ImagePlus;
@@ -68,6 +68,10 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 		}
 		rm.runCommand("Deselect");// deselect ROIs to save them all
 		rm.runCommand("Save", new File(_pth,_fileNmNoExt+"."+ext).getAbsolutePath());
+	}
+	
+	public static void saveRoiToFile(String _pth, String _fileNmNoExt,Roi _roi){
+		saveRoisToFile(_pth, _fileNmNoExt, new Roi[]{_roi});
 	}
 	
 	public static Roi [] flsToRois(File _fl)throws Exception{

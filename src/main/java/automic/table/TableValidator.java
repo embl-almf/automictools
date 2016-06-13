@@ -15,7 +15,7 @@ import java.util.Iterator;
 
 import org.apache.commons.io.FileUtils;
 
-import ah.utils.Utils;
+import automic.utils.Utils;
 
 
 public class TableValidator implements PlugIn {

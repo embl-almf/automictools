@@ -27,7 +27,7 @@ import java.io.IOException;
 import java.io.File;
 import java.util.Date;
 
-import ah.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.LSMprocessor;
 
 
 public class AH_Quantify_ERES_FRAP_012015_ implements PlugIn {
@@ -330,7 +330,7 @@ public class AH_Quantify_ERES_FRAP_012015_ implements PlugIn {
 		rMan.runCommand("Reset");
 		ImagePlus init=null;
 		try{
-			init=LSMprocessor.OpenLSM(_in_file, true,false);
+			init=LSMprocessor.openLSM(_in_file, true,false);
 		}catch (Exception e){
 			return AnalysisRecord.NO_EXP_FILE_CODE;
 		}

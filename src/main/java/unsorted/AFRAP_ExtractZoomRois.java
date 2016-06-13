@@ -14,10 +14,10 @@ import java.lang.Exception;
 //import java.util.ArrayList;
 //import java.util.List;
 
-import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
+import automic.utils.Utils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -126,8 +126,8 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 
 		rm=ROIManipulator2D.getEmptyRm();
 		
-		lZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "AL", "IMG"));
-		hZImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, "TR2", "IMG"), true, false);
+		lZImg=LSMprocessor.openLSM(tbl.getFile(_ind, "AL", "IMG"));
+		hZImg=LSMprocessor.openLSM(tbl.getFile(_ind, "TR2", "IMG"), true, false);
 		blRoi=rm.getRoi(1);
 		
 		if (blRoi==null)

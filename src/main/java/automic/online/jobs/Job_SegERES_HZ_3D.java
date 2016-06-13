@@ -3,10 +3,10 @@ package automic.online.jobs;
 import java.awt.geom.Point2D;
 import java.io.File;
 
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator3D;
-import ah.utils.roi.RoiSelector3D;
 import automic.online.jobdistributors.ZeissKeys;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator3D;
+import automic.utils.roi.RoiSelector3D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -62,7 +62,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	@Override
 	protected void preProcessOnline()throws Exception{
 		this.cleanHZRecord();
-		inImg=LSMprocessor.OpenLSM(newImgFile);
+		inImg=LSMprocessor.openLSM(newImgFile);
 		
 		zoomIndex=(Integer)getSharedValue("Zoom Counter");
 		zoomIndex++;
@@ -79,7 +79,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		inImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
+		inImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
 	}
 
 	

@@ -1,6 +1,6 @@
-package ah.utils.roi;
+package automic.utils.roi;
 
-import ah.utils.ArrIndUtils;
+import automic.utils.ArrIndUtils;
 import ij.ImagePlus;
 //import ij.measure.Calibration;
 import mcib3d.geom.Object3D;

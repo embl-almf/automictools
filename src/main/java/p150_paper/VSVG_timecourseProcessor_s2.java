@@ -15,7 +15,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFprocessor;
 
 import java.io.File;
 

@@ -1,4 +1,4 @@
-package ah.utils.imagefiles;
+package automic.utils.imagefiles;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -91,7 +91,7 @@ public class TIFprocessor {
 		
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.OpenLSM(new File(pth,in_fnm));
+			img=LSMprocessor.openLSM(new File(pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

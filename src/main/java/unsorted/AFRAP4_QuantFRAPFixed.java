@@ -10,9 +10,9 @@ import ij.gui.Roi;
 import java.io.File;
 import java.lang.Exception;
 
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 
 public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugIn{
@@ -57,7 +57,7 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 		final String quant_nm="QFRAP"+(_dind+1);
 		
 		File fl=tbl.getFile(_dind,FRAPImgTag, "IMG");
-		ImagePlus fimg=LSMprocessor.OpenLSM(fl);
+		ImagePlus fimg=LSMprocessor.openLSM(fl);
 		if (fimg==null) throw new Exception("AFRAP4_QuantFRAPFixed.quantFixed: no input image");
 		if ((fimg.getNSlices()>1)||(fimg.getNChannels()>1)){
 			IJ.log("Warning: miltislice or multichannel image. First slice and first channel are processed");

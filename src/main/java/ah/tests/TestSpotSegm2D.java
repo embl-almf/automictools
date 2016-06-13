@@ -3,8 +3,8 @@ package ah.tests;
 import java.io.File;
 import java.util.Date;
 
-import ah.utils.Utils;
-import ah.utils.imagefiles.TIFprocessor;
+import automic.utils.Utils;
+import automic.utils.imagefiles.TIFprocessor;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;

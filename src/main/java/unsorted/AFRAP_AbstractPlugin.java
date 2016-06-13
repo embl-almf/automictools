@@ -7,9 +7,9 @@ import ij.plugin.frame.RoiManager;
 
 import java.lang.Exception;
 
-import ah.utils.Utils;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableProcessor_obsolete;
+import automic.utils.Utils;
+import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 

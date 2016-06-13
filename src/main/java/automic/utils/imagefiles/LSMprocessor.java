@@ -1,4 +1,4 @@
-package ah.utils.imagefiles;
+package automic.utils.imagefiles;
 
 import ij.ImagePlus;
 import ij.gui.Roi;
@@ -19,26 +19,19 @@ public class LSMprocessor {
 	
 	public LSMprocessor(){}
 	
-	/**
-	 *  Opens the image and returns corresponding ImagePlus.
-	 *	Expects that file path corresponds to the full path to only one image
-	 *  if '_withRois' is True, puts associated Rois to the Roi list. Opens new RoiManeger if necessary, clears it before adding ROIs
-	 */
-	private static ImagePlus OpenLSM(String _fpth,File _fl,boolean _withRois,boolean _autoscale)throws Exception{
+	private static ImagePlus[] openLSMSeries(String _fpth,File _fl,boolean _withRois,boolean _autoscale)throws Exception{
 		if (!_fl.isFile())
-			throw new Exception("AH_LSMprocessor.OpenLSM: file is not found");
+			throw new Exception("AH_LSMprocessor.openLSMSeries: file is not found");
 		if (!_fpth.substring(_fpth.lastIndexOf(".")).equals(".lsm"))
-			throw new Exception("AH_LSMprocessor.OpenLSM: file is not LSM");
+			throw new Exception("AH_LSMprocessor.openLSMSeries: file is not LSM");
 
 		ImagePlus [] imgs=null;
 		ImporterOptions options = new ImporterOptions();
 		options.setAutoscale(_autoscale);
 		options.setId(_fpth);
-		try{ 
-			imgs=BF.openImagePlus(options);
-		}catch (Exception e){
-			throw new Exception();
-		}
+		options.setOpenAllSeries(true);
+
+		imgs=BF.openImagePlus(options);
 			
 		if (_withRois){
 			rMan=RoiManager.getInstance();
@@ -59,31 +52,54 @@ public class LSMprocessor {
 			ROIHandler.openROIs(omeMeta, imgs);
 			reader.close();
 		}
-
 		
-		return imgs[0];		
-		
+		return imgs;		
 	}
 	
-	public static ImagePlus OpenLSM(File _fl,boolean _withRois,boolean _autoscale)throws Exception{
-		return OpenLSM(_fl.getAbsolutePath(),_fl,_withRois,_autoscale);
+	public static ImagePlus[] openLSMSeries(File _fl,boolean _withRois,boolean _autoscale)throws Exception{
+		return openLSMSeries(_fl.getAbsolutePath(),_fl,_withRois,_autoscale);
+	}
+	
+	public static ImagePlus[] openLSMSeries(String _fpth,boolean _withRois,boolean _autoscale)throws Exception{
+		return openLSMSeries(_fpth,new File(_fpth),_withRois,_autoscale);
+	}
+	
+	public static ImagePlus[] openLSMSeries(File _fl)throws Exception{
+		return openLSMSeries(_fl,false,false);
+	}
+	
+	public static ImagePlus[] openLSMSeries(String _fpth)throws Exception{
+		return openLSMSeries(_fpth,false,false);
+	}
+	
+	/**
+	 *  Opens the image and returns corresponding ImagePlus.
+	 *	Expects that file path corresponds to the full path to only one image
+	 *  if '_withRois' is True, puts associated Rois to the Roi list. Opens new RoiManeger if necessary, clears it before adding ROIs
+	 */
+	private static ImagePlus openLSM(String _fpth,File _fl,boolean _withRois,boolean _autoscale)throws Exception{
+		return openLSMSeries(_fpth, _fl, _withRois, _autoscale)[0];
+	}
+	
+	public static ImagePlus openLSM(File _fl,boolean _withRois,boolean _autoscale)throws Exception{
+		return openLSM(_fl.getAbsolutePath(),_fl,_withRois,_autoscale);
 	}
 	
 	
-	public static ImagePlus OpenLSM(String _fpth,boolean _withRois,boolean _autoscale)throws Exception{
-		return OpenLSM(_fpth,new File(_fpth),_withRois,_autoscale);
+	public static ImagePlus openLSM(String _fpth,boolean _withRois,boolean _autoscale)throws Exception{
+		return openLSM(_fpth,new File(_fpth),_withRois,_autoscale);
 	}
 	
-	public static ImagePlus OpenLSM(File _fl)throws Exception{
-		return OpenLSM(_fl,false,false);
+	public static ImagePlus openLSM(File _fl)throws Exception{
+		return openLSM(_fl,false,false);
 	}
 	
-	public static ImagePlus OpenLSM(String _fpth)throws Exception{
-		return OpenLSM(_fpth,false,false);
+	public static ImagePlus openLSM(String _fpth)throws Exception{
+		return openLSM(_fpth,false,false);
 	}
 
 	public static Roi [] getLSMRois(String _apth)throws Exception{
-		ImagePlus img=OpenLSM(_apth,true,false);
+		ImagePlus img=openLSM(_apth,true,false);
 		img.changes=false;
 		img.close();
 		return rMan.getRoisAsArray();
@@ -125,8 +141,4 @@ public class LSMprocessor {
 		reader.close();
 		return;
 	}
-
-	
-	
-	
 }

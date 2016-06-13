@@ -3,10 +3,10 @@ package automic.postaq.steps;
 
 import java.awt.Color;
 
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.ImageStack;
@@ -178,7 +178,7 @@ public class Step_SegmentTrackQuantifyFrap extends PostAcquisitionAbstractStep {
 		rMan.reset();
 		ImagePlus init=null;
 		try{
-			init=LSMprocessor.OpenLSM(_in_file, true,false);
+			init=LSMprocessor.openLSM(_in_file, true,false);
 		}catch (Exception e){
 			return NO_EXP_FILE_CODE;
 		}

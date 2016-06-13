@@ -14,9 +14,9 @@ import ij.io.OpenDialog;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.Utils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -60,7 +60,7 @@ public class OpenAndPlotFRAP implements PlugIn {
 		
 		if (!_imFl.isFile())throw new Exception("Input file does not exists");
 		
-		ImagePlus img=LSMprocessor.OpenLSM(_imFl, true, false);
+		ImagePlus img=LSMprocessor.openLSM(_imFl, true, false);
 		img.show();
 		Roi bRoi=rm.getRoi(0);
 		

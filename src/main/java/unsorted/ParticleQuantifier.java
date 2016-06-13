@@ -1,9 +1,9 @@
 package unsorted;
 import java.io.File;
 
-import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.Utils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -190,7 +190,7 @@ public class ParticleQuantifier{
 		
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.OpenLSM(new File(im_pth,im_fnm));
+			img=LSMprocessor.openLSM(new File(im_pth,im_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

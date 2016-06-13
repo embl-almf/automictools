@@ -8,9 +8,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 
-
-import ah.utils.Utils;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.Utils;
+import automic.utils.roi.ROIManipulator2D;
 import ij.gui.Roi;
 
 public class CellDescriptor {

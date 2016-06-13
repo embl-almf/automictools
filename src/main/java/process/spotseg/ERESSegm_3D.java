@@ -22,10 +22,10 @@ import java.util.Iterator;
 
 import org.apache.commons.io.FileUtils;
 
-import ah.utils.DebugVisualiser;
-import ah.utils.imagefiles.LSMprocessor;
 //import ah.utils.roi.ROIManipulator3D;
 import automic.table.TableModel;
+import automic.utils.DebugVisualiser;
+import automic.utils.imagefiles.LSMprocessor;
 
 
 public class ERESSegm_3D implements PlugIn {
@@ -272,7 +272,7 @@ public class ERESSegm_3D implements PlugIn {
 	public static void testFile(File _Fl){
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.OpenLSM(_Fl,true,false);
+			img=LSMprocessor.openLSM(_Fl,true,false);
 		}catch (Exception ex){
 			IJ.error("Can not open test image");
 			return;

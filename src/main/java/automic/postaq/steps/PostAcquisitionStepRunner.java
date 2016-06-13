@@ -2,8 +2,8 @@ package automic.postaq.steps;
 
 import java.io.File;
 
-import ah.utils.IndexRange;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.IndexRange;
+import automic.utils.roi.ROIManipulator2D;
 import ij.text.TextPanel;
 
 public abstract class PostAcquisitionStepRunner{

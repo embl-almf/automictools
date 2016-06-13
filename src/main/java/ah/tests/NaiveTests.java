@@ -28,13 +28,10 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-//import org.rosuda.REngine.REngine;
-
-import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
-//import ah.utils.imagefiles.TIFprocessor;
-import ah.utils.roi.ROIManipulator;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.Utils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator;
+import automic.utils.roi.ROIManipulator2D;
 import mcib3d.utils.ThreadUtil;
 
 import org.rosuda.REngine.Rserve.RConnection;
@@ -80,8 +77,8 @@ public class NaiveTests {
 		ImagePlus img2=null;
 		
 		try{
-			img1=LSMprocessor.OpenLSM(pth1);
-			img2=LSMprocessor.OpenLSM(pth2);
+			img1=LSMprocessor.openLSM(pth1);
+			img2=LSMprocessor.openLSM(pth2);
 		}catch(Exception ex){
 			System.out.println("unable to open test images");
 			return;

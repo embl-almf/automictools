@@ -4,9 +4,9 @@ import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.io.File;
 
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableProcessor;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 import ij.ImagePlus;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
@@ -78,7 +78,7 @@ public class Step_GetZoomRois extends PostAcquisitionAbstractStep {
 		final String fileName=String.format("Regions %05d", _rowIndex+1);
 		RoiManager roiManager=ROIManipulator2D.getEmptyRm();
 		
-		lowZoomImage=LSMprocessor.OpenLSM(workingProcessor.getFile(_rowIndex, lowZoomImageTag, "IMG"));
+		lowZoomImage=LSMprocessor.openLSM(workingProcessor.getFile(_rowIndex, lowZoomImageTag, "IMG"));
 
 		//getting Zoom Roi
 		highZoomImageFile=workingProcessor.getFile(_rowIndex, highZoomImageTag, "IMG");
@@ -87,7 +87,7 @@ public class Step_GetZoomRois extends PostAcquisitionAbstractStep {
 		zoomPositionX=(Double)workingProcessor.getValue(_rowIndex, zoomXTag, "NUM");
 		zoomPositionY=(Double)workingProcessor.getValue(_rowIndex, zoomYTag, "NUM");
 		
-		highZoomImage=LSMprocessor.OpenLSM(highZoomImageFile);
+		highZoomImage=LSMprocessor.openLSM(highZoomImageFile);
 		
 		pixelRatio=lowZoomImage.getCalibration().pixelWidth/highZoomImage.getCalibration().pixelWidth;
 		zoomWidth=highZoomImage.getWidth()/pixelRatio;
@@ -100,7 +100,7 @@ public class Step_GetZoomRois extends PostAcquisitionAbstractStep {
 		roiManager=ROIManipulator2D.getEmptyRm();
 		frapImageFile=workingProcessor.getFile(_rowIndex, frapImageTag, "IMG");
 		if (frapImageFile==null) return;
-		LSMprocessor.OpenLSM(frapImageFile,true, false);
+		LSMprocessor.openLSM(frapImageFile,true, false);
 		bleachRoi=roiManager.getRoisAsArray()[0];//.getRoi(1);
 		ROIManipulator2D.removeSliceInfo(bleachRoi);
 		bleachRoi.setPosition(0);

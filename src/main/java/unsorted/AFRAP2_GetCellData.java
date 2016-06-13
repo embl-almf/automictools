@@ -15,11 +15,11 @@ import ij.gui.Roi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.FileUtils;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.imagefiles.TIFprocessor;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
+import automic.utils.FileUtils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -113,7 +113,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
 
-		rawImg=LSMprocessor.OpenLSM(imgFl);
+		rawImg=LSMprocessor.openLSM(imgFl);
 		mergeStack=new ImageStack(rawImg.getWidth(),rawImg.getHeight());
 		nSlices=rawImg.getNSlices();
 //		if (DEBUG)

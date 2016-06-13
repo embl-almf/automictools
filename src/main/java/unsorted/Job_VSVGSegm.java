@@ -15,9 +15,9 @@ import java.io.IOException;
 import java.lang.Exception;
 import java.util.Arrays;
 
-import ah.utils.imagefiles.TIFprocessor;
-import ah.utils.roi.ParticleFilterer;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.roi.ParticleFilterer;
+import automic.utils.roi.ROIManipulator2D;
 
 public class Job_VSVGSegm implements PlugIn {
 	private static double tophat_rad=10.0;

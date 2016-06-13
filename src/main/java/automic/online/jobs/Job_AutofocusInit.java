@@ -2,8 +2,8 @@ package automic.online.jobs;
 
 import java.awt.Color;
 
-import ah.utils.imagefiles.LSMprocessor;
 import automic.online.jobdistributors.ZeissKeys;
+import automic.utils.imagefiles.LSMprocessor;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.Line;
@@ -33,13 +33,13 @@ public class Job_AutofocusInit  extends Job_Default{
 		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
 		this.setSharedValue("Experiment Name", Exper_nm);
 		
-		img=LSMprocessor.OpenLSM(newImgFile);
+		img=LSMprocessor.openLSM(newImgFile);
 		
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		img=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, imgColumnNm, "IMG"));
+		img=LSMprocessor.openLSM(curTbl.getFile(curDInd, imgColumnNm, "IMG"));
 	}
 	
 	

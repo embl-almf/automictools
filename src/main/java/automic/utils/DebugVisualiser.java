@@ -1,4 +1,4 @@
-package ah.utils;
+package automic.utils;
 
 import ij.IJ;
 import ij.ImagePlus;

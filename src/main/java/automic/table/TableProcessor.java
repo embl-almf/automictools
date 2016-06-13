@@ -7,9 +7,9 @@ import java.lang.Exception;
 import java.util.HashMap;
 import java.util.Map;
 
-import ah.utils.imagefiles.TIFprocessor;
-import ah.utils.roi.ROIManipulator2D;
-import ah.utils.FileUtils;
+import automic.utils.FileUtils;
+import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 

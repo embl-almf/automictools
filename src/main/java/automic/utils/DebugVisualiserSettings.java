@@ -1,4 +1,4 @@
-package ah.utils;
+package automic.utils;
 
 public class DebugVisualiserSettings {
 	//debug visualiser options

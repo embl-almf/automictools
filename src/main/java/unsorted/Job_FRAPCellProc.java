@@ -2,7 +2,7 @@ package unsorted;
 
 import java.io.File;
 
-import ah.utils.AutoSteps;
+import automic.utils.AutoSteps;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;

@@ -1,4 +1,4 @@
-package ah.utils;
+package automic.utils;
 
 public class IndexRange {
 	public int start;

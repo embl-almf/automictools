@@ -5,10 +5,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ParticleFilterer;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.Utils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ParticleFilterer;
+import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -241,7 +241,7 @@ public class CellFlFilt implements PlugIn{
 		
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
+			img=LSMprocessor.openLSM(new File(in_pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

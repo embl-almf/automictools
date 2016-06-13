@@ -5,10 +5,10 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-import ah.utils.FileUtils;
-import ah.utils.IndexRange;
 import automic.postaq.steps.PostAcquisitionAbstractStep;
 import automic.postaq.steps.PostAcquisitionStepRunner;
+import automic.utils.FileUtils;
+import automic.utils.IndexRange;
 
 public class ProtocolCombiner{
 	List<PostAcquisitionAbstractStep> processingSteps;

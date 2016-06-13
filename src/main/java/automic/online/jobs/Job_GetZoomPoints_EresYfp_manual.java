@@ -5,13 +5,11 @@ import java.awt.Polygon;
 import java.awt.geom.Point2D;
 import java.io.File;
 
-
-
-import ah.utils.DebugVisualiserSettings;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
 //import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
+import automic.utils.DebugVisualiserSettings;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -73,7 +71,7 @@ public class Job_GetZoomPoints_EresYfp_manual  extends Job_Default{
 	@Override
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
-		yfpImg=LSMprocessor.OpenLSM(newImgFile);
+		yfpImg=LSMprocessor.openLSM(newImgFile);
 		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
 		
 		this.setSharedValue("Low zoom pixel size", yfpImg.getCalibration().pixelWidth);
@@ -81,7 +79,7 @@ public class Job_GetZoomPoints_EresYfp_manual  extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		yfpImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, YFPImageTag, "IMG"));
+		yfpImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, YFPImageTag, "IMG"));
 		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
 	}
 

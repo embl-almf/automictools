@@ -9,8 +9,8 @@ import ij.gui.Roi;
 
 import java.lang.Exception;
 
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 public class AFRAP1_GetBlRois extends AFRAP_AbstractPlugin implements PlugIn {
 
@@ -44,7 +44,7 @@ public class AFRAP1_GetBlRois extends AFRAP_AbstractPlugin implements PlugIn {
 
 		rm=ROIManipulator2D.getEmptyRm();
 		
-		ImagePlus frImg=LSMprocessor.OpenLSM(tbl.getFile(_ind, frImgTag, "IMG"), true, false);
+		ImagePlus frImg=LSMprocessor.openLSM(tbl.getFile(_ind, frImgTag, "IMG"), true, false);
 		frImg.close();
 		blRoi=rm.getRoi(0);
 		

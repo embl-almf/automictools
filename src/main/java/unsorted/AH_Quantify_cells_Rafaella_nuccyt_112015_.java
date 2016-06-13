@@ -22,10 +22,10 @@ import java.io.IOException;
 import java.io.File;
 import java.util.Date;
 
-import ah.utils.Utils;
-import ah.utils.imagefiles.TIFprocessor;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.ManualControlFrame;
+import automic.utils.Utils;
+import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 import java.text.SimpleDateFormat;
 import java.text.DecimalFormat;

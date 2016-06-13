@@ -27,9 +27,9 @@ import java.io.File;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.ArrayUtils;
 
-import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.Utils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 
 public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
@@ -306,7 +306,7 @@ public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
 		rMan.runCommand("Reset");
 		ImagePlus init=null;
 		try{
-			init=LSMprocessor.OpenLSM(_in_file, true,false);
+			init=LSMprocessor.openLSM(_in_file, true,false);
 		}catch (Exception e){
 			return AnalysisRecord.NO_EXP_FILE_CODE;
 		}

@@ -26,8 +26,8 @@ import java.io.File;
 
 import org.apache.commons.lang.ArrayUtils;
 
-import ah.utils.imagefiles.TIFprocessor;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 public class VSVG_timecourse_QuantPredefinedROIs implements PlugIn {
 

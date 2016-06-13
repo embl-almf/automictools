@@ -31,12 +31,12 @@ import javax.swing.border.BevelBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import ah.utils.FileUtils;
-import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.imagefiles.TIFprocessor;
-import ah.utils.roi.ROIManipulator;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.FileUtils;
+import automic.utils.Utils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.roi.ROIManipulator;
+import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -939,29 +939,31 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     }
     
 
-    
-    private ImagePlus OpenImgFile(int _ind,String _tag,boolean _withRois,boolean _autoscale)throws Exception{
+    private ImagePlus openImageFile(int _ind,String _tag)throws Exception{
     	File fl=tbModel.getFile(_ind, _tag,"IMG");
     	if(fl==null)
-    		throw new Exception("ManualMicControlFrame_.OpenImgFile: file is not specified");
+    		throw new Exception("ManualControlFrame.openImageFile: file is not specified");
     	if (!fl.isFile())
-    		throw new Exception("ManualMicControlFrame_.OpenImgFile: file does not exist");
-    	String fnm=fl.getName();
-    	String ext=fnm.substring(fnm.lastIndexOf("."));
+    		throw new Exception("ManualControlFrame.openImageFile: file does not exist");
+    	
     	
     	ImagePlus img=null;
+    	//opening with default Fiji function if possible
+    	img=IJ.openImage(fl.getAbsolutePath());
+    	if (img!=null)
+    		return img;
+    	//
+    	
+    	String fnm=fl.getName();
+    	String ext=fnm.substring(fnm.lastIndexOf("."));
     	if(ext.equals(".lsm")){
-    		img=LSMprocessor.OpenLSM(fl,_withRois,_autoscale);
+    		img=LSMprocessor.openLSM(fl);
     	}else if(ext.equals(".tif")){
     		img=TIFprocessor.OpenTIF(fl);
     	}else
     		throw new Exception("Unknown image type");
     	
     	return img;
-    }
-    
-    private ImagePlus OpenImgFile(int _ind,String _tag)throws Exception{
-    	return OpenImgFile(_ind,_tag,false,false);
     }
     
     
@@ -975,7 +977,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     			closeImg(i);
     		
     		try{
-    			Img[i]=this.OpenImgFile(_ind,ImgTags[i]);
+    			Img[i]=this.openImageFile(_ind,ImgTags[i]);
     			if (WindImg[i]==null){//now visualisation window, should be called in the beginning
     				ImageWindow.setNextLocation(Img_Loc[i]);
     	    		Img[i].setTitle(ImgTags[i]+" Visualisation window");

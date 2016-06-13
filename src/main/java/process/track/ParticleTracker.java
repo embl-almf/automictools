@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.roi.ROIManipulator2D;
 //import ij.IJ;
 import ij.ImagePlus;
 import ij.ImageStack;

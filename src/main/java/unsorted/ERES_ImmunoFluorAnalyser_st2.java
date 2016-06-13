@@ -21,11 +21,11 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import ah.utils.FileUtils;
-import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.imagefiles.TIFprocessor;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.FileUtils;
+import automic.utils.Utils;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -331,7 +331,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		int nZ;
 		
 		//open raw Image
-		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AQ"));
+		rawImg=LSMprocessor.openLSM(inTbl.getFile(_ind, "AQ"));
 		nZ=rawImg.getNSlices();
 		if (DEBUG)
 			rawImg.show();
@@ -460,7 +460,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		rawImg.close();
 
 		//process YFP image
-		rawImg=LSMprocessor.OpenLSM(inTbl.getFile(_ind, "AL"));
+		rawImg=LSMprocessor.openLSM(inTbl.getFile(_ind, "AL"));
 		if (DEBUG)
 			rawImg.show();
 		

@@ -22,10 +22,10 @@ import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ParticleFilterer;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ParticleFilterer;
+import automic.utils.roi.ROIManipulator2D;
 
 
 public class Job_ERESSegm_new implements PlugIn {
@@ -415,7 +415,7 @@ public class Job_ERESSegm_new implements PlugIn {
 	public static void testFile(File _Fl){
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.OpenLSM(_Fl,true,false);
+			img=LSMprocessor.openLSM(_Fl,true,false);
 		}catch (Exception ex){
 			IJ.error("Can not open test image");
 			return;

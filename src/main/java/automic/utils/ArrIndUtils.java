@@ -1,4 +1,4 @@
-package ah.utils;
+package automic.utils;
 
 public abstract class ArrIndUtils{
 	public static int[] getTrueInd(boolean[] _flags){

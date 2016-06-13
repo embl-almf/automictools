@@ -15,9 +15,9 @@ import ij.gui.ShapeRoi;
 import java.io.File;
 import java.lang.Exception;
 
-import ah.utils.imagefiles.LSMprocessor;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableModel;
+import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 
 public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
@@ -128,7 +128,7 @@ public class AFRAP4_QuantFRAP extends AFRAP_AbstractPlugin implements PlugIn{
 		final String quant_nm="QFRAP"+(_dind+1);
 		
 		File fl=tbl.getFile(_dind,FRAPImgTag, "IMG");
-		ImagePlus fimg=LSMprocessor.OpenLSM(fl);
+		ImagePlus fimg=LSMprocessor.openLSM(fl);
 		if (fimg==null) return AnalysisResult.NO_EXP_FILE;
 		if (fimg.getNDimensions()!=3)return AnalysisResult.WRONG_EXP_DIM; //expect time stack with one channel
 		Roi blRoi=ROIManipulator2D.flsToRois(tbl.getFile(_dind, BRoiTag, "ROI"))[0];

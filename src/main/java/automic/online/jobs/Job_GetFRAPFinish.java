@@ -1,7 +1,7 @@
 package automic.online.jobs;
 
-import ah.utils.Utils;
-import ah.utils.imagefiles.LSMprocessor;
+import automic.utils.Utils;
+import automic.utils.imagefiles.LSMprocessor;
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
 import ij.gui.Roi;
@@ -13,7 +13,7 @@ public class Job_GetFRAPFinish  extends Job_Default{
 	public void visualise(int _xvis, int _yvis){
 		ImagePlus img=null;
 		try{	
-			img=LSMprocessor.OpenLSM(newImgFile, true, false);
+			img=LSMprocessor.openLSM(newImgFile, true, false);
 			ImageWindow.setNextLocation(_xvis, _yvis);
 			img.show();
 			Roi bRoi=RoiManager.getInstance().getRoi(0);

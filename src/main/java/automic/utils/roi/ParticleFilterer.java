@@ -1,5 +1,5 @@
-package ah.utils.roi;
-import ah.utils.ArrIndUtils;
+package automic.utils.roi;
+import automic.utils.ArrIndUtils;
 import ij.IJ;
 import ij.gui.Roi;
 import ij.process.ImageProcessor;

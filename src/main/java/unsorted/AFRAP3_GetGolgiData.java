@@ -11,10 +11,10 @@ import java.awt.geom.Point2D;
 import java.lang.Exception;
 import java.lang.Math;
 
-import ah.utils.FileUtils;
-import ah.utils.imagefiles.TIFprocessor;
-import ah.utils.roi.ROIManipulator2D;
 import automic.table.TableProcessor_obsolete;
+import automic.utils.FileUtils;
+import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.roi.ROIManipulator2D;
 
 
 

@@ -4,8 +4,8 @@ import java.awt.Color;
 import java.util.List;
 import java.util.Random;
 
-import ah.utils.ArrIndUtils;
-import ah.utils.roi.ROIManipulator2D;
+import automic.utils.ArrIndUtils;
+import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.gui.Overlay;
