@@ -24,10 +24,6 @@
 			<artifactId>Auto_Threshold</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>sc.fiji</groupId>
-			<artifactId>fiji-scripting</artifactId>
-		</dependency>
-		<dependency>
 			<groupId>org.jfree</groupId>
 			<artifactId>jfreechart</artifactId>
 		</dependency>
@@ -70,6 +66,10 @@
 		<dependency>
 			<groupId>ome</groupId>
 			<artifactId>bioformats_package</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>sc.fiji</groupId>
+			<artifactId>TrackMate_</artifactId>
 		</dependency>
 	</dependencies>
 
@@ -116,7 +116,8 @@
 			                <goal>copy-dependencies</goal>
 			            </goals>
 			            <configuration>
-			                <outputDirectory>${project.build.directory}/automic-dependencies</outputDirectory>
+			                <!-- <outputDirectory>${project.build.directory}/automic-dependencies</outputDirectory> -->
+			                <outputDirectory>C:\automic-dependencies</outputDirectory>
 			                <overWriteReleases>false</overWriteReleases>
 			                <overWriteSnapshots>false</overWriteSnapshots>
 			                <overWriteIfNewer>true</overWriteIfNewer>
@@ -273,6 +274,11 @@
 				<groupId>ome</groupId>
 				<artifactId>bioformats_package</artifactId>
 				<version>5.1.8</version>
+			</dependency>
+			<dependency>
+				<groupId>sc.fiji</groupId>
+				<artifactId>TrackMate_</artifactId>
+				<version>3.2.1</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
