@@ -70,13 +70,13 @@ public abstract class ProtocolRunner {
 	
 	public static ProtocolInput getDefaultInput(){
 		ProtocolInput protocolInput=new ProtocolInput();
-		protocolInput.dataPath="C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";
-		protocolInput.subPathAnalysis ="Analysis-20062016";
+		protocolInput.dataPath="C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";//"C:/tempDat/VSVG experiments/12042016--AutoFRAP--cargo";
+		protocolInput.subPathAnalysis ="Analysis-21062016";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
 		protocolInput.startStep=2;
-		protocolInput.endStep=2;
-		protocolInput.startDataset=6;
-		protocolInput.endDataset=6;
+		protocolInput.endStep=3;
+		//protocolInput.startDataset=6;
+		//protocolInput.endDataset=6;
 		
 		return protocolInput;
 	}
@@ -84,7 +84,7 @@ public abstract class ProtocolRunner {
 	public static void main(String[] args)throws Exception{
 		new ImageJ();
 		
-		Process_FRAP_ERES protocolObject=new Process_FRAP_ERES();
+		ProtocolInterface protocolObject=new Process_FRAP_ERES_TrackMate_NoRef();
 		
 		//String stepId="step1";
 		runProtocol(protocolObject, args, null);

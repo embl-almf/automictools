@@ -13,6 +13,7 @@ public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractSte
 	//input parameters
 	String frapFileTag;
 	String refFileTag;
+	String frapColumnTag;
 	String refColumnTag;
 	String factTag;
 
@@ -46,6 +47,7 @@ public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractSte
 		return new String []{
 			"FRAP File Tag",
 			"Ref File Tag",
+			"FRAP Column Tag",
 			"Ref Column Tag",
 			"Factor Tag"
 		};
@@ -56,6 +58,7 @@ public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractSte
 		switch(_key){
 			case "FRAP File Tag":		this.frapFileTag=(String)_value;	break;
 			case "Ref File Tag":		this.refFileTag=(String)_value;	break;
+			case "FRAP Column Tag":		this.frapColumnTag=(String)_value;	break;
 			case "Ref Column Tag":		this.refColumnTag=(String)_value;	break;
 			case "Factor Tag":			this.factTag=(String)_value;	break;
 			default: throw new Exception("Parameter with unknown key");
@@ -77,6 +80,10 @@ public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractSte
 		if (refValues==null) return;
 		for (int i=0;i<nData;i++)
 			frapTable.setNumericValue(refValues[i], i, refColumnTag);
+		for (int i=nData-1;i>=0;i--)
+			if(Double.isNaN(frapTable.getNumericValue(i, frapColumnTag)))
+				frapTable.removeRow(i);
+		
 		String name=String.format("%s-DS%04d", factorValue,_rowIndex+1);
 		workingProcessor.saveTableToTable(_rowIndex, frapTable, outFrapTableTag, name);
 	}
