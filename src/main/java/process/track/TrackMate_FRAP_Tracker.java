@@ -3,7 +3,10 @@ package process.track;
 import java.awt.Color;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 
@@ -49,15 +52,18 @@ public class TrackMate_FRAP_Tracker{
 	public double particleQuality=0.6;
 	public int minimalTrackDuration=100; //minimal number of frames for the track
 	public int maxFrameGap=5;
+	public double qualityPenalty=3;
+	public double intensityPenalty=3;
 	
-	public double radiusQuant1=3.0;
-	public double radiusQuant2=5.0;
+	public double radiusQuant1=5.0;
+	public double radiusQuant2=10.0;
 	
 	ImagePlus originalImage32;
 	ImagePlus quantImage;
 	Model trackMateModel;
 	Settings trackMateSettings;
 	List<Roi> quantifRoiList=null;
+	Integer targetTrackID;
 	
 	public Roi[] getFRAPRoiArray(){
 		if (quantifRoiList==null)
@@ -113,6 +119,11 @@ public class TrackMate_FRAP_Tracker{
 		trackMateSettings.trackerFactory=new SparseLAPTrackerFactory();//new LAPTrackerFactory();
 		trackMateSettings.trackerSettings=LAPUtils.getDefaultLAPSettingsMap();
 		trackMateSettings.trackerSettings.put("MAX_FRAME_GAP", maxFrameGap);
+		
+		Map<String, Double> trackPenalties=new HashMap<String,Double>();
+		trackPenalties.put("QUALITY", qualityPenalty);
+		trackMateSettings.trackerSettings.put("LINKING_FEATURE_PENALTIES", trackPenalties);
+		trackMateSettings.trackerSettings.put("GAP_CLOSING_FEATURE_PENALTIES", trackPenalties);
 		//trackMateSettings.trackerSettings.put("ALLOW_TRACK_SPLITTING",true);
 		//trackMateSettings.trackerSettings.put("ALLOW_TRACK_MERGING",true);
 		
@@ -139,16 +150,9 @@ public class TrackMate_FRAP_Tracker{
 			throw new Exception("TrackMate Input is incompatible");
 		if(!trackMate.process())
 			throw new Exception("TrackMate processing error");
-		
-		
-		
-		
-
-		
-		
 		//
 		debugTrackOutput(trackMateModel);
-		Integer targetTrackID=getTargetTrackID(trackMateModel, _bleachRoi);
+		targetTrackID=getTargetTrackID(trackMateModel, _bleachRoi);
 		
 		if (Debug)System.out.println(String.format("Target track ID %d", targetTrackID));
 		
@@ -165,12 +169,26 @@ public class TrackMate_FRAP_Tracker{
 	
 	private void finalDebugViews(){
 		if(!Debug)return;
-		
+		//
 		SelectionModel selectionModel=new SelectionModel(trackMateModel);
-		HyperStackDisplayer displayer=new HyperStackDisplayer(trackMateModel, selectionModel,originalImage32);
+		HyperStackDisplayer displayer=new HyperStackDisplayer(trackMateModel, selectionModel,originalImage32.duplicate());
 		displayer.render();
 		displayer.refresh();
-		DebugVis.addImage(displayer.getImp(), "TrackImage result");
+		showDebug(displayer.getImp(), "TrackImage result",false,null);
+
+		//
+		TrackModel trackModel=trackMateModel.getTrackModel();
+		Set<Integer> trackIDs=trackModel.trackIDs(true);
+		for (Integer trackID:trackIDs){
+			trackMateModel.setTrackVisibility(trackID, trackID.equals(targetTrackID));
+		}
+		SelectionModel selectionModel2=new SelectionModel(trackMateModel);
+		HyperStackDisplayer displayer2=new HyperStackDisplayer(trackMateModel, selectionModel2,originalImage32.duplicate());
+		displayer2.render();
+		displayer2.refresh();
+		showDebug(displayer2.getImp(), "TrackImage result 2",false,null);
+
+		
 		
 		showDebug(quantImage, "Smooth image to quantify", true, null);
 		Overlay o=new Overlay();
@@ -191,6 +209,8 @@ public class TrackMate_FRAP_Tracker{
 		TrackModel trackModel=_trackMateModel.getTrackModel();
 		Set<Integer> trackIDs=trackModel.trackIDs(true);
 		
+		Set<Spot> candidateSpots=new HashSet<Spot>();
+		
 		for (Integer trackID:trackIDs){
 			Set<Spot> spots=trackModel.trackSpots(trackID);
 			
@@ -207,10 +227,24 @@ public class TrackMate_FRAP_Tracker{
 			double x=prebleachSpot.getFeature("POSITION_X");
 			double y=prebleachSpot.getFeature("POSITION_Y");
 			if (_bleachRoi.contains((int)x, (int)y))
-				return trackID;
+				candidateSpots.add(prebleachSpot);
+				//return trackID;
+		}
+		if (candidateSpots.isEmpty())
+			return null;
+
+		double bestQuality=0;
+		Spot bestSpot=null;
+		
+		for (Spot spot:candidateSpots){
+			double trialQuality=spot.getFeature("QUALITY");
+			if(trialQuality>bestQuality){
+				bestQuality=trialQuality;
+				bestSpot=spot;
+			}
 		}
 		
-		return null;
+		return trackModel.trackIDOf(bestSpot);
 	}
 	
 	private Double[] quantifyFrapTrack(ImagePlus _imageToQuantify, Model _trackMateModel,Integer _trackID,int _nFrames){
@@ -255,7 +289,7 @@ public class TrackMate_FRAP_Tracker{
 		It2=stat.mean*A2;
 	
 		_processor.setRoi((Roi)null);
-		return It1-(It2-It1)/(A2-A1)*A1;
+		return It1/*-(It2-It1)/(A2-A1)*A1*/;
 	}
 	
 	private void debugTrackOutput(Model _trackMateModel){
@@ -285,11 +319,11 @@ public class TrackMate_FRAP_Tracker{
 	public static void main(String[] args)throws Exception{
 		new ImageJ();
 		
-		String tablePath="C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX/Analysis-20062016";
+		String tablePath="D:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX/Analysis-20062016";
 		String tableName="analysisSummary_Segment track quantify FRAP_step2.txt";
 		String imageFileTag="FRAP.YFP";
 		String roiFileTag="Bleach.Roi";
-		int datasetIndex=1;
+		int datasetIndex=6;
 		
 		TableModel table=new TableModel(new File(tablePath,tableName));
 		File imageFile=table.getFile(datasetIndex, imageFileTag, "IMG");

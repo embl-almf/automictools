@@ -70,11 +70,11 @@ public abstract class ProtocolRunner {
 	
 	public static ProtocolInput getDefaultInput(){
 		ProtocolInput protocolInput=new ProtocolInput();
-		protocolInput.dataPath="C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";//"C:/tempDat/VSVG experiments/12042016--AutoFRAP--cargo";
-		protocolInput.subPathAnalysis ="Analysis-21062016";
+		protocolInput.dataPath="D:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";//"C:/tempDat/VSVG experiments/12042016--AutoFRAP--cargo";
+		protocolInput.subPathAnalysis ="Analysis-22062016-2";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=2;
-		protocolInput.endStep=3;
+		//protocolInput.startStep=2;
+		//protocolInput.endStep=3;
 		//protocolInput.startDataset=6;
 		//protocolInput.endDataset=6;
 		
