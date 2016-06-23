@@ -69,9 +69,9 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	protected abstract boolean 	showDialogInDebugRun();
 	
 
-	protected void setGeneralOptions(String _rootPath,boolean _showDemo, boolean _analyseChengedFiles){
+	public void setGeneralOptions(String _rootPath,boolean _showDemo, boolean _analyseChangedFiles){
 		this.exrerimentFolderPath=_rootPath;
-		this.analChange=_analyseChengedFiles;
+		this.analChange=_analyseChangedFiles;
 		this.showDemo=_showDemo;
 	}
 	
@@ -90,14 +90,16 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		try{
 			//Start monitoring
 			IJ.log("Start monitoring");
+			
 			this.setWatchpath(exrerimentFolderPath);
+			
 			this.fillJobList();
 			outTbl=this.constructTabModel(exrerimentFolderPath);
 			//outTbl.setRootPath(pth);
 			try{
 				this.startMonitoring();
 			}catch (Exception e){
-				IJ.log("Unable to start monitoring");
+				Utils.generErrMsg("Unable to start monitoring", e);;
 				return;
 			}
 			new WaitForUserDialog("File Monitor","Press OK to Stop Monitor").show();
@@ -105,7 +107,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			IJ.log("Stop monitoring");
 			IJ.log(this.except_cnt+" exceptions were raised");
 		}catch (Exception e){
-			IJ.error("Exception raised when trying to monitor files.\nPlugin will stop");
+			Utils.generErrMsg("Exception raised when trying to monitor files.\nPlugin will stop", e);
 			return;
 		}
 	}

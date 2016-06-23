@@ -26,8 +26,8 @@ public class Process_FRAP_ERES_TrackMate_NoRef implements ProtocolInterface {
 		steps[0]=step;
 		
 		step=new Step_GetZoomRois();
-		step.parseInputSettingValue("Low Zoom Image Tag", "Z1.YFP");
-		step.parseInputSettingValue("High Zoom Image Tag", "HZ.YFP");
+		step.parseInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
+		step.parseInputSettingValue("High Zoom Image Tag", "HZ.CFPYFP");
 		step.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step.parseInputSettingValue("Zoom X tag", "Zoom.X");
 		step.parseInputSettingValue("Zoom Y tag", "Zoom.Y");
