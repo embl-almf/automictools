@@ -19,10 +19,10 @@ import java.util.Date;
 public abstract class ProtocolRunner {
 	public static boolean hideLogAndRm=true;
 	static TextPanel outputTextPanel=null;
-	static ProtocolCombiner protocolCombiner;
+	public static ProtocolCombiner protocolCombiner;
 
 	
-	public static void runProtocol(ProtocolInterface _protocol,String[] _input,String _options)throws Exception{
+	public static void runProtocol(ProtocolInterface _protocol,String[] _input)throws Exception{
 		protocolCombiner=new ProtocolCombiner(_protocol.getStepsArray());
 		
 		final SimpleDateFormat dateTimeFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
@@ -53,7 +53,6 @@ public abstract class ProtocolRunner {
 			}
 			
 			protocolCombiner.runProtocol();
-			//_protocol.runProtocol(_options);
 		}catch(Exception ex){
 			Utils.generErrMsg("Exception raised when running protocol "+_protocol.getClass().getName(), ex);
 		}
@@ -70,8 +69,8 @@ public abstract class ProtocolRunner {
 	
 	public static ProtocolInput getDefaultInput(){
 		ProtocolInput protocolInput=new ProtocolInput();
-		protocolInput.dataPath="C:/tempDat/VSVG experiments/14052016--AutoFRAP--Sec23--Cargo";//"C:/tempDat/VSVG experiments/12042016--AutoFRAP--cargo";
-		protocolInput.subPathAnalysis ="Analysis-22062016-2";
+		protocolInput.dataPath="C:/tempDat/24062016--Sec23 stacks--fixed";
+		protocolInput.subPathAnalysis ="Analysis1-24062016";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
 		//protocolInput.startStep=2;
 		//protocolInput.endStep=3;
@@ -84,10 +83,10 @@ public abstract class ProtocolRunner {
 	public static void main(String[] args)throws Exception{
 		new ImageJ();
 		
-		ProtocolInterface protocolObject=new Process_FRAP_ERES_TrackMate_NoRef();
+		ProtocolInterface protocolObject=new Process_fixed_YFP_stacks();
 		
 		//String stepId="step1";
-		runProtocol(protocolObject, args, null);
+		runProtocol(protocolObject, args);
 		try{
 			ManualControlFrame frame=new ManualControlFrame(new TableModel(protocolCombiner.getLastOutputTableFile()));
 			frame.setVisible(true);
