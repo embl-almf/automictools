@@ -1,12 +1,10 @@
 package automic.postaq.protocols;
 
-import automic.postaq.steps.PostAcquisitionAbstractStep;
-import automic.postaq.steps.Step_GetZoomRois;
-import automic.postaq.steps.Step_MergeMoveCondition;
-//import automic.postaq.steps.Step_PrepareFilesForFrapAnalyser;
-import automic.postaq.steps.Step_PrepareFilesForFrapAnalyser_noRef;
-//import automic.postaq.steps.Step_SegmentTrackQuantifyFrap_upd;
-import automic.postaq.steps.Step_SegmentTrackQuantifyFrap_TrackMate;
+import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
+import automic.postaq.steps.frap.Step_GetZoomRois;
+import automic.postaq.steps.frap.Step_MergeMoveCondition;
+import automic.postaq.steps.frap.Step_PrepareFilesForFrapAnalyser_noRef;
+import automic.postaq.steps.frap.Step_SegmentTrackQuantifyFrap_TrackMate;
 public class Process_FRAP_ERES_TrackMate_NoRef implements ProtocolInterface {
 	
 	@Override

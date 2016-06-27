@@ -1,8 +1,10 @@
-package automic.postaq.steps;
+package automic.postaq.steps.cells;
 
 
+import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;
+import ij.IJ;
 import ij.ImagePlus;
 import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
@@ -71,6 +73,8 @@ public class Step_GetStackMaxProjection extends PostAcquisitionAbstractStep {
 		int nSlices=inputImage.getNSlices();
 		if(inputImage.getNDimensions()>3)
 			inputImage=duplicator.run(inputImage, channelIndex, channelIndex, 1, nSlices, timeIndex, timeIndex);
+		
+		IJ.run(inputImage, "32-bit", "");
 		
 		maxProjector.setImage(inputImage);
 		maxProjector.setStartSlice(1);

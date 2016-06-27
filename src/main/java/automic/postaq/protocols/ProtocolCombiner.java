@@ -5,8 +5,8 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-import automic.postaq.steps.PostAcquisitionAbstractStep;
 import automic.postaq.steps.PostAcquisitionStepRunner;
+import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
 import automic.utils.FileUtils;
 import automic.utils.IndexRange;
 

@@ -72,10 +72,10 @@ public abstract class ProtocolRunner {
 		protocolInput.dataPath="C:/tempDat/24062016--Sec23 stacks--fixed";
 		protocolInput.subPathAnalysis ="Analysis1-24062016";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		//protocolInput.startStep=2;
-		//protocolInput.endStep=3;
-		//protocolInput.startDataset=6;
-		//protocolInput.endDataset=6;
+		protocolInput.startStep=4;
+		protocolInput.endStep=4;
+		//protocolInput.startDataset=3;
+		//protocolInput.endDataset=3;
 		
 		return protocolInput;
 	}

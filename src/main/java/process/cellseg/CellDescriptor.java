@@ -127,6 +127,11 @@ public class CellDescriptor {
 		return exportList;
 	}
 	
+	public Roi[] getRoiArrayCoded(int _cellIndex){
+		List<Roi> exportList=getRoiListCoded(_cellIndex);
+		return exportList.toArray(new Roi[exportList.size()]);
+	}
+	
 	
 	public static CellDescriptor[] convertCellRois(Roi[] _cellRois){
 		if(_cellRois==null) return null;
@@ -134,6 +139,17 @@ public class CellDescriptor {
 		CellDescriptor[] resultArray=new CellDescriptor[nRois];
 		for (int i=0;i<nRois;i++){
 			resultArray[i]=new CellDescriptor(_cellRois[i]);
+		}
+		return resultArray;
+	}
+	
+	public static CellDescriptor[] convertNucRois(Roi[] _nucRois){
+		if(_nucRois==null) return null;
+		int nRois=_nucRois.length;
+		CellDescriptor[] resultArray=new CellDescriptor[nRois];
+		for (int i=0;i<nRois;i++){
+			resultArray[i]=new CellDescriptor();
+			resultArray[i].setNucleusRoi(_nucRois[i]);
 		}
 		return resultArray;
 	}

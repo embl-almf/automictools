@@ -1,14 +1,14 @@
-package automic.postaq.steps;
+package automic.postaq.steps.frap;
 
 import java.io.File;
-//import java.util.HashMap;
+import java.util.HashMap;
 import java.util.Map;
 
 import automic.table.TableModel;
 import automic.table.TableProcessor;
-//import automic.table.TableTools;
+import automic.table.TableTools;
 
-public class Step_PrepareFilesForFrapAnalyser_noRef extends PostAcquisitionAbstractStep {
+public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractStep {
 	
 	//input parameters
 	String frapFileTag;
@@ -35,11 +35,11 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends PostAcquisitionAbstr
 	
 	@Override
 	public void doBeforeIteratingThroughDatasets()throws Exception{
-//		refColumnsMap=new HashMap<String,double[]>();
-//		String[] uniqueFactorValues=getWorkingTable().getUniqueFactorValues(factTag);
-//		for(String factorValue:uniqueFactorValues){
-//			refColumnsMap.put(factorValue, TableTools.getAverageNumArray(getWorkingTable(), refFileTag, refColumnTag,factTag, factorValue));
-//		}
+		refColumnsMap=new HashMap<String,double[]>();
+		String[] uniqueFactorValues=getWorkingTable().getUniqueFactorValues(factTag);
+		for(String factorValue:uniqueFactorValues){
+			refColumnsMap.put(factorValue, TableTools.getAverageNumArray(getWorkingTable(), refFileTag, refColumnTag,factTag, factorValue));
+		}
 	}
 	
 	@Override
@@ -73,13 +73,13 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends PostAcquisitionAbstr
 		if (frapTableFile==null) return;
 		
 		TableModel frapTable=new TableModel(frapTableFile);
-		//frapTable.addValueColumn(refColumnTag, "NUM");
+		frapTable.addValueColumn(refColumnTag, "NUM");
 		int nData=frapTable.getRowCount();
 		String factorValue=(String)workingProcessor.getValue(_rowIndex, this.factTag, "FACT");
-//		double[] refValues=refColumnsMap.get(factorValue);
-//		if (refValues==null) return;
-//		for (int i=0;i<nData;i++)
-//			frapTable.setNumericValue(refValues[i], i, refColumnTag);
+		double[] refValues=refColumnsMap.get(factorValue);
+		if (refValues==null) return;
+		for (int i=0;i<nData;i++)
+			frapTable.setNumericValue(refValues[i], i, refColumnTag);
 		for (int i=nData-1;i>=0;i--)
 			if(Double.isNaN(frapTable.getNumericValue(i, frapColumnTag)))
 				frapTable.removeRow(i);

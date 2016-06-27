@@ -1,6 +1,6 @@
 package automic.postaq.protocols;
 
-import automic.postaq.steps.PostAcquisitionAbstractStep;
+import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
 
 public interface ProtocolInterface {
 	/**

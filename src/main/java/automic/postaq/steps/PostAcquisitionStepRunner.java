@@ -2,12 +2,17 @@ package automic.postaq.steps;
 
 import java.io.File;
 
+import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
 import automic.utils.IndexRange;
 import automic.utils.roi.ROIManipulator2D;
+import ij.gui.WaitForUserDialog;
 import ij.text.TextPanel;
+
+import embl.almf.Close_all_forced;
 
 public abstract class PostAcquisitionStepRunner{
 	static TextPanel outputTextPanel=null;
+	static boolean DebugRun=false;
 	
 	
 	public static void run(PostAcquisitionAbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations,int _startDatasetIndex,int _endDatasetIndex)throws Exception{
@@ -34,6 +39,12 @@ public abstract class PostAcquisitionStepRunner{
 		for(int i=loopRange.start;i<loopRange.end;i++){
 			outputTextPanel.setLine(outputLineIndex, String.format("Processing dataset %d out of %d",i+1,nData));//IJ.log(String.format("\\Update: Processing dataset %d out of %d",i+1,nData));
 			_step.doWithEachDataset(i);
+			if (DebugRun){
+				new Close_all_forced().run("");
+				_step.showDebug();
+				new WaitForUserDialog("Check Step output", "Chack step output").show();
+			}
+			
 			if(_outputTableFile!=null){
 				counter++;
 				if(counter>=_saveoutputTableIterations){
@@ -42,6 +53,8 @@ public abstract class PostAcquisitionStepRunner{
 				}
 			}
 		}
+		
+		_step.doAfterIteratingThroughDatasets();
 		
 		if(_outputTableFile!=null)
 			_step.saveTableOutput();

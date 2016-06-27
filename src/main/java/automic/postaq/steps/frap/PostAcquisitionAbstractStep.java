@@ -1,10 +1,9 @@
-package automic.postaq.steps;
+package automic.postaq.steps.frap;
 
 
 import java.io.File;
 
 import automic.table.TableModel;
-//import automic.table.TableModel;
 import automic.table.TableProcessor;
 
 public abstract class PostAcquisitionAbstractStep {
@@ -36,6 +35,10 @@ public abstract class PostAcquisitionAbstractStep {
 	public abstract void doBeforeIteratingThroughDatasets()throws Exception;
 	
 	public abstract void doWithEachDataset(int _rowIndex)throws Exception;
+	
+	public void doAfterIteratingThroughDatasets()throws Exception{};
+	
+	public void showDebug()throws Exception{};
 	
 	public void setWorkingTable(TableModel _table){
 		workingTable=_table;

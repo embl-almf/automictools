@@ -1,4 +1,4 @@
-package automic.postaq.steps;
+package automic.postaq.steps.frap;
 
 import java.io.File;
 import java.util.Collection;

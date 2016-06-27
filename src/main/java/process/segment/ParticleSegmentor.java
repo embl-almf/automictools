@@ -134,6 +134,8 @@ public class ParticleSegmentor{
 		PartAn.setHideOutputImage(true);
 		PartAn.analyze(_init,pinit);
 
+		pinit.resetThreshold();
+		
 		if(DEBUG)
 			PartAn.getOutputImage().show();
 		
