@@ -5,7 +5,8 @@ import java.util.List;
 
 import automic.postaq.steps.cells.Step_ExtractSlice;
 import automic.postaq.steps.cells.Step_GetStackMaxProjection;
-import automic.postaq.steps.cells.Step_SegmentCellsYfpDapi;
+import automic.postaq.steps.cells.Step_SegmentCellsBrightFieldStack;
+import automic.postaq.steps.cells.Step_SegmentDapi;
 import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
 import automic.postaq.steps.frap.Step_MergeMoveCondition;
 
@@ -57,14 +58,24 @@ public class Process_fixed_YFP_stacks implements ProtocolInterface {
         stepList.add(step);
         //steps[3]=step;
         
-        //segment nuclei and cells
-        step=new Step_SegmentCellsYfpDapi();
-        step.parseInputSettingValue("Segmented Cells Roi Tag", "DAPI");
+        //segment nuclei
+        step=new Step_SegmentDapi();
+        step.parseInputSettingValue("Segmented Nuclei Roi Tag", "Nuclei.Roi");
         step.parseInputSettingValue("DAPI Image Tag", "DAPI.max");
-        step.parseInputSettingValue("YFP Image Tag",  "DAPI.max");
         stepList.add(step);
         //
 		
-		return stepList.toArray(new PostAcquisitionAbstractStep[stepList.size()]);
+        //segment nuclei
+        step=new Step_SegmentCellsBrightFieldStack();
+        step.parseInputSettingValue("Segmented Nuclei Roi Tag", "Nuclei.Roi");
+        step.parseInputSettingValue("Segmented Cells Roi Tag", "Cells.Roi");
+        step.parseInputSettingValue("Bright Field Image Tag", "DAPI");
+        step.parseInputSettingValue("Bright Field Channel Index", 2);
+        stepList.add(step);
+        //
+
+        
+        
+        return stepList.toArray(new PostAcquisitionAbstractStep[stepList.size()]);
 	}
 }

@@ -12,7 +12,7 @@ import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import process.segment.ParticleSegmentor;
 
-public class Step_SegmentCellsYfpDapi extends PostAcquisitionAbstractStep {
+public class Step_SegmentDapi_splitTable_temp extends PostAcquisitionAbstractStep {
 	//input parameters
 	
 	String segmentedCellsTag;
