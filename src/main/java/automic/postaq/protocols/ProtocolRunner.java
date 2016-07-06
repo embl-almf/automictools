@@ -69,13 +69,13 @@ public abstract class ProtocolRunner {
 	
 	public static ProtocolInput getDefaultInput(){
 		ProtocolInput protocolInput=new ProtocolInput();
-		protocolInput.dataPath="C:/tempDat/24062016--Sec23 stacks--fixed";
-		protocolInput.subPathAnalysis ="Analysis1-24062016";
+		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/04072016--Sec23 stacks--fixed";
+		protocolInput.subPathAnalysis ="Analysis1-06072016";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=5;
-		protocolInput.endStep=5;
-		protocolInput.startDataset=3;
-		protocolInput.endDataset=3;
+		protocolInput.startStep=0;
+		protocolInput.endStep=3;
+		//protocolInput.startDataset=3;
+		//protocolInput.endDataset=3;
 		
 		return protocolInput;
 	}
