@@ -69,11 +69,11 @@ public abstract class ProtocolRunner {
 	
 	public static ProtocolInput getDefaultInput(){
 		ProtocolInput protocolInput=new ProtocolInput();
-		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/04072016--Sec23 stacks--fixed";
-		protocolInput.subPathAnalysis ="Analysis1-06072016";
+		protocolInput.dataPath="C:/tempDat/VSVG experiments/14052016--AutoFRAP--Sec23--Cargo";
+		protocolInput.subPathAnalysis ="Analysis-11072016";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=0;
-		protocolInput.endStep=3;
+		protocolInput.startStep=4;
+		protocolInput.endStep=5;
 		//protocolInput.startDataset=3;
 		//protocolInput.endDataset=3;
 		
@@ -83,7 +83,7 @@ public abstract class ProtocolRunner {
 	public static void main(String[] args)throws Exception{
 		new ImageJ();
 		
-		ProtocolInterface protocolObject=new Process_fixed_YFP_stacks();
+		ProtocolInterface protocolObject=new Process_FRAP_ERES_Cargo();//new Process_fixed_YFP_stacks();
 		
 		//String stepId="step1";
 		runProtocol(protocolObject, args);
