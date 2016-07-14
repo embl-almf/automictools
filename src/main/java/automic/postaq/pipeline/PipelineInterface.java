@@ -1,8 +1,8 @@
-package automic.postaq.protocols;
+package automic.postaq.pipeline;
 
-import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
+import automic.postaq.step.PostAcquisitionAbstractStep;
 
-public interface ProtocolInterface {
+public interface PipelineInterface {
 	/**
 	 * setup protocol
 	 * @throws Exception

@@ -1,5 +1,7 @@
-package automic.postaq.steps.frap;
+package automic.postaq.step.frap;
 
+
+import automic.postaq.step.PostAcquisitionAbstractStep;
 
 //import java.awt.Color;
 

@@ -1,6 +1,6 @@
-package automic.postaq.steps.cells;
+package automic.postaq.step.cell;
 
-import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
+import automic.postaq.step.PostAcquisitionAbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;

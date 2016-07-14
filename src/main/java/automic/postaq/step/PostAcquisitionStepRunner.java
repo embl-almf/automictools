@@ -1,8 +1,7 @@
-package automic.postaq.steps;
+package automic.postaq.step;
 
 import java.io.File;
 
-import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
 import automic.utils.IndexRange;
 import automic.utils.roi.ROIManipulator2D;
 import ij.gui.WaitForUserDialog;

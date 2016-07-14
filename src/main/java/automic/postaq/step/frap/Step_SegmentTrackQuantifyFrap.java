@@ -1,8 +1,9 @@
-package automic.postaq.steps.frap;
+package automic.postaq.step.frap;
 
 
 import java.awt.Color;
 
+import automic.postaq.step.PostAcquisitionAbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;
@@ -13,29 +14,23 @@ import ij.ImageStack;
 import ij.gui.Roi;
 import ij.gui.ShapeRoi;
 import ij.plugin.ChannelSplitter;
-import ij.plugin.Duplicator;
 import ij.plugin.RoiEnlarger;
-//import ij.plugin.filter.ParticleAnalyzer;
+import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import ij.process.ImageProcessor;
 import ij.process.ShortProcessor;
-import mcib3d.geom.Objects3DPopulation;
-import mcib3d.image3d.ImageShort;
-//import process.segment.ParticleSegmentor;
-import process.spotseg.ERESSegm_3D;
+import process.segment.ParticleSegmentor;
 import process.track.ParticleTracker;
 import unsorted.ParticleQuantifier;
 
 
-public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractStep {
+public class Step_SegmentTrackQuantifyFrap extends PostAcquisitionAbstractStep {
 	
 	//input parameters
 	String frapImageTag;
 	String bleachRoiTag;
 	int nPrebleach;
 	final int maxEresJump=10;
-	final double quantificationRadius1=2;
-	final double quantificationRadius2=4;
 
 	//output parameters
 	String eresTrackRoiTag="Bleached.Eres.Track";
@@ -45,7 +40,7 @@ public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractSt
 	String quantRefTableTag="Quant.Ref.Table";
 	
 	private static  RoiManager rMan;
-	//private static ParticleSegmentor PSegm=null;
+	private static ParticleSegmentor PSegm=null;
 	private static ParticleTracker PTrack=null;
 	ParticleQuantifier PQuant;
 	
@@ -115,9 +110,9 @@ public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractSt
 	@Override
 	public void doBeforeIteratingThroughDatasets(){
 		rMan=ROIManipulator2D.getEmptyRm();
-		//PSegm=new ParticleSegmentor(0,5);
+		PSegm=new ParticleSegmentor(0,5);
 		PTrack=new ParticleTracker(/*out_pth*/null,this.maxEresJump,false);
-		PQuant=new ParticleQuantifier(this.quantificationRadius1,this.quantificationRadius2);
+		PQuant=new ParticleQuantifier(1,2);
 	}
 	
 	@Override
@@ -154,6 +149,29 @@ public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractSt
 		
 		workingProcessor.setValue(getSuccessWord(outputCode), _rowIndex, "Analysis.Result", null);
 		
+//		frapImage=LSMprocessor.OpenLSM(frapImageFile);
+//		IJ.run(frapImage, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
+//		
+//		if (frapImage.getNDimensions()!=3){//expect time stack with one channel
+//			frapImage.changes=false;
+//			frapImage.close();
+//			throw new Exception("Wrong dimension of experimental file");
+//		}
+//		
+//		int npoints=frapImage.getNFrames();
+//		
+//		//quantify FRAP region
+//		double [] time=new double[npoints];
+//		double [] frap_intens=null;
+//		
+//		//get time tags
+//		try{
+//			LSMprocessor.getTimeTags(frapImageFile.getAbsolutePath(), time);
+//		}catch (Exception e){
+//			frapImage.changes=false;
+//			frapImage.close();
+//			throw new Exception("Time tags extraction error");
+//		}
 	}
 	
 	private int ProcFlERES(String _in_file, String _name, TableProcessor _tableProcessor, int _rowIndex) throws Exception{//currently assume always one channel for simplicity
@@ -207,17 +225,12 @@ public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractSt
 		rMan.reset();
 		ImagePlus iseg=null;
 		try{
-			iseg=this.segmentEresStack(init);//PSegm.segstack(init, null, false, ParticleAnalyzer.SHOW_ROI_MASKS, "TopHat");
+			iseg=PSegm.segstack(init, null, false, ParticleAnalyzer.SHOW_ROI_MASKS, "TopHat");
 		}catch (Exception ex){
 			init.changes=false;
 			init.close();
 			return SEGM_ERR_CODE;
 		}
-		
-		//
-		//iseg.duplicate().show();
-		//IJ.run(iseg, "Enhance Contrast...", "saturated=0.3");
-		//
 		
 		//tracking - get transformed file
 		try{
@@ -248,15 +261,12 @@ public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractSt
 		}
 		if(refInd>0){
 			Roi[] ref_tr_rois=new Roi[npoints];
-			Roi refRoi;
 			for (int j=0;j<npoints;j++){
-				refRoi=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), refInd);
-				if(refRoi!=null){
-					refRoi.setPosition(j+1);
-					refRoi.setStrokeColor(Color.ORANGE);
-					refRoi.setName(String.format("Ref%d", (j+1)));
+				ref_tr_rois[j]=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), refInd);
+				if(ref_tr_rois[j]!=null){
+					ref_tr_rois[j].setPosition(j+1);
+					ref_tr_rois[j].setStrokeColor(Color.ORANGE);
 				}
-				ref_tr_rois[j]=refRoi;
 			}
 			_tableProcessor.saveRoisToTable(_rowIndex, ref_tr_rois, this.refTrackRoiTag, _name);
 			double[] refIntens=PQuant.MeasureStackMov(init, ref_tr_rois, ref_tr_rois[0], null, null);
@@ -291,16 +301,12 @@ public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractSt
 		
 		//get and save tracked Rois
 		Roi[] tr_rois=new Roi[npoints];
-		Roi frapRoi;
 		for (int j=0;j<npoints;j++){
-			frapRoi=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), eind);
-			if(frapRoi!=null){
-				frapRoi.setPosition(j+1);
-				frapRoi.setStrokeColor(Color.ORANGE);
-				frapRoi.setName(String.format("FRAP%d", (j+1)));
+			tr_rois[j]=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), eind);
+			if(tr_rois[j]!=null){
+				tr_rois[j].setPosition(j+1);
+				tr_rois[j].setStrokeColor(Color.ORANGE);
 			}
-			tr_rois[j]=frapRoi;
-			
 		}
 		_tableProcessor.saveRoisToTable(_rowIndex, tr_rois, eresTrackRoiTag, _name);
 		
@@ -356,55 +362,4 @@ public class Step_SegmentTrackQuantifyFrap_upd extends PostAcquisitionAbstractSt
 
 		return FINE_CODE;
 	}
-	
-	private ImagePlus segmentEresStack(ImagePlus _originalImage)throws Exception{
-		if(_originalImage==null)
-			throw new Exception("Input can not be null");
-		if(_originalImage.getNDimensions()!=3)
-			throw new Exception("Input image has to be a stack (nDimensions=3)");
-		_originalImage.setRoi((Roi)null);
-		
-		int nSlices=_originalImage.getStackSize();
-		Duplicator duplicator=new Duplicator();
-		ImageStack outputStack=new ImageStack(_originalImage.getWidth(),_originalImage.getHeight());
-		ImagePlus sliceImage/*,maskImage*/;
-
-		ERESSegm_3D EresSegmentor=new ERESSegm_3D();
-		EresSegmentor.setFiltParams(1,0,10.0,0,5.0,0);//put as parameters
-		
-		
-		ImageShort emptyShortHandler=new ImageShort("Empty short image", _originalImage.getWidth(),_originalImage.getHeight(),1);
-		Objects3DPopulation segmentedObjects;
-		ImageShort maskHandler;
-
-		for (int i=0;i<nSlices;i++){
-			
-			EresSegmentor.setSegLocalGauss(10,1.285,4,50,45,0);//.setSegLocalGauss();
-
-			sliceImage=duplicator.run(_originalImage, i+1, i+1);
-			//sliceImage.show();
-			segmentedObjects=EresSegmentor.segment2D(sliceImage,true);
-			maskHandler=emptyShortHandler.duplicate();
-			segmentedObjects.draw(maskHandler);
-			//maskImage=EresSegmentor.getMaskImage();
-			//maskImage.duplicate().show();
-			outputStack.addSlice("timestep "+(i+1),maskHandler.getImagePlus().getProcessor());//maskImage.getProcessor().duplicate());
-			//this.clear2DImage(maskImage);
-		}
-
-		ImagePlus outputImage=new ImagePlus("mask stack",outputStack);
-		IJ.run(outputImage, "Grays", "");// convert LUT to gray scale
-		return outputImage;
-		
-	}
-	
-	
-	
-	//private void addObjectsinImafeHandler()
-//	
-//	private void clear2DImage(ImagePlus _image){
-//		_image.setRoi(new Roi(0,0,_image.getWidth(),_image.getHeight()));
-//		IJ.run(_image, "Clear", "");
-//		_image.setRoi((Roi)null);
-//	}
 }

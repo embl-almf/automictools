@@ -1,6 +1,6 @@
-package automic.postaq.protocols;
+package automic.postaq.pipeline;
 
-public class ProtocolInput {
+public class PipelineInput {
 	public String dataPath;
 	public String subPathAnalysis;
 	public String globalExperimentTableName;
@@ -9,9 +9,9 @@ public class ProtocolInput {
 	public int startDataset=-1;
 	public int endDataset=-1;
 	
-	public ProtocolInput(){}
+	public PipelineInput(){}
 	
-	public ProtocolInput(String[] _options) {
+	public PipelineInput(String[] _options) {
 		dataPath=_options[0];
 		subPathAnalysis=_options[1];
 		globalExperimentTableName=_options[2];
@@ -23,7 +23,7 @@ public class ProtocolInput {
 		endDataset=Integer.parseInt(_options[6]);
 	}
 	
-	public ProtocolInput(String _options) {
+	public PipelineInput(String _options) {
 		this(_options.split("\\s+"));
 	}
 }

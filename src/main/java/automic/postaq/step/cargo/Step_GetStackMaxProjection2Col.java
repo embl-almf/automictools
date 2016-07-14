@@ -1,29 +1,30 @@
-package automic.postaq.steps.cells;
+package automic.postaq.step.cargo;
 
 
-import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
+import automic.postaq.step.PostAcquisitionAbstractStep;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;
 import ij.IJ;
 import ij.ImagePlus;
+import ij.ImageStack;
 import ij.plugin.Duplicator;
+import ij.plugin.HyperStackConverter;
 import ij.plugin.ZProjector;
 
-public class Step_GetStackMaxProjection extends PostAcquisitionAbstractStep {
+public class Step_GetStackMaxProjection2Col extends PostAcquisitionAbstractStep {
 	//private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
 	
 	//input parameters
 	String inputImageTag;
 	String outputImageTag;
-	int channelIndex;
-	int timeIndex;
+	double filterRadius;
 	
 	Duplicator duplicator=null;
 	ZProjector maxProjector=null;
 	
 	
 	public String getStepName(){
-		return "Get stack max projection";
+		return "Get stack max projections in 2 colours";
 	}
 
 	@Override
@@ -44,8 +45,7 @@ public class Step_GetStackMaxProjection extends PostAcquisitionAbstractStep {
 		return new String []{
 			"Input Image Tag",
 			"Output Image Tag",
-			"Channel Index",
-			"Time Index",
+			"Filter radius",
 		};
 	}
 	
@@ -54,8 +54,7 @@ public class Step_GetStackMaxProjection extends PostAcquisitionAbstractStep {
 		switch(_key){
 			case "Input Image Tag":		inputImageTag=(String)_value;	break;
 			case "Output Image Tag":	outputImageTag=(String)_value;	break;
-			case "Channel Index":		channelIndex=(int)_value;		break;
-			case "Time Index":			timeIndex=(int)_value;			break;
+			case "Filter radius":		filterRadius=(double)_value;		break;
 			default: throw new Exception("Parameter with unknown key");
 		}
 	}
@@ -71,16 +70,35 @@ public class Step_GetStackMaxProjection extends PostAcquisitionAbstractStep {
 		inputImage=LSMprocessor.openLSM(workingProcessor.getFile(_rowIndex, inputImageTag, "IMG"));
 
 		int nSlices=inputImage.getNSlices();
-		if(inputImage.getNDimensions()>3)
-			inputImage=duplicator.run(inputImage, channelIndex, channelIndex, 1, nSlices, timeIndex, timeIndex);
+		if((inputImage.getNDimensions()!=4)||(inputImage.getNFrames()!=1)||(inputImage.getNChannels()!=2))
+			throw new Exception("Wrong format of input images");
 		
 		IJ.run(inputImage, "32-bit", "");
+		IJ.run(inputImage, "Gaussian Blur...", "sigma="+filterRadius+" stack");
 		
-		maxProjector.setImage(inputImage);
-		maxProjector.setStartSlice(1);
-		maxProjector.setStopSlice(nSlices);
+		
+		ImageStack mergeStack=new ImageStack(inputImage.getWidth(),inputImage.getHeight());
+		nSlices=inputImage.getNSlices();
+		
+		//Get Max projection channel 1
+		maxProjector.setImage(duplicator.run(inputImage, 1, 1, 1, nSlices, 1, 1));
 		maxProjector.doProjection();
-		outputImage=maxProjector.getProjection();
+		ImagePlus cfpImg=maxProjector.getProjection();
+		
+		//Get Max projection channel 2
+		maxProjector.setImage(duplicator.run(inputImage, 2, 2, 1, nSlices, 1, 1));
+		maxProjector.doProjection();
+		ImagePlus yfpImg=maxProjector.getProjection();
+		
+		//getMergedImage
+		mergeStack.addSlice("CFP",cfpImg.getProcessor());
+		mergeStack.addSlice("YFP",yfpImg.getProcessor());
+		ImagePlus mergeImg=new ImagePlus("maxProjectorStack",mergeStack);
+		outputImage=HyperStackConverter.toHyperStack(mergeImg, 2, 1, 1, "default", "Composite");
+		outputImage.setC(1);
+		IJ.run(outputImage, "Magenta", "");
+		outputImage.setC(2);
+		IJ.run(outputImage, "Green", "");
 		
 		workingProcessor.saveImageToTable(_rowIndex, outputImage, outputImageTag, fileName);
 	}

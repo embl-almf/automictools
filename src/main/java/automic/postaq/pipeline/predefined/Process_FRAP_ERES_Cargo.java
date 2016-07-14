@@ -1,17 +1,17 @@
-package automic.postaq.protocols;
+package automic.postaq.pipeline.predefined;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import automic.postaq.steps.cargo.Step_GetStackFilterColor;
-import automic.postaq.steps.cargo.Step_GetStackMaxProjection2Col;
-//import automic.postaq.steps.cells.Step_GetStackMaxProjection;
-import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
-import automic.postaq.steps.frap.Step_GetZoomRois;
-import automic.postaq.steps.frap.Step_MergeMoveCondition;
+import automic.postaq.pipeline.PipelineInterface;
+import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.postaq.step.Step_GetZoomRois;
+import automic.postaq.step.Step_MergeMoveCondition;
+import automic.postaq.step.cargo.Step_GetStackFilterColor;
+import automic.postaq.step.cargo.Step_GetStackMaxProjection2Col;
 //import automic.postaq.steps.frap.Step_PrepareFilesForFrapAnalyser_noRef;
 //import automic.postaq.steps.frap.Step_SegmentTrackQuantifyFrap_TrackMate;
-public class Process_FRAP_ERES_Cargo implements ProtocolInterface {
+public class Process_FRAP_ERES_Cargo implements PipelineInterface {
 	
 	@Override
 	public PostAcquisitionAbstractStep[] getStepsArray()throws Exception{

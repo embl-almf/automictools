@@ -1,6 +1,7 @@
-package automic.postaq.protocols;
+package automic.postaq.pipeline;
 
-import automic.postaq.steps.PostAcquisitionStepRunner;
+import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks;
+import automic.postaq.step.PostAcquisitionStepRunner;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 import automic.utils.Utils;
@@ -16,14 +17,14 @@ import java.awt.Window;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-public abstract class ProtocolRunner {
+public abstract class PipelineRunner {
 	public static boolean hideLogAndRm=true;
 	static TextPanel outputTextPanel=null;
-	public static ProtocolCombiner protocolCombiner;
+	public static PipelineCombiner protocolCombiner;
 
 	
-	public static void runProtocol(ProtocolInterface _protocol,String[] _input)throws Exception{
-		protocolCombiner=new ProtocolCombiner(_protocol.getStepsArray());
+	public static void runProtocol(PipelineInterface _protocol,String[] _input)throws Exception{
+		protocolCombiner=new PipelineCombiner(_protocol.getStepsArray());
 		
 		final SimpleDateFormat dateTimeFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 		
@@ -47,7 +48,7 @@ public abstract class ProtocolRunner {
 		}
 		try{
 			if((_input!=null)&&(_input.length>0)){//parse input
-				protocolCombiner.parseProtocolInput(new ProtocolInput(_input));
+				protocolCombiner.parseProtocolInput(new PipelineInput(_input));
 			}else{//default hard-coded input
 				protocolCombiner.parseProtocolInput(getDefaultInput());
 			}
@@ -67,13 +68,13 @@ public abstract class ProtocolRunner {
 	
 	}
 	
-	public static ProtocolInput getDefaultInput(){
-		ProtocolInput protocolInput=new ProtocolInput();
-		protocolInput.dataPath="C:/tempDat/VSVG experiments/14052016--AutoFRAP--Sec23--Cargo";
-		protocolInput.subPathAnalysis ="Analysis-11072016";
-		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=4;
-		protocolInput.endStep=5;
+	public static PipelineInput getDefaultInput(){
+		PipelineInput protocolInput=new PipelineInput();
+		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/08072016--Sec23 stacks--fixed--siRNA";
+		protocolInput.subPathAnalysis ="Analysis1-12072016_gr1";
+		protocolInput.globalExperimentTableName="summary_global_manual_gr1.txt";
+		protocolInput.startStep=0;
+		protocolInput.endStep=3;
 		//protocolInput.startDataset=3;
 		//protocolInput.endDataset=3;
 		
@@ -83,7 +84,7 @@ public abstract class ProtocolRunner {
 	public static void main(String[] args)throws Exception{
 		new ImageJ();
 		
-		ProtocolInterface protocolObject=new Process_FRAP_ERES_Cargo();//new Process_fixed_YFP_stacks();
+		PipelineInterface protocolObject=new Process_fixed_YFP_stacks();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		
 		//String stepId="step1";
 		runProtocol(protocolObject, args);

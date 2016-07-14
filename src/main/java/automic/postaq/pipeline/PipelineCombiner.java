@@ -1,28 +1,28 @@
-package automic.postaq.protocols;
+package automic.postaq.pipeline;
 
 import java.io.File;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-import automic.postaq.steps.PostAcquisitionStepRunner;
-import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
+import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.postaq.step.PostAcquisitionStepRunner;
 import automic.utils.FileUtils;
 import automic.utils.IndexRange;
 
-public class ProtocolCombiner{
+public class PipelineCombiner{
 	List<PostAcquisitionAbstractStep> processingSteps;
 	
-	ProtocolInput input;
+	PipelineInput input;
 	String analysisPath;
 	IndexRange loopRange;
 	
 	
-	public ProtocolCombiner(){
+	public PipelineCombiner(){
 		processingSteps=new ArrayList<PostAcquisitionAbstractStep>();
 	}
 	
-	public ProtocolCombiner(PostAcquisitionAbstractStep[] _analysisSteps){
+	public PipelineCombiner(PostAcquisitionAbstractStep[] _analysisSteps){
 		this();
 		for (PostAcquisitionAbstractStep step:_analysisSteps)
 			this.addStep(step);
@@ -32,7 +32,7 @@ public class ProtocolCombiner{
 		processingSteps.add(_analysisStep);
 	}
 	
-	public void parseProtocolInput(ProtocolInput _input){
+	public void parseProtocolInput(PipelineInput _input){
 		input=_input;
 		analysisPath=Paths.get(input.dataPath, input.subPathAnalysis).toString();
 		loopRange=new IndexRange(input.startStep, input.endStep, processingSteps.size());

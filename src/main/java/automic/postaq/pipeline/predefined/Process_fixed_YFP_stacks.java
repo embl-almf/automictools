@@ -1,16 +1,17 @@
-package automic.postaq.protocols;
+package automic.postaq.pipeline.predefined;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import automic.postaq.steps.cells.Step_ExtractSlice;
-import automic.postaq.steps.cells.Step_GetStackMaxProjection;
-import automic.postaq.steps.cells.Step_SegmentCellsBrightFieldStack;
-import automic.postaq.steps.cells.Step_SegmentDapi;
-import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
-import automic.postaq.steps.frap.Step_MergeMoveCondition;
+import automic.postaq.pipeline.PipelineInterface;
+import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.postaq.step.Step_MergeMoveCondition;
+import automic.postaq.step.cell.Step_ExtractSlice;
+import automic.postaq.step.cell.Step_GetStackMaxProjection;
+import automic.postaq.step.cell.Step_SegmentCellsBrightFieldStack;
+import automic.postaq.step.cell.Step_SegmentDapi;
 
-public class Process_fixed_YFP_stacks implements ProtocolInterface {
+public class Process_fixed_YFP_stacks implements PipelineInterface {
 	
 	@Override
 	public PostAcquisitionAbstractStep[] getStepsArray()throws Exception{

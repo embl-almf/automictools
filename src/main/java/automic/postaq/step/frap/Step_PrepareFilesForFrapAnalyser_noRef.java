@@ -1,14 +1,15 @@
-package automic.postaq.steps.frap;
+package automic.postaq.step.frap;
 
 import java.io.File;
-import java.util.HashMap;
+//import java.util.HashMap;
 import java.util.Map;
 
+import automic.postaq.step.PostAcquisitionAbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
-import automic.table.TableTools;
+//import automic.table.TableTools;
 
-public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractStep {
+public class Step_PrepareFilesForFrapAnalyser_noRef extends PostAcquisitionAbstractStep {
 	
 	//input parameters
 	String frapFileTag;
@@ -24,7 +25,7 @@ public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractSte
 	Map<String,double[]> refColumnsMap=null;
 	
 	public String getStepName(){
-		return "Segment track quantify FRAP";
+		return "Prepare files for FRAPAnalyser Time-FRAP(2 columns)";
 	}
 
 	@Override
@@ -35,11 +36,11 @@ public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractSte
 	
 	@Override
 	public void doBeforeIteratingThroughDatasets()throws Exception{
-		refColumnsMap=new HashMap<String,double[]>();
-		String[] uniqueFactorValues=getWorkingTable().getUniqueFactorValues(factTag);
-		for(String factorValue:uniqueFactorValues){
-			refColumnsMap.put(factorValue, TableTools.getAverageNumArray(getWorkingTable(), refFileTag, refColumnTag,factTag, factorValue));
-		}
+//		refColumnsMap=new HashMap<String,double[]>();
+//		String[] uniqueFactorValues=getWorkingTable().getUniqueFactorValues(factTag);
+//		for(String factorValue:uniqueFactorValues){
+//			refColumnsMap.put(factorValue, TableTools.getAverageNumArray(getWorkingTable(), refFileTag, refColumnTag,factTag, factorValue));
+//		}
 	}
 	
 	@Override
@@ -73,13 +74,13 @@ public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractSte
 		if (frapTableFile==null) return;
 		
 		TableModel frapTable=new TableModel(frapTableFile);
-		frapTable.addValueColumn(refColumnTag, "NUM");
+		//frapTable.addValueColumn(refColumnTag, "NUM");
 		int nData=frapTable.getRowCount();
 		String factorValue=(String)workingProcessor.getValue(_rowIndex, this.factTag, "FACT");
-		double[] refValues=refColumnsMap.get(factorValue);
-		if (refValues==null) return;
-		for (int i=0;i<nData;i++)
-			frapTable.setNumericValue(refValues[i], i, refColumnTag);
+//		double[] refValues=refColumnsMap.get(factorValue);
+//		if (refValues==null) return;
+//		for (int i=0;i<nData;i++)
+//			frapTable.setNumericValue(refValues[i], i, refColumnTag);
 		for (int i=nData-1;i>=0;i--)
 			if(Double.isNaN(frapTable.getNumericValue(i, frapColumnTag)))
 				frapTable.removeRow(i);

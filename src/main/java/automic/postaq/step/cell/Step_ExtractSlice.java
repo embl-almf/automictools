@@ -1,31 +1,28 @@
-package automic.postaq.steps.cargo;
+package automic.postaq.step.cell;
 
-
-import automic.postaq.steps.frap.PostAcquisitionAbstractStep;
+import automic.postaq.step.PostAcquisitionAbstractStep;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;
-import ij.IJ;
-import ij.CompositeImage;
 import ij.ImagePlus;
-import ij.ImageStack;
 import ij.plugin.Duplicator;
-import ij.plugin.HyperStackConverter;
 import ij.plugin.ZProjector;
 
-public class Step_GetStackFilterColor extends PostAcquisitionAbstractStep {
+public class Step_ExtractSlice extends PostAcquisitionAbstractStep {
 	//private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
 	
 	//input parameters
 	String inputImageTag;
 	String outputImageTag;
-	double filterRadius;
+	int channelIndex;
+	int timeIndex;
+	int zIndex;
 	
 	Duplicator duplicator=null;
 	ZProjector maxProjector=null;
 	
 	
 	public String getStepName(){
-		return "Get stack in 2 colours composite";
+		return "Get slice from (hyper-)stack";
 	}
 
 	@Override
@@ -46,7 +43,9 @@ public class Step_GetStackFilterColor extends PostAcquisitionAbstractStep {
 		return new String []{
 			"Input Image Tag",
 			"Output Image Tag",
-			"Filter radius",
+			"Channel Index",
+			"Time Index",
+			"Slice Index",
 		};
 	}
 	
@@ -55,7 +54,9 @@ public class Step_GetStackFilterColor extends PostAcquisitionAbstractStep {
 		switch(_key){
 			case "Input Image Tag":		inputImageTag=(String)_value;	break;
 			case "Output Image Tag":	outputImageTag=(String)_value;	break;
-			case "Filter radius":		filterRadius=(double)_value;		break;
+			case "Channel Index":		channelIndex=(int)_value;		break;
+			case "Time Index":			timeIndex=(int)_value;			break;
+			case "Slice Index":			zIndex=(int)_value;				break;
 			default: throw new Exception("Parameter with unknown key");
 		}
 	}
@@ -70,17 +71,7 @@ public class Step_GetStackFilterColor extends PostAcquisitionAbstractStep {
 		
 		inputImage=LSMprocessor.openLSM(workingProcessor.getFile(_rowIndex, inputImageTag, "IMG"));
 
-		IJ.run(inputImage, "32-bit", "");
-		IJ.run(inputImage, "Gaussian Blur...", "sigma="+filterRadius+" stack");
-		
-		//getMergedImage
-		outputImage=new CompositeImage(inputImage,IJ.COMPOSITE);
-		
-		outputImage.setC(1);
-		IJ.run(outputImage, "Magenta", "");
-		outputImage.setC(2);
-		IJ.run(outputImage, "Green", "");
-		
+		outputImage=duplicator.run(inputImage, channelIndex, channelIndex, zIndex, zIndex, timeIndex, timeIndex);
 		
 		workingProcessor.saveImageToTable(_rowIndex, outputImage, outputImageTag, fileName);
 	}
