@@ -7,6 +7,13 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 
 public abstract class PostAcquisitionAbstractStep {
+			
+	protected PostAcquisitionAbstractStep() {
+		this.parameterContainer = this.getParameterContainer();
+	}
+	
+	private ParameterContainer parameterContainer;
+	
 	private TableModel workingTable=null;
 	private TableProcessor workingProcessor=null;
 	
@@ -27,6 +34,8 @@ public abstract class PostAcquisitionAbstractStep {
 	 * @param _table
 	 */
 	public abstract void addNewColumnsToTableProcessor()throws Exception;
+	
+	public abstract ParameterContainer getParameterContainer();
 	
 	public abstract String[] getInputSettingKeys();
 	

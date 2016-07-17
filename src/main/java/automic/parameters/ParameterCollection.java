@@ -1,0 +1,59 @@
+package automic.parameters;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class ParameterCollection{
+
+	Map<String, Parameter> parameters;		//here parameters are stored, and accessed by the key
+											//?is it better to store parameterID inside structure
+	public ParameterCollection(){
+		parameters=new HashMap<String,Parameter>();
+	}
+	
+	public void addParameter(String _addKey,Object _addValue,Object _addDefaultValue, int _addType)throws Exception{
+		if(hasParameterKey(_addKey))
+			throw new Exception(String.format("Can not add parameter with the key %s because it already exists",_addKey));
+		parameters.put(_addKey, new Parameter(_addValue,_addDefaultValue,_addType));
+	}
+
+	public void addParameter(String _addKey,Object _addValue,Object _addDefaultValue, String _addType)throws Exception{
+		this.addParameter(_addKey, _addValue, _addDefaultValue, ParameterType.convertTypeStringToInt(_addType));
+	}
+	
+	/**
+	 * sets new value for the parameter. Assumes that parameter with such key exists
+	 * @param _key
+	 * @param _newValue supposed to be of the right type. Type matching will be checked upon assignment.
+	 */
+	public void setParameterValue(String _key, Object _newValue)throws Exception{
+		Parameter targetParameter=parameters.get(_key);
+		if(targetParameter==null)
+			throw new Exception("No parameter with such key");
+		targetParameter.setValue(_newValue);
+	}
+	
+	
+	/**
+	 * parses the provided string to the parameter value. 
+	 * @param _key identifier of the parameter. Assumed to exist
+	 * @param _newStringValue 
+	 */
+	public void setParameterValue(String _key, String _newStringValue){
+		//TODO: impplement
+	}
+
+	public boolean hasParameterKey(String _testKey){
+		return parameters.containsKey(_testKey);
+	}
+	
+	public void setUnderFinedValuesFromDefaults(){
+		for (Parameter p:parameters.values())
+			p.setUnderfinedValueFromDefault();
+	}
+	
+	public int getnumberOfParameters(){
+		return parameters.size();
+	}
+	
+}

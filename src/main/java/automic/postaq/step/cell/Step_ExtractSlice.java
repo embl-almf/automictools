@@ -10,6 +10,7 @@ import ij.plugin.ZProjector;
 public class Step_ExtractSlice extends PostAcquisitionAbstractStep {
 	//private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
 	
+	
 	//input parameters
 	String inputImageTag;
 	String outputImageTag;

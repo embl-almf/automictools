@@ -71,6 +71,10 @@
 			<groupId>sc.fiji</groupId>
 			<artifactId>TrackMate_</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.reflections</groupId>
+			<artifactId>reflections</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -279,6 +283,11 @@
 				<groupId>sc.fiji</groupId>
 				<artifactId>TrackMate_</artifactId>
 				<version>3.2.1</version>
+			</dependency>
+			<dependency>
+				<groupId>org.reflections</groupId>
+				<artifactId>reflections</artifactId>
+				<version>0.9.10</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

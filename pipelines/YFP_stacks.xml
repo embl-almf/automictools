@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<pipeline>
+	<header></header>
+	<steps>
+		<step type="MergeMoveCondition">
+			<setting key="Well Position File Tag" value="AFocus" />
+			<setting key="Well Position Regular Expression" value="[a-zA-Z0-9-_]+_W(?<Well>\\d+)_P(?<Position>\\d+)_T(?<TimePoint>\\d+).lsm" />
+			<setting key="Experiment Table SubPath Template" value="summary_%s.txt" />
+			<setting key="Experiment Column Tag" value="Experiment.Tag" />
+		</step>
+		<step type="GetStackMaxProjection">
+			<setting key="Ïnput Image Tag" value="YFP" />
+			<setting key="Output Image Tag" value="YFP.max" />
+			<setting key="Channel Index" value="1" />
+			<setting key="Time Index" value="1" />
+		</step>
+	</steps>
+</pipeline>
