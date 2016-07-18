@@ -13,7 +13,7 @@ import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -72,8 +72,8 @@ public class AFRAP1_GetZoomRois_CHX extends AFRAP_AbstractPlugin implements Plug
 
 		rm=ROIManipulator2D.getEmptyRm();
 		
-		lZImg=LSMprocessor.openLSM(tbl.getFile(_ind, "YFPz1", "IMG"));
-		hZImg=LSMprocessor.openLSM(tbl.getFile(_ind, "FRAP", "IMG"), true, false);
+		lZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "YFPz1", "IMG"));
+		hZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "FRAP", "IMG"), true, false);
 		blRoi=rm.getRoi(1);
 		
 		if (blRoi==null)
@@ -110,14 +110,14 @@ public class AFRAP1_GetZoomRois_CHX extends AFRAP_AbstractPlugin implements Plug
 		imgFl=tbl.getFile(_ind, "YFPz1", "IMG");
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
-		rawImg=LSMprocessor.openLSM(imgFl);
+		rawImg=ImageOpenerWithBioformats.openImage(imgFl);
 		maxImg=getMaxImgProj(rawImg);
 		tbl.svImgTbl(_ind, maxImg, "YFPz1-Max", cellNm);
 
 		imgFl=tbl.getFile(_ind, "SState", "IMG");
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
-		rawImg=LSMprocessor.openLSM(imgFl);
+		rawImg=ImageOpenerWithBioformats.openImage(imgFl);
 		maxImg=getMaxImgProj(rawImg);
 		tbl.svImgTbl(_ind, maxImg, "SState-Max", cellNm);
 		

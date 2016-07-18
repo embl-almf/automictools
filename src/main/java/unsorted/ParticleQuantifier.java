@@ -2,7 +2,7 @@ package unsorted;
 import java.io.File;
 
 import automic.utils.Utils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
@@ -190,7 +190,7 @@ public class ParticleQuantifier{
 		
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.openLSM(new File(im_pth,im_fnm));
+			img=ImageOpenerWithBioformats.openImage(new File(im_pth,im_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;
@@ -207,7 +207,7 @@ public class ParticleQuantifier{
 		try{
 			rs=ROIManipulator2D.flsToRois(cellr_pth, cellr_fnm);
 		}catch (Exception ex){
-			Utils.generErrMsg("ParticleQuantifier.main", ex);
+			Utils.generateErrorMessage("ParticleQuantifier.main", ex);
 			return;
 		}
 		
@@ -218,7 +218,7 @@ public class ParticleQuantifier{
 		try{
 			spot_rs=ROIManipulator2D.flsToRois(sr_pth, sr_fnm);
 		}catch (Exception ex){
-			Utils.generErrMsg("ParticleQuantifier.main", ex);
+			Utils.generateErrorMessage("ParticleQuantifier.main", ex);
 			return;
 		}
 		

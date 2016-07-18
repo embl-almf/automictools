@@ -1,7 +1,45 @@
 package automic.utils.imagefiles;
 
-public class ImageOpener {
+import java.io.File;
 
+import automic.utils.FileUtils;
+import automic.utils.Utils;
+import ij.IJ;
+import ij.ImagePlus;
+
+public class ImageOpener implements ImageOpenerInterface{
 	
-	//TODO: implement
+	public ImagePlus openImage(File _file,String _absolutePath)throws Exception{
+		String fileName=_file.getName();
+		String extension=FileUtils.getExtension(fileName);
+		
+		switch (extension){
+			case "lsm": 	return ImageOpenerWithBioformats.openImage(_file);
+			case "mha": 
+				return ImageOpenerWithBioformats.openImage(_file);		
+			case "tif":		return IJ.openImage(_absolutePath);
+			case "tiff": 	return IJ.openImage(_absolutePath);
+
+			default:	Utils.generateWarningMessage("Unrecognised image file format: opening with default fiji tools");
+						return IJ.openImage(_absolutePath);
+		}
+		
+		
+	}
+	
+	@Override
+	public ImagePlus openImage(String _absolutePath)throws Exception{
+		return this.openImage(new File(_absolutePath), _absolutePath);
+		
+	}
+	
+	@Override
+	public ImagePlus openImage(File _file)throws Exception{
+		return this.openImage(_file,_file.getAbsolutePath());
+	}
+	
+	//public ImagePlus openImageSeries(String _absolutePath);
+	
+	//public ImagePlus openImageSeries(File _file);
+	
 }

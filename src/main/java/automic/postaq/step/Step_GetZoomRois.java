@@ -6,7 +6,7 @@ import java.io.File;
 
 import automic.parameters.ParameterType;
 import automic.table.TableProcessor;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.ImagePlus;
 import ij.gui.PointRoi;
@@ -106,7 +106,7 @@ public class Step_GetZoomRois extends AbstractStep {
 		final String fileName=String.format("Regions %05d", _rowIndex+1);
 		RoiManager roiManager=ROIManipulator2D.getEmptyRm();
 		
-		lowZoomImage=LSMprocessor.openLSM(workingProcessor.getFile(_rowIndex, lowZoomImageTag, "IMG"));
+		lowZoomImage=ImageOpenerWithBioformats.openImage(workingProcessor.getFile(_rowIndex, lowZoomImageTag, "IMG"));
 
 		//getting Zoom Roi
 		highZoomImageFile=workingProcessor.getFile(_rowIndex, highZoomImageTag, "IMG");
@@ -115,7 +115,7 @@ public class Step_GetZoomRois extends AbstractStep {
 		zoomPositionX=(Double)workingProcessor.getValue(_rowIndex, zoomXTag, "NUM");
 		zoomPositionY=(Double)workingProcessor.getValue(_rowIndex, zoomYTag, "NUM");
 		
-		highZoomImage=LSMprocessor.openLSM(highZoomImageFile);
+		highZoomImage=ImageOpenerWithBioformats.openImage(highZoomImageFile);
 		
 		pixelRatio=lowZoomImage.getCalibration().pixelWidth/highZoomImage.getCalibration().pixelWidth;
 		zoomWidth=highZoomImage.getWidth()/pixelRatio;
@@ -128,7 +128,7 @@ public class Step_GetZoomRois extends AbstractStep {
 		roiManager=ROIManipulator2D.getEmptyRm();
 		frapImageFile=workingProcessor.getFile(_rowIndex, frapImageTag, "IMG");
 		if (frapImageFile==null) return;
-		LSMprocessor.openLSM(frapImageFile,true, false);
+		ImageOpenerWithBioformats.openImage(frapImageFile,true, false);
 		bleachRoi=roiManager.getRoisAsArray()[0];//.getRoi(1);
 		ROIManipulator2D.removeSliceInfo(bleachRoi);
 		bleachRoi.setPosition(0);

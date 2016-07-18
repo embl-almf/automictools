@@ -27,7 +27,7 @@ import java.util.Random;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.utils.FileUtils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
@@ -210,7 +210,7 @@ public class JobDistributor_Java_022015 implements PlugIn {
 			
 			ImagePlus img=null;
 			if (needImg){		
-				img=LSMprocessor.openLSM(_fl);
+				img=ImageOpenerWithBioformats.openImage(_fl);
 				ovl=new Overlay();
 			}else{
 				ovl=null;

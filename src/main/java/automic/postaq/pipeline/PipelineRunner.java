@@ -55,7 +55,7 @@ public abstract class PipelineRunner {
 			
 			protocolCombiner.runProtocol();
 		}catch(Exception ex){
-			Utils.generErrMsg("Exception raised when running protocol "+_protocol.getClass().getName(), ex);
+			Utils.generateErrorMessage("Exception raised when running protocol "+_protocol.getClass().getName(), ex);
 		}
 		
 		if(hideLogAndRm){
@@ -92,7 +92,7 @@ public abstract class PipelineRunner {
 			ManualControlFrame frame=new ManualControlFrame(new TableModel(protocolCombiner.getLastOutputTableFile()));
 			frame.setVisible(true);
 		}catch(Exception ex){
-			Utils.generErrMsg("Result visualisation crashed", ex);
+			Utils.generateErrorMessage("Result visualisation crashed", ex);
 		}
 	}
 }

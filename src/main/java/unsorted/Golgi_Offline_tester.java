@@ -8,13 +8,12 @@ import process.cellseg.FRAPCellSegm;
 import process.cellseg.GolgiSegm;
 import ij.plugin.PlugIn;
 import ij.gui.Roi;
-import ij.gui.ShapeRoi;
 import ij.gui.TextRoi;
 
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.BufferedWriter;
@@ -145,7 +144,7 @@ public class Golgi_Offline_tester implements PlugIn {
 		ImagePlus imAQ,imAL;
 		Roi [] segm_cells;
 		TestRes res=null;
-		imAQ=LSMprocessor.openLSM(exp_table.getFile(_indat, "AQ"));
+		imAQ=ImageOpenerWithBioformats.openImage(exp_table.getFile(_indat, "AQ"));
 		segm_cells=FRAPCellSegm.SegmCellsRed(imAQ, 1);
 		imAQ.changes=false;
 		imAQ.close();
@@ -157,7 +156,7 @@ public class Golgi_Offline_tester implements PlugIn {
 			return;
 		
 		//open AL file
-		imAL=LSMprocessor.openLSM(exp_table.getFile(_indat, "AL"));
+		imAL=ImageOpenerWithBioformats.openImage(exp_table.getFile(_indat, "AL"));
 		IJ.run(imAL, "Select None", "");
 		IJ.run(imAL,"Gaussian Blur...", "sigma="+sm_width+" stack");//IJ.run is used as an example here. Can be any other command or list of commands
 

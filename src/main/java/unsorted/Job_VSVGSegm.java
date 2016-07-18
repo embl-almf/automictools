@@ -13,7 +13,7 @@ import process.segment.ParticleSegmentor;
 import java.io.File;
 import java.io.IOException;
 import java.lang.Exception;
-import java.util.Arrays;
+//import java.util.Arrays;
 
 import automic.utils.imagefiles.TIFprocessor;
 import automic.utils.roi.ParticleFilterer;

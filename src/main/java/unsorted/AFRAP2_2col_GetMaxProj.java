@@ -10,7 +10,7 @@ import ij.plugin.ZProjector;
 
 import java.lang.Exception;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 
 import java.io.File;
 
@@ -69,7 +69,7 @@ public class AFRAP2_2col_GetMaxProj extends AFRAP_AbstractPlugin implements Plug
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
 
-		rawImg=LSMprocessor.openLSM(imgFl);
+		rawImg=ImageOpenerWithBioformats.openImage(imgFl);
 		mergeStack=new ImageStack(rawImg.getWidth(),rawImg.getHeight());
 		nSlices=rawImg.getNSlices();
 		
@@ -84,7 +84,7 @@ public class AFRAP2_2col_GetMaxProj extends AFRAP_AbstractPlugin implements Plug
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
 
-		rawImg=LSMprocessor.openLSM(imgFl);
+		rawImg=ImageOpenerWithBioformats.openImage(imgFl);
 		nSlices=rawImg.getNSlices();
 		
 		MaxProj.setImage(Dupl.run(rawImg, rawmCherryChan, rawmCherryChan, 1, nSlices, 1, 1));

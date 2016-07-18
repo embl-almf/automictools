@@ -20,7 +20,7 @@ import java.io.FileWriter;
 import java.lang.Exception;
 
 import automic.utils.FileUtils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 
@@ -207,7 +207,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 			if(targCell==null)
 				continue;
 			try{
-				img_AL=LSMprocessor.openLSM(InTbl.getFile(i, "AL"));
+				img_AL=ImageOpenerWithBioformats.openImage(InTbl.getFile(i, "AL"));
 			}catch (Exception ex){
 				continue;
 			}
@@ -234,7 +234,7 @@ public class AFrapAn_GolgiDist implements PlugIn {
 	
 	private Point2D.Double calcERESPos(double _xZoom,double _yZoom,ImagePlus _lZoomImg, File _frapFile)throws Exception{
 		RoiManager rm=ROIManipulator2D.getEmptyRm();
-		ImagePlus frapImg=LSMprocessor.openLSM(_frapFile, true, false);
+		ImagePlus frapImg=ImageOpenerWithBioformats.openImage(_frapFile, true, false);
 		
 		double pixRatio=_lZoomImg.getCalibration().pixelWidth/frapImg.getCalibration().pixelWidth;
 		double ZWidth=_lZoomImg.getWidth()/pixRatio;
@@ -329,8 +329,8 @@ public class AFrapAn_GolgiDist implements PlugIn {
 		//	ImageWindow.setNextLocation((int)Toolkit.getDefaultToolkit().getScreenSize().getWidth()-600,120);
 
 		// path to the test image
-		String in_pth="C:\\Halavatyi_Work\\temp_data\\28112014__AutoFRAP__different Sec23 Golgi cell lines\\";
-		String sum_fnm="summary_tst2_merge.txt";
+		//String in_pth="C:\\Halavatyi_Work\\temp_data\\28112014__AutoFRAP__different Sec23 Golgi cell lines\\";
+		//String sum_fnm="summary_tst2_merge.txt";
 		
 		IJ.runPlugIn(clazz.getName(),""/*in_pth+sum_fnm*/);
 	}

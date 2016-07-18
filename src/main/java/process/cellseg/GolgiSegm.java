@@ -18,7 +18,7 @@ import java.io.File;
 import java.lang.Exception;
 
 import automic.utils.Utils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 public class GolgiSegm implements PlugIn {
@@ -156,7 +156,7 @@ public class GolgiSegm implements PlugIn {
 		int roi_ind=2;
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.openLSM(new File(im_pth,image_fnm));
+			img=ImageOpenerWithBioformats.openImage(new File(im_pth,image_fnm));
 		}catch (Exception ex){
 			IJ.error("Unable to open test image");
 			return;
@@ -167,7 +167,7 @@ public class GolgiSegm implements PlugIn {
 		try{
 			r=ROIManipulator2D.flsToRois(roi_pth, roi_fnm_noext)[roi_ind];
 		}catch (Exception ex){
-			Utils.generErrMsg("Job_GolgiSegm.main", ex);
+			Utils.generateErrorMessage("Job_GolgiSegm.main", ex);
 			return;
 		}
 		img.setRoi(r);

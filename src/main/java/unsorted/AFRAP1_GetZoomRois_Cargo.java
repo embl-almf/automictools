@@ -14,7 +14,7 @@ import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -74,11 +74,11 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 
 		rm=ROIManipulator2D.getEmptyRm();
 		
-		lZImg=LSMprocessor.openLSM(tbl.getFile(_ind, "Z1.YFP", "IMG"));
+		lZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "Z1.YFP", "IMG"));
 		File hZImgFl=tbl.getFile(_ind, "FRAP.YFP", "IMG");
 		if(hZImgFl==null)
 			return;
-		hZImg=LSMprocessor.openLSM(hZImgFl, true, false);
+		hZImg=ImageOpenerWithBioformats.openImage(hZImgFl, true, false);
 		blRoi=rm.getRoi(1);
 		
 		
@@ -118,8 +118,8 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		imgFl2=tbl.getFile(_ind, "Z1.YFP", "IMG");
 		if((imgFl1==null)||(imgFl1==null)) return;
 		if((!imgFl1.isFile())||(!imgFl1.isFile())) return;
-		rawImg1=LSMprocessor.openLSM(imgFl1);
-		rawImg2=LSMprocessor.openLSM(imgFl2);
+		rawImg1=ImageOpenerWithBioformats.openImage(imgFl1);
+		rawImg2=ImageOpenerWithBioformats.openImage(imgFl2);
 		mergeImg=getMergeImg(rawImg1,rawImg2);
 		tbl.svImgTbl(_ind, mergeImg, "Z1.Merge", cellNm);
 		imgFl1=tbl.getFile(_ind, "HZ.CFP", "IMG");
@@ -127,8 +127,8 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 		
 		if((imgFl1==null)||(imgFl1==null)) return;
 		if((!imgFl1.isFile())||(!imgFl1.isFile())) return;
-		rawImg1=LSMprocessor.openLSM(imgFl1);
-		rawImg2=LSMprocessor.openLSM(imgFl2);
+		rawImg1=ImageOpenerWithBioformats.openImage(imgFl1);
+		rawImg2=ImageOpenerWithBioformats.openImage(imgFl2);
 		mergeImg=getMergeImg(rawImg1,rawImg2);
 		tbl.svImgTbl(_ind, mergeImg, "HZ.Merge", cellNm);
 		

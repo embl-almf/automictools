@@ -8,7 +8,7 @@ import java.io.File;
 //import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.utils.DebugVisualiserSettings;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
@@ -71,7 +71,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 	@Override
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
-		cfpyfpImg=LSMprocessor.openLSM(newImgFile);
+		cfpyfpImg=ImageOpenerWithBioformats.openImage(newImgFile);
 		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
 		
 		this.setSharedValue("Low zoom pixel size", cfpyfpImg.getCalibration().pixelWidth);
@@ -79,7 +79,7 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		cfpyfpImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, CFPYFPImageTag, "IMG"));
+		cfpyfpImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, CFPYFPImageTag, "IMG"));
 		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
 	}
 

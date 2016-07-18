@@ -23,7 +23,7 @@ import java.lang.Exception;
 
 import automic.utils.FileUtils;
 import automic.utils.Utils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.imagefiles.TIFprocessor;
 import automic.utils.roi.ROIManipulator2D;
 
@@ -331,7 +331,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		int nZ;
 		
 		//open raw Image
-		rawImg=LSMprocessor.openLSM(inTbl.getFile(_ind, "AQ"));
+		rawImg=ImageOpenerWithBioformats.openImage(inTbl.getFile(_ind, "AQ"));
 		nZ=rawImg.getNSlices();
 		if (DEBUG)
 			rawImg.show();
@@ -460,7 +460,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		rawImg.close();
 
 		//process YFP image
-		rawImg=LSMprocessor.openLSM(inTbl.getFile(_ind, "AL"));
+		rawImg=ImageOpenerWithBioformats.openImage(inTbl.getFile(_ind, "AL"));
 		if (DEBUG)
 			rawImg.show();
 		

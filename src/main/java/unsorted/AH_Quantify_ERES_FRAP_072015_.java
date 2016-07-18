@@ -28,7 +28,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.ArrayUtils;
 
 import automic.utils.Utils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 
@@ -306,7 +306,7 @@ public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
 		rMan.runCommand("Reset");
 		ImagePlus init=null;
 		try{
-			init=LSMprocessor.openLSM(_in_file, true,false);
+			init=ImageOpenerWithBioformats.openImage(_in_file, true,false);
 		}catch (Exception e){
 			return AnalysisRecord.NO_EXP_FILE_CODE;
 		}
@@ -346,7 +346,7 @@ public class AH_Quantify_ERES_FRAP_072015_ implements PlugIn {
 				
 		//get time tags
 		try{
-			LSMprocessor.getTimeTags(_in_file, time);
+			ImageOpenerWithBioformats.getTimeTags(_in_file, time);
 		}catch (Exception e){
 			init.changes=false;
 			init.close();

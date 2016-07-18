@@ -39,7 +39,7 @@ public abstract class AFRAP_AbstractPlugin implements PlugIn {
 		try{
 			ProcessData();
 		}catch (Exception ex){
-			Utils.generErrMsg("AFRAP_GetCellData:Data Processing Raised an expression", ex);
+			Utils.generateErrorMessage("AFRAP_GetCellData:Data Processing Raised an expression", ex);
 		}
 		IJ.log("Plugin finished");
 		IJ.log("Processing time = "+(System.currentTimeMillis()-startT)/1000F+" s");

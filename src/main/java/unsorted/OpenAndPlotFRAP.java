@@ -15,7 +15,7 @@ import java.awt.Color;
 import java.lang.Exception;
 
 import automic.utils.Utils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -49,7 +49,7 @@ public class OpenAndPlotFRAP implements PlugIn {
 		try{
 			visualise(new File(imPth,imFnm));
 		}catch (Exception ex){
-			Utils.generErrMsg("", ex);
+			Utils.generateErrorMessage("", ex);
 		}
 		IJ.log("Plugin finished");
 	}
@@ -60,7 +60,7 @@ public class OpenAndPlotFRAP implements PlugIn {
 		
 		if (!_imFl.isFile())throw new Exception("Input file does not exists");
 		
-		ImagePlus img=LSMprocessor.openLSM(_imFl, true, false);
+		ImagePlus img=ImageOpenerWithBioformats.openImage(_imFl, true, false);
 		img.show();
 		Roi bRoi=rm.getRoi(0);
 		
@@ -68,7 +68,7 @@ public class OpenAndPlotFRAP implements PlugIn {
 		double [] time=new double[n_fr];
 		double [] intens=new double[n_fr];
 		//get time tags
-		LSMprocessor.getTimeTags(_imFl.getAbsolutePath(), time);
+		ImageOpenerWithBioformats.getTimeTags(_imFl.getAbsolutePath(), time);
 		intens=Pq.MeasureStackFixed(img, bRoi,null, null);
 		
 		Plot plt=new Plot("FRAP plot","Time","Intens",time,intens);

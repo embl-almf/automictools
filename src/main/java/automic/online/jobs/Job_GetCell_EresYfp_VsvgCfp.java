@@ -6,7 +6,7 @@ import java.io.File;
 
 import automic.online.jobdistributors.ZeissKeys;
 import automic.utils.DebugVisualiserSettings;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
@@ -14,10 +14,7 @@ import ij.ImagePlus;
 import ij.gui.Overlay;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
-import ij.gui.ShapeRoi;
 import ij.plugin.Duplicator;
-import ij.plugin.RoiEnlarger;
-import ij.process.ImageProcessor;
 import process.cellseg.CellDescriptor;
 import process.cellseg.CellSelector;
 import process.cellseg.FRAPCellSegm;
@@ -58,16 +55,16 @@ public class Job_GetCell_EresYfp_VsvgCfp  extends Job_Default{
 	@Override
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
-		cfpyfpImg=LSMprocessor.openLSM(newImgFile);
-		negImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		cfpyfpImg=ImageOpenerWithBioformats.openImage(newImgFile);
+		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
 		
 		this.setSharedValue("Low zoom pixel size", cfpyfpImg.getCalibration().pixelWidth);
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		cfpyfpImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, CFPYFPImageTag, "IMG"));
-		negImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		cfpyfpImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, CFPYFPImageTag, "IMG"));
+		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
 	}
 
 	@Override

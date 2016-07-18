@@ -14,7 +14,7 @@ import java.awt.geom.Point2D;
 import java.io.File;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
@@ -63,8 +63,8 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 		final String frapNm="FRAP"+(_ind+1);
 
 		
-		lZImg=LSMprocessor.openLSM(tbl.getFile(_ind, z1EexpTag, "IMG"));
-		hZImg=LSMprocessor.openLSM(hzFile);
+		lZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, z1EexpTag, "IMG"));
+		hZImg=ImageOpenerWithBioformats.openImage(hzFile);
 		
 		zoomPosX=tbl.getNumericValue(_ind, "Zoom.X");
 		zoomPosY=tbl.getNumericValue(_ind, "Zoom.Y");
@@ -79,7 +79,7 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 		if (!tbl.getBooleanValue(_ind, "Success")) return;
 
 		rm=ROIManipulator2D.getEmptyRm();
-		hZImg=LSMprocessor.openLSM(tbl.getFile(_ind, frapEexpTag, "IMG"), true, false);
+		hZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, frapEexpTag, "IMG"), true, false);
 		blRoi=rm.getRoi(1);
 		
 		if (blRoi==null)

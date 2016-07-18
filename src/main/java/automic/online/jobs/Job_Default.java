@@ -179,7 +179,7 @@ public class Job_Default {
 	
 	protected void visualiseImg(ImagePlus _img,Overlay _ovl,int _xvis, int _yvis){
 		if (_img==null){
-			Utils.generErrMsg("Unsuported operation", "Can not visualise nullimage object");
+			Utils.generateErrorMessage("Unsuported operation", "Can not visualise nullimage object");
 			return;
 		}
 		ImageWindow.setNextLocation(_xvis, _yvis);

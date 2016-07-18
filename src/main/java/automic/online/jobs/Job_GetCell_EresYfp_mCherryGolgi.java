@@ -6,7 +6,7 @@ import java.io.File;
 
 import automic.online.jobdistributors.ZeissKeys;
 import automic.utils.DebugVisualiserSettings;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
@@ -66,9 +66,9 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 	@Override
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
-		yfpImg=LSMprocessor.openLSM(newImgFile);
-		negImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
-		gldImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, GolgiImageTag, "IMG"));
+		yfpImg=ImageOpenerWithBioformats.openImage(newImgFile);
+		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		gldImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, GolgiImageTag, "IMG"));
 
 		
 		this.setSharedValue("Low zoom pixel size", yfpImg.getCalibration().pixelWidth);
@@ -76,9 +76,9 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		yfpImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, YFPTag, "IMG"));
-		negImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
-		gldImg=LSMprocessor.openLSM(curTbl.getFile(curDInd, GolgiImageTag, "IMG"));
+		yfpImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, YFPTag, "IMG"));
+		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		gldImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, GolgiImageTag, "IMG"));
 	}
 
 	@Override

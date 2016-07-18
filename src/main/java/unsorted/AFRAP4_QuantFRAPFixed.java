@@ -11,7 +11,7 @@ import java.io.File;
 import java.lang.Exception;
 
 import automic.table.TableModel;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 
@@ -57,7 +57,7 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 		final String quant_nm="QFRAP"+(_dind+1);
 		
 		File fl=tbl.getFile(_dind,FRAPImgTag, "IMG");
-		ImagePlus fimg=LSMprocessor.openLSM(fl);
+		ImagePlus fimg=ImageOpenerWithBioformats.openImage(fl);
 		if (fimg==null) throw new Exception("AFRAP4_QuantFRAPFixed.quantFixed: no input image");
 		if ((fimg.getNSlices()>1)||(fimg.getNChannels()>1)){
 			IJ.log("Warning: miltislice or multichannel image. First slice and first channel are processed");
@@ -79,7 +79,7 @@ public class AFRAP4_QuantFRAPFixed extends AFRAP_AbstractPlugin implements PlugI
 		double [] time=new double[n_fr];
 		double [] intens=new double[n_fr];
 		//get time tags
-		LSMprocessor.getTimeTags(_ifl.getAbsolutePath(), time);
+		ImageOpenerWithBioformats.getTimeTags(_ifl.getAbsolutePath(), time);
 		intens=Pq.MeasureStackFixed(_img, _bRoi,null, null);
 		
 		//put numbers to the table

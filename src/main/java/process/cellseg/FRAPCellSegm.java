@@ -3,7 +3,7 @@ package process.cellseg;
 import java.io.File;
 
 import automic.utils.AutoSteps;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -450,7 +450,7 @@ public class FRAPCellSegm implements PlugIn{
 		String in_fnm=exp_name+"_DE_2"+tag2+"_T0001.lsm";
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.openLSM(new File(in_pth,in_fnm));
+			img=ImageOpenerWithBioformats.openImage(new File(in_pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

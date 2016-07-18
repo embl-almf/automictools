@@ -7,7 +7,7 @@ import java.awt.geom.Point2D;
 import java.io.File;
 
 import automic.online.jobdistributors.ZeissKeys;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
@@ -48,13 +48,13 @@ public class Job_GetLowZoomNuclei  extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
 		Thread.sleep(500);
-		dapiImage=LSMprocessor.openLSM(newImgFile);
+		dapiImage=ImageOpenerWithBioformats.openImage(newImgFile);
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
 		//dapiImage=LSMprocessor.openLSM(curTbl.getFile(curDInd, DapiTag, "IMG"));
-		dapiImage=LSMprocessor.openLSM(newImgFile);
+		dapiImage=ImageOpenerWithBioformats.openImage(newImgFile);
 	}
 
 	@Override

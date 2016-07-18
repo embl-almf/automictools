@@ -5,7 +5,7 @@ import java.io.File;
 
 import automic.online.jobdistributors.ZeissKeys;
 import automic.utils.DebugVisualiserSettings;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator3D;
 import automic.utils.roi.RoiSelector3D;
 import ij.IJ;
@@ -93,7 +93,7 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	@Override
 	protected void preProcessOnline()throws Exception{
 		this.cleanHZRecord();
-		inputImage=LSMprocessor.openLSM(newImgFile);
+		inputImage=ImageOpenerWithBioformats.openImage(newImgFile);
 		
 		zoomIndex=(Integer)getSharedValue("Zoom Counter");
 		zoomIndex++;
@@ -111,9 +111,9 @@ public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	@Override
 	protected void preProcessOffline()throws Exception{
 		if(newImgFile==null){
-			inputImage=LSMprocessor.openLSM(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
+			inputImage=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
 		}else{
-			inputImage=LSMprocessor.openLSM(newImgFile);
+			inputImage=ImageOpenerWithBioformats.openImage(newImgFile);
 		}
 	}
 

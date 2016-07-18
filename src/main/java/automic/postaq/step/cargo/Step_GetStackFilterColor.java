@@ -4,13 +4,11 @@ package automic.postaq.step.cargo;
 import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableProcessor;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import ij.IJ;
 import ij.CompositeImage;
 import ij.ImagePlus;
-import ij.ImageStack;
 import ij.plugin.Duplicator;
-import ij.plugin.HyperStackConverter;
 import ij.plugin.ZProjector;
 
 public class Step_GetStackFilterColor extends AbstractStep {
@@ -67,7 +65,7 @@ public class Step_GetStackFilterColor extends AbstractStep {
 		
 		final String fileName=String.format("Dataset_%05d", _rowIndex+1);
 		
-		inputImage=LSMprocessor.openLSM(workingProcessor.getFile(_rowIndex, inputImageTag, "IMG"));
+		inputImage=ImageOpenerWithBioformats.openImage(workingProcessor.getFile(_rowIndex, inputImageTag, "IMG"));
 
 		IJ.run(inputImage, "32-bit", "");
 		IJ.run(inputImage, "Gaussian Blur...", "sigma="+filterRadius+" stack");

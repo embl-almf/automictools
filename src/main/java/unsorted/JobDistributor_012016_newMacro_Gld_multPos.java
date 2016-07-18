@@ -35,7 +35,7 @@ import automic.online.jobdistributors.ExceptionWriter;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.table.TableModel;
 import automic.utils.FileUtils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
@@ -228,7 +228,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 		
 
 		if (imgTp.isNeeded()){		
-			img=LSMprocessor.openLSM(imgFile);
+			img=ImageOpenerWithBioformats.openImage(imgFile);
 			ovl=new Overlay();
 		}else{
 			img=null;
@@ -338,7 +338,7 @@ public class JobDistributor_012016_newMacro_Gld_multPos extends RunJythonOnMonit
 			cell_sort[i].setName("c"+Integer.toString(i+1));
 			ovl.add(cell_sort[i]);
 		}
-		ImagePlus gldImg=LSMprocessor.openLSM(outTbl.getFile(0, ImgType.CellsmCherry.getColTag(), "IMG"));
+		ImagePlus gldImg=ImageOpenerWithBioformats.openImage(outTbl.getFile(0, ImgType.CellsmCherry.getColTag(), "IMG"));
 		Roi [] gldRois=GolgiSegm.SegGolgiMax(gldImg, best_cell, 1);
 		Roi bigGld=ROIManipulator2D.selBiggestRoi(gldImg, gldRois);
 		bigGld.setStrokeWidth(2);

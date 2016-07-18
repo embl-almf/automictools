@@ -27,18 +27,22 @@ public abstract class Utils {
 		return Integer.parseInt(_fnm.substring(match.start()+2, match.end()));
 	}
 	
-	public static void generErrMsg(String _title, String _msg){
+	public static void generateErrorMessage(String _title, String _msg){
 		if (_title==null) _title="null";
 		if (_msg==null)   _msg="null";
 		IJ.error(_title, _msg);
 	}
 	
-	public static void generErrMsg(String _title, Exception _ex){
+	public static void generateErrorMessage(String _title, Exception _ex){
 		if (_ex==null)
-			generErrMsg(_title,"null");
+			generateErrorMessage(_title,"null");
 		else
-			generErrMsg(_title,_ex.getMessage());
+			generateErrorMessage(_title,_ex.getMessage());
 		
+	}
+	
+	public static void generateWarningMessage(String _message){
+		IJ.showMessage("[WARNING]", _message);
 	}
 
 	public static void checkJavaVersion(double _minVersion){

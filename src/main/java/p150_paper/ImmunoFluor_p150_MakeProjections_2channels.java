@@ -14,7 +14,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.imagefiles.TIFprocessor;
 
 import java.io.File;
@@ -98,7 +98,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		int nZ;
 		
 		//open A568
-		rawImg=LSMprocessor.openLSM(inTbl.getFile(_ind, "AQ"));
+		rawImg=ImageOpenerWithBioformats.openImage(inTbl.getFile(_ind, "AQ"));
 		nZ=rawImg.getNSlices();
 		if (DEBUG)
 			rawImg.show();
@@ -127,7 +127,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		rawImg.close();
 		
 		//process DAPI image
-		rawImg=LSMprocessor.openLSM(inTbl.getFile(_ind, "AL"));
+		rawImg=ImageOpenerWithBioformats.openImage(inTbl.getFile(_ind, "AL"));
 		ConvertIm32(rawImg);
 		if (DEBUG)
 			rawImg.show();
@@ -178,7 +178,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		int nZ;
 		
 		//open A568
-		rawImg=LSMprocessor.openLSM(inTbl.getFile(_ind, "AQ"));
+		rawImg=ImageOpenerWithBioformats.openImage(inTbl.getFile(_ind, "AQ"));
 		nZ=rawImg.getNSlices();
 		if (DEBUG)
 			rawImg.show();

@@ -49,7 +49,7 @@ public class AFRAP_GetCellRois implements PlugIn {
 		try{
 			ProcessData();
 		}catch (Exception ex){
-			Utils.generErrMsg("AFRAP_GetCellRois:Data Processing Raised an expression", ex);
+			Utils.generateErrorMessage("AFRAP_GetCellRois:Data Processing Raised an expression", ex);
 		}
 		IJ.log("Plugin finished");
 	}

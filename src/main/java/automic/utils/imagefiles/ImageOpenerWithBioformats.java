@@ -12,18 +12,19 @@ import loci.formats.meta.IMetadata;
 import loci.plugins.in.ImporterOptions;
 
 import java.lang.Exception;
+
+import automic.utils.Utils;
+
 import java.io.File;
 
-public class LSMprocessor {
+public class ImageOpenerWithBioformats {
 	private static RoiManager rMan;
 	
-	public LSMprocessor(){}
+	public ImageOpenerWithBioformats(){}
 	
-	private static ImagePlus[] openLSMSeries(String _fpth,File _fl,boolean _withRois,boolean _autoscale)throws Exception{
+	private static ImagePlus[] openImageSeries(String _fpth,File _fl,boolean _withRois,boolean _autoscale)throws Exception{
 		if (!_fl.isFile())
-			throw new Exception("AH_LSMprocessor.openLSMSeries: file is not found");
-		if (!_fpth.substring(_fpth.lastIndexOf(".")).equals(".lsm"))
-			throw new Exception("AH_LSMprocessor.openLSMSeries: file is not LSM");
+			throw new Exception("ImageOpenerWithBioformats.openImageSeries: file is not found");
 
 		ImagePlus [] imgs=null;
 		ImporterOptions options = new ImporterOptions();
@@ -56,20 +57,20 @@ public class LSMprocessor {
 		return imgs;		
 	}
 	
-	public static ImagePlus[] openLSMSeries(File _fl,boolean _withRois,boolean _autoscale)throws Exception{
-		return openLSMSeries(_fl.getAbsolutePath(),_fl,_withRois,_autoscale);
+	public static ImagePlus[] openImageSeries(File _fl,boolean _withRois,boolean _autoscale)throws Exception{
+		return openImageSeries(_fl.getAbsolutePath(),_fl,_withRois,_autoscale);
 	}
 	
-	public static ImagePlus[] openLSMSeries(String _fpth,boolean _withRois,boolean _autoscale)throws Exception{
-		return openLSMSeries(_fpth,new File(_fpth),_withRois,_autoscale);
+	public static ImagePlus[] openImageSeries(String _fpth,boolean _withRois,boolean _autoscale)throws Exception{
+		return openImageSeries(_fpth,new File(_fpth),_withRois,_autoscale);
 	}
 	
-	public static ImagePlus[] openLSMSeries(File _fl)throws Exception{
-		return openLSMSeries(_fl,false,false);
+	public static ImagePlus[] openImageSeries(File _fl)throws Exception{
+		return openImageSeries(_fl,false,false);
 	}
 	
-	public static ImagePlus[] openLSMSeries(String _fpth)throws Exception{
-		return openLSMSeries(_fpth,false,false);
+	public static ImagePlus[] openImageSeries(String _fpth)throws Exception{
+		return openImageSeries(_fpth,false,false);
 	}
 	
 	/**
@@ -77,29 +78,33 @@ public class LSMprocessor {
 	 *	Expects that file path corresponds to the full path to only one image
 	 *  if '_withRois' is True, puts associated Rois to the Roi list. Opens new RoiManeger if necessary, clears it before adding ROIs
 	 */
-	private static ImagePlus openLSM(String _fpth,File _fl,boolean _withRois,boolean _autoscale)throws Exception{
-		return openLSMSeries(_fpth, _fl, _withRois, _autoscale)[0];
+	private static ImagePlus openImage(String _fpth,File _fl,boolean _withRois,boolean _autoscale)throws Exception{
+		ImagePlus[] imageSeries= openImageSeries(_fpth, _fl, _withRois, _autoscale);
+		if (imageSeries==null)return null;
+		if(imageSeries.length>1)
+			Utils.generateWarningMessage("Only first image from multi-image file will be opened");
+		return imageSeries[0];
 	}
 	
-	public static ImagePlus openLSM(File _fl,boolean _withRois,boolean _autoscale)throws Exception{
-		return openLSM(_fl.getAbsolutePath(),_fl,_withRois,_autoscale);
+	public static ImagePlus openImage(File _fl,boolean _withRois,boolean _autoscale)throws Exception{
+		return openImage(_fl.getAbsolutePath(),_fl,_withRois,_autoscale);
 	}
 	
 	
-	public static ImagePlus openLSM(String _fpth,boolean _withRois,boolean _autoscale)throws Exception{
-		return openLSM(_fpth,new File(_fpth),_withRois,_autoscale);
+	public static ImagePlus openImage(String _fpth,boolean _withRois,boolean _autoscale)throws Exception{
+		return openImage(_fpth,new File(_fpth),_withRois,_autoscale);
 	}
 	
-	public static ImagePlus openLSM(File _fl)throws Exception{
-		return openLSM(_fl,false,false);
+	public static ImagePlus openImage(File _fl)throws Exception{
+		return openImage(_fl,false,false);
 	}
 	
-	public static ImagePlus openLSM(String _fpth)throws Exception{
-		return openLSM(_fpth,false,false);
+	public static ImagePlus openImage(String _fpth)throws Exception{
+		return openImage(_fpth,false,false);
 	}
 
-	public static Roi [] getLSMRois(String _apth)throws Exception{
-		ImagePlus img=openLSM(_apth,true,false);
+	public static Roi [] getImageRois(String _apth)throws Exception{
+		ImagePlus img=openImage(_apth,true,false);
 		img.changes=false;
 		img.close();
 		return rMan.getRoisAsArray();

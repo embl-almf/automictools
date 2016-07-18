@@ -34,6 +34,9 @@ public abstract class FileUtils {
 		}
 	}
 	
+	public static String getExtension(String _nameWithExtension){
+		return _nameWithExtension.substring(_nameWithExtension.lastIndexOf('.')+1);
+	}
 	
 	public static String cutExtension(String _nameWithExtension){
 		return _nameWithExtension.substring(0, _nameWithExtension.lastIndexOf('.'));

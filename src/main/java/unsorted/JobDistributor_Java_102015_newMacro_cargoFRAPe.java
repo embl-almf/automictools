@@ -30,7 +30,7 @@ import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
 import automic.table.TableModel;
 import automic.utils.FileUtils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ParticleFilterer;
 import automic.utils.roi.ROIManipulator2D;
 import embl.almf.RunJythonOnMonitoredFiles;
@@ -230,7 +230,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		
 
 		if (imgTp.isNeeded()){		
-			img=LSMprocessor.openLSM(imgFile);
+			img=ImageOpenerWithBioformats.openImage(imgFile);
 			ovl=new Overlay();
 		}else{
 			img=null;
@@ -317,7 +317,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 		if (cell_sort!=null)
 			cell_sort=CellFlFilt.SelectCellFluorMaxPr(img, cell_sort, 1, 30);// .SelectCellYFP(img, cell_sort);
 		
-		ImagePlus imgCFP=LSMprocessor.openLSM(outTbl.getFile(0, "Z1-CFP", "IMG"));
+		ImagePlus imgCFP=ImageOpenerWithBioformats.openImage(outTbl.getFile(0, "Z1-CFP", "IMG"));
 		IJ.run(imgCFP, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		imgCFP.show();
 		if (cell_sort!=null)
@@ -415,7 +415,7 @@ public class JobDistributor_Java_102015_newMacro_cargoFRAPe extends RunJythonOnM
 	}
 	
 	private void ProcessZoomImg()throws Exception{
-		ImagePlus imgCFP=LSMprocessor.openLSM(outTbl.getFile(0, "HZ-CFP", "IMG"));
+		ImagePlus imgCFP=ImageOpenerWithBioformats.openImage(outTbl.getFile(0, "HZ-CFP", "IMG"));
 		IJ.run(imgCFP, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		imgCFP.show();
 		best_eres=null;

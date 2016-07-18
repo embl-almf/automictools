@@ -4,7 +4,7 @@ import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 //import automic.utils.imagefiles.TIFprocessor;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
@@ -81,7 +81,7 @@ public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
 		
 		if(!workingTable.getBooleanValue(_rowIndex, "Success")) return;
 		
-		brightImageStack=LSMprocessor.openLSM(workingTable.getFile(_rowIndex, brightFieldImageTag, "IMG"));
+		brightImageStack=ImageOpenerWithBioformats.openImage(workingTable.getFile(_rowIndex, brightFieldImageTag, "IMG"));
 		if(brightImageStack.getNDimensions()>3)
 			brightImageStack=duplicator.run(brightImageStack, brightFieldChannelIndex, brightFieldChannelIndex, 1, brightImageStack.getNSlices(), 1, 1);
 			

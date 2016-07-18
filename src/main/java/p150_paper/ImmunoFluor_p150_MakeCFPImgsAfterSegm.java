@@ -11,7 +11,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.imagefiles.TIFprocessor;
 
 import java.io.File;
@@ -111,7 +111,7 @@ public class ImmunoFluor_p150_MakeCFPImgsAfterSegm implements PlugIn {
 		inTbl.setFileApth(_ind, inTbl.getFileAPth(_ind, "AL"), "AQ");
 		
 		//open CFP image
-		rawImg=LSMprocessor.openLSM(inTbl.getFile(_ind, "AL"));
+		rawImg=ImageOpenerWithBioformats.openImage(inTbl.getFile(_ind, "AL"));
 		IJ.run(rawImg, "32-bit", "");//ConvertIm32(rawImg);
 		if (DEBUG)
 			rawImg.show();

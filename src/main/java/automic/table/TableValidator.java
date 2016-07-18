@@ -52,7 +52,7 @@ public class TableValidator implements PlugIn {
 		try{
 			validateAll(summ_pth,summ_fnm, img_pth);
 		}catch (Exception ex){
-			Utils.generErrMsg("TableValidator exception", ex);
+			Utils.generateErrorMessage("TableValidator exception", ex);
 		}
 	}
 

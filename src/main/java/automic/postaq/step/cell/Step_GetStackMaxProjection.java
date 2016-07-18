@@ -4,7 +4,7 @@ package automic.postaq.step.cell;
 import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableProcessor;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.plugin.Duplicator;
@@ -71,7 +71,7 @@ public class Step_GetStackMaxProjection extends AbstractStep {
 		
 		final String fileName=String.format("Dataset_%05d", _rowIndex+1);
 		
-		inputImage=LSMprocessor.openLSM(workingProcessor.getFile(_rowIndex, inputImageTag, "IMG"));
+		inputImage=ImageOpenerWithBioformats.openImage(workingProcessor.getFile(_rowIndex, inputImageTag, "IMG"));
 
 		int nSlices=inputImage.getNSlices();
 		if(inputImage.getNDimensions()>3)

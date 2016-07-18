@@ -14,7 +14,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.imagefiles.TIFprocessor;
 
 import java.io.File;
@@ -103,7 +103,7 @@ public class VSVG_timecourseProcessor_m2 implements PlugIn {
 		String outImgFnm;
 		for (int i=0;i<ndat;i++){
 			IJ.log("i="+i);
-			inImg=LSMprocessor.openLSM(inTbl.getFile(i, "AQ"));
+			inImg=ImageOpenerWithBioformats.openImage(inTbl.getFile(i, "AQ"));
 			outImgFnm=inTbl.getStringValue("Dataset", i)+".tif";
 			
 			outImg=GetSmoothStack(inImg);

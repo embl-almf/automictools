@@ -16,7 +16,7 @@ import java.lang.Exception;
 
 import automic.table.TableModel;
 import automic.utils.Utils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -69,7 +69,7 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 		try{
 			ProcessData();
 		}catch (Exception ex){
-			Utils.generErrMsg("AFRAP_GetCellRois:Data Processing Raised an expression", ex);
+			Utils.generateErrorMessage("AFRAP_GetCellRois:Data Processing Raised an expression", ex);
 		}
 		IJ.log("Plugin finished");
 	}
@@ -126,8 +126,8 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 
 		rm=ROIManipulator2D.getEmptyRm();
 		
-		lZImg=LSMprocessor.openLSM(tbl.getFile(_ind, "AL", "IMG"));
-		hZImg=LSMprocessor.openLSM(tbl.getFile(_ind, "TR2", "IMG"), true, false);
+		lZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "AL", "IMG"));
+		hZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "TR2", "IMG"), true, false);
 		blRoi=rm.getRoi(1);
 		
 		if (blRoi==null)

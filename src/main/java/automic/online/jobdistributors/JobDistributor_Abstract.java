@@ -99,7 +99,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			try{
 				this.startMonitoring();
 			}catch (Exception e){
-				Utils.generErrMsg("Unable to start monitoring", e);;
+				Utils.generateErrorMessage("Unable to start monitoring", e);;
 				return;
 			}
 			new WaitForUserDialog("File Monitor","Press OK to Stop Monitor").show();
@@ -107,7 +107,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			IJ.log("Stop monitoring");
 			IJ.log(this.except_cnt+" exceptions were raised");
 		}catch (Exception e){
-			Utils.generErrMsg("Exception raised when trying to monitor files.\nPlugin will stop", e);
+			Utils.generateErrorMessage("Exception raised when trying to monitor files.\nPlugin will stop", e);
 			return;
 		}
 	}
@@ -158,14 +158,14 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	public void addImageJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
 		Job_Default job;
 		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
-			Utils.generErrMsg("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+			Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
 		else{
 			try{
 				job=(Job_Default)_JobClass.newInstance();    //  ();
 				job.initialise(_fileTag, _colTag, _visual);
 				JobList.add(job);
 			}catch (Exception ex){
-				Utils.generErrMsg("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+				Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
 			}
 		}
 	}

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import automic.utils.Utils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ParticleFilterer;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
@@ -225,7 +225,7 @@ public class CellFlFilt implements PlugIn{
 		try{
 			rs=ROIManipulator2D.flsToRois(r_pth, r_fnm);
 		}catch (Exception ex){
-			Utils.generErrMsg("Job_CellFlFilt.main", ex);
+			Utils.generateErrorMessage("Job_CellFlFilt.main", ex);
 			return;
 		}
 		
@@ -241,7 +241,7 @@ public class CellFlFilt implements PlugIn{
 		
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.openLSM(new File(in_pth,in_fnm));
+			img=ImageOpenerWithBioformats.openImage(new File(in_pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

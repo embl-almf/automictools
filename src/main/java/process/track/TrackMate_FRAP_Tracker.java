@@ -13,7 +13,7 @@ import java.util.Set;
 import automic.table.TableModel;
 import automic.utils.DebugVisualiser;
 import automic.utils.Utils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
@@ -329,9 +329,9 @@ public class TrackMate_FRAP_Tracker{
 		File imageFile=table.getFile(datasetIndex, imageFileTag, "IMG");
 		ImagePlus image=null;
 		try{
-			image=LSMprocessor.openLSM(imageFile);//getTestImage(imageFile);
+			image=ImageOpenerWithBioformats.openImage(imageFile);//getTestImage(imageFile);
 		}catch (Exception ex){
-			Utils.generErrMsg("Exception raised when loading test file", ex);
+			Utils.generateErrorMessage("Exception raised when loading test file", ex);
 		}
 		//ImagePlus image=IJ.openImage(imageFile.getAbsolutePath());
 		
@@ -343,7 +343,7 @@ public class TrackMate_FRAP_Tracker{
 		try{
 			tracker.trackAndQuantFrap(image,bleachRoi);
 		}catch (Exception ex){
-			Utils.generErrMsg("Exception raised by TrackMate FRAP tracker", ex);
+			Utils.generateErrorMessage("Exception raised by TrackMate FRAP tracker", ex);
 		}
 		
 	}

@@ -1,17 +1,13 @@
 package unsorted;
 
-import java.io.File;
 
 import automic.utils.AutoSteps;
 import ij.IJ;
-import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
-import ij.plugin.PlugIn;
 import ij.plugin.RoiEnlarger;
 import ij.plugin.ZProjector;
-import ij.plugin.frame.RoiManager;
 import ij.process.ImageProcessor;
 
 /**
@@ -285,55 +281,4 @@ public class Job_FRAPCellProc{
 			sm_red=null;
 		}		
 	}
-	
-//	/**
-//	 * Main method for debugging.
-//	 *
-//	 * For debugging, it is convenient to have a method that starts ImageJ, loads an
-//	 * image and calls the plugin, e.g. after setting breakpoints.
-//	 *
-//	 * @param args unused
-//	 */
-//	public static void main(String[] args) {
-//		// set the plugins.dir property to make the plugin appear in the Plugins menu
-//		Class<?> clazz = Job_FRAPCellProc.class;
-//		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
-//		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
-//		System.setProperty("plugins.dir", pluginsDir);
-//
-//		// start ImageJ
-//		new ImageJ();
-//		//Debug.run(plugin, parameters);
-//		//new WaitForUserDialog("test Maven project").show();
-//		
-//		// open the Clown sample
-//		//ImagePlus image = IJ.openImage("http://imagej.net/images/clown.jpg");
-//		//image.show();
-//		
-//		//if (DEBUG)
-//		//	ImageWindow.setNextLocation((int)Toolkit.getDefaultToolkit().getScreenSize().getWidth()-600,120);
-//
-//		// path to the test image
-//		String root_pth="Z:\\halavaty\\COPII-AutoFRAP\\Sar1(319H1)\\25022015__AutoFRAP__Sar1\\";
-//		String exp_name="tst4";
-//		int wnum=1;
-//		int pnum=25;
-//
-//		String tag1="_W"+String.format("%04d", wnum);
-//		String tag2=tag1+"_P"+String.format("%04d", pnum);
-//		String in_pth=root_pth+exp_name+"_AQ"+tag1+"\\"+exp_name+"_AQ"+tag2;
-//		String in_fnm=exp_name+"_AQ"+tag2+"_T0001.lsm";
-//		ImagePlus img=null;
-//		try{
-//			img=AH_LSMprocessor.OpenLSM(new File(in_pth,in_fnm));
-//		}catch (Exception ex){
-//			IJ.error("Can not open test file");
-//			return;
-//		}
-//		Debug=true;
-//		img.show();
-//		//this.ProcessData();
-//		IJ.runPlugIn(clazz.getName(), "");
-//
-//	}
 }

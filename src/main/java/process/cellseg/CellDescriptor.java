@@ -99,7 +99,7 @@ public class CellDescriptor {
 			if (matcher.matches()){
 				this.addCellObject(roi, matcher.group(1));
 			}else{
-				Utils.generErrMsg("Unexpected behaviour of Cell Rois class", "Rois of Unidentified type are found");
+				Utils.generateErrorMessage("Unexpected behaviour of Cell Rois class", "Rois of Unidentified type are found");
 			}
 		}
 	}

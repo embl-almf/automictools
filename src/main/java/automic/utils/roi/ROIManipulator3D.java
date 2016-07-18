@@ -75,7 +75,7 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		boolean[] passedFlags=_selector.getPassedFlags();
 		
 		if (passedFlags.length!=nObj){
-			Utils.generErrMsg("ROIManipulator3D.filterToOvl error", "Array dimensions do not match");
+			Utils.generateErrorMessage("ROIManipulator3D.filterToOvl error", "Array dimensions do not match");
 			return ovl;
 		}
 		boolean[] selFlags=_selector.getSelectedFlags();

@@ -17,7 +17,7 @@ import java.lang.Exception;
 
 import automic.table.TableModel;
 import automic.utils.FileUtils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.imagefiles.TIFprocessor;
 import automic.utils.roi.ROIManipulator2D;
 
@@ -113,7 +113,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		if(imgFl==null) return;
 		if(!imgFl.isFile()) return;
 
-		rawImg=LSMprocessor.openLSM(imgFl);
+		rawImg=ImageOpenerWithBioformats.openImage(imgFl);
 		mergeStack=new ImageStack(rawImg.getWidth(),rawImg.getHeight());
 		nSlices=rawImg.getNSlices();
 //		if (DEBUG)

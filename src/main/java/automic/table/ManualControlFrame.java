@@ -33,8 +33,8 @@ import javax.swing.event.ListSelectionListener;
 
 import automic.utils.FileUtils;
 import automic.utils.Utils;
-import automic.utils.imagefiles.LSMprocessor;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.ImageOpener;
+import automic.utils.imagefiles.ImageOpenerInterface;
 import automic.utils.roi.ROIManipulator;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
@@ -49,7 +49,6 @@ import ij.plugin.PlugIn;
 import ij.plugin.frame.RoiManager;
 import ij.process.ImageStatistics;
 import ij.io.OpenDialog;
-//import ij.io.SaveDialog;
 
 /**
  * This plugin represents an interface to visualise the results of Automated Microscopy experiments.
@@ -129,6 +128,8 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	private static RoiManager rMan;
 
 	private TableModel tbModel;
+	
+	private ImageOpenerInterface imageOpener; 
     
     private boolean fitImg=false;
     private boolean repaintImg=false;
@@ -186,6 +187,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     public ManualControlFrame() {
     	super("Manual data check tool");
     	Utils.checkJavaVersion(1.7);
+    	imageOpener=new ImageOpener();
 	}
     
     /**
@@ -701,7 +703,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     				try{
     					chbUseful.setSelected(tbModel.getBooleanValue(cur_ind, successWord));
     				}catch (Exception ex){
-    					Utils.generErrMsg("ManualMicControlFrame_.ListHandler:Problem with accessing data usability flag",ex);
+    					Utils.generateErrorMessage("ManualMicControlFrame_.ListHandler:Problem with accessing data usability flag",ex);
     				}
     				prevButton.setEnabled(cur_ind>0);
     				nextButton.setEnabled(cur_ind<(tbModel.getRowCount()-1));
@@ -716,7 +718,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     		try{
     			tbModel.setBooleanValue((e.getStateChange()==ItemEvent.SELECTED),cur_ind, successWord);
     		}catch (Exception ex){
-				Utils.generErrMsg("ManualMicControlFrame_.ChbUseListener:Unable to change success flag",ex);
+				Utils.generateErrorMessage("ManualMicControlFrame_.ChbUseListener:Unable to change success flag",ex);
 			}
     	}
     }
@@ -798,7 +800,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     				try{
     					ROIManipulator2D.addOvlToOvl(imOvl,PostOvls[i]);
     				}catch(Exception ex){
-    					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
+    					Utils.generateErrorMessage("ManualMicControlFrame_:visRois", ex);
     				}
     		if (VisRoi[j][nPostRoi]&&(Img[j]!=null)){
     			experOvl=this.getExpOverlay(j);
@@ -806,7 +808,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     				try{
     					ROIManipulator2D.addOvlToOvl(imOvl,experOvl);
     				}catch(Exception ex){
-    					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
+    					Utils.generateErrorMessage("ManualMicControlFrame_:visRois", ex);
     				}
     			}
 
@@ -842,7 +844,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 				try{
 					ROIManipulator2D.addOvlToOvl(imOvl,experOvl);
 				}catch(Exception ex){
-					Utils.generErrMsg("ManualMicControlFrame_:visRois", ex);
+					Utils.generateErrorMessage("ManualMicControlFrame_:visRois", ex);
 				}
     	}
    		Img[_imgInd].setOverlay(imOvl);
@@ -861,7 +863,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     			this.setMinMaxContr();
     			break;
     		default:
-            	Utils.generErrMsg("Uknown contrast adjustment method", "Can not process contract preference opotion");
+            	Utils.generateErrorMessage("Uknown contrast adjustment method", "Can not process contract preference opotion");
     }
 //    	
 //    	if (butContrDef.isSelected())
@@ -948,20 +950,21 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     	
     	
     	ImagePlus img=null;
-    	//opening with default Fiji function if possible
-    	img=IJ.openImage(fl.getAbsolutePath());
-    	if (img!=null)
-    		return img;
-    	//
-    	
-    	String fnm=fl.getName();
-    	String ext=fnm.substring(fnm.lastIndexOf("."));
-    	if(ext.equals(".lsm")){
-    		img=LSMprocessor.openLSM(fl);
-    	}else if(ext.equals(".tif")){
-    		img=TIFprocessor.OpenTIF(fl);
-    	}else
-    		throw new Exception("Unknown image type");
+    	img=imageOpener.openImage(fl);
+//    	//opening with default Fiji function if possible
+//    	img=IJ.openImage(fl.getAbsolutePath());
+//    	if (img!=null)
+//    		return img;
+//    	//
+//    	
+//    	String fnm=fl.getName();
+//    	String ext=fnm.substring(fnm.lastIndexOf("."));
+//    	if(ext.equals(".lsm")){
+//    		img=ImageOpenerWithBioformats.openImage(fl);
+//    	}else if(ext.equals(".tif")){
+//    		img=TIFprocessor.OpenTIF(fl);
+//    	}else
+//    		throw new Exception("Unknown image type");
     	
     	return img;
     }

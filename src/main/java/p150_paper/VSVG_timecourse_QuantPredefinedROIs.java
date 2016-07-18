@@ -1,23 +1,13 @@
 package p150_paper;
 
-//import fiji.threshold.Auto_Local_Threshold;
-
-
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
-import ij.plugin.Duplicator;
 import ij.plugin.PlugIn;
-import ij.plugin.RoiEnlarger;
 import ij.process.ImageProcessor;
-//import ij.plugin.filter.ParticleAnalyzer;
-//import ij.plugin.frame.RoiManager;
-//import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
 import unsorted.AutoFRAPTableModel;
-import ij.gui.Overlay;
 import ij.gui.Roi;
-import ij.gui.ShapeRoi;
 import ij.gui.TextRoi;
 
 import java.awt.Color;
@@ -31,20 +21,15 @@ import automic.utils.roi.ROIManipulator2D;
 
 public class VSVG_timecourse_QuantPredefinedROIs implements PlugIn {
 
-	private static boolean DEBUG=false;
 	//Parameters of the analysis. To be returned afterwards from menu.
 	
 	private static String rootpth;
 	private static String inSummNm;
 	private static String outSummNm;
-	private static String outSummNmTot;
-	
-	private int outDataCnt=0;
 
 	private static String postRoisDir="post_rois";
 	private static File postRoisDirFl=null;
 	
-	private static double sm_width=1;
 	
 	private File inFl;
 	private File outFl;
@@ -63,10 +48,6 @@ public class VSVG_timecourse_QuantPredefinedROIs implements PlugIn {
 		"CarrSize",
 		"MeanCytoIntens"};
 
-	
-	private static Duplicator Dupl=new Duplicator();
-//	private static RoiManager rMan;
-	
 	@Override
 	public void run(String arg) {
 
@@ -103,7 +84,6 @@ public class VSVG_timecourse_QuantPredefinedROIs implements PlugIn {
 		OutCols = (String[])ArrayUtils.addAll(InCols, AdditCols);
 		outTbl=new AutoFRAPTableModel(1,rootpth, OutCols);
 		outTbl.WriteNew(outFl, false);
-		outDataCnt=0;
 
 		for (int i=0;i<ndat;i++){
 			IJ.log("i="+i);
@@ -182,7 +162,6 @@ public class VSVG_timecourse_QuantPredefinedROIs implements PlugIn {
 		
 		inSummNm="summary_manual_proj_segm.txt";
 		outSummNm="summary_manual_proj_segm_quant.txt";
-		DEBUG=false;
 		
 		IJ.runPlugIn(clazz.getName(), "");
 	}

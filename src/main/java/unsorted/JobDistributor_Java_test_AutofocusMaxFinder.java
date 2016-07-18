@@ -16,7 +16,7 @@ import java.awt.Toolkit;
 import java.lang.Exception;
 
 import automic.online.jobdistributors.ZeissKeys;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -81,7 +81,7 @@ public class JobDistributor_Java_test_AutofocusMaxFinder extends RunJythonOnMoni
 		IJ.log ("Current memory is: " + IJ.currentMemory());
 
 		ImagePlus img=null;
-		img=LSMprocessor.openLSM(_fl);
+		img=ImageOpenerWithBioformats.openImage(_fl);
 
 
 		int swd=Toolkit.getDefaultToolkit().getScreenSize().width;

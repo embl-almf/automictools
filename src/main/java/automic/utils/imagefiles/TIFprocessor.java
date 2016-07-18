@@ -91,7 +91,7 @@ public class TIFprocessor {
 		
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.openLSM(new File(pth,in_fnm));
+			img=ImageOpenerWithBioformats.openImage(new File(pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

@@ -23,7 +23,7 @@ import java.util.List;
 import org.apache.commons.io.FileUtils;
 
 import automic.table.TableModel;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ParticleFilterer;
 import automic.utils.roi.ROIManipulator2D;
 
@@ -415,7 +415,7 @@ public class Job_ERESSegm_new implements PlugIn {
 	public static void testFile(File _Fl){
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.openLSM(_Fl,true,false);
+			img=ImageOpenerWithBioformats.openImage(_Fl,true,false);
 		}catch (Exception ex){
 			IJ.error("Can not open test image");
 			return;

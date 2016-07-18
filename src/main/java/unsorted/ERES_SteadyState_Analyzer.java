@@ -13,16 +13,14 @@ import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import ij.gui.GenericDialog;
 import ij.gui.Roi;
-import ij.gui.ShapeRoi;
 import ij.gui.TextRoi;
 import ij.gui.WaitForUserDialog;
 import ij.io.DirectoryChooser;
-import ij.io.OpenDialog;
 
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.BufferedWriter;
@@ -319,7 +317,7 @@ public class ERES_SteadyState_Analyzer implements PlugIn {
 		
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.openLSM(new File(in_pth,in_fnm));
+			img=ImageOpenerWithBioformats.openImage(new File(in_pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 
 import automic.online.jobdistributors.ZeissKeys;
 import automic.utils.FileUtils;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ExceptionWriter;
 import embl.almf.RunJythonOnMonitoredFiles;
@@ -216,7 +216,7 @@ public class JobDistributor_Java_062015_newMacro_repetFRAPe extends RunJythonOnM
 		
 
 		if (imgTp.isNeeded()){		
-			img=LSMprocessor.openLSM(imgFile);
+			img=ImageOpenerWithBioformats.openImage(imgFile);
 			ovl=new Overlay();
 		}else{
 			img=null;

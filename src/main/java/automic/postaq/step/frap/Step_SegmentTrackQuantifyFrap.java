@@ -7,7 +7,7 @@ import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
@@ -172,7 +172,7 @@ public class Step_SegmentTrackQuantifyFrap extends AbstractStep {
 		rMan.reset();
 		ImagePlus init=null;
 		try{
-			init=LSMprocessor.openLSM(_in_file, true,false);
+			init=ImageOpenerWithBioformats.openImage(_in_file, true,false);
 		}catch (Exception e){
 			return NO_EXP_FILE_CODE;
 		}
@@ -206,7 +206,7 @@ public class Step_SegmentTrackQuantifyFrap extends AbstractStep {
 				
 		//get time tags
 		try{
-			LSMprocessor.getTimeTags(_in_file, time);
+			ImageOpenerWithBioformats.getTimeTags(_in_file, time);
 		}catch (Exception e){
 			init.changes=false;
 			init.close();

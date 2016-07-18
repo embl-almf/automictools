@@ -18,7 +18,7 @@ import java.lang.Exception;
 import java.util.ArrayList;
 import java.util.List;
 
-import automic.utils.imagefiles.LSMprocessor;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ParticleFilterer;
 import automic.utils.roi.ROIManipulator2D;
 
@@ -432,7 +432,7 @@ public class Job_ERESSegm implements PlugIn {
 		String in_fnm="gr1_TR1_1_W0001_P0022_T0001.lsm";
 		ImagePlus img=null;
 		try{
-			img=LSMprocessor.openLSM(new File(in_pth,in_fnm),true,false);
+			img=ImageOpenerWithBioformats.openImage(new File(in_pth,in_fnm),true,false);
 		}catch (Exception ex){
 			IJ.error("Can not open test image");
 			return;

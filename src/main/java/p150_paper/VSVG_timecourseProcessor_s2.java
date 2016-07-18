@@ -3,10 +3,8 @@ package p150_paper;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
-import ij.ImageStack;
-import ij.plugin.Duplicator;
+
 import ij.plugin.PlugIn;
-import ij.plugin.ZProjector;
 import unsorted.AutoFRAPTableModel;
 import unsorted.Job_VSVGSegm;
 import ij.gui.Roi;
@@ -35,7 +33,6 @@ public class VSVG_timecourseProcessor_s2 implements PlugIn {
 	private static double backSignal=0.07794;
 	private static double sm_width=1;
 	
-	private static Duplicator Dupl=new Duplicator();
 	
 	private static final String[] OutTbCols={
 		"Dataset",
