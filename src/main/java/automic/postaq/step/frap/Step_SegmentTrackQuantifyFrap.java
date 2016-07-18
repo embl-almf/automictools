@@ -3,7 +3,8 @@ package automic.postaq.step.frap;
 
 import java.awt.Color;
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.parameters.ParameterType;
+import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;
@@ -24,13 +25,13 @@ import process.track.ParticleTracker;
 import unsorted.ParticleQuantifier;
 
 
-public class Step_SegmentTrackQuantifyFrap extends PostAcquisitionAbstractStep {
+public class Step_SegmentTrackQuantifyFrap extends AbstractStep {
 	
 	//input parameters
 	String frapImageTag;
 	String bleachRoiTag;
 	int nPrebleach;
-	final int maxEresJump=10;
+	int maxEresJump=10;
 
 	//output parameters
 	String eresTrackRoiTag="Bleached.Eres.Track";
@@ -116,21 +117,36 @@ public class Step_SegmentTrackQuantifyFrap extends PostAcquisitionAbstractStep {
 	}
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			"FRAP Image Tag",
-			"Bleach ROI tag",
-			"Number of prebleach images"
-		};
+	public void specifyParameters() {
+		//parameters without default values
+		super.addParameter("FRAP Image Tag", 			null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Bleach ROI tag", 			null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Number of prebleach images",null, null, ParameterType.INT_PARAMETER);
+		
+		
+		//parameters with default values
+		super.addParameter("ERES Track Roi Tag",		null,eresTrackRoiTag,	ParameterType.STRING_PARAMETER);
+		super.addParameter("Reference Track Roi Tag",	null,refTrackRoiTag,	ParameterType.STRING_PARAMETER);
+		super.addParameter("Track Mask Image Tag",		null,trackMaskTag,		ParameterType.STRING_PARAMETER);
+		super.addParameter("Quant FRAP Table Tag",		null,quantFrapTableTag,	ParameterType.STRING_PARAMETER);
+		super.addParameter("Quant Reference Table Tag",	null,quantRefTableTag,	ParameterType.STRING_PARAMETER);
+		super.addParameter("Maximum ERES Jump",			null, maxEresJump, 		ParameterType.INT_PARAMETER);
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	public void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
-			case "FRAP Image Tag":		frapImageTag=(String)_value;	break;
-			case "Bleach ROI tag":		bleachRoiTag=(String)_value;	break;
-			case "Number of prebleach images":	nPrebleach=(int)_value;	break;
-			default: throw new Exception("Parameter with unknown key");
+			case "FRAP Image Tag":				frapImageTag=		(String)_value;	break;
+			case "Bleach ROI tag":				bleachRoiTag=		(String)_value;	break;
+			case "Number of prebleach images":	nPrebleach=			(int)_value;	break;
+			
+			case "ERES Track Roi Tag":			eresTrackRoiTag=	(String)_value;	break;
+			case "Reference Track Roi Tag":		refTrackRoiTag=		(String)_value;	break;
+			case "Track Mask Image Tag":		trackMaskTag=		(String)_value;	break;
+			case "Quant FRAP Table Tag":		quantFrapTableTag=	(String)_value;	break;
+			case "Quant Reference Table Tag":	quantRefTableTag=	(String)_value;	break;
+			case "Maximum ERES Jump":			maxEresJump=		(int)_value;	break;
+			default: throw new RuntimeException("Parameter with unknown key");
 		}
 	}
 	
@@ -149,29 +165,6 @@ public class Step_SegmentTrackQuantifyFrap extends PostAcquisitionAbstractStep {
 		
 		workingProcessor.setValue(getSuccessWord(outputCode), _rowIndex, "Analysis.Result", null);
 		
-//		frapImage=LSMprocessor.OpenLSM(frapImageFile);
-//		IJ.run(frapImage, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
-//		
-//		if (frapImage.getNDimensions()!=3){//expect time stack with one channel
-//			frapImage.changes=false;
-//			frapImage.close();
-//			throw new Exception("Wrong dimension of experimental file");
-//		}
-//		
-//		int npoints=frapImage.getNFrames();
-//		
-//		//quantify FRAP region
-//		double [] time=new double[npoints];
-//		double [] frap_intens=null;
-//		
-//		//get time tags
-//		try{
-//			LSMprocessor.getTimeTags(frapImageFile.getAbsolutePath(), time);
-//		}catch (Exception e){
-//			frapImage.changes=false;
-//			frapImage.close();
-//			throw new Exception("Time tags extraction error");
-//		}
 	}
 	
 	private int ProcFlERES(String _in_file, String _name, TableProcessor _tableProcessor, int _rowIndex) throws Exception{//currently assume always one channel for simplicity

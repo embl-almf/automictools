@@ -1,16 +1,17 @@
 package automic.parameters;
 
+
 /**
  * Class representing values of the parameters and their types
  * Currently supposed 
- * @author Alex
+ * @author Aliaksandr Halavatyi
  *
  */
 
 public class Parameter {
 	Object value=null;
 	Object defaultValue=null;
-	int type=ParameterType.UNCLASSIFIED_PARAMETER;
+	String type="";
 	
 	/**
 	 * create parameter by setting both actual and default values, both can be null 
@@ -18,9 +19,15 @@ public class Parameter {
 	 * @param _defaultValue
 	 * @param _type
 	 */
-	public Parameter (Object _value, Object _defaultValue, int _type){
+	public Parameter (Object _value, Object _defaultValue, String _type){
+		if(!ParameterType.isClassifiedType(_type))
+			throw new ClassCastException("Can not instantiate parameter boject because underfined type identificator is provided");
+		type=_type;
 		
-		//TODO:check if actual and default values can be treated as the specified path
+		checkNotNullValueForType(_value,null);
+		value=_value;
+		checkNotNullValueForType(_defaultValue,null);
+		defaultValue=_defaultValue;
 	}
 	
 	public Object getDefaultValue(){
@@ -32,15 +39,19 @@ public class Parameter {
 	}
 	
 	public void setValue(Object _newValue){
+		checkValueForType(_newValue,null);
 		value=_newValue;
-		//TODO: check if new value can be treated as the specified path
 	}
 
+	/**
+	 * set parameter value. null or type-incompatible argument will produce runtime error
+	 * @param _newValue
+	 */
 	public void setValueFromString(String _newValue){
-		//value=_newValue;
-		
-		//TODO: implement parsing to the right type
-		//TODO: check if new value can be treated as the specified path
+		Object convertedValue=ParameterType.parseToObject(_newValue, type);
+		if(convertedValue==null)
+			throw new IllegalArgumentException("Can not cast Provided string to the meaningful parameter value");
+		value=convertedValue;
 	}
 
 	
@@ -56,4 +67,17 @@ public class Parameter {
 		if((!isDefined())&&(hasDefault()))
 			value=defaultValue;
 	}
+	
+	private void checkValueForType(Object _value,String _errorMessage){
+		if (!ParameterType.isTypeMatching(_value, type))
+			throw new ClassCastException((_errorMessage==null)?"Can not store partameter value because provided object does not match specified type":_errorMessage);
+	}
+
+	
+	private void checkNotNullValueForType(Object _value,String _errorMessage){
+		if(_value!=null)
+			checkValueForType(_value,_errorMessage);
+	}
+
+
 }

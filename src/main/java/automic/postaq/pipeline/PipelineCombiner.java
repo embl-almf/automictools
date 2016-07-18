@@ -5,13 +5,13 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
-import automic.postaq.step.PostAcquisitionStepRunner;
+import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepRunner;
 import automic.utils.FileUtils;
 import automic.utils.IndexRange;
 
 public class PipelineCombiner{
-	List<PostAcquisitionAbstractStep> processingSteps;
+	List<AbstractStep> processingSteps;
 	
 	PipelineInput input;
 	String analysisPath;
@@ -19,16 +19,16 @@ public class PipelineCombiner{
 	
 	
 	public PipelineCombiner(){
-		processingSteps=new ArrayList<PostAcquisitionAbstractStep>();
+		processingSteps=new ArrayList<AbstractStep>();
 	}
 	
-	public PipelineCombiner(PostAcquisitionAbstractStep[] _analysisSteps){
+	public PipelineCombiner(AbstractStep[] _analysisSteps){
 		this();
-		for (PostAcquisitionAbstractStep step:_analysisSteps)
+		for (AbstractStep step:_analysisSteps)
 			this.addStep(step);
 	}
 	
-	public void addStep(PostAcquisitionAbstractStep _analysisStep){
+	public void addStep(AbstractStep _analysisStep){
 		processingSteps.add(_analysisStep);
 	}
 	
@@ -44,7 +44,7 @@ public class PipelineCombiner{
 			FileUtils.createCleanFolder(new File(analysisPath));
 		
 		for (int stepIndex=loopRange.start;stepIndex<loopRange.end;stepIndex++){
-			PostAcquisitionStepRunner.run(processingSteps.get(stepIndex), getStepInputFile(stepIndex), getStepOutputFile(stepIndex), -1,input.startDataset, input.endDataset);
+			StepRunner.run(processingSteps.get(stepIndex), getStepInputFile(stepIndex), getStepOutputFile(stepIndex), -1,input.startDataset, input.endDataset);
 		}
 	}
 	

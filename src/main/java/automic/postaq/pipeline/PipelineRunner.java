@@ -1,7 +1,7 @@
 package automic.postaq.pipeline;
 
 import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks;
-import automic.postaq.step.PostAcquisitionStepRunner;
+import automic.postaq.step.StepRunner;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 import automic.utils.Utils;
@@ -36,7 +36,7 @@ public abstract class PipelineRunner {
 		
 		if (outputTextPanel==null)
 			outputTextPanel=new TextWindow("AutoMic analysis log","",400,300).getTextPanel();
-		PostAcquisitionStepRunner.setTextPanel(outputTextPanel);
+		StepRunner.setTextPanel(outputTextPanel);
 		
 		outputTextPanel.append("Protocol start at "+dateTimeFormat.format(new Date(startTime)));
 		

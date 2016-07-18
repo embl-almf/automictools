@@ -1,7 +1,8 @@
 package automic.postaq.step.frap;
 
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.parameters.ParameterType;
+import automic.postaq.step.AbstractStep;
 
 //import java.awt.Color;
 
@@ -30,15 +31,15 @@ import process.track.TrackMate_FRAP_Tracker;
 //import unsorted.ParticleQuantifier;
 
 
-public class Step_SegmentTrackQuantifyFrap_TrackMate extends PostAcquisitionAbstractStep {
+public class Step_SegmentTrackQuantifyFrap_TrackMate extends AbstractStep {
 	
 	//input parameters
 	String frapImageTag;
 	String bleachRoiTag;
 	int nPrebleach;
-	final int maxEresJump=10;
-	final double quantificationRadius1=2;
-	final double quantificationRadius2=4;
+	int maxEresJump=10;
+	double quantificationRadius1=2;
+	double quantificationRadius2=4;
 
 	//output parameters
 	String eresTrackRoiTag="Bleached.Eres.Track";
@@ -124,21 +125,41 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate extends PostAcquisitionAbst
 	}
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			"FRAP Image Tag",
-			"Bleach ROI tag",
-			"Number of prebleach images"
-		};
+	public void specifyParameters() {
+		//parameters without default values
+		super.addParameter("FRAP Image Tag", 			null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Bleach ROI tag", 			null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Number of prebleach images",null, null, ParameterType.INT_PARAMETER);
+		
+		
+		//parameters with default values
+		super.addParameter("ERES Track Roi Tag",		null,eresTrackRoiTag,	ParameterType.STRING_PARAMETER);
+		super.addParameter("Reference Track Roi Tag",	null,refTrackRoiTag,	ParameterType.STRING_PARAMETER);
+		super.addParameter("Track Mask Image Tag",		null,trackMaskTag,		ParameterType.STRING_PARAMETER);
+		super.addParameter("Quant FRAP Table Tag",		null,quantFrapTableTag,	ParameterType.STRING_PARAMETER);
+		super.addParameter("Quant Reference Table Tag",	null,quantRefTableTag,	ParameterType.STRING_PARAMETER);
+		super.addParameter("Maximum ERES Jump",			null, maxEresJump, 		ParameterType.INT_PARAMETER);
+		super.addParameter("Quantification radius 1",	null, quantificationRadius1,ParameterType.DOUBLE_PARAMETER);
+		super.addParameter("Quantification radius 2",	null, quantificationRadius2,ParameterType.DOUBLE_PARAMETER);
+		
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	public void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
-			case "FRAP Image Tag":		frapImageTag=(String)_value;	break;
-			case "Bleach ROI tag":		bleachRoiTag=(String)_value;	break;
-			case "Number of prebleach images":	nPrebleach=(int)_value;	break;
-			default: throw new Exception("Parameter with unknown key");
+			case "FRAP Image Tag":				frapImageTag=		(String)_value;	break;
+			case "Bleach ROI tag":				bleachRoiTag=		(String)_value;	break;
+			case "Number of prebleach images":	nPrebleach=			(int)_value;	break;
+			
+			case "ERES Track Roi Tag":			eresTrackRoiTag=	(String)_value;	break;
+			case "Reference Track Roi Tag":		refTrackRoiTag=		(String)_value;	break;
+			case "Track Mask Image Tag":		trackMaskTag=		(String)_value;	break;
+			case "Quant FRAP Table Tag":		quantFrapTableTag=	(String)_value;	break;
+			case "Quant Reference Table Tag":	quantRefTableTag=	(String)_value;	break;
+			case "Maximum ERES Jump":			maxEresJump=		(int)_value;	break;
+			case "Quantification radius 1":		quantificationRadius1=(double)_value;break;
+			case "Quantification radius 2":		quantificationRadius2=(double)_value;break;
+			default: throw new RuntimeException("Parameter with unknown key");
 		}
 	}
 	

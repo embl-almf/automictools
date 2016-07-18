@@ -2,17 +2,19 @@ package automic.postaq.step;
 
 
 import java.io.File;
+import java.util.Collection;
 
+import automic.parameters.ParameterCollection;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 
-public abstract class PostAcquisitionAbstractStep {
+public abstract class AbstractStep {
 			
-	protected PostAcquisitionAbstractStep() {
-		this.parameterContainer = this.getParameterContainer();
+	protected AbstractStep() {
+		parameterCollection=new ParameterCollection();
 	}
 	
-	private ParameterContainer parameterContainer;
+	private ParameterCollection parameterCollection;
 	
 	private TableModel workingTable=null;
 	private TableProcessor workingProcessor=null;
@@ -34,12 +36,6 @@ public abstract class PostAcquisitionAbstractStep {
 	 * @param _table
 	 */
 	public abstract void addNewColumnsToTableProcessor()throws Exception;
-	
-	public abstract ParameterContainer getParameterContainer();
-	
-	public abstract String[] getInputSettingKeys();
-	
-	public abstract void parseInputSettingValue(String _key, Object _value)throws Exception;
 	
 	public abstract void doBeforeIteratingThroughDatasets()throws Exception;
 	
@@ -76,4 +72,25 @@ public abstract class PostAcquisitionAbstractStep {
 		workingTable.writeNewFile(outputTableFile.getName(), true);
 		
 	}
+	
+	//methods to work with parameters
+	public ParameterCollection getParameterCollection(){
+		return parameterCollection;
+	}
+	
+	public Collection<String> getInputSettingKeys(){
+		return parameterCollection.getParametersIndetifiers();
+	}
+	
+	public abstract void specifyParameters();
+	
+	public void addParameter(String _key,Object _value, Object _defaultValue, String _type){
+		parameterCollection.addParameter(_key, _value, _defaultValue, _type);
+	}
+	
+	public void setInputSettingValue(String _key, Object _value){
+		parameterCollection.setParameterValue(_key, _value);
+	}
+	
+	protected abstract void parseInputSettingValue(String _key, Object _value);
 }

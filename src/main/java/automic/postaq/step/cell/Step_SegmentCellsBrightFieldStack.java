@@ -1,20 +1,21 @@
 package automic.postaq.step.cell;
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.parameters.ParameterType;
+import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;
-import automic.utils.imagefiles.TIFprocessor;
+//import automic.utils.imagefiles.TIFprocessor;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
-import ij.plugin.filter.ParticleAnalyzer;
-import ij.plugin.frame.RoiManager;
-import process.segment.ParticleSegmentor;
+//import ij.plugin.filter.ParticleAnalyzer;
+//import ij.plugin.frame.RoiManager;
+//import process.segment.ParticleSegmentor;
 
-public class Step_SegmentCellsBrightFieldStack extends PostAcquisitionAbstractStep {
+public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
 	//input parameters
 	
 	String segmentedNucleiTag;
@@ -45,24 +46,26 @@ public class Step_SegmentCellsBrightFieldStack extends PostAcquisitionAbstractSt
 	}
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			"Segmented Nuclei Roi Tag",
-			"Segmented Cells Roi Tag",
-			"Bright Field Image Tag",
-			"Bright Field Channel Index",
-		};
+	public void specifyParameters() {
+		//parameters without default values
+		super.addParameter("Segmented Nuclei Roi Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Segmented Cells Roi Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Bright Field Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Bright Field Channel Index",null, null, ParameterType.INT_PARAMETER);
+		
+		//parameters with default values
+
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	public void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
 			case "Segmented Nuclei Roi Tag":	segmentedNucleiTag=(String)_value;	break;
 			case "Segmented Cells Roi Tag":		segmentedCellsTag=(String)_value;	break;
 			case "Bright Field Image Tag":		brightFieldImageTag=(String)_value;	break;
 			case "Bright Field Channel Index":	brightFieldChannelIndex=(int)_value;break;
 			
-			default: throw new Exception("Parameter with unknown key");
+			default: throw new RuntimeException("Parameter with unknown key");
 		}
 	}
 	
@@ -74,7 +77,7 @@ public class Step_SegmentCellsBrightFieldStack extends PostAcquisitionAbstractSt
 	@Override
 	public void doWithEachDataset(int _rowIndex)throws Exception{
 		TableModel workingTable=this.getWorkingTable();
-		TableProcessor workingProcessor=this.getWorkingProcessor();
+		//TableProcessor workingProcessor=this.getWorkingProcessor();
 		
 		if(!workingTable.getBooleanValue(_rowIndex, "Success")) return;
 		

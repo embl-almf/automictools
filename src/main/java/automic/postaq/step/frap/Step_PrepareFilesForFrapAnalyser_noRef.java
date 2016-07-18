@@ -4,18 +4,17 @@ import java.io.File;
 //import java.util.HashMap;
 import java.util.Map;
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.parameters.ParameterType;
+import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 //import automic.table.TableTools;
 
-public class Step_PrepareFilesForFrapAnalyser_noRef extends PostAcquisitionAbstractStep {
+public class Step_PrepareFilesForFrapAnalyser_noRef extends AbstractStep {
 	
 	//input parameters
 	String frapFileTag;
-	String refFileTag;
 	String frapColumnTag;
-	String refColumnTag;
 	String factTag;
 
 	//output parameters
@@ -36,33 +35,28 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends PostAcquisitionAbstr
 	
 	@Override
 	public void doBeforeIteratingThroughDatasets()throws Exception{
-//		refColumnsMap=new HashMap<String,double[]>();
-//		String[] uniqueFactorValues=getWorkingTable().getUniqueFactorValues(factTag);
-//		for(String factorValue:uniqueFactorValues){
-//			refColumnsMap.put(factorValue, TableTools.getAverageNumArray(getWorkingTable(), refFileTag, refColumnTag,factTag, factorValue));
-//		}
 	}
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			"FRAP File Tag",
-			"Ref File Tag",
-			"FRAP Column Tag",
-			"Ref Column Tag",
-			"Factor Tag"
-		};
+	public void specifyParameters() {
+		//parameters without default values
+		super.addParameter("Input FRAP File Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Input FRAP Column Tag", null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Condition Factor Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		
+		//parameters with default values
+		super.addParameter("Output File Tag", 		null, outFrapTableTag, ParameterType.STRING_PARAMETER);
 	}
+
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	public void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
-			case "FRAP File Tag":		this.frapFileTag=(String)_value;	break;
-			case "Ref File Tag":		this.refFileTag=(String)_value;	break;
-			case "FRAP Column Tag":		this.frapColumnTag=(String)_value;	break;
-			case "Ref Column Tag":		this.refColumnTag=(String)_value;	break;
-			case "Factor Tag":			this.factTag=(String)_value;	break;
-			default: throw new Exception("Parameter with unknown key");
+			case "FRAP File Tag":	frapFileTag=	(String)_value;	break;
+			case "FRAP Column Tag":	frapColumnTag=	(String)_value;	break;
+			case "Factor Tag":		factTag=		(String)_value;	break;
+			case "Output File Tag":	outFrapTableTag=(String)_value;	break;
+			default: 				throw new RuntimeException("Parameter with unknown key");
 		}
 	}
 	
@@ -74,13 +68,8 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends PostAcquisitionAbstr
 		if (frapTableFile==null) return;
 		
 		TableModel frapTable=new TableModel(frapTableFile);
-		//frapTable.addValueColumn(refColumnTag, "NUM");
 		int nData=frapTable.getRowCount();
 		String factorValue=(String)workingProcessor.getValue(_rowIndex, this.factTag, "FACT");
-//		double[] refValues=refColumnsMap.get(factorValue);
-//		if (refValues==null) return;
-//		for (int i=0;i<nData;i++)
-//			frapTable.setNumericValue(refValues[i], i, refColumnTag);
 		for (int i=nData-1;i>=0;i--)
 			if(Double.isNaN(frapTable.getNumericValue(i, frapColumnTag)))
 				frapTable.removeRow(i);

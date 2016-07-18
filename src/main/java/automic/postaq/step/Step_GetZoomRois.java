@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.io.File;
 
+import automic.parameters.ParameterType;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;
 import automic.utils.roi.ROIManipulator2D;
@@ -12,8 +13,13 @@ import ij.gui.PointRoi;
 import ij.gui.Roi;
 import ij.plugin.frame.RoiManager;
 
-public class Step_GetZoomRois extends PostAcquisitionAbstractStep {
-	private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
+public class Step_GetZoomRois extends AbstractStep {
+	//default parameters values
+	private final String DEFAULT_ZOOM_ROI_TAG=	"Zoom.Roi";
+	private final String DEFAULT_BLEACH_ROI_TAG="Bleach.Roi";
+	private final String DEFAULT_LZERES_ROI_TAG="Eres.LZ.Position";
+	private final String DEFAULT_LZERES_X_TAG="Eres.LowZoom.X";
+	private final String DEFAULT_LZERES_Y_TAG="Eres.LowZoom.Y";
 	
 	//input parameters
 	String lowZoomImageTag;
@@ -21,6 +27,12 @@ public class Step_GetZoomRois extends PostAcquisitionAbstractStep {
 	String frapImageTag;
 	String zoomXTag;
 	String zoomYTag;
+	
+	String zoomRoiTag;
+	String bleachRoiTag;
+	String lzEresRoiTag;
+	String lzEresXTag;
+	String lzEresYTag;
 	
 	public String getStepName(){
 		return "Get Zoom Rois";
@@ -30,38 +42,54 @@ public class Step_GetZoomRois extends PostAcquisitionAbstractStep {
 	public void addNewColumnsToTableProcessor()throws Exception{
 		TableProcessor tableProcessor=getWorkingProcessor();
 		
-		for (String tag:outputRoiTags)
-			tableProcessor.addFileColumns(tag, "ROI");
+		tableProcessor.addFileColumns(zoomRoiTag, "ROI");
+		tableProcessor.addFileColumns(bleachRoiTag, "ROI");
+		tableProcessor.addFileColumns(lzEresRoiTag, "ROI");
 
-		tableProcessor.addValueColumn("Eres.LowZoom.X", "NUM");
-		tableProcessor.addValueColumn("Eres.LowZoom.Y", "NUM");
+		tableProcessor.addValueColumn(lzEresXTag, "NUM");
+		tableProcessor.addValueColumn(lzEresYTag, "NUM");
 	}
 
-	@Override
-	public void doBeforeIteratingThroughDatasets(){}
+
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			"Low Zoom Image Tag",
-			"High Zoom Image Tag",
-			"FRAP Image Tag",
-			"Zoom X tag",
-			"Zoom Y tag",
-		};
+	public void specifyParameters() {
+		//parameters without default values
+		super.addParameter("Low Zoom Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("High Zoom Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("FRAP Image Tag", 		null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Zoom X tag", 			null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Zoom Y tag", 			null, null, ParameterType.STRING_PARAMETER);
+		
+		//parameters with default values
+		super.addParameter("Zoom Roi Tag", 			null, DEFAULT_ZOOM_ROI_TAG, 	ParameterType.STRING_PARAMETER);
+		super.addParameter("Bleach Roi Tag",		null, DEFAULT_BLEACH_ROI_TAG, 	ParameterType.STRING_PARAMETER);
+		super.addParameter("LZ ERES ROI Tag", 		null, DEFAULT_LZERES_ROI_TAG, 	ParameterType.STRING_PARAMETER);
+		super.addParameter("LZ ERES X Tag", 		null, DEFAULT_LZERES_X_TAG, 	ParameterType.STRING_PARAMETER);
+		super.addParameter("LZ ERES Y Tag", 		null, DEFAULT_LZERES_Y_TAG, 	ParameterType.STRING_PARAMETER);
+
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	protected void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
 			case "Low Zoom Image Tag":	lowZoomImageTag=(String)_value;	break;
 			case "High Zoom Image Tag":	highZoomImageTag=(String)_value;break;
 			case "FRAP Image Tag":		frapImageTag=(String)_value;	break;
 			case "Zoom X tag":			zoomXTag=(String)_value;		break;
 			case "Zoom Y tag":			zoomYTag=(String)_value;		break;
-			default: throw new Exception("Parameter with unknown key");
+			
+			case "Zoom Roi Tag":		zoomRoiTag=(String)_value;		break;
+			case "Bleach Roi Tag":		bleachRoiTag=(String)_value;	break;
+			case "LZ ERES ROI Tag":		lzEresRoiTag=(String)_value;	break;
+			case "LZ ERES X Tag":		lzEresXTag=(String)_value;		break;
+			case "LZ ERES Y Tag":		lzEresYTag=(String)_value;		break;
+			default: throw new RuntimeException("Parameter with unknown key");
 		}
 	}
+	
+	@Override
+	public void doBeforeIteratingThroughDatasets(){}
 	
 	@Override
 	public void doWithEachDataset(int _rowIndex)throws Exception{
@@ -94,7 +122,7 @@ public class Step_GetZoomRois extends PostAcquisitionAbstractStep {
 		zoomHeight=highZoomImage.getWidth()/pixelRatio;
 		
 		zoomRoi=ROIManipulator2D.getZoomRoi(zoomPositionX, zoomPositionY, zoomWidth, zoomHeight);
-		workingProcessor.saveRoiToTable(_rowIndex, zoomRoi, "Zoom.Roi", fileName);
+		workingProcessor.saveRoiToTable(_rowIndex, zoomRoi, zoomRoiTag, fileName);
 		
 		//getting bleach Roi
 		roiManager=ROIManipulator2D.getEmptyRm();
@@ -104,16 +132,16 @@ public class Step_GetZoomRois extends PostAcquisitionAbstractStep {
 		bleachRoi=roiManager.getRoisAsArray()[0];//.getRoi(1);
 		ROIManipulator2D.removeSliceInfo(bleachRoi);
 		bleachRoi.setPosition(0);
-		workingProcessor.saveRoiToTable(_rowIndex, bleachRoi, "Bleach.Roi", fileName);
+		workingProcessor.saveRoiToTable(_rowIndex, bleachRoi, bleachRoiTag, fileName);
 		
 		//getting point Roi for position of bleached ERES on low zoom image
 		eresLowZoomPosition=ROIManipulator2D.calcERESPos(zoomPositionX, zoomPositionY, bleachRoi, zoomWidth, zoomHeight, pixelRatio);
 		eresLowZoomPoint=new PointRoi(eresLowZoomPosition.x,eresLowZoomPosition.y);
 		eresLowZoomPoint.setStrokeColor(Color.red);
 		eresLowZoomPoint.setStrokeWidth(2);
-		workingProcessor.saveRoiToTable(_rowIndex, eresLowZoomPoint, "Eres.LZ.Position", fileName);
-		workingProcessor.setValue(eresLowZoomPosition.x, _rowIndex, "Eres.LowZoom.X", "NUM");
-		workingProcessor.setValue(eresLowZoomPosition.y, _rowIndex, "Eres.LowZoom.Y", "NUM");
+		workingProcessor.saveRoiToTable(_rowIndex, eresLowZoomPoint, lzEresRoiTag, fileName);
+		workingProcessor.setValue(eresLowZoomPosition.x, _rowIndex, lzEresXTag, "NUM");
+		workingProcessor.setValue(eresLowZoomPosition.y, _rowIndex, lzEresYTag, "NUM");
 
 	}
 }

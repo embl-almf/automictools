@@ -4,12 +4,13 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.parameters.ParameterType;
+import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.table.TableTools;
 
-public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractStep {
+public class Step_PrepareFilesForFrapAnalyser extends AbstractStep {
 	
 	//input parameters
 	String frapFileTag;
@@ -44,26 +45,29 @@ public class Step_PrepareFilesForFrapAnalyser extends PostAcquisitionAbstractSte
 	}
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			"Input FRAP File Tag",
-			"Input Reference File Tag",
-			"Input FRAP Column Tag",
-			"Input Reference Column Tag",
-			"Condition Factor Tag",
-			"Output File Tag"
-		};
+	public void specifyParameters() {
+		//parameters without default values
+		super.addParameter("Input FRAP File Tag", 		null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Input Reference File Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Input FRAP Column Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Input Reference Column Tag",null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Condition Factor Tag", 		null, null, ParameterType.STRING_PARAMETER);
+		
+		
+		//parameters with default values
+		super.addParameter("Output File Tag", 			null, outFrapTableTag, ParameterType.STRING_PARAMETER);
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	public void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
-			case "FRAP File Tag":		this.frapFileTag=(String)_value;	break;
-			case "Ref File Tag":		this.referenceFileTag=(String)_value;	break;
-			case "FRAP Column Tag":		this.frapColumnTag=(String)_value;	break;
-			case "Ref Column Tag":		this.referenceColumnTag=(String)_value;	break;
-			case "Factor Tag":			this.factorTag=(String)_value;	break;
-			default: throw new Exception("Parameter with unknown key");
+			case "FRAP File Tag":		frapFileTag=		(String)_value;	break;
+			case "Ref File Tag":		referenceFileTag=	(String)_value;	break;
+			case "FRAP Column Tag":		frapColumnTag=		(String)_value;	break;
+			case "Ref Column Tag":		referenceColumnTag=	(String)_value;	break;
+			case "Factor Tag":			factorTag=			(String)_value;	break;
+			case "Output File Tag":		outFrapTableTag=	(String)_value;	break;
+			default: throw new RuntimeException("Parameter with unknown key");
 		}
 	}
 	

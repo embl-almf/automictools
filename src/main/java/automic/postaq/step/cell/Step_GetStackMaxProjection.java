@@ -1,7 +1,8 @@
 package automic.postaq.step.cell;
 
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.parameters.ParameterType;
+import automic.postaq.step.AbstractStep;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;
 import ij.IJ;
@@ -9,7 +10,7 @@ import ij.ImagePlus;
 import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
 
-public class Step_GetStackMaxProjection extends PostAcquisitionAbstractStep {
+public class Step_GetStackMaxProjection extends AbstractStep {
 	//private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
 	
 	//input parameters
@@ -40,23 +41,25 @@ public class Step_GetStackMaxProjection extends PostAcquisitionAbstractStep {
 	}
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			"Input Image Tag",
-			"Output Image Tag",
-			"Channel Index",
-			"Time Index",
-		};
+	public void specifyParameters() {
+		//parameters without default values
+		super.addParameter("Input Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Output Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Channel Index", 	null, null, ParameterType.INT_PARAMETER);
+		super.addParameter("Time Index", 		null, null, ParameterType.INT_PARAMETER);
+		
+		//parameters with default values
+
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	public void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
 			case "Input Image Tag":		inputImageTag=(String)_value;	break;
 			case "Output Image Tag":	outputImageTag=(String)_value;	break;
 			case "Channel Index":		channelIndex=(int)_value;		break;
 			case "Time Index":			timeIndex=(int)_value;			break;
-			default: throw new Exception("Parameter with unknown key");
+			default: throw new RuntimeException("Parameter with unknown key");
 		}
 	}
 	

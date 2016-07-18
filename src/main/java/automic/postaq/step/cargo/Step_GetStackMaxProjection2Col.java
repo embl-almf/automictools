@@ -1,7 +1,8 @@
 package automic.postaq.step.cargo;
 
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.parameters.ParameterType;
+import automic.postaq.step.AbstractStep;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.LSMprocessor;
 import ij.IJ;
@@ -11,8 +12,7 @@ import ij.plugin.Duplicator;
 import ij.plugin.HyperStackConverter;
 import ij.plugin.ZProjector;
 
-public class Step_GetStackMaxProjection2Col extends PostAcquisitionAbstractStep {
-	//private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
+public class Step_GetStackMaxProjection2Col extends AbstractStep {
 	
 	//input parameters
 	String inputImageTag;
@@ -41,21 +41,19 @@ public class Step_GetStackMaxProjection2Col extends PostAcquisitionAbstractStep 
 	}
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			"Input Image Tag",
-			"Output Image Tag",
-			"Filter radius",
-		};
+	public void specifyParameters() {
+		super.addParameter("Input Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Output Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Filter radius", 	null, null, ParameterType.DOUBLE_PARAMETER);
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	public void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
-			case "Input Image Tag":		inputImageTag=(String)_value;	break;
-			case "Output Image Tag":	outputImageTag=(String)_value;	break;
-			case "Filter radius":		filterRadius=(double)_value;		break;
-			default: throw new Exception("Parameter with unknown key");
+			case "Input Image Tag":		inputImageTag=	(String)_value;		break;
+			case "Output Image Tag":	outputImageTag=	(String)_value;		break;
+			case "Filter radius":		filterRadius=	(double)_value;		break;
+			default: throw new RuntimeException("Parameter with unknown key");
 		}
 	}
 	

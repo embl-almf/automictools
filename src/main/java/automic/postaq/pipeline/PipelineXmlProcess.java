@@ -18,13 +18,13 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.postaq.step.AbstractStep;
 
 class StepFactory {
-	private final Class<? extends PostAcquisitionAbstractStep> type;
+	private final Class<? extends AbstractStep> type;
 
-	public StepFactory(Class<? extends PostAcquisitionAbstractStep> type) {
-		if (!PostAcquisitionAbstractStep.class.isAssignableFrom(type)) {
+	public StepFactory(Class<? extends AbstractStep> type) {
+		if (!AbstractStep.class.isAssignableFrom(type)) {
 			throw new ClassCastException(
 				String.format(
 					"Step type %s must be derived from PostAcquisitionAbstractStep",
@@ -36,8 +36,8 @@ class StepFactory {
 		this.type = type;
 	}
 	
-	public PostAcquisitionAbstractStep create() throws InstantiationException, IllegalAccessException {
-		return (PostAcquisitionAbstractStep) type.newInstance();
+	public AbstractStep create() throws InstantiationException, IllegalAccessException {
+		return (AbstractStep) type.newInstance();
 	}
 }
 
@@ -65,10 +65,10 @@ public class PipelineXmlProcess implements PipelineInterface {
 		}	
 		
 		Reflections reflections = new Reflections("automic.postaq.step");
-		Set<Class<? extends PostAcquisitionAbstractStep>> stepClasses = 
-				reflections.getSubTypesOf(PostAcquisitionAbstractStep.class);
+		Set<Class<? extends AbstractStep>> stepClasses = 
+				reflections.getSubTypesOf(AbstractStep.class);
 		
-		for (Class<? extends PostAcquisitionAbstractStep> type : stepClasses) {
+		for (Class<? extends AbstractStep> type : stepClasses) {
 			String typeName = type.getSimpleName();
 			if (!typeName.startsWith(StepPrefix)) {
 				throw new RuntimeException(String.format(
@@ -92,8 +92,8 @@ public class PipelineXmlProcess implements PipelineInterface {
 	}
 	
 	@Override
-	public PostAcquisitionAbstractStep[] getStepsArray() throws Exception {
-		List<PostAcquisitionAbstractStep> steps = new ArrayList<PostAcquisitionAbstractStep>();
+	public AbstractStep[] getStepsArray() throws Exception {
+		List<AbstractStep> steps = new ArrayList<AbstractStep>();
 		
 		Element root = this.document.getDocumentElement();
 		
@@ -109,7 +109,7 @@ public class PipelineXmlProcess implements PipelineInterface {
 			}
 			
 			String stepName = stepNode.getAttributes().getNamedItem(StepTypeAttributeName).getNodeValue();
-			PostAcquisitionAbstractStep step = stepFactoriesByName.get(stepName).create();
+			AbstractStep step = stepFactoriesByName.get(stepName).create();
 			
 			NodeList settingsNodes = stepNode.getChildNodes();
 			
@@ -124,17 +124,17 @@ public class PipelineXmlProcess implements PipelineInterface {
 				String settingKey = settingAttributes.getNamedItem(StepSettingKeyAttributeName).getNodeName();
 				String settingValue = settingAttributes.getNamedItem(StepSettingValueAttributeName).getNodeName();
 				
-				step.parseInputSettingValue(settingKey, settingValue);
+				step.setInputSettingValue(settingKey, settingValue);
 			}
 			
 			steps.add(step);
 		}
 		
 		
-		return steps.toArray(new PostAcquisitionAbstractStep[steps.size()]);
+		return steps.toArray(new AbstractStep[steps.size()]);
 	}
 	
-	private PostAcquisitionAbstractStep createStepByName(String name) {
+	private AbstractStep createStepByName(String name) {
 		try {
 			return stepFactoriesByName.get(name).create();
 		} catch (Exception e) {

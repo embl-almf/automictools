@@ -1,6 +1,7 @@
 package automic.postaq.step;
 
 import java.io.File;
+import java.util.Collection;
 
 import automic.utils.IndexRange;
 import automic.utils.roi.ROIManipulator2D;
@@ -9,12 +10,12 @@ import ij.text.TextPanel;
 
 import embl.almf.Close_all_forced;
 
-public abstract class PostAcquisitionStepRunner{
+public abstract class StepRunner{
 	static TextPanel outputTextPanel=null;
 	static boolean DebugRun=false;
 	
 	
-	public static void run(PostAcquisitionAbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations,int _startDatasetIndex,int _endDatasetIndex)throws Exception{
+	public static void run(AbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations,int _startDatasetIndex,int _endDatasetIndex)throws Exception{
 		outputTextPanel.append("Running step: "+/*_step.getClass().getSimpleName()*/_step.getStepName());
 		ROIManipulator2D.getEmptyRm();
 		
@@ -61,7 +62,7 @@ public abstract class PostAcquisitionStepRunner{
 		outputTextPanel.setLine(outputLineIndex, "DONE!");
 	}
 	
-	public static void run(PostAcquisitionAbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations)throws Exception{
+	public static void run(AbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations)throws Exception{
 		run(_step,_inputTableFile,_outputTableFile,_saveoutputTableIterations,-1,-1);
 	}
 	
@@ -69,8 +70,8 @@ public abstract class PostAcquisitionStepRunner{
 		outputTextPanel=_textPanel;
 	}
 	
-	public static void printInputKeysToConsole(PostAcquisitionAbstractStep _step){
-		String[] inputKeys=_step.getInputSettingKeys();
+	public static void printInputKeysToConsole(AbstractStep _step){
+		Collection<String> inputKeys=_step.getInputSettingKeys();
 		if (inputKeys==null) return;
 		for(String key:inputKeys)
 			System.out.println(key);

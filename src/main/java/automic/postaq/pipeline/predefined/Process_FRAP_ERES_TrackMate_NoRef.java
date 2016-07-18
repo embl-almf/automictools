@@ -1,7 +1,7 @@
 package automic.postaq.pipeline.predefined;
 
 import automic.postaq.pipeline.PipelineInterface;
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.postaq.step.AbstractStep;
 import automic.postaq.step.Step_GetZoomRois;
 import automic.postaq.step.Step_MergeMoveCondition;
 import automic.postaq.step.frap.Step_PrepareFilesForFrapAnalyser_noRef;
@@ -9,41 +9,41 @@ import automic.postaq.step.frap.Step_SegmentTrackQuantifyFrap_TrackMate;
 public class Process_FRAP_ERES_TrackMate_NoRef implements PipelineInterface {
 	
 	@Override
-	public PostAcquisitionAbstractStep[] getStepsArray()throws Exception{
+	public AbstractStep[] getStepsArray()throws Exception{
 		
 
-		PostAcquisitionAbstractStep[] steps=new PostAcquisitionAbstractStep[4];
-		PostAcquisitionAbstractStep step;
+		AbstractStep[] steps=new AbstractStep[4];
+		AbstractStep step;
 		
 		step=new Step_MergeMoveCondition();
-		//step.parseInputSettingValue("Analysis path", protocolCombiner.analysisPath);
-		step.parseInputSettingValue("Well Position File Tag", "AFocus");
-		step.parseInputSettingValue("Well Position Regular Expression", "[a-zA-Z0-9-_]+_W(?<Well>\\d+)_P(?<Position>\\d+)_T(?<TimePoint>\\d+).lsm");
-		step.parseInputSettingValue("Experiment Table SubPath Template", "summary_%s.txt");
-		step.parseInputSettingValue("Experiment Column Tag", "Experiment.Tag");
-		step.parseInputSettingValue("Well Column Tag", "Well");
+		//step.setInputSettingValue("Analysis path", protocolCombiner.analysisPath);
+		step.setInputSettingValue("Well Position File Tag", "AFocus");
+		step.setInputSettingValue("Well Position Regular Expression", "[a-zA-Z0-9-_]+_W(?<Well>\\d+)_P(?<Position>\\d+)_T(?<TimePoint>\\d+).lsm");
+		step.setInputSettingValue("Experiment Table SubPath Template", "summary_%s.txt");
+		step.setInputSettingValue("Experiment Column Tag", "Experiment.Tag");
+		step.setInputSettingValue("Well Column Tag", "Well");
 		steps[0]=step;
 		
 		step=new Step_GetZoomRois();
-		step.parseInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
-		step.parseInputSettingValue("High Zoom Image Tag", "HZ.CFPYFP");
-		step.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
-		step.parseInputSettingValue("Zoom X tag", "Zoom.X");
-		step.parseInputSettingValue("Zoom Y tag", "Zoom.Y");
+		step.setInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
+		step.setInputSettingValue("High Zoom Image Tag", "HZ.CFPYFP");
+		step.setInputSettingValue("FRAP Image Tag", "FRAP.YFP");
+		step.setInputSettingValue("Zoom X tag", "Zoom.X");
+		step.setInputSettingValue("Zoom Y tag", "Zoom.Y");
 		steps[1]=step;
 		
 		step=new Step_SegmentTrackQuantifyFrap_TrackMate();//new Step_SegmentTrackQuantifyFrap_upd();//new Step_SegmentTrackQuantifyFrap();
-		step.parseInputSettingValue("FRAP Image Tag", "FRAP.YFP");
-		step.parseInputSettingValue("Bleach ROI tag", "Bleach.Roi");
-		step.parseInputSettingValue("Number of prebleach images", 10);
+		step.setInputSettingValue("FRAP Image Tag", "FRAP.YFP");
+		step.setInputSettingValue("Bleach ROI tag", "Bleach.Roi");
+		step.setInputSettingValue("Number of prebleach images", 10);
 		steps[2]=step;
 		
 		step=new Step_PrepareFilesForFrapAnalyser_noRef();
-		step.parseInputSettingValue("FRAP File Tag", "Quant.FRAP.Table");
-		step.parseInputSettingValue("Ref File Tag", "Quant.Ref.Table");
-		step.parseInputSettingValue("FRAP Column Tag", "FRAP");
-		step.parseInputSettingValue("Ref Column Tag", "Ref");
-		step.parseInputSettingValue("Factor Tag", "Experiment.Tag");
+		step.setInputSettingValue("FRAP File Tag", "Quant.FRAP.Table");
+		step.setInputSettingValue("Ref File Tag", "Quant.Ref.Table");
+		step.setInputSettingValue("FRAP Column Tag", "FRAP");
+		step.setInputSettingValue("Ref Column Tag", "Ref");
+		step.setInputSettingValue("Factor Tag", "Experiment.Tag");
 		steps[3]=step;
 		
 		return steps;

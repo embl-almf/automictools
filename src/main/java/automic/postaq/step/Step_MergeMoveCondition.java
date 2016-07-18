@@ -7,10 +7,11 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import automic.parameters.ParameterType;
 import automic.table.TableModel;
 import automic.table.TableTools;
 
-public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
+public class Step_MergeMoveCondition extends AbstractStep {
 	//input parameters
 	//String analysisPath;
 	String wellPositionImageTag;
@@ -120,27 +121,23 @@ public class Step_MergeMoveCondition extends PostAcquisitionAbstractStep {
 	}
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			//"Analysis path",
-			"Well Position File Tag",
-			"Well Position Regular Expression",
-			"Experiment Table SubPath Template",
-			"Experiment Column Tag",
-			"Well Column Tag",
-		};
+	public void specifyParameters() {
+		super.addParameter("Well Position File Tag", 			null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Well Position Regular Expression", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Experiment Table SubPath Template", null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Experiment Column Tag", 			null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("Well Column Tag", 					null, null, ParameterType.STRING_PARAMETER);
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	public void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
-			//case "Analysis path":				analysisPath=(String)_value;		break;
-			case "Well Position File Tag":			wellPositionImageTag=(String)_value;break;
-			case "Well Position Regular Expression":wellPositionRegularExpression=(String)_value;	break;
-			case "Experiment Table SubPath Template": experimentTableSubPathTemplate=(String)_value;	break;
-			case "Experiment Column Tag":			experimentColumnTag=(String)_value;	break;
-			case "Well Column Tag":				wellColumnTag=(String)_value;		break;
-			default: throw new Exception("Parameter with unknown key");
+			case "Well Position File Tag":				wellPositionImageTag=(String)_value;			break;
+			case "Well Position Regular Expression":	wellPositionRegularExpression=(String)_value;	break;
+			case "Experiment Table SubPath Template": 	experimentTableSubPathTemplate=(String)_value;	break;
+			case "Experiment Column Tag":				experimentColumnTag=(String)_value;				break;
+			case "Well Column Tag":						wellColumnTag=(String)_value;					break;
+			default: throw new RuntimeException("Parameter with unknown key");
 		}
 	}
 	

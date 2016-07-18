@@ -1,6 +1,7 @@
 package automic.postaq.step.cell;
 
-import automic.postaq.step.PostAcquisitionAbstractStep;
+import automic.parameters.ParameterType;
+import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.TIFprocessor;
@@ -12,7 +13,7 @@ import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import process.segment.ParticleSegmentor;
 
-public class Step_SegmentDapi_splitTable_temp extends PostAcquisitionAbstractStep {
+public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 	//input parameters
 	
 	String segmentedCellsTag;
@@ -42,21 +43,32 @@ public class Step_SegmentDapi_splitTable_temp extends PostAcquisitionAbstractSte
 	public void addNewColumnsToTableProcessor()throws Exception{}
 	
 	@Override
-	public String[] getInputSettingKeys(){
-		return new String []{
-			"Segmented Cells Roi Tag",
-			"DAPI Image Tag",
-			"YFP Image Tag",
-		};
+	public void specifyParameters() {
+		//parameters without default values
+		super.addParameter("Segmented Cells Roi Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("DAPI Image Tag", 			null, null, ParameterType.STRING_PARAMETER);
+		super.addParameter("YFP Image Tag", 			null, null, ParameterType.STRING_PARAMETER);
+		
+		//parameters with default values
+		
+		super.addParameter("Minimal nucleus size", 	null, nucMinSize, 	ParameterType.DOUBLE_PARAMETER);
+		super.addParameter("Filter Size Nucleus",	null, nucFilterSize,ParameterType.DOUBLE_PARAMETER);
+		super.addParameter("Nucleus Threshold",		null, nucThresh,	ParameterType.DOUBLE_PARAMETER);
+
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value)throws Exception{
+	public void parseInputSettingValue(String _key, Object _value){
 		switch(_key){
-			case "Segmented Cells Roi Tag":	segmentedCellsTag=(String)_value;	break;
-			case "DAPI Image Tag":			yfpImageTag=(String)_value;			break;
-			case "YFP Image Tag": 			dapiImageTag=(String)_value;		break;
-			default: throw new Exception("Parameter with unknown key");
+			case "Segmented Cells Roi Tag":	segmentedCellsTag=	(String)_value;	break;
+			case "DAPI Image Tag":			yfpImageTag=		(String)_value;	break;
+			case "YFP Image Tag": 			dapiImageTag=		(String)_value;	break;
+			
+			case "Minimal nucleus size": 	nucMinSize=			(Double)_value;	break;
+			case "Filter Size Nucleus": 	nucFilterSize=		(Double)_value;	break;
+			case "Nucleus Threshold": 		nucThresh=			(Double)_value;	break;
+			
+			default: throw new RuntimeException("Parameter with unknown key");
 		}
 	}
 	
@@ -96,15 +108,8 @@ public class Step_SegmentDapi_splitTable_temp extends PostAcquisitionAbstractSte
 			}
 		}
 		
-		
-		
-		
-		
-		
 		yfpImage=TIFprocessor.OpenTIF(workingTable.getFile(_rowIndex, yfpImageTag, "IMG"));
 		//yfpImage.show();
-		
-		
 		
 		return;
 	}
@@ -117,7 +122,7 @@ public class Step_SegmentDapi_splitTable_temp extends PostAcquisitionAbstractSte
 		
 		
 		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
-		ImagePlus nucMaskImg=nucSegm.SegSliceThreshold(_rawDapiMaxImage, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
+		/*ImagePlus nucMaskImg=*/nucSegm.SegSliceThreshold(_rawDapiMaxImage, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
 		
 		nucRois=rMan.getRoisAsArray();
 			

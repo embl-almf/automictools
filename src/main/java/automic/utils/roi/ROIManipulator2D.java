@@ -249,7 +249,6 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 	 * finds Roi that corresponds to Union of array of ROIs 
 	 * 
 	 * @param	_rois array of input ROIs
-	 * @param	_ind indexes of the selected ROIs in the array or null	
 	 * @return	Returns the result of "OR" operation. Returns null if at least one of the input ROIs is null 	
 	 */
 	public static Roi RoiUnion (Roi [] _rois)throws Exception{

@@ -1,5 +1,6 @@
 package automic.parameters;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,14 +12,10 @@ public class ParameterCollection{
 		parameters=new HashMap<String,Parameter>();
 	}
 	
-	public void addParameter(String _addKey,Object _addValue,Object _addDefaultValue, int _addType)throws Exception{
+	public void addParameter(String _addKey,Object _addValue,Object _addDefaultValue, String _addType){
 		if(hasParameterKey(_addKey))
-			throw new Exception(String.format("Can not add parameter with the key %s because it already exists",_addKey));
+			throw new RuntimeException(String.format("Can not add parameter with the key %s because it already exists",_addKey));
 		parameters.put(_addKey, new Parameter(_addValue,_addDefaultValue,_addType));
-	}
-
-	public void addParameter(String _addKey,Object _addValue,Object _addDefaultValue, String _addType)throws Exception{
-		this.addParameter(_addKey, _addValue, _addDefaultValue, ParameterType.convertTypeStringToInt(_addType));
 	}
 	
 	/**
@@ -26,10 +23,10 @@ public class ParameterCollection{
 	 * @param _key
 	 * @param _newValue supposed to be of the right type. Type matching will be checked upon assignment.
 	 */
-	public void setParameterValue(String _key, Object _newValue)throws Exception{
+	public void setParameterValue(String _key, Object _newValue){
 		Parameter targetParameter=parameters.get(_key);
 		if(targetParameter==null)
-			throw new Exception("No parameter with such key");
+			throw new RuntimeException("No parameter with such key");
 		targetParameter.setValue(_newValue);
 	}
 	
@@ -39,8 +36,11 @@ public class ParameterCollection{
 	 * @param _key identifier of the parameter. Assumed to exist
 	 * @param _newStringValue 
 	 */
-	public void setParameterValue(String _key, String _newStringValue){
-		//TODO: impplement
+	public void setParameterValueFromString(String _key, String _newStringValue)throws Exception{
+		Parameter targetParameter=parameters.get(_key);
+		if(targetParameter==null)
+			throw new Exception("No parameter with such key");
+		targetParameter.setValueFromString(_newStringValue);
 	}
 
 	public boolean hasParameterKey(String _testKey){
@@ -54,6 +54,10 @@ public class ParameterCollection{
 	
 	public int getnumberOfParameters(){
 		return parameters.size();
+	}
+	
+	public Collection<String> getParametersIndetifiers(){
+		return parameters.keySet();
 	}
 	
 }
