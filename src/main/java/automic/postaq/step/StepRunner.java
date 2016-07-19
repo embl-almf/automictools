@@ -12,7 +12,7 @@ import embl.almf.Close_all_forced;
 
 public abstract class StepRunner{
 	static TextPanel outputTextPanel=null;
-	static boolean DebugRun=false;
+	public static boolean DebugRun=false;
 	
 	
 	public static void run(AbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations,int _startDatasetIndex,int _endDatasetIndex)throws Exception{
