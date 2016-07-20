@@ -7,7 +7,7 @@ import automic.table.TableModel;
 import automic.utils.FileUtils;
 import automic.utils.Utils;
 import automic.utils.imagefiles.ImageOpener;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 
@@ -35,7 +35,7 @@ public class TestTischiMHA{
 			if(image==null)
 				throw new Exception("No image opened");
 			File TIFfile=new File(testPath,FileUtils.changeExtension(fileName,"tif"));
-			TIFprocessor.SaveTIF(image, TIFfile, true);
+			TIFProcessorImageJ.saveTIFImage(image, TIFfile, true);
 			table.setFileAbsolutePath(TIFfile, fileCounter, "ConvertedTif", "IMG");
 			fileCounter++;
 		}

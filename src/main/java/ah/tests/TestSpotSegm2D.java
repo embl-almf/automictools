@@ -4,7 +4,7 @@ import java.io.File;
 import java.util.Date;
 
 import automic.utils.Utils;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 //import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -30,7 +30,7 @@ public static void main (String[] args)throws Exception{//function for the test
 		new ImageJ();
 		try{		
 			File imageFile=new File(imagePath,imageName);
-			ImagePlus originalImage=TIFprocessor.OpenTIF(imageFile);
+			ImagePlus originalImage=TIFProcessorImageJ.openTIFImage(imageFile);
 			originalImage.show();
 			
 			ERESSegm_3D segmentor=new ERESSegm_3D(true);

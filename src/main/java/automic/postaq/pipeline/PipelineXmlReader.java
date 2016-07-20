@@ -27,8 +27,9 @@ class StepFactory {
 		if (!AbstractStep.class.isAssignableFrom(type)) {
 			throw new ClassCastException(
 				String.format(
-					"Step type %s must be derived from PostAcquisitionAbstractStep",
-					type.getName()
+					"Step type %s must be derived from %s",
+					type.getName(),
+					AbstractStep.class.getSimpleName()
 				)
 			);
 		}
@@ -41,7 +42,7 @@ class StepFactory {
 	}
 }
 
-public class PipelineXmlProcess implements PipelineInterface {
+public class PipelineXmlReader{
 
 	private static final String StepPrefix = "Step_";
 	
@@ -83,16 +84,23 @@ public class PipelineXmlProcess implements PipelineInterface {
 	private Document document;
 	
 	
-	public PipelineXmlProcess(InputStream xmlStream) {
+	public PipelineXmlReader(String _xmlFileAbsolutePath) {
 		try {
-			this.document = documentBuilder.parse(xmlStream);			
+			this.document = documentBuilder.parse(_xmlFileAbsolutePath);			
 		} catch (Exception ex) {
 			throw new RuntimeException(ex.getMessage());
 		}
 	}
 	
-	@Override
-	public AbstractStep[] getStepsArray() throws Exception {
+	public PipelineXmlReader(InputStream _xmlStream) {
+		try {
+			this.document = documentBuilder.parse(_xmlStream);			
+		} catch (Exception ex) {
+			throw new RuntimeException(ex.getMessage());
+		}
+	}
+	
+	public PipelineInterface getPipeline() throws Exception {
 		List<AbstractStep> steps = new ArrayList<AbstractStep>();
 		
 		Element root = this.document.getDocumentElement();
@@ -109,7 +117,7 @@ public class PipelineXmlProcess implements PipelineInterface {
 			}
 			
 			String stepName = stepNode.getAttributes().getNamedItem(StepTypeAttributeName).getNodeValue();
-			AbstractStep step = stepFactoriesByName.get(stepName).create();
+			AbstractStep step = createStepByName(stepName);//stepFactoriesByName.get(stepName).create();
 			
 			NodeList settingsNodes = stepNode.getChildNodes();
 			
@@ -131,12 +139,12 @@ public class PipelineXmlProcess implements PipelineInterface {
 		}
 		
 		
-		return steps.toArray(new AbstractStep[steps.size()]);
+		return return new PipelineFactory(steps.toArray(new AbstractStep[steps.size()]));
 	}
 	
-	private AbstractStep createStepByName(String name) {
+	private AbstractStep createStepByName(String _name) {
 		try {
-			return stepFactoriesByName.get(name).create();
+			return stepFactoriesByName.get(_name).create();
 		} catch (Exception e) {
 			throw new RuntimeException(e.getMessage());
 		}

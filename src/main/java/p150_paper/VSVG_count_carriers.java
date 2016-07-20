@@ -21,7 +21,7 @@ import ij.io.DirectoryChooser;
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.BufferedWriter;
@@ -273,7 +273,7 @@ public class VSVG_count_carriers implements PlugIn {
 		
 		ImagePlus img=null;
 		try{
-			img=TIFprocessor.OpenTIF(new File(in_pth,in_fnm));
+			img=TIFProcessorImageJ.openTIFImage(new File(in_pth,in_fnm));
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

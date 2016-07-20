@@ -23,7 +23,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -138,7 +138,7 @@ public class Immuno_p150_CarrierSegm implements PlugIn {
 		
 		datasetNm=inTbl.getStringValue("Dataset", _ind);
 		datasetNmNew=datasetNm+"_p";
-		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
+		inImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(_ind, "TR2"));
 		if (DEBUG)
 			inImg.show();
 		
@@ -155,7 +155,7 @@ public class Immuno_p150_CarrierSegm implements PlugIn {
 		IJ.run(sliceImg, "Gaussian Blur...", "sigma="+sm_width);
 		
 		File sliceFl=new File(SliceDirFl,datasetNmNew+".tif");
-		TIFprocessor.SaveTIF(sliceImg, sliceFl, true);
+		TIFProcessorImageJ.saveTIFImage(sliceImg, sliceFl, true);
 		inTbl.setFileApth(_ind, sliceFl, "TR1");
 		
 		segRois=Job_VSVGSegm.SegFiltVSVG(sliceImg,cellRoi);

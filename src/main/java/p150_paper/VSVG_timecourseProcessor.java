@@ -15,7 +15,7 @@ import java.awt.Color;
 import java.lang.Exception;
 
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 
 import java.io.File;
 
@@ -93,7 +93,7 @@ public class VSVG_timecourseProcessor implements PlugIn {
 			outImgFnm=inTbl.getStringValue("Dataset", i)+".tif";
 			outImgFl=new File(postImgDFl,outImgFnm);
 			
-			TIFprocessor.SaveTIF(outImg, outImgFl,true);
+			TIFProcessorImageJ.saveTIFImage(outImg, outImgFl,true);
 			inTbl.setFileApth(i, outImgFl, "TR2");
 			
 			inImg.changes=false;

@@ -21,7 +21,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -111,7 +111,7 @@ public class ERES_ImmunoFluorAnalyser_st3 implements PlugIn {
 
 		
 		datasetNm=inTbl.getStringValue("Dataset", _ind);
-		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));
+		inImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(_ind, "TR1"));
 		if (DEBUG)
 			inImg.show();
 		

@@ -7,7 +7,7 @@ import java.lang.Exception;
 import java.util.HashMap;
 import java.util.Map;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -100,7 +100,7 @@ public class TableProcessor_obsolete extends TableModel {
 		FileRecord iRec=AdImgMap.get(_imgTag);
 		if (iRec==null) throw new Exception("AutoMicTableProcessor.svImgTbl: wrond Image tag");
 		File iFl=new File(iRec.dirApth,_fnmNoExt+".tif");
-		TIFprocessor.SaveTIF(_img, iFl, true);
+		TIFProcessorImageJ.saveTIFImage(_img, iFl, true);
 		//Add record to the table
 		setFileAbsolutePath(iFl, _dind, _imgTag, "IMG");
 	}

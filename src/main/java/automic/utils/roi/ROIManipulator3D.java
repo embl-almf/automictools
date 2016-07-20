@@ -14,7 +14,7 @@ import java.awt.Color;
 import java.io.File;
 
 import automic.utils.Utils;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 
 
 
@@ -175,7 +175,7 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 **/	
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = TIFprocessor.class;
+		Class<?> clazz = TIFProcessorImageJ.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);
@@ -190,7 +190,7 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 
 		ImagePlus imgMask=null;
 		try{
-			imgMask=TIFprocessor.OpenTIF(new File(pth,inImgMaskFnm)); 
+			imgMask=TIFProcessorImageJ.openTIFImage(new File(pth,inImgMaskFnm)); 
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;

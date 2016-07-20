@@ -20,11 +20,12 @@ import java.util.Date;
 public abstract class PipelineRunner {
 	public static boolean hideLogAndRm=true;
 	static TextPanel outputTextPanel=null;
-	public static PipelineCombiner protocolCombiner;
-
+	public PipelineFactory pipelineFactory;
+	public
+	
 	
 	public static void runProtocol(PipelineInterface _protocol,String[] _input)throws Exception{
-		protocolCombiner=new PipelineCombiner(_protocol.getStepsArray());
+		pipelineCombiner=new PipelineFactory(_protocol.getStepsArray());
 		
 		final SimpleDateFormat dateTimeFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 		
@@ -48,12 +49,12 @@ public abstract class PipelineRunner {
 		}
 		try{
 			if((_input!=null)&&(_input.length>0)){//parse input
-				protocolCombiner.parseProtocolInput(new PipelineInput(_input));
+				pipelineCombiner.parseProtocolInput(new PipelineInput(_input));
 			}else{//default hard-coded input
-				protocolCombiner.parseProtocolInput(getDefaultInput());
+				pipelineCombiner.parseProtocolInput(getDefaultInput());
 			}
 			
-			protocolCombiner.runProtocol();
+			pipelineCombiner.runProtocol();
 		}catch(Exception ex){
 			Utils.generateErrorMessage("Exception raised when running protocol "+_protocol.getClass().getName(), ex);
 		}
@@ -89,7 +90,7 @@ public abstract class PipelineRunner {
 		//String stepId="step1";
 		runProtocol(protocolObject, args);
 		try{
-			ManualControlFrame frame=new ManualControlFrame(new TableModel(protocolCombiner.getLastOutputTableFile()));
+			ManualControlFrame frame=new ManualControlFrame(new TableModel(pipelineCombiner.getLastOutputTableFile()));
 			frame.setVisible(true);
 		}catch(Exception ex){
 			Utils.generateErrorMessage("Result visualisation crashed", ex);

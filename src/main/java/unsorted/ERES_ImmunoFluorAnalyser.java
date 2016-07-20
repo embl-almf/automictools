@@ -20,7 +20,7 @@ import java.lang.Exception;
 
 import automic.utils.FileUtils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -321,7 +321,7 @@ public class ERES_ImmunoFluorAnalyser implements PlugIn {
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "AQ"), "AQ");
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "AL"), "AL");
 		File resImgFl=new File(postImgDirFl,resImgFnm);
-		TIFprocessor.SaveTIF(resImg, resImgFl);
+		TIFProcessorImageJ.saveTIFImage(resImg, resImgFl);
 		outTbl.setFileApth(0, resImgFl, "TR1");
 		outTbl.setSuccess(0, inTbl.getSuccess(_ind));
 		

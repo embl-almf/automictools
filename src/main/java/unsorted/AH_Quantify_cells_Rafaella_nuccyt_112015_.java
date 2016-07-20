@@ -24,7 +24,7 @@ import java.util.Date;
 
 import automic.table.ManualControlFrame;
 import automic.utils.Utils;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.text.SimpleDateFormat;
@@ -575,7 +575,7 @@ public class AH_Quantify_cells_Rafaella_nuccyt_112015_ implements PlugIn {
 		
 		
 		try{
-			img=TIFprocessor.OpenTIF(testPath);
+			img=TIFProcessorImageJ.openTIFImage(testPath);
 		}catch (Exception ex){
 		}
 		ImagePlus img2=HyperStackConverter.toHyperStack(img, 3, 1, 1, "Default", "Grayscale");

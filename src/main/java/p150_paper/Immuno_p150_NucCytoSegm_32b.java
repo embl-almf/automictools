@@ -21,7 +21,7 @@ import java.io.File;
 
 import org.apache.commons.lang.ArrayUtils;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 public class Immuno_p150_NucCytoSegm_32b implements PlugIn {
@@ -136,7 +136,7 @@ public class Immuno_p150_NucCytoSegm_32b implements PlugIn {
 		}
 		
 		//open InputStack with Max Projections
-		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
+		inImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(_ind, "TR2"));
 		
 		//Segment nuclei
 		sliceImg=Dupl.run(inImg, chInd_DAPI, chInd_DAPI);

@@ -9,7 +9,7 @@
 			<setting key="Experiment Column Tag" value="Experiment.Tag" />
 		</step>
 		<step type="GetStackMaxProjection">
-			<setting key="Ïnput Image Tag" value="YFP" />
+			<setting key="Input Image Tag" value="YFP" />
 			<setting key="Output Image Tag" value="YFP.max" />
 			<setting key="Channel Index" value="1" />
 			<setting key="Time Index" value="1" />

@@ -15,7 +15,7 @@ import java.awt.Color;
 import java.lang.Exception;
 
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 
 import java.io.File;
 
@@ -177,7 +177,7 @@ public class ImmunoFluor_p150_MakeProjections implements PlugIn {
 		//
 		resImgFnm=inTbl.getFileName(_ind, "AQ").replaceAll(".lsm", ".tif");		//name to store new file
 		File resImgFl=new File(PostImgDirFl,resImgFnm);
-		TIFprocessor.SaveTIF(resImg, resImgFl,true);
+		TIFProcessorImageJ.saveTIFImage(resImg, resImgFl,true);
 		inTbl.setFileApth(_ind, resImgFl, "TR2");
 		
 		resImg.changes=false;

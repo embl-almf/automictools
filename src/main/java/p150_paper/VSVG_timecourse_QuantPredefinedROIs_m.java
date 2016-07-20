@@ -19,7 +19,7 @@ import java.io.File;
 
 import org.apache.commons.lang.ArrayUtils;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 public class VSVG_timecourse_QuantPredefinedROIs_m implements PlugIn {
@@ -127,7 +127,7 @@ public class VSVG_timecourse_QuantPredefinedROIs_m implements PlugIn {
 		outTbl.setStringValue(Integer.toString(sliceNum), "SliceNum", 0);
 		
 		//process stack with Max Projections
-		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
+		inImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(_ind, "TR2"));
 		sliceProc=inImg.getStack().getProcessor(sliceNum);
 		sliceProc.setRoi(segRois[0]);
 		stat=sliceProc.getStatistics();
@@ -143,7 +143,7 @@ public class VSVG_timecourse_QuantPredefinedROIs_m implements PlugIn {
 		inImg.close();
 		
 		//process stack with Avg Projections
-		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));
+		inImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(_ind, "TR1"));
 		sliceProc=inImg.getStack().getProcessor(sliceNum);
 		sliceProc.setRoi(segRois[0]);
 		stat=sliceProc.getStatistics();

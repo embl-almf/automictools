@@ -15,7 +15,7 @@ import java.awt.Color;
 import java.lang.Exception;
 
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 
 import java.io.File;
 
@@ -160,7 +160,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		//
 		resImgFnm=inTbl.getStringValue("Dataset", _ind)+".tif";		//name to store new file
 		File resImgFl=new File(MaxImgDirFl,resImgFnm);
-		TIFprocessor.SaveTIF(resImg, resImgFl,true);
+		TIFProcessorImageJ.saveTIFImage(resImg, resImgFl,true);
 		inTbl.setFileApth(_ind, resImgFl, "TR2");
 		
 		resImg.changes=false;
@@ -206,7 +206,7 @@ public class ImmunoFluor_p150_MakeProjections_2channels implements PlugIn {
 		IJ.run(chanImg, "Red", "");
 		resImgFnm=inTbl.getStringValue("Dataset", _ind)+".tif";		//name to store new file
 		File resImgFl=new File(AvgImgDirFl,resImgFnm);
-		TIFprocessor.SaveTIF(chanImg, resImgFl,true);
+		TIFProcessorImageJ.saveTIFImage(chanImg, resImgFl,true);
 		inTbl.setFileApth(_ind, resImgFl, "TR1");
 		
 		chanImg.changes=false;

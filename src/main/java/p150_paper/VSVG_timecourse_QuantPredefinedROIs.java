@@ -16,7 +16,7 @@ import java.io.File;
 
 import org.apache.commons.lang.ArrayUtils;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 public class VSVG_timecourse_QuantPredefinedROIs implements PlugIn {
@@ -108,7 +108,7 @@ public class VSVG_timecourse_QuantPredefinedROIs implements PlugIn {
 		}
 		
 		//open InputStack with Max Projections
-		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
+		inImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(_ind, "TR2"));
 
 		//get ROIs
 		segRois=ROIManipulator2D.flsToRois(postRoisDirFl.getAbsolutePath(), inTbl.getStringValue("Dataset", _ind));

@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.lang.Exception;
 //import java.util.Arrays;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ParticleFilterer;
 import automic.utils.roi.ROIManipulator2D;
 
@@ -229,7 +229,7 @@ public class Job_VSVGSegm implements PlugIn {
 		String roi_fnm="Ds1";
 		ImagePlus img=null;
 		try{
-			img=TIFprocessor.OpenTIF(new File(in_pth,in_fnm));
+			img=TIFProcessorImageJ.openTIFImage(new File(in_pth,in_fnm));
 			cellRoi=ROIManipulator2D.flsToRois(in_pth, roi_fnm)[0];
 		}catch (Exception ex){
 			IJ.error("Can not open test image");

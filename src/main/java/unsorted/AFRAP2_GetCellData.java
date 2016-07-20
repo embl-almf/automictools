@@ -18,7 +18,7 @@ import java.lang.Exception;
 import automic.table.TableModel;
 import automic.utils.FileUtils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -167,7 +167,7 @@ public class AFRAP2_GetCellData extends AFRAP_AbstractPlugin implements PlugIn {
 		int nFragm;
 		
 		if (!tbl.getBooleanValue(_dind, "Success"))return;//do not process unselected datasets
-		gldImg=TIFprocessor.OpenTIF(tbl.getFile(_dind, "mCherryMProj", "IMG"));
+		gldImg=TIFProcessorImageJ.openTIFImage(tbl.getFile(_dind, "mCherryMProj", "IMG"));
 		if (gldImg==null)
 			throw new Exception ("AFRAP3_GetGolgiData.DoWithDataset: Golgi image is not opened");
 		IJ.run(gldImg, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");

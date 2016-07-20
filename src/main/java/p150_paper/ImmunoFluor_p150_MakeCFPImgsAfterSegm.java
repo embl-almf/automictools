@@ -12,7 +12,7 @@ import java.awt.Color;
 import java.lang.Exception;
 
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 
 import java.io.File;
 
@@ -119,7 +119,7 @@ public class ImmunoFluor_p150_MakeCFPImgsAfterSegm implements PlugIn {
 		//filter image and save it and assign to AL path
 		IJ.run(rawImg, "Gaussian Blur...", "sigma="+sm_rad+" stack");
 		newImgFl=new File(SmoothDirFl,newImgNm);
-		TIFprocessor.SaveTIF(rawImg, newImgFl);
+		TIFProcessorImageJ.saveTIFImage(rawImg, newImgFl);
 		inTbl.setFileApth(_ind, newImgFl, "AL");
 		
 		//make max projection, save and put to TR1 path
@@ -127,7 +127,7 @@ public class ImmunoFluor_p150_MakeCFPImgsAfterSegm implements PlugIn {
 		MaxProj.doProjection();
 		maxImg=MaxProj.getProjection();
 		newImgFl=new File(MaxDirFl,newImgNm);
-		TIFprocessor.SaveTIF(maxImg, newImgFl);
+		TIFProcessorImageJ.saveTIFImage(maxImg, newImgFl);
 		inTbl.setFileApth(_ind, newImgFl, "TR1");
 		
 		//make avg projection, save and put to TR2 path
@@ -135,7 +135,7 @@ public class ImmunoFluor_p150_MakeCFPImgsAfterSegm implements PlugIn {
 		AvgProj.doProjection();
 		avgImg=AvgProj.getProjection();
 		newImgFl=new File(AvgDirFl,newImgNm);
-		TIFprocessor.SaveTIF(avgImg, newImgFl);
+		TIFProcessorImageJ.saveTIFImage(avgImg, newImgFl);
 		inTbl.setFileApth(_ind, newImgFl, "TR2");
 		
 		rawImg.changes=false;

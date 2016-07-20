@@ -10,19 +10,18 @@ import automic.postaq.step.StepRunner;
 import automic.utils.FileUtils;
 import automic.utils.IndexRange;
 
-public class PipelineCombiner{
+public class PipelineFactory{
 	List<AbstractStep> processingSteps;
 	
 	PipelineInput input;
 	String analysisPath;
 	IndexRange loopRange;
 	
-	
-	public PipelineCombiner(){
+	public PipelineFactory(){
 		processingSteps=new ArrayList<AbstractStep>();
 	}
 	
-	public PipelineCombiner(AbstractStep[] _analysisSteps){
+	public PipelineFactory(AbstractStep[] _analysisSteps){
 		this();
 		for (AbstractStep step:_analysisSteps)
 			this.addStep(step);

@@ -24,7 +24,7 @@ import java.lang.Exception;
 import automic.utils.FileUtils;
 import automic.utils.Utils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -201,12 +201,12 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		int wnum=Utils.getNumTag(inRoiFnm, 'W');
 		outTbl.setStringValue(CondNms[wnum-1], "Condition", 0);
 		//create and write TR2 image
-		inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR1"));
+		inImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(_ind, "TR1"));
 		tr2Im=createTR2Im(inImg);
 		String t2FileNm=outTbl.getFileName(0, "TR1").replace("TR1", "TR2");
 		File t2Fl=new File(postImgDirFl,t2FileNm);
 		if (!DEBUG)
-			TIFprocessor.SaveTIF(tr2Im, t2Fl);
+			TIFProcessorImageJ.saveTIFImage(tr2Im, t2Fl);
 		tr2Im.changes=false;
 		tr2Im.close();
 		outTbl.setFileApth(0, t2Fl, "TR2");
@@ -483,7 +483,7 @@ public class ERES_ImmunoFluorAnalyser_st2 implements PlugIn {
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "AQ"), "AQ");
 		outTbl.setFileApth(0, inTbl.getFile(_ind, "AL"), "AL");
 		File resImgFl=new File(postImgDirFl,resImgFnm);
-		TIFprocessor.SaveTIF(resImg, resImgFl);
+		TIFProcessorImageJ.saveTIFImage(resImg, resImgFl);
 		outTbl.setFileApth(0, resImgFl, "TR1");
 		outTbl.setSuccess(0, inTbl.getSuccess(_ind));
 		

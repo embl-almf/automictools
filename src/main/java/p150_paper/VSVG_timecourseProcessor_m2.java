@@ -15,7 +15,7 @@ import java.awt.Color;
 import java.lang.Exception;
 
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 
 import java.io.File;
 
@@ -113,14 +113,14 @@ public class VSVG_timecourseProcessor_m2 implements PlugIn {
 			inImg=outImg;
 			outImg=GetAvgProject(inImg);
 			outImgFl=new File(postImgDFlAvg,outImgFnm);
-			TIFprocessor.SaveTIF(outImg, outImgFl,true);
+			TIFProcessorImageJ.saveTIFImage(outImg, outImgFl,true);
 			inTbl.setFileApth(i, outImgFl, "TR1");
 			outImg.changes=false;
 			outImg.close();
 			
 			outImg=GetMaxProject(inImg);
 			outImgFl=new File(postImgDFlMax,outImgFnm);
-			TIFprocessor.SaveTIF(outImg, outImgFl,true);
+			TIFProcessorImageJ.saveTIFImage(outImg, outImgFl,true);
 			inTbl.setFileApth(i, outImgFl, "TR2");
 			outImg.changes=false;
 			outImg.close();
@@ -130,7 +130,7 @@ public class VSVG_timecourseProcessor_m2 implements PlugIn {
 			
 			IJ.run(inImg, "Subtract...", "value="+backSignalStk+" stack");
 			outImgFl=new File(postImgDFlStk,outImgFnm);
-			TIFprocessor.SaveTIF(inImg, outImgFl,true);
+			TIFProcessorImageJ.saveTIFImage(inImg, outImgFl,true);
 			inTbl.setFileApth(i, outImgFl, "AL");
 
 			

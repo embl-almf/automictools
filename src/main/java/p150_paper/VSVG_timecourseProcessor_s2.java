@@ -13,7 +13,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 
 import java.io.File;
 
@@ -90,7 +90,7 @@ public class VSVG_timecourseProcessor_s2 implements PlugIn {
 	
 	private void FindDepartCarriers(int _ind)throws Exception{
 		//open and prepare the image
-		ImagePlus inImg=TIFprocessor.OpenTIF(inTbl.getFile(_ind, "TR2"));
+		ImagePlus inImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(_ind, "TR2"));
 		if(DEBUG){
 			inImg.show();
 			IJ.run(inImg, "Enhance Contrast", "saturated=0.5");

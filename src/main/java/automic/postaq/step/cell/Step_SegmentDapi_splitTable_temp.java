@@ -4,7 +4,7 @@ import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
@@ -90,7 +90,7 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 	public void doWithEachDataset(int _rowIndex)throws Exception{
 		TableModel workingTable=this.getWorkingTable();
 		
-		dapiImage=TIFprocessor.OpenTIF(workingTable.getFile(_rowIndex, dapiImageTag, "IMG"));
+		dapiImage=TIFProcessorImageJ.openTIFImage(workingTable.getFile(_rowIndex, dapiImageTag, "IMG"));
 		//dapiImage.show();
 		
 		nucRois=segmentNuclei(dapiImage);
@@ -108,7 +108,7 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 			}
 		}
 		
-		yfpImage=TIFprocessor.OpenTIF(workingTable.getFile(_rowIndex, yfpImageTag, "IMG"));
+		yfpImage=TIFProcessorImageJ.openTIFImage(workingTable.getFile(_rowIndex, yfpImageTag, "IMG"));
 		//yfpImage.show();
 		
 		return;

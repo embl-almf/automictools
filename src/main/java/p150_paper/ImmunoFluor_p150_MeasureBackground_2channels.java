@@ -11,7 +11,7 @@ import ij.gui.TextRoi;
 import java.awt.Color;
 import java.lang.Exception;
 
-import automic.utils.imagefiles.TIFprocessor;
+import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
@@ -75,8 +75,8 @@ public class ImmunoFluor_p150_MeasureBackground_2channels implements PlugIn {
 		
 		for (int i=0;i<ndat;i++){
 			IJ.log("i="+i);
-			avgImg=TIFprocessor.OpenTIF(inTbl.getFile(i, avgTag));
-			maxImg=TIFprocessor.OpenTIF(inTbl.getFile(i, maxTag));
+			avgImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(i, avgTag));
+			maxImg=TIFProcessorImageJ.openTIFImage(inTbl.getFile(i, maxTag));
 			bRoi=ROIManipulator2D.flsToRois(new File(rootpth,roiFldNm).getAbsolutePath(), inTbl.getStringValue("Dataset",i))[0];
 			
 			inTbl.setStringValue(Double.toString(MeasureRoiAvg(maxImg,bRoi,1)), "BackA568Max", i);
