@@ -13,7 +13,7 @@ public class ConstructAndRunPipelineXml {
 	String inputSummaryFileName="summary_global_manual.txt";
 	
 	public void runTest(){
-		pipelinePath
+		//pipelinePath
 	}
 	
 	

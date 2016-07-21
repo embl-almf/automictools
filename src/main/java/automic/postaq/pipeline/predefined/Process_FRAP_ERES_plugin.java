@@ -1,4 +1,5 @@
 package automic.postaq.pipeline.predefined;
+import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineRunner;
 import ij.IJ;
@@ -44,8 +45,8 @@ public class Process_FRAP_ERES_plugin implements PlugIn {
 		try{
 			String[] consInput=new String[]{rootPath,analysisFolderName,inputTableFileName,"-1"};
 			PipelineRunner.hideLogAndRm=true;
-			PipelineRunner.runProtocol(EresFRAPProcessor, consInput);
-			//EresFRAPProcessor.runProtocol(arg);
+			PipelineRunner pipelineRunner=new PipelineRunner(EresFRAPProcessor,new PipelineInput(consInput));
+			pipelineRunner.runPipeline();
 		}catch (Exception e){
 			IJ.error("Exception raised when processing data.\nPlugin will stop");
 			return;

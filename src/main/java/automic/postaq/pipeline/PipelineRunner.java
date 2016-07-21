@@ -1,33 +1,70 @@
 package automic.postaq.pipeline;
 
-import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks;
+import automic.Settings;
+import automic.postaq.step.AbstractStep;
 import automic.postaq.step.StepRunner;
-import automic.table.ManualControlFrame;
-import automic.table.TableModel;
+import automic.utils.FileUtils;
+import automic.utils.IndexRange;
 import automic.utils.Utils;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
-import ij.ImageJ;
 import ij.WindowManager;
 import ij.plugin.frame.RoiManager;
 import ij.text.TextPanel;
 import ij.text.TextWindow;
 
 import java.awt.Window;
-import java.text.SimpleDateFormat;
+import java.io.File;
+import java.nio.file.Paths;
+import java.text.DateFormat;
 import java.util.Date;
 
-public abstract class PipelineRunner {
+public class PipelineRunner {
 	public static boolean hideLogAndRm=true;
 	static TextPanel outputTextPanel=null;
-	public PipelineFactory pipelineFactory;
-	public
+	//public PipelineFactory pipelineFactory;
 	
+	private	PipelineInterface	pipeline=null;		//pipeline to run
+	private AbstractStep[]		pipelineSteps=null;
 	
-	public static void runProtocol(PipelineInterface _protocol,String[] _input)throws Exception{
-		pipelineCombiner=new PipelineFactory(_protocol.getStepsArray());
+	private PipelineInput 		pipelineInput=null;	//settings to run the pipeline
+	private String 				analysisPath;
+	private IndexRange 			stepLoopRange;
+	
+	public PipelineRunner(PipelineInterface _pipelineToRun){
+		setPipeline(_pipelineToRun);
+	}
+	
+	public PipelineRunner(PipelineInterface _pipelineToRun, PipelineInput _pipelineInput){
+		setPipeline(_pipelineToRun);
+		this.setPipelineInput(_pipelineInput);
+	}
+	
+	public void setPipeline(PipelineInterface _pipelineToRun){
+		pipeline=_pipelineToRun;
+		try{
+			pipelineSteps=pipeline.getStepsArray();
+		}catch (Exception ex){
+			throw new RuntimeException("Unable to identify pipelien steps in PipelineRunner");
+		}
+	}
+	
+	public void setPipelineInput(PipelineInput _pipelineInput){
+		pipelineInput=_pipelineInput;
+		analysisPath=Paths.get(_pipelineInput.dataPath, _pipelineInput.subPathAnalysis).toString();
+	}
+	
+	public void runPipeline()throws Exception{
+		if (pipeline==null)
+			throw new Exception("Pipeline is not defined");
+		if (pipelineInput==null)
+			throw new Exception("Pipeline input is not defined");
+
 		
-		final SimpleDateFormat dateTimeFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+		final DateFormat dateTimeFormat = Settings.dateFormat;
+		stepLoopRange=new IndexRange(pipelineInput.startStep, pipelineInput.endStep, pipelineSteps.length);
+		if(stepLoopRange.start==0)	FileUtils.createCleanFolder(new File(analysisPath));
+		
 		
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
 		Window logWindow=null;
@@ -48,15 +85,11 @@ public abstract class PipelineRunner {
 			rMan.setVisible(false);
 		}
 		try{
-			if((_input!=null)&&(_input.length>0)){//parse input
-				pipelineCombiner.parseProtocolInput(new PipelineInput(_input));
-			}else{//default hard-coded input
-				pipelineCombiner.parseProtocolInput(getDefaultInput());
+			for (int stepIndex=stepLoopRange.start;stepIndex<stepLoopRange.end;stepIndex++){
+				StepRunner.run(pipelineSteps[stepIndex], getStepInputFile(stepIndex), getStepOutputFile(stepIndex), -1,pipelineInput.startDataset, pipelineInput.endDataset);
 			}
-			
-			pipelineCombiner.runProtocol();
 		}catch(Exception ex){
-			Utils.generateErrorMessage("Exception raised when running protocol "+_protocol.getClass().getName(), ex);
+			Utils.generateErrorMessage("Exception raised when running protocol "+pipeline.getClass().getName(), ex);
 		}
 		
 		if(hideLogAndRm){
@@ -66,34 +99,25 @@ public abstract class PipelineRunner {
 		endTime=System.currentTimeMillis();
 		outputTextPanel.append("Protocol end at "+dateTimeFormat.format(new Date(endTime)));
 		outputTextPanel.append("Execution time: "+Utils.getTimeString(endTime-startTime));
-	
 	}
 	
-	public static PipelineInput getDefaultInput(){
-		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/08072016--Sec23 stacks--fixed--siRNA";
-		protocolInput.subPathAnalysis ="Analysis1-12072016_gr1";
-		protocolInput.globalExperimentTableName="summary_global_manual_gr1.txt";
-		protocolInput.startStep=0;
-		protocolInput.endStep=3;
-		//protocolInput.startDataset=3;
-		//protocolInput.endDataset=3;
-		
-		return protocolInput;
+	private File getStepOutputFile(int _stepIndex){
+		String fileName=String.format("analysisSummary_%s_step%d",pipelineSteps[_stepIndex].getStepName(),_stepIndex);
+		if(_stepIndex==(pipelineSteps.length-1))
+			fileName+="_final";
+		return new File(analysisPath,fileName+".txt");
 	}
 	
-	public static void main(String[] args)throws Exception{
-		new ImageJ();
-		
-		PipelineInterface protocolObject=new Process_fixed_YFP_stacks();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
-		
-		//String stepId="step1";
-		runProtocol(protocolObject, args);
-		try{
-			ManualControlFrame frame=new ManualControlFrame(new TableModel(pipelineCombiner.getLastOutputTableFile()));
-			frame.setVisible(true);
-		}catch(Exception ex){
-			Utils.generateErrorMessage("Result visualisation crashed", ex);
-		}
+	private File getStepInputFile(int _stepIndex){
+		if(_stepIndex==0)
+			return new File(pipelineInput.dataPath,pipelineInput.globalExperimentTableName);
+		return getStepOutputFile(_stepIndex-1);
 	}
+	
+	public File getLastOutputTableFile(){
+		return getStepOutputFile(stepLoopRange.end-1);
+	}
+	
+
+	
 }

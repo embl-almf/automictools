@@ -1,6 +1,5 @@
 package automic.postaq.step;
 
-
 import java.io.File;
 import java.util.Collection;
 
@@ -12,6 +11,7 @@ public abstract class AbstractStep {
 			
 	protected AbstractStep() {
 		parameterCollection=new ParameterCollection();
+		this.specifyParameters();
 	}
 	
 	private ParameterCollection parameterCollection;

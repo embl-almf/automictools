@@ -138,8 +138,7 @@ public class PipelineXmlReader{
 			steps.add(step);
 		}
 		
-		
-		return return new PipelineFactory(steps.toArray(new AbstractStep[steps.size()]));
+		return new PipelineFactory(steps.toArray(new AbstractStep[steps.size()])).getPipeline();
 	}
 	
 	private AbstractStep createStepByName(String _name) {

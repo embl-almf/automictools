@@ -1,21 +1,29 @@
 package automic.postaq.pipeline;
 
-import java.io.File;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
 import automic.postaq.step.AbstractStep;
-import automic.postaq.step.StepRunner;
-import automic.utils.FileUtils;
-import automic.utils.IndexRange;
+
+class PipelineBuilder implements PipelineInterface{
+	AbstractStep[] processingSteps;
+	
+	public PipelineBuilder(AbstractStep[] _stepArray){
+		processingSteps=_stepArray;
+	}
+	
+	public PipelineBuilder(List<AbstractStep> _stepList) {
+		processingSteps=_stepList.toArray(new AbstractStep[_stepList.size()]) ;
+	}
+	
+	@Override
+	public AbstractStep[] getStepsArray()throws Exception{
+		return processingSteps;
+	}
+}
 
 public class PipelineFactory{
 	List<AbstractStep> processingSteps;
-	
-	PipelineInput input;
-	String analysisPath;
-	IndexRange loopRange;
 	
 	public PipelineFactory(){
 		processingSteps=new ArrayList<AbstractStep>();
@@ -31,37 +39,7 @@ public class PipelineFactory{
 		processingSteps.add(_analysisStep);
 	}
 	
-	public void parseProtocolInput(PipelineInput _input){
-		input=_input;
-		analysisPath=Paths.get(input.dataPath, input.subPathAnalysis).toString();
-		loopRange=new IndexRange(input.startStep, input.endStep, processingSteps.size());
+	public PipelineInterface getPipeline(){
+		return new PipelineBuilder(processingSteps);
 	}
-	
-	public void runProtocol()throws Exception{
-		
-		if(loopRange.start==0)
-			FileUtils.createCleanFolder(new File(analysisPath));
-		
-		for (int stepIndex=loopRange.start;stepIndex<loopRange.end;stepIndex++){
-			StepRunner.run(processingSteps.get(stepIndex), getStepInputFile(stepIndex), getStepOutputFile(stepIndex), -1,input.startDataset, input.endDataset);
-		}
-	}
-	
-	private File getStepOutputFile(int _stepIndex){
-		String fileName=String.format("analysisSummary_%s_step%d",processingSteps.get(_stepIndex).getStepName(),_stepIndex);
-		if(_stepIndex==(processingSteps.size()-1))
-			fileName+="_final";
-		return new File(analysisPath,fileName+".txt");
-	}
-	
-	private File getStepInputFile(int _stepIndex){
-		if(_stepIndex==0)
-			return new File(input.dataPath,input.globalExperimentTableName);
-		return getStepOutputFile(_stepIndex-1);
-	}
-	
-	public File getLastOutputTableFile(){
-		return getStepOutputFile(loopRange.end-1);
-	}
-	
 }
