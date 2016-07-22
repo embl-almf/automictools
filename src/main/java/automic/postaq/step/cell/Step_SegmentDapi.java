@@ -1,5 +1,6 @@
 package automic.postaq.step.cell;
 
+import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
@@ -42,32 +43,32 @@ public class Step_SegmentDapi extends AbstractStep {
 	}
 	
 	@Override
-	public void specifyParameters() {
+	public ParameterCollection createParameterCollection() {
+		ParameterCollection newParameterCollection=new ParameterCollection();
 		//parameters without default values
-		super.addParameter("Segmented Nuclei Roi Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("DAPI Image Tag", 			null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Segmented Nuclei Roi Tag", null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("DAPI Image Tag", 			null, null, ParameterType.STRING_PARAMETER);
 		
 		//parameters with default values
 		
-		super.addParameter("Minimal nucleus size", 	null, nucMinSize, 	ParameterType.DOUBLE_PARAMETER);
-		super.addParameter("Filter Size Nucleus",	null, nucFilterSize,ParameterType.DOUBLE_PARAMETER);
-		super.addParameter("Nucleus Threshold",		null, nucThresh,	ParameterType.DOUBLE_PARAMETER);
-
+		newParameterCollection.addParameter("Minimal nucleus size", 	null, nucMinSize, 	ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Filter Size Nucleus",		null, nucFilterSize,ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Nucleus Threshold",		null, nucThresh,	ParameterType.DOUBLE_PARAMETER);
+		
+		return newParameterCollection;
 	}
-
+	
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value){
-		switch(_key){
-			case "Segmented Nuclei Roi Tag":	segmentedNucleiTag=(String)_value;	break;
-			case "DAPI Image Tag":				dapiImageTag=(String)_value;		break;
+	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
+		segmentedNucleiTag=	(String)_stepParameterCollection.getParameterValue("Segmented Nuclei Roi Tag");
+		dapiImageTag=		(String)_stepParameterCollection.getParameterValue("DAPI Image Tag");
 			
-			case "Minimal nucleus size": 	nucMinSize=			(Double)_value;	break;
-			case "Filter Size Nucleus": 	nucFilterSize=		(Double)_value;	break;
-			case "Nucleus Threshold": 		nucThresh=			(Double)_value;	break;
-			default: throw new RuntimeException("Parameter with unknown key");
-		}
+		nucMinSize=			(Double)_stepParameterCollection.getParameterValue("Minimal nucleus size");
+		nucFilterSize=		(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
+		nucThresh=			(Double)_stepParameterCollection.getParameterValue("Nucleus Threshold");
 	}
+
 	
 	@Override
 	public void doBeforeIteratingThroughDatasets()throws Exception{}

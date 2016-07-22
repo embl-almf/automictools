@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.table.TableModel;
 import automic.table.TableTools;
@@ -121,24 +122,28 @@ public class Step_MergeMoveCondition extends AbstractStep {
 	}
 	
 	@Override
-	public void specifyParameters() {
-		super.addParameter("Well Position File Tag", 			null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Well Position Regular Expression", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Experiment Table SubPath Template", null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Experiment Column Tag", 			null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Well Column Tag", 					null, null, ParameterType.STRING_PARAMETER);
+	public ParameterCollection createParameterCollection() {
+		ParameterCollection newParameterCollection=new ParameterCollection();
+		
+		//parameters without default values
+		newParameterCollection.addParameter("Well Position File Tag", 			null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Well Position Regular Expression", null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Experiment Table SubPath Template",null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Experiment Column Tag", 			null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Well Column Tag", 					null, null, ParameterType.STRING_PARAMETER);
+		
+		//parameters with default values
+		
+		return newParameterCollection;
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value){
-		switch(_key){
-			case "Well Position File Tag":				wellPositionImageTag=(String)_value;			break;
-			case "Well Position Regular Expression":	wellPositionRegularExpression=(String)_value;	break;
-			case "Experiment Table SubPath Template": 	experimentTableSubPathTemplate=(String)_value;	break;
-			case "Experiment Column Tag":				experimentColumnTag=(String)_value;				break;
-			case "Well Column Tag":						wellColumnTag=(String)_value;					break;
-			default: throw new RuntimeException("Parameter with unknown key");
-		}
+	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
+		wellPositionImageTag=			(String)_stepParameterCollection.getParameterValue("Well Position File Tag");
+		wellPositionRegularExpression=	(String)_stepParameterCollection.getParameterValue("Well Position Regular Expression");
+		experimentTableSubPathTemplate=	(String)_stepParameterCollection.getParameterValue("Experiment Table SubPath Template");
+		experimentColumnTag=			(String)_stepParameterCollection.getParameterValue("Experiment Column Tag");
+		wellColumnTag=					(String)_stepParameterCollection.getParameterValue("Well Column Tag");
 	}
 	
 	@Override

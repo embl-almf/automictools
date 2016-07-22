@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.io.File;
 
+import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.table.TableProcessor;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
@@ -53,39 +54,40 @@ public class Step_GetZoomRois extends AbstractStep {
 
 	
 	@Override
-	public void specifyParameters() {
+	public ParameterCollection createParameterCollection() {
+		ParameterCollection newParameterCollection=new ParameterCollection();
+		
 		//parameters without default values
-		super.addParameter("Low Zoom Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("High Zoom Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("FRAP Image Tag", 		null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Zoom X tag", 			null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Zoom Y tag", 			null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Low Zoom Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("High Zoom Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("FRAP Image Tag", 		null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Zoom X tag", 			null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Zoom Y tag", 			null, null, ParameterType.STRING_PARAMETER);
 		
 		//parameters with default values
-		super.addParameter("Zoom Roi Tag", 			null, DEFAULT_ZOOM_ROI_TAG, 	ParameterType.STRING_PARAMETER);
-		super.addParameter("Bleach Roi Tag",		null, DEFAULT_BLEACH_ROI_TAG, 	ParameterType.STRING_PARAMETER);
-		super.addParameter("LZ ERES ROI Tag", 		null, DEFAULT_LZERES_ROI_TAG, 	ParameterType.STRING_PARAMETER);
-		super.addParameter("LZ ERES X Tag", 		null, DEFAULT_LZERES_X_TAG, 	ParameterType.STRING_PARAMETER);
-		super.addParameter("LZ ERES Y Tag", 		null, DEFAULT_LZERES_Y_TAG, 	ParameterType.STRING_PARAMETER);
-
+		newParameterCollection.addParameter("Zoom Roi Tag", 		null, DEFAULT_ZOOM_ROI_TAG, 	ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Bleach Roi Tag",		null, DEFAULT_BLEACH_ROI_TAG, 	ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("LZ ERES ROI Tag", 		null, DEFAULT_LZERES_ROI_TAG, 	ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("LZ ERES X Tag", 		null, DEFAULT_LZERES_X_TAG, 	ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("LZ ERES Y Tag", 		null, DEFAULT_LZERES_Y_TAG, 	ParameterType.STRING_PARAMETER);
+		
+		return newParameterCollection;
 	}
 	
 	@Override
-	protected void parseInputSettingValue(String _key, Object _value){
-		switch(_key){
-			case "Low Zoom Image Tag":	lowZoomImageTag=(String)_value;	break;
-			case "High Zoom Image Tag":	highZoomImageTag=(String)_value;break;
-			case "FRAP Image Tag":		frapImageTag=(String)_value;	break;
-			case "Zoom X tag":			zoomXTag=(String)_value;		break;
-			case "Zoom Y tag":			zoomYTag=(String)_value;		break;
-			
-			case "Zoom Roi Tag":		zoomRoiTag=(String)_value;		break;
-			case "Bleach Roi Tag":		bleachRoiTag=(String)_value;	break;
-			case "LZ ERES ROI Tag":		lzEresRoiTag=(String)_value;	break;
-			case "LZ ERES X Tag":		lzEresXTag=(String)_value;		break;
-			case "LZ ERES Y Tag":		lzEresYTag=(String)_value;		break;
-			default: throw new RuntimeException("Parameter with unknown key");
-		}
+	protected void parseInputSettingValues(ParameterCollection _stepParameterCollection){
+		
+		lowZoomImageTag=	(String)_stepParameterCollection.getParameterValue("Low Zoom Image Tag");
+		highZoomImageTag=	(String)_stepParameterCollection.getParameterValue("High Zoom Image Tag");
+		frapImageTag=		(String)_stepParameterCollection.getParameterValue("FRAP Image Tag");
+		zoomXTag=			(String)_stepParameterCollection.getParameterValue("Zoom X tag");
+		zoomYTag=			(String)_stepParameterCollection.getParameterValue("Zoom Y tag");
+	
+		zoomRoiTag=			(String)_stepParameterCollection.getParameterValue("Zoom Roi Tag");
+		bleachRoiTag=		(String)_stepParameterCollection.getParameterValue("Bleach Roi Tag");
+		lzEresRoiTag=		(String)_stepParameterCollection.getParameterValue("LZ ERES ROI Tag");
+		lzEresXTag=			(String)_stepParameterCollection.getParameterValue("LZ ERES X Tag");
+		lzEresYTag=			(String)_stepParameterCollection.getParameterValue("LZ ERES Y Tag");
 	}
 	
 	@Override

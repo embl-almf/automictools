@@ -1,6 +1,7 @@
 package automic.postaq.step.cargo;
 
 
+import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableProcessor;
@@ -41,20 +42,21 @@ public class Step_GetStackFilterColor extends AbstractStep {
 	}
 	
 	@Override
-	public void specifyParameters() {
-		super.addParameter("Input Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Output Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Filter radius", 	null, null, ParameterType.DOUBLE_PARAMETER);
+	public ParameterCollection createParameterCollection() {
+		ParameterCollection newParameterCollection=new ParameterCollection();
+		
+		newParameterCollection.addParameter("Input Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Output Image Tag", null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Filter radius", 	null, null, ParameterType.DOUBLE_PARAMETER);
+		
+		return newParameterCollection;
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value){
-		switch(_key){
-			case "Input Image Tag":		inputImageTag=	(String)_value;	break;
-			case "Output Image Tag":	outputImageTag=	(String)_value;	break;
-			case "Filter radius":		filterRadius=	(double)_value;	break;
-			default: throw new RuntimeException("Parameter with unknown key");
-		}
+	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
+		inputImageTag=	(String)_stepParameterCollection.getParameterValue("Input Image Tag");
+		outputImageTag=	(String)_stepParameterCollection.getParameterValue("Output Image Tag");
+		filterRadius=	(double)_stepParameterCollection.getParameterValue("Filter radius");
 	}
 	
 	@Override

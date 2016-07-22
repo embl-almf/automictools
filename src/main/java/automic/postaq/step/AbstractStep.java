@@ -11,7 +11,7 @@ public abstract class AbstractStep {
 			
 	protected AbstractStep() {
 		parameterCollection=new ParameterCollection();
-		this.specifyParameters();
+		this.createParameterCollection();
 	}
 	
 	private ParameterCollection parameterCollection;
@@ -82,15 +82,15 @@ public abstract class AbstractStep {
 		return parameterCollection.getParametersIndetifiers();
 	}
 	
-	public abstract void specifyParameters();
+	public abstract ParameterCollection createParameterCollection();
 	
-	public void addParameter(String _key,Object _value, Object _defaultValue, String _type){
-		parameterCollection.addParameter(_key, _value, _defaultValue, _type);
-	}
+//	public void addParameter(String _key,Object _value, Object _defaultValue, String _type){
+//		parameterCollection.addParameter(_key, _value, _defaultValue, _type);
+//	}
 	
 	public void setInputSettingValue(String _key, Object _value){
 		parameterCollection.setParameterValue(_key, _value);
 	}
 	
-	protected abstract void parseInputSettingValue(String _key, Object _value);
+	protected abstract void parseInputSettingValues(ParameterCollection _stepParameterCollection);
 }

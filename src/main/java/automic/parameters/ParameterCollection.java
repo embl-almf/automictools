@@ -60,4 +60,8 @@ public class ParameterCollection{
 		return parameters.keySet();
 	}
 	
+	public Object getParameterValue(String _parameterKey){
+		return parameters.get(_parameterKey).getValue();
+	}
+	
 }

@@ -1,5 +1,6 @@
 package automic.postaq.step.cell;
 
+import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
@@ -46,27 +47,26 @@ public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
 	}
 	
 	@Override
-	public void specifyParameters() {
+	public ParameterCollection createParameterCollection() {
+		ParameterCollection newParameterCollection=new ParameterCollection();
 		//parameters without default values
-		super.addParameter("Segmented Nuclei Roi Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Segmented Cells Roi Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Bright Field Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Bright Field Channel Index",null, null, ParameterType.INT_PARAMETER);
+		newParameterCollection.addParameter("Segmented Nuclei Roi Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Segmented Cells Roi Tag", 		null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Bright Field Image Tag", 		null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Bright Field Channel Index",	null, null, ParameterType.INT_PARAMETER);
 		
 		//parameters with default values
+		
+		return newParameterCollection;
 
 	}
 	
 	@Override
-	public void parseInputSettingValue(String _key, Object _value){
-		switch(_key){
-			case "Segmented Nuclei Roi Tag":	segmentedNucleiTag=(String)_value;	break;
-			case "Segmented Cells Roi Tag":		segmentedCellsTag=(String)_value;	break;
-			case "Bright Field Image Tag":		brightFieldImageTag=(String)_value;	break;
-			case "Bright Field Channel Index":	brightFieldChannelIndex=(int)_value;break;
-			
-			default: throw new RuntimeException("Parameter with unknown key");
-		}
+	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
+		segmentedNucleiTag=		(String)_stepParameterCollection.getParameterValue("Segmented Nuclei Roi Tag");
+		segmentedCellsTag=		(String)_stepParameterCollection.getParameterValue("Segmented Cells Roi Tag");
+		brightFieldImageTag=	(String)_stepParameterCollection.getParameterValue("Bright Field Image Tag");
+		brightFieldChannelIndex=(int)	_stepParameterCollection.getParameterValue("Bright Field Channel Index");
 	}
 	
 	@Override

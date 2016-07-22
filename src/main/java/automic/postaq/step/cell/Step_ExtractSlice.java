@@ -1,5 +1,6 @@
 package automic.postaq.step.cell;
 
+import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableProcessor;
@@ -40,30 +41,26 @@ public class Step_ExtractSlice extends AbstractStep {
 		maxProjector.setMethod(ZProjector.MAX_METHOD);
 	}
 	
-	
 	@Override
-	public void specifyParameters() {
-		//parameters without default values
-		super.addParameter("Input Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Output Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
-		super.addParameter("Channel Index", 	null, null, ParameterType.INT_PARAMETER);
-		super.addParameter("Time Index", 		null, null, ParameterType.INT_PARAMETER);
-		super.addParameter("Slice Index", 		null, null, ParameterType.INT_PARAMETER);
+	public ParameterCollection createParameterCollection() {
+		ParameterCollection newParameterCollection=new ParameterCollection();
 		
-		//parameters with default values
-
+		newParameterCollection.addParameter("Input Image Tag", 	null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Output Image Tag", null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Channel Index", 	null, null, ParameterType.INT_PARAMETER);
+		newParameterCollection.addParameter("Time Index", 		null, null, ParameterType.INT_PARAMETER);
+		newParameterCollection.addParameter("Slice Index", 		null, null, ParameterType.INT_PARAMETER);
+		
+		return newParameterCollection;
 	}
-	
+
 	@Override
-	public void parseInputSettingValue(String _key, Object _value){
-		switch(_key){
-			case "Input Image Tag":		inputImageTag=(String)_value;	break;
-			case "Output Image Tag":	outputImageTag=(String)_value;	break;
-			case "Channel Index":		channelIndex=(int)_value;		break;
-			case "Time Index":			timeIndex=(int)_value;			break;
-			case "Slice Index":			zIndex=(int)_value;				break;
-			default: throw new RuntimeException("Parameter with unknown key");
-		}
+	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
+		inputImageTag=	(String)_stepParameterCollection.getParameterValue("Input Image Tag");
+		outputImageTag=	(String)_stepParameterCollection.getParameterValue("Output Image Tag");
+		channelIndex=	(int)	_stepParameterCollection.getParameterValue("Channel Index");
+		timeIndex=		(int)	_stepParameterCollection.getParameterValue("Time Index");
+		zIndex=			(int)	_stepParameterCollection.getParameterValue("Slice Index");
 	}
 	
 	@Override
