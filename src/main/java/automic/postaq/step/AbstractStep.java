@@ -8,11 +8,6 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 
 public abstract class AbstractStep {
-			
-	protected AbstractStep() {
-		parameterCollection=new ParameterCollection();
-		this.createParameterCollection();
-	}
 	
 	private ParameterCollection parameterCollection;
 	
@@ -22,11 +17,17 @@ public abstract class AbstractStep {
 	private File inputTableFile;
 	private File outputTableFile;
 	
+	protected AbstractStep() {
+		parameterCollection=this.createParameterCollection();
+	}
+	
 	public void initialise(File _inputTableFile, File _outputTableFile)throws Exception{
 		inputTableFile=_inputTableFile;
 		outputTableFile=_outputTableFile;
 		workingTable=new TableModel(inputTableFile);
 		workingProcessor=new TableProcessor(workingTable);
+		
+		this.parseInputSettingValues(parameterCollection);
 	}
 	
 	public abstract String getStepName();
@@ -83,10 +84,6 @@ public abstract class AbstractStep {
 	}
 	
 	public abstract ParameterCollection createParameterCollection();
-	
-//	public void addParameter(String _key,Object _value, Object _defaultValue, String _type){
-//		parameterCollection.addParameter(_key, _value, _defaultValue, _type);
-//	}
 	
 	public void setInputSettingValue(String _key, Object _value){
 		parameterCollection.setParameterValue(_key, _value);

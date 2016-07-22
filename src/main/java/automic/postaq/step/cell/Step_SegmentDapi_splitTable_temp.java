@@ -125,7 +125,6 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 		
 		nucRois=rMan.getRoisAsArray();
 			
-		
 		return nucRois;
 	}
 	
@@ -141,9 +140,6 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 		}
 		return targetRowIndex;
 	}
-
-	
-	
 	
 	@Override
 	public void showDebug()throws Exception{

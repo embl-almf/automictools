@@ -54,9 +54,9 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends AbstractStep {
 	
 	@Override
 	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
-		frapFileTag=	(String)_stepParameterCollection.getParameterValue("FRAP File Tag");
-		frapColumnTag=	(String)_stepParameterCollection.getParameterValue("FRAP Column Tag");
-		factorTag=		(String)_stepParameterCollection.getParameterValue("Factor Tag");
+		frapFileTag=	(String)_stepParameterCollection.getParameterValue("Input FRAP File Tag");
+		frapColumnTag=	(String)_stepParameterCollection.getParameterValue("Input FRAP Column Tag");
+		factorTag=		(String)_stepParameterCollection.getParameterValue("Condition Factor Tag");
 		
 		outFrapTableTag=(String)_stepParameterCollection.getParameterValue("Output File Tag");
 	}
@@ -70,7 +70,7 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends AbstractStep {
 		
 		TableModel frapTable=new TableModel(frapTableFile);
 		int nData=frapTable.getRowCount();
-		String factorValue=(String)workingProcessor.getValue(_rowIndex, this.factorTag, "FACT");
+		String factorValue=(String)workingProcessor.getValue(_rowIndex, factorTag, "FACT");
 		for (int i=nData-1;i>=0;i--)
 			if(Double.isNaN(frapTable.getNumericValue(i, frapColumnTag)))
 				frapTable.removeRow(i);

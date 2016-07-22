@@ -1,19 +1,57 @@
 package postacquisition;
 
-import ij.IJ;
-import ij.ImageJ;
-import ij.ImagePlus;
-import unsorted.PostAcq_SummFile_Generator;
-import unsorted.Process_Pixels;
+import java.io.File;
 
-public class ConstructAndRunPipelineXml {
-	String pipelinePath="C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines/";
-	String pipelineFileName="YFP_stacks.xml";
-	String dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/24062016--Sec23 stacks--fixed";
-	String inputSummaryFileName="summary_global_manual.txt";
+import automic.postaq.pipeline.PipelineInput;
+import automic.postaq.pipeline.PipelineInterface;
+import automic.postaq.pipeline.PipelineRunner;
+import automic.postaq.pipeline.xml.PipelineXmlReader;
+import automic.table.ManualControlFrame;
+import automic.table.TableModel;
+import automic.utils.Utils;
+import ij.ImageJ;
+
+public class ReadAndRunPipelineXml {
+	static String pipelinePath="C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines/";
+	static String pipelineFileName="YFP_stacks.xml";
 	
-	public void runTest(){
-		//pipelinePath
+	public static PipelineInput getDefaultInput(){
+		PipelineInput protocolInput=new PipelineInput();
+		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/08072016--Sec23 stacks--fixed--siRNA";
+		protocolInput.subPathAnalysis ="Analysis1-22072016_gr1_xml";
+		protocolInput.globalExperimentTableName="summary_global_manual_gr1.txt";
+		protocolInput.startStep=0;
+		protocolInput.endStep=3;
+		protocolInput.startDataset=0;
+		protocolInput.endDataset=3;
+		
+		return protocolInput;
+	}
+	
+	public static void runTest(){
+		PipelineXmlReader xmlReader=new PipelineXmlReader(new File(pipelinePath,pipelineFileName).getAbsolutePath());
+		PipelineInterface pipelineObject=null;
+		
+		try{
+			pipelineObject=xmlReader.getPipeline();
+		}catch(Exception ex){
+			Utils.generateErrorMessage("Pipeline loading crashed", ex);
+		}
+		
+		PipelineRunner	pipelineRunner=new PipelineRunner(pipelineObject, getDefaultInput());
+		try{
+			pipelineRunner.runPipeline();
+		}
+		catch (Exception ex){
+			Utils.generateErrorMessage("Pipeline running crashed", ex);
+		}
+		try{
+			ManualControlFrame frame=new ManualControlFrame(new TableModel(pipelineRunner.getLastOutputTableFile()));
+			frame.setVisible(true);
+		}catch(Exception ex){
+			Utils.generateErrorMessage("Result visualisation crashed", ex);
+		}
+		
 	}
 	
 	
@@ -29,7 +67,7 @@ public class ConstructAndRunPipelineXml {
 
 		// start ImageJ
 		new ImageJ();
+		runTest();
 		
-		//this.ProcessData();
 	}
 }

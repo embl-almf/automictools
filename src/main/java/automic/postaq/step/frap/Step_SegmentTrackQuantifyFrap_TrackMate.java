@@ -172,13 +172,10 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate extends AbstractStep {
 		
 		String frapImageFileApth;
 		
-		
-		
 		frapImageFileApth=workingProcessor.getFileAbsolutePath(_rowIndex, frapImageTag, "IMG");
 		int outputCode=ProcFlERES(frapImageFileApth, "DS"+String.format("%04d", _rowIndex+1),workingProcessor, _rowIndex);
 		
 		workingProcessor.setValue(getSuccessWord(outputCode), _rowIndex, "Analysis.Result", null);
-		
 	}
 	
 	private int ProcFlERES(String _in_file, String _name, TableProcessor _tableProcessor, int _rowIndex) throws Exception{//currently assume always one channel for simplicity

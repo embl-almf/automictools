@@ -1,5 +1,6 @@
-package automic.postaq.pipeline;
+package automic.postaq.pipeline.xml;
 
+import java.io.File;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,6 +19,8 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import automic.postaq.pipeline.PipelineFactory;
+import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.step.AbstractStep;
 
 class StepFactory {
@@ -46,50 +49,43 @@ public class PipelineXmlReader{
 
 	private static final String StepPrefix = "Step_";
 	
-	private static final String RootTagName = "pipeline";
-	private static final String HeaderTagName = "header";
-	private static final String StepsTagName = "steps";
-	private static final String StepTagName = "step";
-	private static final String StepTypeAttributeName = "type";
-	private static final String StepSettingTagName = "setting";
-	private static final String StepSettingKeyAttributeName = "key";
-	private static final String StepSettingValueAttributeName = "value";
-	
 	private static DocumentBuilder documentBuilder;
 	private static Map<String, StepFactory> stepFactoriesByName = new HashMap<String, StepFactory>();
+	
+	private Document document;
 	
 	static {
 		try {
 			documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 		} catch (ParserConfigurationException e) {
 			e.printStackTrace();
+			throw new RuntimeException(e.getMessage());
 		}	
-		
 		Reflections reflections = new Reflections("automic.postaq.step");
 		Set<Class<? extends AbstractStep>> stepClasses = 
 				reflections.getSubTypesOf(AbstractStep.class);
-		
 		for (Class<? extends AbstractStep> type : stepClasses) {
 			String typeName = type.getSimpleName();
 			if (!typeName.startsWith(StepPrefix)) {
 				throw new RuntimeException(String.format(
 						"%s step definition must start with %s", type.getName(), StepPrefix));
 			}
-			
 			String stepNameKey = typeName.replaceFirst(StepPrefix, "");
-			stepFactoriesByName.put(stepNameKey, new StepFactory(type));			
+			stepFactoriesByName.put(stepNameKey, new StepFactory(type));
 		}
 	}
 	
-	private Document document;
-	
-	
 	public PipelineXmlReader(String _xmlFileAbsolutePath) {
+		System.out.println("aa");
+		System.out.println(documentBuilder);
+		System.out.println(new File(_xmlFileAbsolutePath).exists());
+
 		try {
 			this.document = documentBuilder.parse(_xmlFileAbsolutePath);			
 		} catch (Exception ex) {
 			throw new RuntimeException(ex.getMessage());
 		}
+		System.out.println("bb");
 	}
 	
 	public PipelineXmlReader(InputStream _xmlStream) {
@@ -107,30 +103,30 @@ public class PipelineXmlReader{
 		
 		// NodeList headers = root.getElementsByTagName(HeaderTagName);
 		
-		Node pipeline = root.getElementsByTagName(StepsTagName).item(0);
+		Node pipeline = root.getElementsByTagName(PipelineXMLTags.StepsTagName).item(0);
 		NodeList stepNodes = pipeline.getChildNodes();
 		
 		for (int i = 0; i < stepNodes.getLength(); i++) {
 			Node stepNode = stepNodes.item(i);
-			if (!stepNode.getNodeName().equals(StepTagName)) {
+			if (!stepNode.getNodeName().equals(PipelineXMLTags.StepTagName)) {
 				continue;
 			}
 			
-			String stepName = stepNode.getAttributes().getNamedItem(StepTypeAttributeName).getNodeValue();
+			String stepName = stepNode.getAttributes().getNamedItem(PipelineXMLTags.StepTypeAttributeName).getNodeValue();
 			AbstractStep step = createStepByName(stepName);//stepFactoriesByName.get(stepName).create();
 			
 			NodeList settingsNodes = stepNode.getChildNodes();
 			
 			for (int j = 0; j < settingsNodes.getLength(); j++) {
 				Node settingNode = settingsNodes.item(j);
-				if (!settingNode.getNodeName().equals(StepSettingTagName)) {
+				if (!settingNode.getNodeName().equals(PipelineXMLTags.StepSettingTagName)) {
 					continue;
 				}
 				
 				NamedNodeMap settingAttributes = settingNode.getAttributes();
 				
-				String settingKey = settingAttributes.getNamedItem(StepSettingKeyAttributeName).getNodeName();
-				String settingValue = settingAttributes.getNamedItem(StepSettingValueAttributeName).getNodeName();
+				String settingKey = settingAttributes.getNamedItem(PipelineXMLTags.StepSettingKeyAttributeName).getNodeName();
+				String settingValue = settingAttributes.getNamedItem(PipelineXMLTags.StepSettingValueAttributeName).getNodeName();
 				
 				step.setInputSettingValue(settingKey, settingValue);
 			}
