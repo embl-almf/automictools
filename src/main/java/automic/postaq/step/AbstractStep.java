@@ -85,8 +85,24 @@ public abstract class AbstractStep {
 	
 	public abstract ParameterCollection createParameterCollection();
 	
-	public void setInputSettingValue(String _key, Object _value){
-		parameterCollection.setParameterValue(_key, _value);
+	/**
+	 * needed to set parameter in the predefined pipeline (code or script)
+	 * @param _key
+	 * @param _value
+	 * @throws Exception when provided parameter object can not be casted to the expected parameter type
+	 */
+	public void setInputSettingValue(String _key, Object _value)throws Exception{
+		parameterCollection.setParameterValue(_key,_value);
+	}
+	
+	/**
+	 * 
+	 * @param _key
+	 * @param _stringValue
+	 * @throws Exception when can not parse _stringValue to the right Object type
+	 */
+	public void parseInputStringSettingValue(String _key, String _stringValue)throws Exception{
+		parameterCollection.setParameterValueFromString(_key,_stringValue);
 	}
 	
 	protected abstract void parseInputSettingValues(ParameterCollection _stepParameterCollection);

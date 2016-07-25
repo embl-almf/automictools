@@ -1,6 +1,5 @@
 package automic.postaq.pipeline.xml;
 
-import java.io.File;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -15,7 +14,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.reflections.Reflections;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
-import org.w3c.dom.NamedNodeMap;
+//import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
@@ -76,16 +75,11 @@ public class PipelineXmlReader{
 	}
 	
 	public PipelineXmlReader(String _xmlFileAbsolutePath) {
-		System.out.println("aa");
-		System.out.println(documentBuilder);
-		System.out.println(new File(_xmlFileAbsolutePath).exists());
-
 		try {
 			this.document = documentBuilder.parse(_xmlFileAbsolutePath);			
 		} catch (Exception ex) {
 			throw new RuntimeException(ex.getMessage());
 		}
-		System.out.println("bb");
 	}
 	
 	public PipelineXmlReader(InputStream _xmlStream) {
@@ -103,32 +97,39 @@ public class PipelineXmlReader{
 		
 		// NodeList headers = root.getElementsByTagName(HeaderTagName);
 		
-		Node pipeline = root.getElementsByTagName(PipelineXMLTags.StepsTagName).item(0);
-		NodeList stepNodes = pipeline.getChildNodes();
+		Node pipelineNode = root.getElementsByTagName(PipelineXMLTags.StepsTagName).item(0);
+		if (pipelineNode.getNodeType()!=Node.ELEMENT_NODE)
+			throw new RuntimeException();
+		Element pipelineElement=(Element)pipelineNode;
+		NodeList stepNodes = pipelineElement.getElementsByTagName(PipelineXMLTags.StepTagName);
 		
 		for (int i = 0; i < stepNodes.getLength(); i++) {
 			Node stepNode = stepNodes.item(i);
-			if (!stepNode.getNodeName().equals(PipelineXMLTags.StepTagName)) {
-				continue;
-			}
 			
-			String stepName = stepNode.getAttributes().getNamedItem(PipelineXMLTags.StepTypeAttributeName).getNodeValue();
+			//if(stepNode.getNodeType()!=Node.ELEMENT_NODE)
+			//	throw new RuntimeException("Wrong step node");
+			//getElementsByTagName() should provide only element nodes 
+			
+			Element stepElement=(Element)stepNode;
+			
+			String stepName =stepElement.getAttribute(PipelineXMLTags.StepTypeAttributeName);
 			AbstractStep step = createStepByName(stepName);//stepFactoriesByName.get(stepName).create();
 			
-			NodeList settingsNodes = stepNode.getChildNodes();
+			NodeList settingsNodes = stepElement.getElementsByTagName(PipelineXMLTags.StepSettingTagName);
 			
 			for (int j = 0; j < settingsNodes.getLength(); j++) {
 				Node settingNode = settingsNodes.item(j);
-				if (!settingNode.getNodeName().equals(PipelineXMLTags.StepSettingTagName)) {
-					continue;
-				}
+				//if (settingNode.getNodeType()!=Node.ELEMENT_NODE) {
+				//	throw new RuntimeException("Wrond setting node type");
+				//}
+				Element settingElement=(Element)settingNode;
 				
-				NamedNodeMap settingAttributes = settingNode.getAttributes();
+				//NamedNodeMap settingAttributes = settingNode.getAttributes();
 				
-				String settingKey = settingAttributes.getNamedItem(PipelineXMLTags.StepSettingKeyAttributeName).getNodeName();
-				String settingValue = settingAttributes.getNamedItem(PipelineXMLTags.StepSettingValueAttributeName).getNodeName();
+				String settingKey 	= settingElement.getAttribute(PipelineXMLTags.StepSettingKeyAttributeName);
+				String settingValue = settingElement.getAttribute(PipelineXMLTags.StepSettingValueAttributeName);
 				
-				step.setInputSettingValue(settingKey, settingValue);
+				step.parseInputStringSettingValue(settingKey, settingValue);
 			}
 			
 			steps.add(step);

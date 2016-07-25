@@ -26,7 +26,7 @@ public class ParameterCollection{
 	public void setParameterValue(String _key, Object _newValue){
 		Parameter targetParameter=parameters.get(_key);
 		if(targetParameter==null)
-			throw new RuntimeException("No parameter with such key");
+			throw new RuntimeException(String.format("No parameter with key %s",_key));
 		targetParameter.setValue(_newValue);
 	}
 	
@@ -39,7 +39,7 @@ public class ParameterCollection{
 	public void setParameterValueFromString(String _key, String _newStringValue)throws Exception{
 		Parameter targetParameter=parameters.get(_key);
 		if(targetParameter==null)
-			throw new Exception("No parameter with such key");
+			throw new Exception(String.format("No parameter with key %s",_key));
 		targetParameter.setValueFromString(_newStringValue);
 	}
 

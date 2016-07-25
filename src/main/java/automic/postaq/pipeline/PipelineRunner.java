@@ -45,7 +45,7 @@ public class PipelineRunner {
 		try{
 			pipelineSteps=pipeline.getStepsArray();
 		}catch (Exception ex){
-			throw new RuntimeException("Unable to identify pipelien steps in PipelineRunner");
+			throw new RuntimeException("Unable to identify pipeline steps in PipelineRunner");
 		}
 	}
 	
