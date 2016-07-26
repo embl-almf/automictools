@@ -12,8 +12,8 @@ import automic.utils.Utils;
 import ij.ImageJ;
 
 public class ReadAndRunPipelineXml {
-	static String pipelinePath="C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines/";
-	static String pipelineFileName="YFP_stacks.xml";
+	static String pipelinePath="C:/tempDat/testPipelineXML";
+	static String pipelineFileName="Pipeline.xml";
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();

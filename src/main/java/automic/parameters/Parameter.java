@@ -38,6 +38,10 @@ public class Parameter {
 		return value;
 	}
 	
+	public String getStringValue(){
+		return ParameterType.convertToString(value, type);
+	}
+	
 	public void setValue(Object _newValue){
 		checkValueForType(_newValue,null);
 		value=_newValue;

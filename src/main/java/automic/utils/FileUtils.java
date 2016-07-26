@@ -38,6 +38,10 @@ public abstract class FileUtils {
 		return _nameWithExtension.substring(_nameWithExtension.lastIndexOf('.')+1);
 	}
 	
+	public static String getExtension(File _file){
+		return getExtension(_file.getName());
+	}
+	
 	public static String cutExtension(String _nameWithExtension){
 		return _nameWithExtension.substring(0, _nameWithExtension.lastIndexOf('.'));
 	}

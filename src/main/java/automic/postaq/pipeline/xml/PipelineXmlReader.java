@@ -46,7 +46,7 @@ class StepFactory {
 
 public class PipelineXmlReader{
 
-	private static final String StepPrefix = "Step_";
+	
 	
 	private static DocumentBuilder documentBuilder;
 	private static Map<String, StepFactory> stepFactoriesByName = new HashMap<String, StepFactory>();
@@ -65,11 +65,11 @@ public class PipelineXmlReader{
 				reflections.getSubTypesOf(AbstractStep.class);
 		for (Class<? extends AbstractStep> type : stepClasses) {
 			String typeName = type.getSimpleName();
-			if (!typeName.startsWith(StepPrefix)) {
+			if (!typeName.startsWith(PipelineXMLTags.StepPrefix)) {
 				throw new RuntimeException(String.format(
-						"%s step definition must start with %s", type.getName(), StepPrefix));
+						"%s step definition must start with %s", type.getName(), PipelineXMLTags.StepPrefix));
 			}
-			String stepNameKey = typeName.replaceFirst(StepPrefix, "");
+			String stepNameKey = typeName.replaceFirst(PipelineXMLTags.StepPrefix, "");
 			stepFactoriesByName.put(stepNameKey, new StepFactory(type));
 		}
 	}

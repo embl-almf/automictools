@@ -1,15 +1,22 @@
 package automic.parameters;
 
-import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+//import java.util.Collection;
+import java.util.Set;
+//import java.util.HashMap;
+//import java.util.Map;
+import java.util.SortedMap;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 public class ParameterCollection{
 
-	Map<String, Parameter> parameters;		//here parameters are stored, and accessed by the key
+	LinkedHashMap<String, Parameter> parameters;		//here parameters are stored, and accessed by the key
 											//?is it better to store parameterID inside structure
 	public ParameterCollection(){
-		parameters=new HashMap<String,Parameter>();
+		parameters=new LinkedHashMap<String,Parameter>();
 	}
 	
 	public void addParameter(String _addKey,Object _addValue,Object _addDefaultValue, String _addType){
@@ -56,7 +63,7 @@ public class ParameterCollection{
 		return parameters.size();
 	}
 	
-	public Collection<String> getParametersIndetifiers(){
+	public Set<String> getParametersIndetifiers(){
 		return parameters.keySet();
 	}
 	
@@ -64,4 +71,7 @@ public class ParameterCollection{
 		return parameters.get(_parameterKey).getValue();
 	}
 	
+	public String getParameterStringValue(String _parameterKey){
+		return parameters.get(_parameterKey).getStringValue();
+	}
 }
