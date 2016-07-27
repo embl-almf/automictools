@@ -3,6 +3,7 @@ package automic.postaq.pipeline;
 import java.util.ArrayList;
 import java.util.List;
 
+import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
 import automic.postaq.step.AbstractStep;
 
 class PipelineBuilder implements PipelineInterface{
@@ -17,7 +18,7 @@ class PipelineBuilder implements PipelineInterface{
 	}
 	
 	@Override
-	public AbstractStep[] getStepsArray()throws Exception{
+	public AbstractStep[] getStepsArray(){
 		return processingSteps;
 	}
 }
@@ -33,6 +34,14 @@ public class PipelineFactory{
 		this();
 		for (AbstractStep step:_analysisSteps)
 			this.addStep(step);
+	}
+	
+	public PipelineFactory(List<AbstractStep> _analysisSteps){
+		processingSteps=_analysisSteps;
+	}
+	
+	public PipelineFactory(PredefinedPipelineSteps _predefinedSteps){
+		this(_predefinedSteps.createStepsList());
 	}
 	
 	public void addStep(AbstractStep _analysisStep){

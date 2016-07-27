@@ -31,7 +31,7 @@ public class PipelineInputNew {
 		parameterCollection.addParameter(EndDatasetKey,	null, -1, ParameterType.INT_PARAMETER);
 	}
 	
-	public PipelineInputNew(String[] _options) {
+	public PipelineInputNew(String[] _options)throws Exception{
 		parameterCollection.setParameterValueFromString(DataPathKey, _options[0]);
 		parameterCollection.setParameterValueFromString(SubPathAnalysisKey, _options[1]);
 		parameterCollection.setParameterValueFromString(InputExperimentTableNameKey, _options[2]);
@@ -43,7 +43,7 @@ public class PipelineInputNew {
 		parameterCollection.setParameterValueFromString(EndDatasetKey, 	_options[4]);
 	}
 	
-	public PipelineInputNew(String _options) {
+	public PipelineInputNew(String _options)throws Exception{
 		this(_options.split("\\s+"));
 	}
 }

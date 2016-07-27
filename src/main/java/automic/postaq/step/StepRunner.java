@@ -4,19 +4,27 @@ import java.io.File;
 import java.util.Collection;
 
 import automic.utils.IndexRange;
+import automic.utils.logger.Logger;
 import automic.utils.roi.ROIManipulator2D;
 import ij.gui.WaitForUserDialog;
-import ij.text.TextPanel;
 
 import embl.almf.Close_all_forced;
 
-public abstract class StepRunner{
-	static TextPanel outputTextPanel=null;
-	public static boolean DebugRun=false;
+public class StepRunner{
+	Logger logger=null;
+	public boolean DebugRun=false;
 	
 	
-	public static void run(AbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations,int _startDatasetIndex,int _endDatasetIndex)throws Exception{
-		outputTextPanel.append("Running step: "+/*_step.getClass().getSimpleName()*/_step.getStepName());
+	private static StepRunner stepRunnerInstance=new StepRunner();
+	
+	public static StepRunner getInstance(){
+		return stepRunnerInstance;
+	}
+	
+	private StepRunner(){}
+	
+	public void run(AbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations,int _startDatasetIndex,int _endDatasetIndex)throws Exception{
+		logger.sendMessage("Running step: "+_step.getStepName());
 		ROIManipulator2D.getEmptyRm();
 		
 		
@@ -31,13 +39,12 @@ public abstract class StepRunner{
 		IndexRange loopRange=new IndexRange(_startDatasetIndex, _endDatasetIndex, nData);
 
 		if((loopRange.start>0)||(loopRange.end<nData))
-			outputTextPanel.append(String.format("[WARNING]: Only first %d datasets from %d datasets will be processed", loopRange.end-loopRange.start,nData));
+			logger.sendWarningMessage(String.format("Only %d datasets from %d datasets will be processed", loopRange.end-loopRange.start,nData));
 
-		outputTextPanel.append("");
-		int outputLineIndex=outputTextPanel.getLineCount()-1;
+		logger.sendMessage("");
 		
 		for(int i=loopRange.start;i<loopRange.end;i++){
-			outputTextPanel.setLine(outputLineIndex, String.format("Processing dataset %d out of %d",i+1,nData));//IJ.log(String.format("\\Update: Processing dataset %d out of %d",i+1,nData));
+			logger.sendUpdatedMessage(String.format("Processing dataset %d out of %d",i+1,nData));//IJ.log(String.format("\\Update: Processing dataset %d out of %d",i+1,nData));
 			_step.doWithEachDataset(i);
 			if (DebugRun){
 				new Close_all_forced().run("");
@@ -59,22 +66,22 @@ public abstract class StepRunner{
 		if(_outputTableFile!=null)
 			_step.saveTableOutput();
 
-		outputTextPanel.setLine(outputLineIndex, "DONE!");
+		logger.sendUpdatedMessage("DONE!");
 	}
 	
-	public static void run(AbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations)throws Exception{
+	public void run(AbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations)throws Exception{
 		run(_step,_inputTableFile,_outputTableFile,_saveoutputTableIterations,-1,-1);
 	}
 	
-	public static void setTextPanel(TextPanel _textPanel){
-		outputTextPanel=_textPanel;
+	public void setLogger(Logger _logger){
+		logger=_logger;
 	}
 	
-	public static void printInputKeysToConsole(AbstractStep _step){
+	public void inputKeysToLogger(AbstractStep _step){
 		Collection<String> inputKeys=_step.getInputSettingKeys();
 		if (inputKeys==null) return;
 		for(String key:inputKeys)
-			System.out.println(key);
+			logger.sendMessage(key);
 	}
 	
 

@@ -1,9 +1,10 @@
 package postacquisition;
 
+import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineRunner;
-import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks;
+import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 import automic.utils.Utils;
@@ -30,7 +31,7 @@ public abstract class RunPredefinedPipeline {
 		// start ImageJ
 		new ImageJ();
 		
-		PipelineInterface	pipelineObject=new Process_fixed_YFP_stacks();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		PipelineRunner		pipelineRunner=new PipelineRunner(pipelineObject, getDefaultInput());
 		
 		try{

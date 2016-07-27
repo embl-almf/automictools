@@ -1,18 +1,20 @@
 package automic.postaq.pipeline.predefined;
 
-import automic.postaq.pipeline.PipelineInterface;
+import java.util.ArrayList;
+import java.util.List;
+
 import automic.postaq.step.AbstractStep;
 import automic.postaq.step.Step_GetZoomRois;
 import automic.postaq.step.Step_MergeMoveCondition;
 import automic.postaq.step.frap.Step_PrepareFilesForFrapAnalyser_noRef;
 import automic.postaq.step.frap.Step_SegmentTrackQuantifyFrap_TrackMate;
-public class Process_FRAP_ERES_TrackMate_NoRef implements PipelineInterface {
+
+public class Process_FRAP_ERES_TrackMate_NoRef_steps implements PredefinedPipelineSteps {
 	
 	@Override
-	public AbstractStep[] getStepsArray()throws Exception{
+	public List<AbstractStep> createStepsList(){
 		
-
-		AbstractStep[] steps=new AbstractStep[4];
+		List<AbstractStep> stepList=new ArrayList<AbstractStep>();
 		AbstractStep step;
 		
 		step=new Step_MergeMoveCondition();
@@ -22,7 +24,7 @@ public class Process_FRAP_ERES_TrackMate_NoRef implements PipelineInterface {
 		step.setInputSettingValue("Experiment Table SubPath Template", "summary_%s.txt");
 		step.setInputSettingValue("Experiment Column Tag", "Experiment.Tag");
 		step.setInputSettingValue("Well Column Tag", "Well");
-		steps[0]=step;
+		stepList.add(step);//steps[0]=step;
 		
 		step=new Step_GetZoomRois();
 		step.setInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
@@ -30,13 +32,13 @@ public class Process_FRAP_ERES_TrackMate_NoRef implements PipelineInterface {
 		step.setInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step.setInputSettingValue("Zoom X tag", "Zoom.X");
 		step.setInputSettingValue("Zoom Y tag", "Zoom.Y");
-		steps[1]=step;
+		stepList.add(step);//steps[1]=step;
 		
 		step=new Step_SegmentTrackQuantifyFrap_TrackMate();//new Step_SegmentTrackQuantifyFrap_upd();//new Step_SegmentTrackQuantifyFrap();
 		step.setInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step.setInputSettingValue("Bleach ROI tag", "Bleach.Roi");
 		step.setInputSettingValue("Number of prebleach images", 10);
-		steps[2]=step;
+		stepList.add(step);//steps[2]=step;
 		
 		step=new Step_PrepareFilesForFrapAnalyser_noRef();
 		step.setInputSettingValue("FRAP File Tag", "Quant.FRAP.Table");
@@ -44,8 +46,8 @@ public class Process_FRAP_ERES_TrackMate_NoRef implements PipelineInterface {
 		step.setInputSettingValue("FRAP Column Tag", "FRAP");
 		step.setInputSettingValue("Ref Column Tag", "Ref");
 		step.setInputSettingValue("Factor Tag", "Experiment.Tag");
-		steps[3]=step;
+		stepList.add(step);//steps[3]=step;
 		
-		return steps;
+		return stepList;
 	}
 }

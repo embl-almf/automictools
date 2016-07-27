@@ -7,7 +7,7 @@ public interface PipelineInterface {
 	 * setup protocol
 	 * @throws Exception
 	 */
-	public abstract AbstractStep[] getStepsArray()throws Exception;
+	public abstract AbstractStep[] getStepsArray();
 	
 	/**
 	 * run processing protocol

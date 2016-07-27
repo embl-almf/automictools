@@ -1,15 +1,7 @@
 package automic.parameters;
 
 import java.util.LinkedHashMap;
-import java.util.Map;
-//import java.util.Collection;
 import java.util.Set;
-//import java.util.HashMap;
-//import java.util.Map;
-import java.util.SortedMap;
-import java.util.SortedSet;
-import java.util.TreeMap;
-import java.util.TreeSet;
 
 public class ParameterCollection{
 
@@ -36,7 +28,6 @@ public class ParameterCollection{
 			throw new RuntimeException(String.format("No parameter with key %s",_key));
 		targetParameter.setValue(_newValue);
 	}
-	
 	
 	/**
 	 * parses the provided string to the parameter value. 
@@ -73,5 +64,9 @@ public class ParameterCollection{
 	
 	public String getParameterStringValue(String _parameterKey){
 		return parameters.get(_parameterKey).getStringValue();
+	}
+	
+	public Parameter getParameterObject(String _parameterKey){
+		return parameters.get(_parameterKey);
 	}
 }

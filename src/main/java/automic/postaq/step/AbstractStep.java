@@ -91,7 +91,7 @@ public abstract class AbstractStep {
 	 * @param _value
 	 * @throws Exception when provided parameter object can not be casted to the expected parameter type
 	 */
-	public void setInputSettingValue(String _key, Object _value)throws Exception{
+	public void setInputSettingValue(String _key, Object _value){
 		parameterCollection.setParameterValue(_key,_value);
 	}
 	

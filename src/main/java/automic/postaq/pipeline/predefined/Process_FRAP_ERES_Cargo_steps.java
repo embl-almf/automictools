@@ -3,18 +3,16 @@ package automic.postaq.pipeline.predefined;
 import java.util.ArrayList;
 import java.util.List;
 
-import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.step.AbstractStep;
 import automic.postaq.step.Step_GetZoomRois;
 import automic.postaq.step.Step_MergeMoveCondition;
 import automic.postaq.step.cargo.Step_GetStackFilterColor;
 import automic.postaq.step.cargo.Step_GetStackMaxProjection2Col;
-//import automic.postaq.steps.frap.Step_PrepareFilesForFrapAnalyser_noRef;
-//import automic.postaq.steps.frap.Step_SegmentTrackQuantifyFrap_TrackMate;
-public class Process_FRAP_ERES_Cargo implements PipelineInterface {
+
+public class Process_FRAP_ERES_Cargo_steps implements PredefinedPipelineSteps {
 	
 	@Override
-	public AbstractStep[] getStepsArray()throws Exception{
+	public List<AbstractStep> createStepsList(){
 		
 		List<AbstractStep> stepList=new ArrayList<AbstractStep>();
 
@@ -83,6 +81,6 @@ public class Process_FRAP_ERES_Cargo implements PipelineInterface {
 //		steps[3]=step;
 		
 		//return steps;
-		return stepList.toArray(new AbstractStep[stepList.size()]);
+		return stepList;
 	}
 }

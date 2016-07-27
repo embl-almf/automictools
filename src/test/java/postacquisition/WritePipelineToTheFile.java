@@ -2,8 +2,9 @@ package postacquisition;
 
 import java.io.File;
 
+import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInterface;
-import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks;
+import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.postaq.pipeline.xml.PipelineXMLWriter;
 import automic.utils.Utils;
 import ij.ImageJ;
@@ -18,7 +19,7 @@ public class WritePipelineToTheFile {
 		// start ImageJ
 		new ImageJ();
 		
-		PipelineInterface	pipelineObject=new Process_fixed_YFP_stacks();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		
 		try{
 			new PipelineXMLWriter().writePipelineToFile(pipelineObject, new File(filePath,fileName));

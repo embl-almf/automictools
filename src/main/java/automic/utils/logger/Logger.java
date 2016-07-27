@@ -19,3 +19,5 @@ public interface Logger {
 //TextWindowLogger
 //LogWindowLogger
 //UserDialogLogger
+//TextFileLogger
+//Nowhere/empty logger

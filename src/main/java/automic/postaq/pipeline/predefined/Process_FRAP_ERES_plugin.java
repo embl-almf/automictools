@@ -1,7 +1,9 @@
 package automic.postaq.pipeline.predefined;
+import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineRunner;
+import automic.utils.Utils;
 import ij.IJ;
 //import ij.ImageJ;
 import ij.io.*;
@@ -10,7 +12,7 @@ import ij.gui.GenericDialog;
 
 
 public class Process_FRAP_ERES_plugin implements PlugIn {
-	PipelineInterface EresFRAPProcessor=null;
+	PipelineInterface EresFRAPPipeline=null;
 	
 	String rootPath;
 	String analysisFolderName="Analysis1";
@@ -20,8 +22,11 @@ public class Process_FRAP_ERES_plugin implements PlugIn {
 	public void run(String arg) {
 		
 		if (!arg.equals("no dialog")){
-			EresFRAPProcessor=new Process_FRAP_ERES();
-
+			try{
+				EresFRAPPipeline=new PipelineFactory(new Process_FRAP_ERES_steps()).getPipeline();
+			}catch (Exception ex){
+				Utils.generateErrorMessage("Can not initialise pipeline", ex);
+			}
 			//select input file and folder
 			OpenDialog dlo = new OpenDialog ("Choose summary file for analysis", null);
 			rootPath=dlo.getDirectory();
@@ -45,7 +50,7 @@ public class Process_FRAP_ERES_plugin implements PlugIn {
 		try{
 			String[] consInput=new String[]{rootPath,analysisFolderName,inputTableFileName,"-1"};
 			PipelineRunner.hideLogAndRm=true;
-			PipelineRunner pipelineRunner=new PipelineRunner(EresFRAPProcessor,new PipelineInput(consInput));
+			PipelineRunner pipelineRunner=new PipelineRunner(EresFRAPPipeline,new PipelineInput(consInput));
 			pipelineRunner.runPipeline();
 		}catch (Exception e){
 			IJ.error("Exception raised when processing data.\nPlugin will stop");

@@ -3,7 +3,6 @@ package automic.postaq.pipeline.predefined;
 import java.util.ArrayList;
 import java.util.List;
 
-import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.step.AbstractStep;
 import automic.postaq.step.Step_MergeMoveCondition;
 import automic.postaq.step.cell.Step_ExtractSlice;
@@ -11,10 +10,10 @@ import automic.postaq.step.cell.Step_GetStackMaxProjection;
 import automic.postaq.step.cell.Step_SegmentCellsBrightFieldStack;
 import automic.postaq.step.cell.Step_SegmentDapi;
 
-public class Process_fixed_YFP_stacks implements PipelineInterface {
+public class Process_fixed_YFP_stacks_steps implements PredefinedPipelineSteps {
 	
 	@Override
-	public AbstractStep[] getStepsArray()throws Exception{
+	public List<AbstractStep> createStepsList(){
 		
 		List<AbstractStep> stepList=new ArrayList<AbstractStep>();
 		
@@ -74,9 +73,7 @@ public class Process_fixed_YFP_stacks implements PipelineInterface {
         step.setInputSettingValue("Bright Field Channel Index", 2);
         stepList.add(step);
         //
-
         
-        
-        return stepList.toArray(new AbstractStep[stepList.size()]);
+        return stepList;
 	}
 }
