@@ -5,6 +5,7 @@ import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableProcessor;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import ij.IJ;
 import ij.ImagePlus;
@@ -101,5 +102,10 @@ public class Step_GetStackMaxProjection2Col extends AbstractStep {
 		IJ.run(outputImage, "Green", "");
 		
 		workingProcessor.saveImageToTable(_rowIndex, outputImage, outputImageTag, fileName);
+	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return null;
 	}
 }

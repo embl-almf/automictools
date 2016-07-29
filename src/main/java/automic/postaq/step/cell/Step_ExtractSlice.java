@@ -4,6 +4,7 @@ import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableProcessor;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import ij.ImagePlus;
 import ij.plugin.Duplicator;
@@ -76,5 +77,10 @@ public class Step_ExtractSlice extends AbstractStep {
 		outputImage=duplicator.run(inputImage, channelIndex, channelIndex, zIndex, zIndex, timeIndex, timeIndex);
 		
 		workingProcessor.saveImageToTable(_rowIndex, outputImage, outputImageTag, fileName);
+	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return null;
 	}
 }

@@ -7,10 +7,13 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.commons.lang.StringUtils;
+
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.table.TableModel;
 import automic.table.TableTools;
+import automic.utils.DebugVisualiserSettings;
 
 public class Step_MergeMoveCondition extends AbstractStep {
 	//input parameters
@@ -53,6 +56,12 @@ public class Step_MergeMoveCondition extends AbstractStep {
 		
 		public void mapTable(TableModel _dataTable, String _experimentTag)throws Exception{
 			fileNamePattern=Pattern.compile(wellPositionRegularExpression);
+			//
+			String a="[a-zA-Z0-9-_]+_W(?<Well>\\d+)_P(?<Position>\\d+)_T(?<TimePoint>\\d+).lsm";
+			System.out.println(wellPositionRegularExpression);
+			System.out.println(StringUtils.difference(wellPositionRegularExpression, a));
+			//
+			
 			Map<Integer,Integer> experimentMap=manualTableIndexMap.get(_experimentTag);
 			if (experimentMap==null)
 				throw new Exception("Error of the index map");
@@ -148,4 +157,9 @@ public class Step_MergeMoveCondition extends AbstractStep {
 	
 	@Override
 	public void doWithEachDataset(int _rowIndex)throws Exception{}
+
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return null;
+	}
 }

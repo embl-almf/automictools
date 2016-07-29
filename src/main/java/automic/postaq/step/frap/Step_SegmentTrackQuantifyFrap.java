@@ -8,6 +8,7 @@ import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
@@ -356,5 +357,10 @@ public class Step_SegmentTrackQuantifyFrap extends AbstractStep {
 		iseg.close();
 
 		return FINE_CODE;
+	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return null;
 	}
 }

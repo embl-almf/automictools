@@ -10,7 +10,8 @@ public interface Logger {
 	public abstract void sendInfoMessage(String _message);
 	
 	public abstract void sendUpdatedMessage(String _message);
-	
+
+	public abstract void sendExceptionMessage(String message,Exception _ex);
 }
 
 

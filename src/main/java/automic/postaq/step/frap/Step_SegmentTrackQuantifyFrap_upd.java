@@ -8,6 +8,7 @@ import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
@@ -419,6 +420,11 @@ public class Step_SegmentTrackQuantifyFrap_upd extends AbstractStep {
 		IJ.run(outputImage, "Grays", "");// convert LUT to gray scale
 		return outputImage;
 		
+	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return null;
 	}
 	
 	

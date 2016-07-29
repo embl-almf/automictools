@@ -2,9 +2,14 @@ package automic.postaq.pipeline;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
+import automic.parameters.Parameter;
+import automic.parameters.ParameterCollection;
 import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
 import automic.postaq.step.AbstractStep;
+import automic.utils.logger.ApplicationLogger;
+import automic.utils.logger.Logger;
 
 class PipelineBuilder implements PipelineInterface{
 	AbstractStep[] processingSteps;
@@ -21,6 +26,8 @@ class PipelineBuilder implements PipelineInterface{
 	public AbstractStep[] getStepsArray(){
 		return processingSteps;
 	}
+	
+
 }
 
 public class PipelineFactory{
@@ -49,6 +56,33 @@ public class PipelineFactory{
 	}
 	
 	public PipelineInterface getPipeline(){
-		return new PipelineBuilder(processingSteps);
+		PipelineInterface pipeline=new PipelineBuilder(processingSteps);
+		this.fillWithDefaultAndValidateSettings(pipeline);
+		return pipeline;
+	}
+	
+	private void fillWithDefaultAndValidateSettings(PipelineInterface _pipeline){
+		ParameterCollection parameters;
+		Set<String> parameterKeys;
+		Parameter parameter;
+		
+		Logger logger=ApplicationLogger.getLogger();
+		
+		for (AbstractStep step:_pipeline.getStepsArray()){
+			parameters=step.getParameterCollection();
+			parameterKeys=parameters.getParametersIndetifiers();
+			for (String key:parameterKeys){
+				parameter=parameters.getParameterObject(key);
+				if(parameter.isDefined()) continue;
+				if(parameter.hasDefault()){
+					parameter.setUnderfinedValueFromDefault();
+					logger.sendWarningMessage(String.format("Parameter %s of the step %s is set by its default value %s", key,step.getStepName(),parameter.getStringValue()));
+				}else{
+					logger.sendErrorMessage(String.format("Parameter %s of the step %s is not specified and has not default value. Processing willl be aborted", key,step.getStepName()));
+					throw new IllegalStateException("Problem with pipeline consistency");
+				}
+				
+			}
+		}
 	}
 }

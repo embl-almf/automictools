@@ -4,9 +4,10 @@
 	<steps>
 		<step type="MergeMoveCondition">
 			<setting key="Well Position File Tag" value="AFocus" />
-			<setting key="Well Position Regular Expression" value="[a-zA-Z0-9-_]+_W(?&lt;Well&gt;\\d+)_P(?&lt;Position&gt;\\d+)_T(?&lt;TimePoint&gt;\\d+).lsm" />
+			<setting key="Well Position Regular Expression" value="[a-zA-Z0-9-_]+_W(?&lt;Well&gt;\d+)_P(?&lt;Position&gt;\d+)_T(?&lt;TimePoint&gt;\d+).lsm" />
 			<setting key="Experiment Table SubPath Template" value="summary_%s.txt" />
 			<setting key="Experiment Column Tag" value="Experiment.Tag" />
+			<setting key="Well Column Tag" value="Well" />
 		</step>
 		<step type="GetStackMaxProjection">
 			<setting key="Input Image Tag" value="YFP" />

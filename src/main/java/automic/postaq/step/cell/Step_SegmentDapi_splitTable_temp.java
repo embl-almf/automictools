@@ -5,6 +5,7 @@ import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
@@ -115,15 +116,17 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 	
 	private Roi[] segmentNuclei(ImagePlus _rawDapiMaxImage)throws Exception{
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
-		
+		showDebugImage(_rawDapiMaxImage, "Original image", true, null);
 		//IJ.run(_rawDapiMaxImage, "Subtract...", "value="+back_DAPIMax);
 		IJ.run(_rawDapiMaxImage, "Median...", "radius="+nucFilterSize);
-		
+		showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
 		
 		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
 		/*ImagePlus nucMaskImg=*/nucSegm.SegSliceThreshold(_rawDapiMaxImage, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
 		
 		nucRois=rMan.getRoisAsArray();
+		
+		showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
 			
 		return nucRois;
 	}
@@ -142,13 +145,10 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 	}
 	
 	@Override
-	public void showDebug()throws Exception{
-		
-		if (dapiImage!=null){
-			dapiImage.show();
-			dapiImage.setOverlay(ROIManipulator2D.roisToOverlay(nucRois));
-		}
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return new DebugVisualiserSettings(-1,10,10,2);
 	}	
+
 
 	@Override
 	public void doAfterIteratingThroughDatasets()throws Exception{

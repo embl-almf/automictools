@@ -8,11 +8,9 @@ import automic.utils.logger.Logger;
 import automic.utils.roi.ROIManipulator2D;
 import ij.gui.WaitForUserDialog;
 
-import embl.almf.Close_all_forced;
-
 public class StepRunner{
 	Logger logger=null;
-	public boolean DebugRun=false;
+	private boolean debugRun=false;
 	
 	
 	private static StepRunner stepRunnerInstance=new StepRunner();
@@ -26,7 +24,6 @@ public class StepRunner{
 	public void run(AbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations,int _startDatasetIndex,int _endDatasetIndex)throws Exception{
 		logger.sendMessage("Running step: "+_step.getStepName());
 		ROIManipulator2D.getEmptyRm();
-		
 		
 		_step.initialise(_inputTableFile, _outputTableFile);
 		
@@ -43,14 +40,15 @@ public class StepRunner{
 
 		logger.sendMessage("");
 		
+		_step.setDebug(debugRun);
 		for(int i=loopRange.start;i<loopRange.end;i++){
 			logger.sendUpdatedMessage(String.format("Processing dataset %d out of %d",i+1,nData));//IJ.log(String.format("\\Update: Processing dataset %d out of %d",i+1,nData));
+
+			_step.closeDebugImages();
 			_step.doWithEachDataset(i);
-			if (DebugRun){
-				new Close_all_forced().run("");
-				_step.showDebug();
-				new WaitForUserDialog("Check Step output", "Chack step output").show();
-			}
+			
+			if (debugRun)
+				new WaitForUserDialog("Check Step output", "Check step output").show();
 			
 			if(_outputTableFile!=null){
 				counter++;
@@ -66,7 +64,7 @@ public class StepRunner{
 		if(_outputTableFile!=null)
 			_step.saveTableOutput();
 
-		logger.sendUpdatedMessage("DONE!");
+		logger.sendUpdatedMessage("Step DONE!");
 	}
 	
 	public void run(AbstractStep _step,File _inputTableFile, File _outputTableFile,int _saveoutputTableIterations)throws Exception{
@@ -84,6 +82,7 @@ public class StepRunner{
 			logger.sendMessage(key);
 	}
 	
-
-	
+	public void setDebugRun(boolean _debugRun){
+		debugRun=_debugRun;
+	}
 }

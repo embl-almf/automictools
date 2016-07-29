@@ -21,28 +21,9 @@ import org.w3c.dom.NodeList;
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.step.AbstractStep;
+import automic.utils.logger.ApplicationLogger;
+import automic.utils.logger.Logger;
 
-class StepFactory {
-	private final Class<? extends AbstractStep> type;
-
-	public StepFactory(Class<? extends AbstractStep> type) {
-		if (!AbstractStep.class.isAssignableFrom(type)) {
-			throw new ClassCastException(
-				String.format(
-					"Step type %s must be derived from %s",
-					type.getName(),
-					AbstractStep.class.getSimpleName()
-				)
-			);
-		}
-		
-		this.type = type;
-	}
-	
-	public AbstractStep create() throws InstantiationException, IllegalAccessException {
-		return (AbstractStep) type.newInstance();
-	}
-}
 
 public class PipelineXmlReader{
 
@@ -75,6 +56,7 @@ public class PipelineXmlReader{
 	}
 	
 	public PipelineXmlReader(String _xmlFileAbsolutePath) {
+		ApplicationLogger.getLogger().sendInfoMessage("Reading XML file with the pipeline");
 		try {
 			this.document = documentBuilder.parse(_xmlFileAbsolutePath);			
 		} catch (Exception ex) {
@@ -83,6 +65,7 @@ public class PipelineXmlReader{
 	}
 	
 	public PipelineXmlReader(InputStream _xmlStream) {
+		ApplicationLogger.getLogger().sendInfoMessage("Reading XML stream with the pipeline");
 		try {
 			this.document = documentBuilder.parse(_xmlStream);			
 		} catch (Exception ex) {
@@ -91,6 +74,9 @@ public class PipelineXmlReader{
 	}
 	
 	public PipelineInterface getPipeline() throws Exception {
+		Logger logger=ApplicationLogger.getLogger();
+		logger.sendInfoMessage("Converting XML document to the pipeline");
+		
 		List<AbstractStep> steps = new ArrayList<AbstractStep>();
 		
 		Element root = this.document.getDocumentElement();
@@ -128,8 +114,10 @@ public class PipelineXmlReader{
 				
 				String settingKey 	= settingElement.getAttribute(PipelineXMLTags.StepSettingKeyAttributeName);
 				String settingValue = settingElement.getAttribute(PipelineXMLTags.StepSettingValueAttributeName);
-				
-				step.parseInputStringSettingValue(settingKey, settingValue);
+				if(settingValue.isEmpty())
+					logger.sendWarningMessage(String.format("Underfined value for the parameter \"%s\" of the \"%s\"", settingKey,step.getStepName()));
+				else
+					step.parseInputStringSettingValue(settingKey, settingValue);
 			}
 			
 			steps.add(step);

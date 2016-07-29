@@ -7,6 +7,7 @@ import java.io.File;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.table.TableProcessor;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.ImagePlus;
@@ -145,5 +146,10 @@ public class Step_GetZoomRois extends AbstractStep {
 		workingProcessor.setValue(eresLowZoomPosition.x, _rowIndex, lzEresXTag, "NUM");
 		workingProcessor.setValue(eresLowZoomPosition.y, _rowIndex, lzEresYTag, "NUM");
 
+	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return null;
 	}
 }

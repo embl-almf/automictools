@@ -5,6 +5,7 @@ import automic.parameters.ParameterType;
 import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 //import automic.utils.imagefiles.TIFprocessor;
 import automic.utils.roi.ROIManipulator2D;
@@ -86,6 +87,9 @@ public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
 			brightImageStack=duplicator.run(brightImageStack, brightFieldChannelIndex, brightFieldChannelIndex, 1, brightImageStack.getNSlices(), 1, 1);
 			
 		IJ.run(brightImageStack, "Grays", "");
+		showDebugImage(brightImageStack, "Original image in gray", true, null);
+		
+		showDebugImage(brightImageStack, "Original image in gray with nucRois", true, ROIManipulator2D.roisToOverlay(nucRois));
 		
 		//IJ.run(brightImageStack, "Bandpass Filter...", "filter_large=5 filter_small=1 suppress=None tolerance=5 autoscale process");
 		
@@ -121,12 +125,9 @@ public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
 //		return nucRois;
 //	}
 //	
+
 	@Override
-	public void showDebug()throws Exception{
-		
-		if (brightImageStack!=null){
-			brightImageStack.show();
-			brightImageStack.setOverlay(ROIManipulator2D.roisToOverlay(nucRois));
-		}
-	}	
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return new DebugVisualiserSettings(-2,10,10,2);
+	}
 }

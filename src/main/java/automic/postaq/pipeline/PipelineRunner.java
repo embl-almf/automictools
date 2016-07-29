@@ -1,15 +1,13 @@
 package automic.postaq.pipeline;
 
 import automic.Settings;
-import automic.parameters.Parameter;
-import automic.parameters.ParameterCollection;
 import automic.postaq.step.AbstractStep;
 import automic.postaq.step.StepRunner;
 import automic.utils.FileUtils;
 import automic.utils.IndexRange;
 import automic.utils.Utils;
+import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
-import automic.utils.logger.TextWindowLogger;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.WindowManager;
@@ -20,35 +18,28 @@ import java.io.File;
 import java.nio.file.Paths;
 import java.text.DateFormat;
 import java.util.Date;
-import java.util.Set;
 
 public class PipelineRunner {
 	public static boolean hideLogAndRm=true;
 	
-	//public PipelineFactory pipelineFactory;
-	
 	private	PipelineInterface	pipeline=null;		//pipeline to run
-	private int pipelineLength;
+	private int 				pipelineLength;
 	
 	private PipelineInput 		pipelineInput=null;	//settings to run the pipeline
 	private String 				analysisPath;
 	private IndexRange 			stepLoopRange;
 	
-	private Logger				logger;
-	
 	public PipelineRunner(PipelineInterface _pipelineToRun){
 		setPipeline(_pipelineToRun);
-		logger=new TextWindowLogger("AutoMic analysis log");
 	}
 	
 	public PipelineRunner(PipelineInterface _pipelineToRun, PipelineInput _pipelineInput){
-		setPipeline(_pipelineToRun);
+		this(_pipelineToRun);
 		this.setPipelineInput(_pipelineInput);
 	}
 	
 	public void setPipeline(PipelineInterface _pipelineToRun){
 		pipeline=_pipelineToRun;
-		fillWithDefaultAndValidateSettings();
 		pipelineLength=pipeline.getStepsArray().length;
 	}
 	
@@ -58,20 +49,22 @@ public class PipelineRunner {
 	}
 	
 	public void runPipeline()throws Exception{
+		this.runPipeline(false);
+	}
+	
+	public void runPipeline(boolean _debugRun)throws Exception{
 		if (pipeline==null)
 			throw new Exception("Pipeline is not defined");
 		if (pipelineInput==null)
 			throw new Exception("Pipeline input is not defined");
 		
+		Logger logger=ApplicationLogger.getLogger();
 		
 		AbstractStep[] pipelineSteps=pipeline.getStepsArray();
-		
-		
 		
 		final DateFormat dateTimeFormat = Settings.dateFormat;
 		stepLoopRange=new IndexRange(pipelineInput.startStep, pipelineInput.endStep, pipelineSteps.length);
 		if(stepLoopRange.start==0)	FileUtils.createCleanFolder(new File(analysisPath));
-		
 		
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
 		Window logWindow=null;
@@ -80,8 +73,9 @@ public class PipelineRunner {
 		startTime=System.currentTimeMillis();
 		
 		
-		
-		logger.sendMessage("Protocol start at "+dateTimeFormat.format(new Date(startTime)));
+		logger.sendInfoMessage("Pipeline start at "+dateTimeFormat.format(new Date(startTime)));
+		logger.sendInfoMessage(String.format("%d of %d pipeline steps are to be performed[%d-%d]",stepLoopRange.end-stepLoopRange.start,pipelineSteps.length,stepLoopRange.start+1,stepLoopRange.end));
+
 		
 		if(hideLogAndRm){
 			IJ.log("");
@@ -91,13 +85,18 @@ public class PipelineRunner {
 		}
 		
 		StepRunner stepRunner=StepRunner.getInstance();
+		stepRunner.setDebugRun(_debugRun);
 		stepRunner.setLogger(logger);
+		AbstractStep stepToRun;
 		try{
 			for (int stepIndex=stepLoopRange.start;stepIndex<stepLoopRange.end;stepIndex++){
-				stepRunner.run(pipelineSteps[stepIndex], getStepInputFile(stepIndex), getStepOutputFile(stepIndex), -1,pipelineInput.startDataset, pipelineInput.endDataset);
+				stepToRun=pipelineSteps[stepIndex];
+				logger.sendInfoMessage(String.format("Staring Step %d \"%s\"",stepIndex+1,stepToRun.getStepName()));
+				stepRunner.run(stepToRun, getStepInputFile(stepIndex), getStepOutputFile(stepIndex), -1,pipelineInput.startDataset, pipelineInput.endDataset);
 			}
 		}catch(Exception ex){
-			Utils.generateErrorMessage("Exception raised when running protocol "+pipeline.getClass().getName(), ex);
+			logger.sendExceptionMessage("Exception raised when running pipeline "+pipeline.getClass().getName(), ex);
+			throw new RuntimeException();
 		}
 		
 		if(hideLogAndRm){
@@ -105,8 +104,9 @@ public class PipelineRunner {
 			rMan.setVisible(true);
 		}
 		endTime=System.currentTimeMillis();
-		logger.sendMessage("Protocol end at "+dateTimeFormat.format(new Date(endTime)));
-		logger.sendMessage("Execution time: "+Utils.getTimeString(endTime-startTime));
+		logger.sendInfoMessage("Pipeline end at "+dateTimeFormat.format(new Date(endTime)));
+		logger.sendInfoMessage("Execution time: "+Utils.getTimeString(endTime-startTime));
+		
 	}
 	
 	private File getStepOutputFile(int _stepIndex){
@@ -128,29 +128,5 @@ public class PipelineRunner {
 	
 	private AbstractStep getPipelineStep(int _stepIndex){
 		return pipeline.getStepsArray()[_stepIndex];
-	}
-	
-	public void fillWithDefaultAndValidateSettings(){
-		ParameterCollection parameters;
-		Set<String> parameterKeys;
-		Parameter parameter;
-		
-		
-		for (AbstractStep step:pipeline.getStepsArray()){
-			parameters=step.getParameterCollection();
-			parameterKeys=parameters.getParametersIndetifiers();
-			for (String key:parameterKeys){
-				parameter=parameters.getParameterObject(key);
-				if(parameter.isDefined()) continue;
-				if(parameter.hasDefault()){
-					parameter.setUnderfinedValueFromDefault();
-					logger.sendWarningMessage(String.format("Parameter %s of the step %s is set by its default value %s", key,step.getStepName(),parameter.getStringValue()));
-				}else{
-					logger.sendErrorMessage(String.format("Parameter %s of the step %s is not specified and has not default value. Processing willl be aborted", key,step.getStepName()));
-					throw new IllegalStateException("Problem with pipeline consistency");
-				}
-				
-			}
-		}
 	}
 }

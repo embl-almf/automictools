@@ -9,6 +9,7 @@ import automic.postaq.step.AbstractStep;
 
 import automic.table.TableModel;
 import automic.table.TableProcessor;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
@@ -447,4 +448,9 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate extends AbstractStep {
 //		IJ.run(_image, "Clear", "");
 //		_image.setRoi((Roi)null);
 //	}
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return null;
+	}
+
 }

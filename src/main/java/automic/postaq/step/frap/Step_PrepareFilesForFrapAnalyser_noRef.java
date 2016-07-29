@@ -10,6 +10,7 @@ import automic.postaq.step.AbstractStep;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 //import automic.table.TableTools;
+import automic.utils.DebugVisualiserSettings;
 
 public class Step_PrepareFilesForFrapAnalyser_noRef extends AbstractStep {
 	
@@ -77,5 +78,10 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends AbstractStep {
 		
 		String name=String.format("%s-DS%04d", factorValue,_rowIndex+1);
 		workingProcessor.saveTableToTable(_rowIndex, frapTable, outFrapTableTag, name);
+	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		return null;
 	}
 }

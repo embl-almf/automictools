@@ -8,6 +8,8 @@ import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 import automic.utils.Utils;
+import automic.utils.logger.ApplicationLogger;
+import automic.utils.logger.TextWindowLogger;
 import ij.ImageJ;
 
 public abstract class RunPredefinedPipeline {
@@ -18,8 +20,8 @@ public abstract class RunPredefinedPipeline {
 		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/08072016--Sec23 stacks--fixed--siRNA";
 		protocolInput.subPathAnalysis ="Analysis1-21072016_gr1";
 		protocolInput.globalExperimentTableName="summary_global_manual_gr1.txt";
-		protocolInput.startStep=0;
-		protocolInput.endStep=3;
+		protocolInput.startStep=-1;
+		protocolInput.endStep=-1;
 		protocolInput.startDataset=0;
 		protocolInput.endDataset=3;
 		
@@ -30,6 +32,8 @@ public abstract class RunPredefinedPipeline {
 
 		// start ImageJ
 		new ImageJ();
+		
+		ApplicationLogger.setLogger(new TextWindowLogger("Run Predefined pipeline test"));
 		
 		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		PipelineRunner		pipelineRunner=new PipelineRunner(pipelineObject, getDefaultInput());

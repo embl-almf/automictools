@@ -9,19 +9,21 @@ import automic.postaq.pipeline.xml.PipelineXmlReader;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 import automic.utils.Utils;
+import automic.utils.logger.ApplicationLogger;
+import automic.utils.logger.TextWindowLogger;
 import ij.ImageJ;
 
 public class ReadAndRunPipelineXml {
-	static String pipelinePath="C:/tempDat/testPipelineXML";
-	static String pipelineFileName="Pipeline.xml";
+	static String pipelinePath="C:/tempDat/testPipelineXML";//"C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines";
+	static String pipelineFileName="Pipeline.xml";//"YFP_stacks.xml";
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
 		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/08072016--Sec23 stacks--fixed--siRNA";
 		protocolInput.subPathAnalysis ="Analysis1-22072016_gr1_xml";
 		protocolInput.globalExperimentTableName="summary_global_manual_gr1.txt";
-		protocolInput.startStep=0;
-		protocolInput.endStep=3;
+		protocolInput.startStep=-1;
+		protocolInput.endStep=-1;
 		protocolInput.startDataset=0;
 		protocolInput.endDataset=3;
 		
@@ -29,6 +31,9 @@ public class ReadAndRunPipelineXml {
 	}
 	
 	public static void runTest(){
+		ApplicationLogger.setLogger(new TextWindowLogger("AutoMic analysis log"));
+
+		
 		PipelineXmlReader xmlReader=new PipelineXmlReader(new File(pipelinePath,pipelineFileName).getAbsolutePath());
 		PipelineInterface pipelineObject=null;
 		
@@ -52,6 +57,7 @@ public class ReadAndRunPipelineXml {
 			Utils.generateErrorMessage("Result visualisation crashed", ex);
 		}
 		
+		ApplicationLogger.resetLogger();
 	}
 	
 	

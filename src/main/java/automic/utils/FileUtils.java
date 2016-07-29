@@ -2,10 +2,12 @@ package automic.utils;
 
 import java.io.File;
 
+import automic.utils.logger.ApplicationLogger;
+import automic.utils.logger.Logger;
 import ij.IJ;
 
-public abstract class FileUtils {
-
+public abstract class FileUtils{
+	
 	public static void createCleanFolders(String _rootPath,String[] _folderSubPaths)throws Exception{
 		for(String folderName:_folderSubPaths)
 			createCleanFolder(_rootPath, folderName);
@@ -17,7 +19,7 @@ public abstract class FileUtils {
 	
 	public static void createCleanFolder(File _folderFile) throws Exception{
 		if(_folderFile.isDirectory()){
-			IJ.log("[WARNING] Cleaning folder: "+_folderFile.toString());
+			printWarningMessage("Cleaning folder: "+_folderFile.toString());
 			cleanFolder(_folderFile);
 		}else
 			if(!_folderFile.mkdirs())
@@ -49,5 +51,14 @@ public abstract class FileUtils {
 	public static String changeExtension(String _nameWithExtension, String _newExtension){
 		return cutExtension(_nameWithExtension)+"."+_newExtension;
 	}
+	
 
+	
+	private static void printWarningMessage(String _message){
+		Logger logger=ApplicationLogger.getLogger();
+		if (logger==null)
+			IJ.log(String.format("[WARNING]: %s", _message));
+		else
+			logger.sendWarningMessage(_message);
+	}
 }

@@ -2,10 +2,16 @@ package automic.postaq.step;
 
 import java.io.File;
 import java.util.Collection;
+import java.util.Date;
 
+import automic.Settings;
 import automic.parameters.ParameterCollection;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
+import automic.utils.DebugVisualiser;
+import automic.utils.DebugVisualiserSettings;
+import ij.ImagePlus;
+import ij.gui.Overlay;
 
 public abstract class AbstractStep {
 	
@@ -17,9 +23,10 @@ public abstract class AbstractStep {
 	private File inputTableFile;
 	private File outputTableFile;
 	
-	protected AbstractStep() {
-		parameterCollection=this.createParameterCollection();
-	}
+	private DebugVisualiser debugVisualiser=null;
+	boolean debugFlag=false;
+	
+	protected AbstractStep() {}
 	
 	public void initialise(File _inputTableFile, File _outputTableFile)throws Exception{
 		inputTableFile=_inputTableFile;
@@ -43,8 +50,6 @@ public abstract class AbstractStep {
 	public abstract void doWithEachDataset(int _rowIndex)throws Exception;
 	
 	public void doAfterIteratingThroughDatasets()throws Exception{};
-	
-	public void showDebug()throws Exception{};
 	
 	public void setWorkingTable(TableModel _table){
 		workingTable=_table;
@@ -73,6 +78,37 @@ public abstract class AbstractStep {
 		workingTable.writeNewFile(outputTableFile.getName(), true);
 		
 	}
+	
+	//methods for step debugging
+	protected abstract DebugVisualiserSettings getDebugVisualiserSettings();
+	
+	public void setDebug(boolean _debug){
+		debugFlag=_debug;
+		if (!debugFlag){
+			debugVisualiser=null;
+			return;
+		}
+		DebugVisualiserSettings settings=getDebugVisualiserSettings();
+		if(settings==null)
+			throw new NullPointerException("Trying to debug the step which currently has no defined Debug Visualisation settings");
+		debugVisualiser=new DebugVisualiser(settings);
+	}
+	
+	protected void showDebugImage(ImagePlus _image,String _title,boolean _imageCopy,Overlay _overlay){
+		if(!debugFlag)return;
+		debugVisualiser.addImage(_image, _title, _imageCopy, _overlay);
+	}
+	
+	protected void showDebugMessage(String _message){
+		if(!debugFlag)return;
+		System.out.println(String.format("%s [Debug message]: %s",Settings.dateFormat.format(new Date()),_message));
+	}
+	
+	public void closeDebugImages(){
+		if(!debugFlag)return;
+		debugVisualiser.closeAllImages();
+	}
+	
 	
 	//methods to work with parameters
 	public ParameterCollection getParameterCollection(){
@@ -106,4 +142,5 @@ public abstract class AbstractStep {
 	}
 	
 	protected abstract void parseInputSettingValues(ParameterCollection _stepParameterCollection);
+	
 }
