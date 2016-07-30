@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import automic.postaq.step.AbstractStep;
-import automic.postaq.step.Step_GetZoomRois;
 import automic.postaq.step.Step_MergeMoveCondition;
+import automic.postaq.step.frap.Step_GetZoomRois;
 import automic.postaq.step.frap.Step_PrepareFilesForFrapAnalyser_noRef;
 import automic.postaq.step.frap.Step_SegmentTrackQuantifyFrap_TrackMate;
 

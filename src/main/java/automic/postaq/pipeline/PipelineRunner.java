@@ -2,6 +2,7 @@ package automic.postaq.pipeline;
 
 import automic.Settings;
 import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepInterface;
 import automic.postaq.step.StepRunner;
 import automic.utils.FileUtils;
 import automic.utils.IndexRange;
@@ -126,7 +127,7 @@ public class PipelineRunner {
 		return getStepOutputFile(stepLoopRange.end-1);
 	}
 	
-	private AbstractStep getPipelineStep(int _stepIndex){
+	private StepInterface getPipelineStep(int _stepIndex){
 		return pipeline.getStepsArray()[_stepIndex];
 	}
 }

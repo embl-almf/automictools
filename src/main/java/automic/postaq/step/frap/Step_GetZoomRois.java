@@ -1,4 +1,4 @@
-package automic.postaq.step;
+package automic.postaq.step.frap;
 
 import java.awt.Color;
 import java.awt.geom.Point2D;
@@ -6,6 +6,7 @@ import java.io.File;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
+import automic.postaq.step.AbstractStep;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;

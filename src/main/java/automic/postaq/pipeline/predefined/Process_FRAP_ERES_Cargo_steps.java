@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import automic.postaq.step.AbstractStep;
-import automic.postaq.step.Step_GetZoomRois;
 import automic.postaq.step.Step_MergeMoveCondition;
 import automic.postaq.step.cargo.Step_GetStackFilterColor;
 import automic.postaq.step.cargo.Step_GetStackMaxProjection2Col;
+import automic.postaq.step.frap.Step_GetZoomRois;
 
 public class Process_FRAP_ERES_Cargo_steps implements PredefinedPipelineSteps {
 	

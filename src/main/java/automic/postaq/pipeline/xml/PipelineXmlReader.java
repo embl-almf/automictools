@@ -21,9 +21,9 @@ import org.w3c.dom.NodeList;
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepFactory;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
-
 
 public class PipelineXmlReader{
 
