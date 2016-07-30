@@ -3,7 +3,8 @@ package automic.postaq.step.cargo;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
@@ -13,8 +14,7 @@ import ij.ImagePlus;
 import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
 
-public class Step_GetStackFilterColor extends AbstractStep {
-	//private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
+public class Step_GetStackFilterColor implements StepFunctions {
 	
 	//input parameters
 	String inputImageTag;
@@ -24,22 +24,9 @@ public class Step_GetStackFilterColor extends AbstractStep {
 	Duplicator duplicator=null;
 	ZProjector maxProjector=null;
 	
-	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Get stack in 2 colours composite";
-	}
-
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor tableProcessor=getWorkingProcessor();
-		tableProcessor.addFileColumns(outputImageTag, "IMG");
-	}
-
-	@Override
-	public void doBeforeIteratingThroughDatasets(){
-		duplicator=new Duplicator();
-		maxProjector=new ZProjector();
-		maxProjector.setMethod(ZProjector.MAX_METHOD);
 	}
 	
 	@Override
@@ -59,10 +46,20 @@ public class Step_GetStackFilterColor extends AbstractStep {
 		outputImageTag=	(String)_stepParameterCollection.getParameterValue("Output Image Tag");
 		filterRadius=	(double)_stepParameterCollection.getParameterValue("Filter radius");
 	}
+
+	@Override
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+		tableProcessor.addFileColumns(outputImageTag, "IMG");
+		
+		duplicator=new Duplicator();
+		maxProjector=new ZProjector();
+		maxProjector.setMethod(ZProjector.MAX_METHOD);
+	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=getWorkingProcessor();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
 		
 		ImagePlus inputImage,outputImage;
 		
@@ -86,7 +83,10 @@ public class Step_GetStackFilterColor extends AbstractStep {
 	}
 	
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return null;
 	}
 }

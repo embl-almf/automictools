@@ -18,10 +18,13 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import automic.parameters.ParameterCollection;
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInterface;
-import automic.postaq.step.AbstractStep;
-import automic.postaq.step.StepFactory;
+import automic.postaq.step.RunningStep;
+//import automic.postaq.step.AbstractStep;
+import automic.postaq.step.RunningStepFactory;
+import automic.postaq.step.StepFunctions;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
 
@@ -30,7 +33,7 @@ public class PipelineXmlReader{
 	
 	
 	private static DocumentBuilder documentBuilder;
-	private static Map<String, StepFactory> stepFactoriesByName = new HashMap<String, StepFactory>();
+	private static Map<String, RunningStepFactory> stepFactoriesByName = new HashMap<String, RunningStepFactory>();
 	
 	private Document document;
 	
@@ -42,16 +45,16 @@ public class PipelineXmlReader{
 			throw new RuntimeException(e.getMessage());
 		}	
 		Reflections reflections = new Reflections("automic.postaq.step");
-		Set<Class<? extends AbstractStep>> stepClasses = 
-				reflections.getSubTypesOf(AbstractStep.class);
-		for (Class<? extends AbstractStep> type : stepClasses) {
+		Set<Class<? extends StepFunctions>> stepFunctionClasses = 
+				reflections.getSubTypesOf(StepFunctions.class);
+		for (Class<? extends StepFunctions> type : stepFunctionClasses) {
 			String typeName = type.getSimpleName();
 			if (!typeName.startsWith(PipelineXMLTags.StepPrefix)) {
 				throw new RuntimeException(String.format(
 						"%s step definition must start with %s", type.getName(), PipelineXMLTags.StepPrefix));
 			}
 			String stepNameKey = typeName.replaceFirst(PipelineXMLTags.StepPrefix, "");
-			stepFactoriesByName.put(stepNameKey, new StepFactory(type));
+			stepFactoriesByName.put(stepNameKey, new RunningStepFactory(type));
 		}
 	}
 	
@@ -77,7 +80,7 @@ public class PipelineXmlReader{
 		Logger logger=ApplicationLogger.getLogger();
 		logger.sendInfoMessage("Converting XML document to the pipeline");
 		
-		List<AbstractStep> steps = new ArrayList<AbstractStep>();
+		List<RunningStep> steps = new ArrayList<RunningStep>();
 		
 		Element root = this.document.getDocumentElement();
 		
@@ -99,7 +102,8 @@ public class PipelineXmlReader{
 			Element stepElement=(Element)stepNode;
 			
 			String stepName =stepElement.getAttribute(PipelineXMLTags.StepTypeAttributeName);
-			AbstractStep step = createStepByName(stepName);//stepFactoriesByName.get(stepName).create();
+			RunningStep step = createRunningStepByName(stepName);//stepFactoriesByName.get(stepName).create();
+			ParameterCollection stepParameters=step.getParameterCollection();
 			
 			NodeList settingsNodes = stepElement.getElementsByTagName(PipelineXMLTags.StepSettingTagName);
 			
@@ -117,7 +121,7 @@ public class PipelineXmlReader{
 				if(settingValue.isEmpty())
 					logger.sendWarningMessage(String.format("Underfined value for the parameter \"%s\" of the \"%s\"", settingKey,step.getStepName()));
 				else
-					step.parseInputStringSettingValue(settingKey, settingValue);
+					stepParameters.setParameterValueFromString(settingKey, settingValue);
 			}
 			
 			steps.add(step);
@@ -126,7 +130,7 @@ public class PipelineXmlReader{
 		return new PipelineFactory(steps.toArray(new AbstractStep[steps.size()])).getPipeline();
 	}
 	
-	private AbstractStep createStepByName(String _name) {
+	private RunningStep createRunningStepByName(String _name) {
 		try {
 			return stepFactoriesByName.get(_name).create();
 		} catch (Exception e) {

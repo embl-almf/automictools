@@ -1,4 +1,4 @@
-package automic.postaq.step;
+package automic.postaq.step.table;
 
 import java.io.File;
 import java.util.Collection;
@@ -11,11 +11,13 @@ import org.apache.commons.lang.StringUtils;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableTools;
 import automic.utils.DebugVisualiserSettings;
 
-public class Step_MergeMoveCondition extends AbstractStep {
+public class Step_MergeMoveCondition implements StepFunctions {
 	//input parameters
 	//String analysisPath;
 	String wellPositionImageTag;
@@ -25,6 +27,8 @@ public class Step_MergeMoveCondition extends AbstractStep {
 	String wellColumnTag;
 	
 	Pattern fileNamePattern;
+	
+	TableModel manualTable;
 	
 	class ConditionMapper{
 		Map<String, Map<Integer,Integer>> manualTableIndexMap;
@@ -95,41 +99,11 @@ public class Step_MergeMoveCondition extends AbstractStep {
 		}
 	}	
 	
-	TableModel manualTable;
-	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Merge, move and condition table(s)";
 	}
 
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{}
-
-	@Override
-	public void doBeforeIteratingThroughDatasets()throws Exception{
-		final String analysisPath=this.getAnalysisPath();
-		
-		manualTable=getWorkingTable();
-		String oldRootPath=manualTable.getRootPath();
-		
-		ConditionMapper conditionMapper=new ConditionMapper(manualTable,experimentColumnTag,wellColumnTag);
-		
-		int expCount=0;
-		TableModel mergedTable=null, addTable=null;
-		for (String expTag:conditionMapper.getExperimentTags()){
-			addTable=new TableModel(new File(oldRootPath,String.format(experimentTableSubPathTemplate, expTag)));
-			conditionMapper.mapTable(addTable, expTag);
-			addTable.setRootPathDeep(analysisPath);
-			if(expCount==0){
-				mergedTable=addTable;
-			}else{
-				TableTools.copyAllRows(mergedTable, addTable);
-			}
-			expCount++;
-		}
-		
-		super.setWorkingTable(mergedTable);
-	}
-	
 	@Override
 	public ParameterCollection createParameterCollection() {
 		ParameterCollection newParameterCollection=new ParameterCollection();
@@ -156,10 +130,40 @@ public class Step_MergeMoveCondition extends AbstractStep {
 	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{}
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+
+		final String analysisPath=_configuration.getAnalysisPath();
+		
+		manualTable=_configuration.getWorkingTable();
+		String oldRootPath=manualTable.getRootPath();
+		
+		ConditionMapper conditionMapper=new ConditionMapper(manualTable,experimentColumnTag,wellColumnTag);
+		
+		int expCount=0;
+		TableModel mergedTable=null, addTable=null;
+		for (String expTag:conditionMapper.getExperimentTags()){
+			addTable=new TableModel(new File(oldRootPath,String.format(experimentTableSubPathTemplate, expTag)));
+			conditionMapper.mapTable(addTable, expTag);
+			addTable.setRootPathDeep(analysisPath);
+			if(expCount==0){
+				mergedTable=addTable;
+			}else{
+				TableTools.copyAllRows(mergedTable, addTable);
+			}
+			expCount++;
+		}
+		
+		_configuration.setWorkingTable(mergedTable);
+	}
+	
+	@Override
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{}
+	
+	@Override
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
 
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return null;
 	}
 }

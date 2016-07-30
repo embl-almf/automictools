@@ -1,11 +1,11 @@
 package automic.postaq.step.frap;
 
-
 import java.awt.Color;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
@@ -26,8 +26,7 @@ import process.segment.ParticleSegmentor;
 import process.track.ParticleTracker;
 import unsorted.ParticleQuantifier;
 
-
-public class Step_SegmentTrackQuantifyFrap extends AbstractStep {
+public class Step_SegmentTrackQuantifyFrap implements StepFunctions {
 	
 	//input parameters
 	String frapImageTag;
@@ -94,28 +93,9 @@ public class Step_SegmentTrackQuantifyFrap extends AbstractStep {
 		}
 	}
 	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Segment track quantify FRAP";
-	}
-
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor tableProcessor=getWorkingProcessor();
-		
-		tableProcessor.addFileColumns(this.trackMaskTag, "IMG");
-		tableProcessor.addFileColumns(eresTrackRoiTag, "ROI");
-		tableProcessor.addFileColumns(refTrackRoiTag, "ROI");
-		tableProcessor.addFileColumns(quantFrapTableTag, "TXT");
-		tableProcessor.addFileColumns(quantRefTableTag, "TXT");
-		tableProcessor.addValueColumn("Analysis.Result", null);
-	}
-	
-	@Override
-	public void doBeforeIteratingThroughDatasets(){
-		rMan=ROIManipulator2D.getEmptyRm();
-		PSegm=new ParticleSegmentor(0,5);
-		PTrack=new ParticleTracker(/*out_pth*/null,this.maxEresJump,false);
-		PQuant=new ParticleQuantifier(1,2);
 	}
 	
 	@Override
@@ -152,16 +132,32 @@ public class Step_SegmentTrackQuantifyFrap extends AbstractStep {
 		quantRefTableTag=	(String)_stepParameterCollection.getParameterValue("Quant Reference Table Tag");
 		maxEresJump=		(int)	_stepParameterCollection.getParameterValue("Maximum ERES Jump");
 	}
+
+
+	@Override
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+
+		tableProcessor.addFileColumns(this.trackMaskTag, "IMG");
+		tableProcessor.addFileColumns(eresTrackRoiTag, "ROI");
+		tableProcessor.addFileColumns(refTrackRoiTag, "ROI");
+		tableProcessor.addFileColumns(quantFrapTableTag, "TXT");
+		tableProcessor.addFileColumns(quantRefTableTag, "TXT");
+		tableProcessor.addValueColumn("Analysis.Result", null);
+
+		rMan=ROIManipulator2D.getEmptyRm();
+		PSegm=new ParticleSegmentor(0,5);
+		PTrack=new ParticleTracker(/*out_pth*/null,this.maxEresJump,false);
+		PQuant=new ParticleQuantifier(1,2);
+	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=getWorkingProcessor();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
 		
 		if(!(boolean)workingProcessor.getValue(_rowIndex, "Success", "BOOL"))return;
 		
 		String frapImageFileApth;
-		
-		
 		
 		frapImageFileApth=workingProcessor.getFileAbsolutePath(_rowIndex, frapImageTag, "IMG");
 		int outputCode=ProcFlERES(frapImageFileApth, "DS"+String.format("%04d", _rowIndex+1),workingProcessor, _rowIndex);
@@ -360,7 +356,10 @@ public class Step_SegmentTrackQuantifyFrap extends AbstractStep {
 	}
 	
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return null;
 	}
 }

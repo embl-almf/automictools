@@ -6,7 +6,8 @@ import java.io.File;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
@@ -16,7 +17,7 @@ import ij.gui.PointRoi;
 import ij.gui.Roi;
 import ij.plugin.frame.RoiManager;
 
-public class Step_GetZoomRois extends AbstractStep {
+public class Step_GetZoomRois implements StepFunctions {
 	//default parameters values
 	private final String DEFAULT_ZOOM_ROI_TAG=	"Zoom.Roi";
 	private final String DEFAULT_BLEACH_ROI_TAG="Bleach.Roi";
@@ -37,23 +38,10 @@ public class Step_GetZoomRois extends AbstractStep {
 	String lzEresXTag;
 	String lzEresYTag;
 	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Get Zoom Rois";
 	}
-
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor tableProcessor=getWorkingProcessor();
-		
-		tableProcessor.addFileColumns(zoomRoiTag, "ROI");
-		tableProcessor.addFileColumns(bleachRoiTag, "ROI");
-		tableProcessor.addFileColumns(lzEresRoiTag, "ROI");
-
-		tableProcessor.addValueColumn(lzEresXTag, "NUM");
-		tableProcessor.addValueColumn(lzEresYTag, "NUM");
-	}
-
-
 	
 	@Override
 	public ParameterCollection createParameterCollection() {
@@ -77,7 +65,7 @@ public class Step_GetZoomRois extends AbstractStep {
 	}
 	
 	@Override
-	protected void parseInputSettingValues(ParameterCollection _stepParameterCollection){
+	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
 		
 		lowZoomImageTag=	(String)_stepParameterCollection.getParameterValue("Low Zoom Image Tag");
 		highZoomImageTag=	(String)_stepParameterCollection.getParameterValue("High Zoom Image Tag");
@@ -91,13 +79,22 @@ public class Step_GetZoomRois extends AbstractStep {
 		lzEresXTag=			(String)_stepParameterCollection.getParameterValue("LZ ERES X Tag");
 		lzEresYTag=			(String)_stepParameterCollection.getParameterValue("LZ ERES Y Tag");
 	}
-	
+
 	@Override
-	public void doBeforeIteratingThroughDatasets(){}
-	
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+		
+		tableProcessor.addFileColumns(zoomRoiTag, "ROI");
+		tableProcessor.addFileColumns(bleachRoiTag, "ROI");
+		tableProcessor.addFileColumns(lzEresRoiTag, "ROI");
+
+		tableProcessor.addValueColumn(lzEresXTag, "NUM");
+		tableProcessor.addValueColumn(lzEresYTag, "NUM");
+	}
+
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=getWorkingProcessor();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
 		
 		File highZoomImageFile,frapImageFile;
 		ImagePlus lowZoomImage,highZoomImage;
@@ -146,11 +143,14 @@ public class Step_GetZoomRois extends AbstractStep {
 		workingProcessor.saveRoiToTable(_rowIndex, eresLowZoomPoint, lzEresRoiTag, fileName);
 		workingProcessor.setValue(eresLowZoomPosition.x, _rowIndex, lzEresXTag, "NUM");
 		workingProcessor.setValue(eresLowZoomPosition.y, _rowIndex, lzEresYTag, "NUM");
-
 	}
 	
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return null;
 	}
 }

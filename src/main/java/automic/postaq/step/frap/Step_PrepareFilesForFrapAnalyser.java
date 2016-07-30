@@ -6,13 +6,14 @@ import java.util.Map;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.table.TableTools;
 import automic.utils.DebugVisualiserSettings;
 
-public class Step_PrepareFilesForFrapAnalyser extends AbstractStep {
+public class Step_PrepareFilesForFrapAnalyser implements StepFunctions {
 	
 	//input parameters
 	String frapFileTag;
@@ -24,26 +25,11 @@ public class Step_PrepareFilesForFrapAnalyser extends AbstractStep {
 	//output parameters
 
 	String outFrapTableTag="Output.FRAP.Tables";
-
 	Map<String,double[]> refColumnsMap=null;
 	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Prepare files for FRAPAnalyser Time-FRAP-Reference(3 columns)";
-	}
-
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor tableProcessor=getWorkingProcessor();
-		tableProcessor.addFileColumns(this.outFrapTableTag, "TXT");
-	}
-	
-	@Override
-	public void doBeforeIteratingThroughDatasets()throws Exception{
-		refColumnsMap=new HashMap<String,double[]>();
-		String[] uniqueFactorValues=getWorkingTable().getUniqueFactorValues(factorTag);
-		for(String factorValue:uniqueFactorValues){
-			refColumnsMap.put(factorValue, TableTools.getAverageNumArray(getWorkingTable(), referenceFileTag, referenceColumnTag,factorTag, factorValue));
-		}
 	}
 	
 	@Override
@@ -71,11 +57,24 @@ public class Step_PrepareFilesForFrapAnalyser extends AbstractStep {
 		factorTag=			(String)_stepParameterCollection.getParameterValue("Condition Factor Tag");
 		
 		outFrapTableTag=(String)_stepParameterCollection.getParameterValue("Output File Tag");
+	}	
+
+	@Override
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+		tableProcessor.addFileColumns(this.outFrapTableTag, "TXT");
+
+		TableModel table=_configuration.getWorkingTable();
+		refColumnsMap=new HashMap<String,double[]>();
+		String[] uniqueFactorValues=table.getUniqueFactorValues(factorTag);
+		for(String factorValue:uniqueFactorValues){
+			refColumnsMap.put(factorValue, TableTools.getAverageNumArray(table, referenceFileTag, referenceColumnTag,factorTag, factorValue));
+		}
 	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=getWorkingProcessor();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
 		
 		File frapTableFile=workingProcessor.getFile(_rowIndex, frapFileTag, "TXT");
 		if (frapTableFile==null) return;
@@ -97,7 +96,10 @@ public class Step_PrepareFilesForFrapAnalyser extends AbstractStep {
 	}
 	
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return null;
 	}
 }

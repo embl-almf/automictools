@@ -2,9 +2,9 @@ package automic.postaq.pipeline.predefined;
 
 import java.util.List;
 
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.RunningStep;
 
 public interface PredefinedPipelineSteps{
 	
-	public abstract List<AbstractStep> createStepsList();
+	List<RunningStep> createStepsList() throws Exception;
 }

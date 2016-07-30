@@ -2,7 +2,8 @@ package automic.postaq.step.cell;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
@@ -15,7 +16,7 @@ import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import process.segment.ParticleSegmentor;
 
-public class Step_SegmentDapi extends AbstractStep {
+public class Step_SegmentDapi implements StepFunctions {
 	//input parameters
 	
 	String segmentedNucleiTag;
@@ -32,17 +33,11 @@ public class Step_SegmentDapi extends AbstractStep {
 	ImagePlus dapiImage=null;
 	Roi [] nucRois=null;
 	
-	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Segment nuclei";
 	}
 
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor workingProcessor=this.getWorkingProcessor();
-		workingProcessor.addFileColumns(segmentedNucleiTag, "ROI");
-	}
-	
 	@Override
 	public ParameterCollection createParameterCollection() {
 		ParameterCollection newParameterCollection=new ParameterCollection();
@@ -69,20 +64,22 @@ public class Step_SegmentDapi extends AbstractStep {
 		nucFilterSize=		(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
 		nucThresh=			(Double)_stepParameterCollection.getParameterValue("Nucleus Threshold");
 	}
-
 	
 	@Override
-	public void doBeforeIteratingThroughDatasets()throws Exception{}
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
+		workingProcessor.addFileColumns(segmentedNucleiTag, "ROI");
+	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableModel workingTable=this.getWorkingTable();
-		TableProcessor workingProcessor=this.getWorkingProcessor();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableModel workingTable=_configuration.getWorkingTable();
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
 		
 		dapiImage=TIFProcessorImageJ.openTIFImage(workingTable.getFile(_rowIndex, dapiImageTag, "IMG"));
 		//dapiImage.show();
 		
-		nucRois=segmentNuclei(dapiImage);
+		nucRois=segmentNuclei(dapiImage,_configuration);
 		
 		if (ROIManipulator2D.isEmptyRoiArr(nucRois)){
 			workingTable.setBooleanValue(false, _rowIndex, "Success");
@@ -90,36 +87,36 @@ public class Step_SegmentDapi extends AbstractStep {
 			workingTable.setBooleanValue(true, _rowIndex, "Success");
 			workingProcessor.saveRoisToTable(_rowIndex, nucRois, segmentedNucleiTag, String.format("Dataset_%05d", _rowIndex+1));
 		}
-		
-		
-		
 		return;
 	}
 	
-	private Roi[] segmentNuclei(ImagePlus _rawDapiMaxImage)throws Exception{
+	private Roi[] segmentNuclei(ImagePlus _rawDapiMaxImage,StepConfiguration _configuration)throws Exception{
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
-		showDebugMessage("nucFilterSize="+nucFilterSize);
-		showDebugMessage("nucMinSize="+nucMinSize);
-		showDebugMessage("nucThresh="+nucThresh);
+		_configuration.showDebugMessage("nucFilterSize="+nucFilterSize);
+		_configuration.showDebugMessage("nucMinSize="+nucMinSize);
+		_configuration.showDebugMessage("nucThresh="+nucThresh);
 		
-		showDebugImage(_rawDapiMaxImage, "Original image", true, null);
+		_configuration.showDebugImage(_rawDapiMaxImage, "Original image", true, null);
 		//IJ.run(_rawDapiMaxImage, "Subtract...", "value="+back_DAPIMax);
 		IJ.run(_rawDapiMaxImage, "Median...", "radius="+nucFilterSize);
-		showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
+		_configuration.showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
 		
 		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
 		/*ImagePlus nucMaskImg=*/nucSegm.SegSliceThreshold(_rawDapiMaxImage, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
 		
 		nucRois=rMan.getRoisAsArray();
 			
-		showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
+		_configuration.showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
 		
 		
 		return nucRois;
 	}
 	
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return new DebugVisualiserSettings(-2,10,10,2);
 	}
 }

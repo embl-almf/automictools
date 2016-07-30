@@ -4,18 +4,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 import automic.postaq.step.AbstractStep;
-import automic.postaq.step.Step_MergeMoveCondition;
+import automic.postaq.step.RunningStep;
 import automic.postaq.step.frap.Step_GetZoomRois;
 import automic.postaq.step.frap.Step_PrepareFilesForFrapAnalyser;
 import automic.postaq.step.frap.Step_SegmentTrackQuantifyFrap_TrackMate;
+import automic.postaq.step.table.Step_MergeMoveCondition;
 
 public class Process_FRAP_ERES_steps implements PredefinedPipelineSteps {
 	
 	@Override
-	public List<AbstractStep> createStepsList(){
+	public List<RunningStep> createStepsList()throws Exception{
 		
-		List<AbstractStep> stepList=new ArrayList<AbstractStep>();
-		AbstractStep step;
+		List<RunningStep> stepList=new ArrayList<RunningStep>();
+		RunningStep step;
 		
 		step=new Step_MergeMoveCondition();
 		//step.setInputSettingValue("Analysis path", protocolCombiner.analysisPath);

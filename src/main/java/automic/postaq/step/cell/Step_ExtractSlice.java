@@ -2,7 +2,8 @@ package automic.postaq.step.cell;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
@@ -10,7 +11,7 @@ import ij.ImagePlus;
 import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
 
-public class Step_ExtractSlice extends AbstractStep {
+public class Step_ExtractSlice  implements StepFunctions{
 	//private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
 	
 	
@@ -24,22 +25,9 @@ public class Step_ExtractSlice extends AbstractStep {
 	Duplicator duplicator=null;
 	ZProjector maxProjector=null;
 	
-	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Get slice from (hyper-)stack";
-	}
-
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor tableProcessor=getWorkingProcessor();
-		tableProcessor.addFileColumns(outputImageTag, "IMG");
-	}
-
-	@Override
-	public void doBeforeIteratingThroughDatasets(){
-		duplicator=new Duplicator();
-		maxProjector=new ZProjector();
-		maxProjector.setMethod(ZProjector.MAX_METHOD);
 	}
 	
 	@Override
@@ -63,10 +51,21 @@ public class Step_ExtractSlice extends AbstractStep {
 		timeIndex=		(int)	_stepParameterCollection.getParameterValue("Time Index");
 		zIndex=			(int)	_stepParameterCollection.getParameterValue("Slice Index");
 	}
+
+	@Override
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		duplicator=new Duplicator();
+		maxProjector=new ZProjector();
+		maxProjector.setMethod(ZProjector.MAX_METHOD);
+
+		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+		tableProcessor.addFileColumns(outputImageTag, "IMG");
+
+	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=getWorkingProcessor();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
 		
 		ImagePlus inputImage,outputImage;
 		
@@ -80,7 +79,10 @@ public class Step_ExtractSlice extends AbstractStep {
 	}
 	
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return null;
 	}
 }

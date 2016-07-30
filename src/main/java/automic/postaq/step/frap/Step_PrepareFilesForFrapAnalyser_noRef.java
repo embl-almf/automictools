@@ -1,18 +1,17 @@
 package automic.postaq.step.frap;
 
 import java.io.File;
-//import java.util.HashMap;
 import java.util.Map;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
-//import automic.table.TableTools;
 import automic.utils.DebugVisualiserSettings;
 
-public class Step_PrepareFilesForFrapAnalyser_noRef extends AbstractStep {
+public class Step_PrepareFilesForFrapAnalyser_noRef implements StepFunctions {
 	
 	//input parameters
 	String frapFileTag;
@@ -25,20 +24,11 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends AbstractStep {
 
 	Map<String,double[]> refColumnsMap=null;
 	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Prepare files for FRAPAnalyser Time-FRAP(2 columns)";
 	}
 
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor tableProcessor=getWorkingProcessor();
-		tableProcessor.addFileColumns(this.outFrapTableTag, "TXT");
-	}
-	
-	@Override
-	public void doBeforeIteratingThroughDatasets()throws Exception{
-	}
-	
 	@Override
 	public ParameterCollection createParameterCollection() {
 		ParameterCollection newParameterCollection=new ParameterCollection();
@@ -61,10 +51,16 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends AbstractStep {
 		
 		outFrapTableTag=(String)_stepParameterCollection.getParameterValue("Output File Tag");
 	}
+
+	@Override
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+		tableProcessor.addFileColumns(this.outFrapTableTag, "TXT");
+	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=getWorkingProcessor();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
 		
 		File frapTableFile=workingProcessor.getFile(_rowIndex, frapFileTag, "TXT");
 		if (frapTableFile==null) return;
@@ -81,7 +77,10 @@ public class Step_PrepareFilesForFrapAnalyser_noRef extends AbstractStep {
 	}
 	
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return null;
 	}
 }

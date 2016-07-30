@@ -1,6 +1,6 @@
 package automic.postaq.pipeline;
 
-import automic.postaq.step.StepInterface;
+import automic.postaq.step.StepFunctions;
 
 public class PipelineReader{
 	PipelineInterface pipeline;
@@ -10,7 +10,7 @@ public class PipelineReader{
 	}
 	
 	public String[] getStepNames(){
-		StepInterface[] steps=pipeline.getStepsArray();
+		StepFunctions[] steps=pipeline.getStepsArray();
 		int nSteps=steps.length;
 		String[] stepNames=new String[nSteps];
 		for (int i=0;i<steps.length;i++)

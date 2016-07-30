@@ -2,7 +2,8 @@ package automic.postaq.step.cell;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
@@ -15,7 +16,7 @@ import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import process.segment.ParticleSegmentor;
 
-public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
+public class Step_SegmentDapi_splitTable_temp implements StepFunctions {
 	//input parameters
 	
 	String segmentedCellsTag;
@@ -37,13 +38,11 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 	TableModel segmentedCellTable;
 	TableProcessor segmentedCellTableProcessor;
 	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Merge, move and condition table(s)";
 	}
 
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{}
-	
 	@Override
 	public ParameterCollection createParameterCollection() {
 		ParameterCollection newParameterCollection=new ParameterCollection();
@@ -71,10 +70,10 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 		nucFilterSize=		(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
 		nucThresh=			(Double)_stepParameterCollection.getParameterValue("Nucleus Threshold");
 	}
-	
+
 	@Override
-	public void doBeforeIteratingThroughDatasets()throws Exception{
-		TableModel imageTable=this.getWorkingTable();
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableModel imageTable=_configuration.getWorkingTable();
 		
 		segmentedCellTable=new TableModel(imageTable.getRootPath());
 		
@@ -87,13 +86,13 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableModel workingTable=this.getWorkingTable();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableModel workingTable=_configuration.getWorkingTable();
 		
 		dapiImage=TIFProcessorImageJ.openTIFImage(workingTable.getFile(_rowIndex, dapiImageTag, "IMG"));
 		//dapiImage.show();
 		
-		nucRois=segmentNuclei(dapiImage);
+		nucRois=segmentNuclei(dapiImage,_configuration);
 		
 		int newRowIndex;
 		if (ROIManipulator2D.isEmptyRoiArr(nucRois)){
@@ -114,19 +113,19 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 		return;
 	}
 	
-	private Roi[] segmentNuclei(ImagePlus _rawDapiMaxImage)throws Exception{
+	private Roi[] segmentNuclei(ImagePlus _rawDapiMaxImage,StepConfiguration _configuration)throws Exception{
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
-		showDebugImage(_rawDapiMaxImage, "Original image", true, null);
+		_configuration.showDebugImage(_rawDapiMaxImage, "Original image", true, null);
 		//IJ.run(_rawDapiMaxImage, "Subtract...", "value="+back_DAPIMax);
 		IJ.run(_rawDapiMaxImage, "Median...", "radius="+nucFilterSize);
-		showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
+		_configuration.showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
 		
 		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
 		/*ImagePlus nucMaskImg=*/nucSegm.SegSliceThreshold(_rawDapiMaxImage, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
 		
 		nucRois=rMan.getRoisAsArray();
 		
-		showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
+		_configuration.showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
 			
 		return nucRois;
 	}
@@ -145,13 +144,12 @@ public class Step_SegmentDapi_splitTable_temp extends AbstractStep {
 	}
 	
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		_configuration.setWorkingTable(segmentedCellTable);
+	}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return new DebugVisualiserSettings(-1,10,10,2);
 	}	
-
-
-	@Override
-	public void doAfterIteratingThroughDatasets()throws Exception{
-		this.setWorkingTable(segmentedCellTable);
-	}
 }

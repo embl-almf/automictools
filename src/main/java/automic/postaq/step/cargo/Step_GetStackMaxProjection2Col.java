@@ -3,7 +3,8 @@ package automic.postaq.step.cargo;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
@@ -14,7 +15,7 @@ import ij.plugin.Duplicator;
 import ij.plugin.HyperStackConverter;
 import ij.plugin.ZProjector;
 
-public class Step_GetStackMaxProjection2Col extends AbstractStep {
+public class Step_GetStackMaxProjection2Col implements StepFunctions {
 	
 	//input parameters
 	String inputImageTag;
@@ -24,24 +25,11 @@ public class Step_GetStackMaxProjection2Col extends AbstractStep {
 	Duplicator duplicator=null;
 	ZProjector maxProjector=null;
 	
-	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Get stack max projections in 2 colours";
 	}
 
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor tableProcessor=getWorkingProcessor();
-		tableProcessor.addFileColumns(outputImageTag, "IMG");
-	}
-
-	@Override
-	public void doBeforeIteratingThroughDatasets(){
-		duplicator=new Duplicator();
-		maxProjector=new ZProjector();
-		maxProjector.setMethod(ZProjector.MAX_METHOD);
-	}
-	
 	@Override
 	public ParameterCollection createParameterCollection() {
 		ParameterCollection newParameterCollection=new ParameterCollection();
@@ -61,8 +49,20 @@ public class Step_GetStackMaxProjection2Col extends AbstractStep {
 	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=getWorkingProcessor();
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+		tableProcessor.addFileColumns(outputImageTag, "IMG");
+
+		duplicator=new Duplicator();
+		maxProjector=new ZProjector();
+		maxProjector.setMethod(ZProjector.MAX_METHOD);
+	}
+	
+
+	
+	@Override
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
 		
 		ImagePlus inputImage,outputImage;
 		
@@ -105,7 +105,10 @@ public class Step_GetStackMaxProjection2Col extends AbstractStep {
 	}
 	
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return null;
 	}
 }

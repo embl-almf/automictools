@@ -2,22 +2,19 @@ package automic.postaq.step.cell;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-//import automic.utils.imagefiles.TIFprocessor;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
-//import ij.plugin.filter.ParticleAnalyzer;
-//import ij.plugin.frame.RoiManager;
-//import process.segment.ParticleSegmentor;
 
-public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
+public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 	//input parameters
 	
 	String segmentedNucleiTag;
@@ -25,28 +22,16 @@ public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
 	String segmentedCellsTag;
 	int brightFieldChannelIndex;
 	
-	//non-passed parameters
-	//double nucMinSize=3000;
-	//double nucFilterSize=20;
-	//double nucThresh=10000;
-	
-	
 	//?variables referenced by different functions
 	ImagePlus brightImageStack=null;
 	Roi [] nucRois=null;
 	Duplicator duplicator;
 	
-	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Segment cells brightField";
 	}
 
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor workingProcessor=this.getWorkingProcessor();
-		workingProcessor.addFileColumns(segmentedCellsTag, "ROI");
-	}
-	
 	@Override
 	public ParameterCollection createParameterCollection() {
 		ParameterCollection newParameterCollection=new ParameterCollection();
@@ -59,7 +44,6 @@ public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
 		//parameters with default values
 		
 		return newParameterCollection;
-
 	}
 	
 	@Override
@@ -71,13 +55,16 @@ public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
 	}
 	
 	@Override
-	public void doBeforeIteratingThroughDatasets()throws Exception{
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
+		workingProcessor.addFileColumns(segmentedCellsTag, "ROI");
+		
 		duplicator=new Duplicator();
 	}
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableModel workingTable=this.getWorkingTable();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableModel workingTable=_configuration.getWorkingTable();
 		//TableProcessor workingProcessor=this.getWorkingProcessor();
 		
 		if(!workingTable.getBooleanValue(_rowIndex, "Success")) return;
@@ -87,47 +74,18 @@ public class Step_SegmentCellsBrightFieldStack extends AbstractStep {
 			brightImageStack=duplicator.run(brightImageStack, brightFieldChannelIndex, brightFieldChannelIndex, 1, brightImageStack.getNSlices(), 1, 1);
 			
 		IJ.run(brightImageStack, "Grays", "");
-		showDebugImage(brightImageStack, "Original image in gray", true, null);
+		_configuration.showDebugImage(brightImageStack, "Original image in gray", true, null);
 		
-		showDebugImage(brightImageStack, "Original image in gray with nucRois", true, ROIManipulator2D.roisToOverlay(nucRois));
-		
-		//IJ.run(brightImageStack, "Bandpass Filter...", "filter_large=5 filter_small=1 suppress=None tolerance=5 autoscale process");
-		
-		//dapiImage.show();
-		
-//		nucRois=segmentNuclei(dapiImage);
-//		
-//		if (ROIManipulator2D.isEmptyRoiArr(nucRois)){
-//			workingTable.setBooleanValue(false, _rowIndex, "Success");
-//		}else{
-//			workingTable.setBooleanValue(true, _rowIndex, "Success");
-//			workingProcessor.saveRoisToTable(_rowIndex, nucRois, segmentedNucleiTag, String.format("Dataset_%05d", _rowIndex+1));
-//		}
-//		
-//		
+		_configuration.showDebugImage(brightImageStack, "Original image in gray with nucRois", true, ROIManipulator2D.roisToOverlay(nucRois));
 		
 		return;
 	}
-	
-//	private Roi[] segmentNuclei(ImagePlus _rawDapiMaxImage)throws Exception{
-//		RoiManager rMan=ROIManipulator2D.getEmptyRm();
-//		
-//		//IJ.run(_rawDapiMaxImage, "Subtract...", "value="+back_DAPIMax);
-//		IJ.run(_rawDapiMaxImage, "Median...", "radius="+nucFilterSize);
-//		
-//		
-//		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
-//		/*ImagePlus nucMaskImg=*/nucSegm.SegSliceThreshold(_rawDapiMaxImage, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
-//		
-//		nucRois=rMan.getRoisAsArray();
-//			
-//		
-//		return nucRois;
-//	}
-//	
 
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return new DebugVisualiserSettings(-2,10,10,2);
 	}
 }

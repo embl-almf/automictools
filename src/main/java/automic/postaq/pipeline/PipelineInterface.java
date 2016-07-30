@@ -1,13 +1,13 @@
 package automic.postaq.pipeline;
 
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.RunningStep;
 
 public interface PipelineInterface {
 	/**
 	 * setup protocol
 	 * @throws Exception
 	 */
-	public abstract AbstractStep[] getStepsArray();
+	public abstract RunningStep[] getStepsArray();
 	
 	/**
 	 * run processing protocol

@@ -3,7 +3,8 @@ package automic.postaq.step.frap;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepFunctions;
 
 //import java.awt.Color;
 
@@ -33,7 +34,7 @@ import process.track.TrackMate_FRAP_Tracker;
 //import unsorted.ParticleQuantifier;
 
 
-public class Step_SegmentTrackQuantifyFrap_TrackMate extends AbstractStep {
+public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
 	
 	//input parameters
 	String frapImageTag;
@@ -102,29 +103,11 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate extends AbstractStep {
 		}
 	}
 	
-	public String getStepName(){
+	@Override
+	public String getStepInformation(){
 		return "Segment track quantify FRAP";
 	}
-
-	@Override
-	public void addNewColumnsToTableProcessor()throws Exception{
-		TableProcessor tableProcessor=getWorkingProcessor();
-		
-		tableProcessor.addFileColumns(this.trackMaskTag, "IMG");
-		tableProcessor.addFileColumns(eresTrackRoiTag, "ROI");
-		tableProcessor.addFileColumns(refTrackRoiTag, "ROI");
-		tableProcessor.addFileColumns(quantFrapTableTag, "TXT");
-		tableProcessor.addFileColumns(quantRefTableTag, "TXT");
-		tableProcessor.addValueColumn("Analysis.Result", null);
-	}
 	
-	@Override
-	public void doBeforeIteratingThroughDatasets(){
-		rMan=ROIManipulator2D.getEmptyRm();
-		//PSegm=new ParticleSegmentor(0,5);
-		//PTrack=new ParticleTracker(/*out_pth*/null,this.maxEresJump,false);
-		//PQuant=new ParticleQuantifier(this.quantificationRadius1,this.quantificationRadius2);
-	}
 	
 	@Override
 	public ParameterCollection createParameterCollection() {
@@ -164,10 +147,29 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate extends AbstractStep {
 		quantificationRadius1=(double)_stepParameterCollection.getParameterValue("Quantification radius 1");
 		quantificationRadius2=(double)_stepParameterCollection.getParameterValue("Quantification radius 2");
 	}
+
+	@Override
+	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+		
+		tableProcessor.addFileColumns(this.trackMaskTag, "IMG");
+		tableProcessor.addFileColumns(eresTrackRoiTag, "ROI");
+		tableProcessor.addFileColumns(refTrackRoiTag, "ROI");
+		tableProcessor.addFileColumns(quantFrapTableTag, "TXT");
+		tableProcessor.addFileColumns(quantRefTableTag, "TXT");
+		tableProcessor.addValueColumn("Analysis.Result", null);
+
+		
+		rMan=ROIManipulator2D.getEmptyRm();
+		//PSegm=new ParticleSegmentor(0,5);
+		//PTrack=new ParticleTracker(/*out_pth*/null,this.maxEresJump,false);
+		//PQuant=new ParticleQuantifier(this.quantificationRadius1,this.quantificationRadius2);
+	}
+
 	
 	@Override
-	public void doWithEachDataset(int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=getWorkingProcessor();
+	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
 		
 		if(!(boolean)workingProcessor.getValue(_rowIndex, "Success", "BOOL"))return;
 		
@@ -448,8 +450,12 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate extends AbstractStep {
 //		IJ.run(_image, "Clear", "");
 //		_image.setRoi((Roi)null);
 //	}
+
 	@Override
-	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return null;
 	}
 
