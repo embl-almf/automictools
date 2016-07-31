@@ -11,9 +11,7 @@ import automic.utils.DebugVisualiserSettings;
 import ij.ImagePlus;
 import ij.gui.Overlay;
 
-public class StepConfiguration {
-	
-	//private ParameterCollection parameterCollection;
+public class StepData {
 	
 	private TableModel workingTable=null;
 	private TableProcessor workingProcessor=null;
@@ -22,11 +20,13 @@ public class StepConfiguration {
 	private File outputTableFile=null;
 	
 	private DebugVisualiser debugVisualiser=null;
-	boolean debugFlag=false;
+	private boolean debugFlag=false;
 	
-	protected StepConfiguration() {}
+	protected StepData() {}
 	
-	public void initialise(File _inputTableFile, File _outputTableFile)throws Exception{
+	public StepData(File _inputTableFile, File _outputTableFile)throws Exception{
+		this();
+		
 		inputTableFile=_inputTableFile;
 		outputTableFile=_outputTableFile;
 		workingTable=new TableModel(inputTableFile);
@@ -72,6 +72,10 @@ public class StepConfiguration {
 		debugVisualiser=new DebugVisualiser(_settings);
 	}
 	
+	public boolean getDebugFlag(){
+		return debugFlag;
+	}
+	
 	public void showDebugImage(ImagePlus _image,String _title,boolean _imageCopy,Overlay _overlay){
 		if(!debugFlag)return;
 		debugVisualiser.addImage(_image, _title, _imageCopy, _overlay);
@@ -86,35 +90,4 @@ public class StepConfiguration {
 		if(!debugFlag)return;
 		debugVisualiser.closeAllImages();
 	}
-	
-//	//methods to work with parameters
-//	public ParameterCollection getParameterCollection(){
-//		return parameterCollection;
-//	}
-//	
-//	public Parameter
-//	
-//	public Collection<String> getInputSettingKeys(){
-//		return parameterCollection.getParametersIndetifiers();
-//	}
-//	
-//	/**
-//	 * needed to set parameter in the predefined pipeline (code or script)
-//	 * @param _key
-//	 * @param _value
-//	 * @throws Exception when provided parameter object can not be casted to the expected parameter type
-//	 */
-//	public void setInputSettingValue(String _key, Object _value){
-//		parameterCollection.setParameterValue(_key,_value);
-//	}
-//	
-//	/**
-//	 * 
-//	 * @param _key
-//	 * @param _stringValue
-//	 * @throws Exception when can not parse _stringValue to the right Object type
-//	 */
-//	public void parseInputStringSettingValue(String _key, String _stringValue)throws Exception{
-//		parameterCollection.setParameterValueFromString(_key,_stringValue);
-//	}
 }

@@ -2,7 +2,7 @@ package automic.postaq.step.cell;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepData;
 import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
@@ -55,16 +55,16 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 	}
 	
 	@Override
-	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
-		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
+	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
+		TableProcessor workingProcessor=_data.getWorkingProcessor();
 		workingProcessor.addFileColumns(segmentedCellsTag, "ROI");
 		
 		duplicator=new Duplicator();
 	}
 	
 	@Override
-	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
-		TableModel workingTable=_configuration.getWorkingTable();
+	public void doWithEachDataset(StepData _data,int _rowIndex)throws Exception{
+		TableModel workingTable=_data.getWorkingTable();
 		//TableProcessor workingProcessor=this.getWorkingProcessor();
 		
 		if(!workingTable.getBooleanValue(_rowIndex, "Success")) return;
@@ -74,15 +74,15 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 			brightImageStack=duplicator.run(brightImageStack, brightFieldChannelIndex, brightFieldChannelIndex, 1, brightImageStack.getNSlices(), 1, 1);
 			
 		IJ.run(brightImageStack, "Grays", "");
-		_configuration.showDebugImage(brightImageStack, "Original image in gray", true, null);
+		_data.showDebugImage(brightImageStack, "Original image in gray", true, null);
 		
-		_configuration.showDebugImage(brightImageStack, "Original image in gray with nucRois", true, ROIManipulator2D.roisToOverlay(nucRois));
+		_data.showDebugImage(brightImageStack, "Original image in gray with nucRois", true, ROIManipulator2D.roisToOverlay(nucRois));
 		
 		return;
 	}
 
 	@Override
-	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	public void doAfterIteratingThroughDatasets(StepData _data) throws Exception{}
 	
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){

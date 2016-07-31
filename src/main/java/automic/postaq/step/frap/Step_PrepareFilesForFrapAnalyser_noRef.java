@@ -5,7 +5,7 @@ import java.util.Map;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepData;
 import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
@@ -53,14 +53,14 @@ public class Step_PrepareFilesForFrapAnalyser_noRef implements StepFunctions {
 	}
 
 	@Override
-	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
-		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
+		TableProcessor tableProcessor=_data.getWorkingProcessor();
 		tableProcessor.addFileColumns(this.outFrapTableTag, "TXT");
 	}
 	
 	@Override
-	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
+	public void doWithEachDataset(StepData _data,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_data.getWorkingProcessor();
 		
 		File frapTableFile=workingProcessor.getFile(_rowIndex, frapFileTag, "TXT");
 		if (frapTableFile==null) return;
@@ -77,7 +77,7 @@ public class Step_PrepareFilesForFrapAnalyser_noRef implements StepFunctions {
 	}
 	
 	@Override
-	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	public void doAfterIteratingThroughDatasets(StepData _data) throws Exception{}
 	
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){

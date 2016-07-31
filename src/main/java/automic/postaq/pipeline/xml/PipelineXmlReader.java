@@ -127,7 +127,7 @@ public class PipelineXmlReader{
 			steps.add(step);
 		}
 		
-		return new PipelineFactory(steps.toArray(new AbstractStep[steps.size()])).getPipeline();
+		return new PipelineFactory(steps.toArray(new RunningStep[steps.size()])).getPipeline();
 	}
 	
 	private RunningStep createRunningStepByName(String _name) {

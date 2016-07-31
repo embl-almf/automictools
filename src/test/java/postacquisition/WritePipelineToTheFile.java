@@ -6,8 +6,8 @@ import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.postaq.pipeline.xml.PipelineXMLWriter;
-import automic.utils.Utils;
 import automic.utils.logger.ApplicationLogger;
+import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
 import ij.ImageJ;
 
@@ -15,20 +15,30 @@ public class WritePipelineToTheFile {
 	static String filePath="C:/tempDat/testPipelineXML";
 	static String fileName="Pipeline.xml";
 	
-	
 	public static void main(String[] args) {
-		ApplicationLogger.setLogger(new TextWindowLogger("Writing pipelineToXML Log"));
-		
 		// start ImageJ
 		new ImageJ();
+
+		//create logger and set it as application logger
+		Logger logger=new TextWindowLogger("Writing pipelineToXML Log");
+		ApplicationLogger.setLogger(logger);
 		
-		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+		// create pipeline object
+		PipelineInterface	pipelineObject;
+		try{
+			pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+		}catch (Exception ex){
+			logger.sendExceptionMessage("Pipeline initialisation crashed", ex);
+			return;
+		}
 		
+		//write pipeline to file
 		try{
 			new PipelineXMLWriter().writePipelineToFile(pipelineObject, new File(filePath,fileName));
 		}
 		catch (Exception ex){
-			Utils.generateErrorMessage("Pipeline storage to the file crashed", ex);
+			logger.sendExceptionMessage("Pipeline storage to the file crashed", ex);
+			return;
 		}
 	}
 }

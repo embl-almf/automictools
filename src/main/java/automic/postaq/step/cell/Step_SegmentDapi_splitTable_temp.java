@@ -2,7 +2,7 @@ package automic.postaq.step.cell;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepData;
 import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
@@ -72,8 +72,8 @@ public class Step_SegmentDapi_splitTable_temp implements StepFunctions {
 	}
 
 	@Override
-	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
-		TableModel imageTable=_configuration.getWorkingTable();
+	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
+		TableModel imageTable=_data.getWorkingTable();
 		
 		segmentedCellTable=new TableModel(imageTable.getRootPath());
 		
@@ -86,13 +86,13 @@ public class Step_SegmentDapi_splitTable_temp implements StepFunctions {
 	}
 	
 	@Override
-	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
-		TableModel workingTable=_configuration.getWorkingTable();
+	public void doWithEachDataset(StepData _data,int _rowIndex)throws Exception{
+		TableModel workingTable=_data.getWorkingTable();
 		
 		dapiImage=TIFProcessorImageJ.openTIFImage(workingTable.getFile(_rowIndex, dapiImageTag, "IMG"));
 		//dapiImage.show();
 		
-		nucRois=segmentNuclei(dapiImage,_configuration);
+		nucRois=segmentNuclei(dapiImage,_data);
 		
 		int newRowIndex;
 		if (ROIManipulator2D.isEmptyRoiArr(nucRois)){
@@ -113,19 +113,19 @@ public class Step_SegmentDapi_splitTable_temp implements StepFunctions {
 		return;
 	}
 	
-	private Roi[] segmentNuclei(ImagePlus _rawDapiMaxImage,StepConfiguration _configuration)throws Exception{
+	private Roi[] segmentNuclei(ImagePlus _rawDapiMaxImage,StepData _data)throws Exception{
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
-		_configuration.showDebugImage(_rawDapiMaxImage, "Original image", true, null);
+		_data.showDebugImage(_rawDapiMaxImage, "Original image", true, null);
 		//IJ.run(_rawDapiMaxImage, "Subtract...", "value="+back_DAPIMax);
 		IJ.run(_rawDapiMaxImage, "Median...", "radius="+nucFilterSize);
-		_configuration.showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
+		_data.showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
 		
 		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
 		/*ImagePlus nucMaskImg=*/nucSegm.SegSliceThreshold(_rawDapiMaxImage, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
 		
 		nucRois=rMan.getRoisAsArray();
 		
-		_configuration.showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
+		_data.showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
 			
 		return nucRois;
 	}
@@ -144,8 +144,8 @@ public class Step_SegmentDapi_splitTable_temp implements StepFunctions {
 	}
 	
 	@Override
-	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
-		_configuration.setWorkingTable(segmentedCellTable);
+	public void doAfterIteratingThroughDatasets(StepData _data)throws Exception{
+		_data.setWorkingTable(segmentedCellTable);
 	}
 	
 	@Override

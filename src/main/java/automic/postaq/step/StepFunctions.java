@@ -15,13 +15,13 @@ public interface StepFunctions {
 	/**
 	 *  Perfore before iterating through datasets.
 	 *  For example, add columns to the table where analysis results will be stored.
-	 * @param _configuration is configuration of the step
+	 * @param _data is configuration of the step
 	 */
-	void doBeforeIteratingThroughDatasets(StepConfiguration _configuration) throws Exception;
+	void doBeforeIteratingThroughDatasets(StepData _data) throws Exception;
 
-	void doWithEachDataset(StepConfiguration _configuration,int _rowIndex) throws Exception;
+	void doWithEachDataset(StepData _data,int _rowIndex) throws Exception;
 
-	void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception;
+	void doAfterIteratingThroughDatasets(StepData _data) throws Exception;
 
 	DebugVisualiserSettings getDebugVisualiserSettings();
 }

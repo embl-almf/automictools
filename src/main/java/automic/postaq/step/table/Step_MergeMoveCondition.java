@@ -11,7 +11,7 @@ import org.apache.commons.lang.StringUtils;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepData;
 import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableTools;
@@ -130,11 +130,11 @@ public class Step_MergeMoveCondition implements StepFunctions {
 	}
 	
 	@Override
-	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
 
-		final String analysisPath=_configuration.getAnalysisPath();
+		final String analysisPath=_data.getAnalysisPath();
 		
-		manualTable=_configuration.getWorkingTable();
+		manualTable=_data.getWorkingTable();
 		String oldRootPath=manualTable.getRootPath();
 		
 		ConditionMapper conditionMapper=new ConditionMapper(manualTable,experimentColumnTag,wellColumnTag);
@@ -153,14 +153,14 @@ public class Step_MergeMoveCondition implements StepFunctions {
 			expCount++;
 		}
 		
-		_configuration.setWorkingTable(mergedTable);
+		_data.setWorkingTable(mergedTable);
 	}
 	
 	@Override
-	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{}
+	public void doWithEachDataset(StepData _data,int _rowIndex)throws Exception{}
 	
 	@Override
-	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	public void doAfterIteratingThroughDatasets(StepData _data) throws Exception{}
 
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){

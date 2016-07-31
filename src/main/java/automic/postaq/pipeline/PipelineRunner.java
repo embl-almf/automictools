@@ -1,9 +1,7 @@
 package automic.postaq.pipeline;
 
 import automic.Settings;
-import automic.postaq.step.AbstractStep;
-import automic.postaq.step.StepFunctions;
-import automic.postaq.step.StepRunner;
+import automic.postaq.step.RunningStep;
 import automic.utils.FileUtils;
 import automic.utils.IndexRange;
 import automic.utils.Utils;
@@ -61,7 +59,7 @@ public class PipelineRunner {
 		
 		Logger logger=ApplicationLogger.getLogger();
 		
-		AbstractStep[] pipelineSteps=pipeline.getStepsArray();
+		RunningStep[] pipelineSteps=pipeline.getStepsArray();
 		
 		final DateFormat dateTimeFormat = Settings.dateFormat;
 		stepLoopRange=new IndexRange(pipelineInput.startStep, pipelineInput.endStep, pipelineSteps.length);
@@ -85,15 +83,13 @@ public class PipelineRunner {
 			rMan.setVisible(false);
 		}
 		
-		StepRunner stepRunner=StepRunner.getInstance();
-		stepRunner.setDebugRun(_debugRun);
-		stepRunner.setLogger(logger);
-		AbstractStep stepToRun;
+		RunningStep stepToRun;
 		try{
 			for (int stepIndex=stepLoopRange.start;stepIndex<stepLoopRange.end;stepIndex++){
 				stepToRun=pipelineSteps[stepIndex];
 				logger.sendInfoMessage(String.format("Staring Step %d \"%s\"",stepIndex+1,stepToRun.getStepName()));
-				stepRunner.run(stepToRun, getStepInputFile(stepIndex), getStepOutputFile(stepIndex), -1,pipelineInput.startDataset, pipelineInput.endDataset);
+				stepToRun.setStepData(getStepInputFile(stepIndex), getStepOutputFile(stepIndex), _debugRun);
+				stepToRun.run(-1,pipelineInput.startDataset, pipelineInput.endDataset);
 			}
 		}catch(Exception ex){
 			logger.sendExceptionMessage("Exception raised when running pipeline "+pipeline.getClass().getName(), ex);
@@ -127,7 +123,7 @@ public class PipelineRunner {
 		return getStepOutputFile(stepLoopRange.end-1);
 	}
 	
-	private StepFunctions getPipelineStep(int _stepIndex){
+	private RunningStep getPipelineStep(int _stepIndex){
 		return pipeline.getStepsArray()[_stepIndex];
 	}
 }

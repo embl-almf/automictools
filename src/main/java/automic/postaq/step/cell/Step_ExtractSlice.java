@@ -2,7 +2,7 @@ package automic.postaq.step.cell;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.postaq.step.StepConfiguration;
+import automic.postaq.step.StepData;
 import automic.postaq.step.StepFunctions;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
@@ -53,19 +53,19 @@ public class Step_ExtractSlice  implements StepFunctions{
 	}
 
 	@Override
-	public void doBeforeIteratingThroughDatasets(StepConfiguration _configuration)throws Exception{
+	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
 		duplicator=new Duplicator();
 		maxProjector=new ZProjector();
 		maxProjector.setMethod(ZProjector.MAX_METHOD);
 
-		TableProcessor tableProcessor=_configuration.getWorkingProcessor();
+		TableProcessor tableProcessor=_data.getWorkingProcessor();
 		tableProcessor.addFileColumns(outputImageTag, "IMG");
 
 	}
 	
 	@Override
-	public void doWithEachDataset(StepConfiguration _configuration,int _rowIndex)throws Exception{
-		TableProcessor workingProcessor=_configuration.getWorkingProcessor();
+	public void doWithEachDataset(StepData _data,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_data.getWorkingProcessor();
 		
 		ImagePlus inputImage,outputImage;
 		
@@ -79,7 +79,7 @@ public class Step_ExtractSlice  implements StepFunctions{
 	}
 	
 	@Override
-	public void doAfterIteratingThroughDatasets(StepConfiguration _configuration) throws Exception{}
+	public void doAfterIteratingThroughDatasets(StepData _data) throws Exception{}
 	
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){

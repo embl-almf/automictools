@@ -7,9 +7,10 @@ import automic.postaq.pipeline.PipelineRunner;
 import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
-import automic.utils.Utils;
 import automic.utils.logger.ApplicationLogger;
+import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
+
 import ij.ImageJ;
 
 public abstract class RunPredefinedPipeline {
@@ -32,23 +33,38 @@ public abstract class RunPredefinedPipeline {
 
 		// start ImageJ
 		new ImageJ();
+
+		//create logger and set it as application logger
+		Logger logger=new TextWindowLogger("Run Predefined pipeline test");
+		ApplicationLogger.setLogger(logger);
 		
-		ApplicationLogger.setLogger(new TextWindowLogger("Run Predefined pipeline test"));
+		// create pipeline and pipelineRunner objects
+		PipelineInterface	pipelineObject;
+		PipelineRunner		pipelineRunner;
+		try{
+			pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+			pipelineRunner=new PipelineRunner(pipelineObject, getDefaultInput());
+		}catch (Exception ex){
+			logger.sendExceptionMessage("Pipeline initialisation crashed", ex);
+			return;
+		}
 		
-		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
-		PipelineRunner		pipelineRunner=new PipelineRunner(pipelineObject, getDefaultInput());
-		
+		//run pipeline
 		try{
 			pipelineRunner.runPipeline();
 		}
 		catch (Exception ex){
-			Utils.generateErrorMessage("Pipeline crashed", ex);
+			logger.sendExceptionMessage("Pipeline execution crashed", ex);
+			return;
 		}
+		
+		//visualise results
 		try{
 			ManualControlFrame frame=new ManualControlFrame(new TableModel(pipelineRunner.getLastOutputTableFile()));
 			frame.setVisible(true);
 		}catch(Exception ex){
-			Utils.generateErrorMessage("Result visualisation crashed", ex);
+			logger.sendExceptionMessage("Result visualisation crashed", ex);
+			return;
 		}
 	}
 }

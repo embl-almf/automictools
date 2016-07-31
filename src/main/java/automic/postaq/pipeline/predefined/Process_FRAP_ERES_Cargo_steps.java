@@ -16,17 +16,15 @@ public class Process_FRAP_ERES_Cargo_steps implements PredefinedPipelineSteps {
 	public List<RunningStep> createStepsList()throws Exception{
 		
 		List<RunningStep> stepList=new ArrayList<RunningStep>();
-		
 		RunningStep step;
 		
 		step=new RunningStepFactory(Step_MergeMoveCondition.class).create();
-		//step.parseInputSettingValue("Analysis path", protocolCombiner.analysisPath);
 		step.setInputSettingValue("Well Position File Tag", "AFocus");
 		step.setInputSettingValue("Well Position Regular Expression", "[a-zA-Z0-9-_]+_W(?<Well>\\d+)_P(?<Position>\\d+)_T(?<TimePoint>\\d+).lsm");
 		step.setInputSettingValue("Experiment Table SubPath Template", "summary_%s.txt");
 		step.setInputSettingValue("Experiment Column Tag", "Experiment.Tag");
 		step.setInputSettingValue("Well Column Tag", "Well");
-		stepList.add(step);//steps[0]=step;
+		stepList.add(step);
 		
 		step=new RunningStepFactory(Step_GetZoomRois.class).create();
 		step.setInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
@@ -34,7 +32,7 @@ public class Process_FRAP_ERES_Cargo_steps implements PredefinedPipelineSteps {
 		step.setInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step.setInputSettingValue("Zoom X tag", "Zoom.X");
 		step.setInputSettingValue("Zoom Y tag", "Zoom.Y");
-		stepList.add(step);//steps[1]=step;
+		stepList.add(step);
 		
 		//project low zoom images
 		RunningStepFactory stack2colProjectorFactory=new RunningStepFactory(Step_GetStackMaxProjection2Col.class);

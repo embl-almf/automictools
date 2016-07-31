@@ -29,7 +29,8 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.StepFunctions;
+import automic.postaq.step.cargo.Step_GetStackFilterColor;
 import automic.utils.Utils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator;
@@ -442,8 +443,10 @@ public class NaiveTests {
 	}
 	
 	public static void classNameTest()throws Exception{
-		System.out.println(AbstractStep.class.getName());
-		System.out.println(AbstractStep.class.getSimpleName());
+		Class<? extends StepFunctions> stepClass=Step_GetStackFilterColor.class;
+		
+		System.out.println(stepClass.getName());
+		System.out.println(stepClass.getSimpleName());
 	}
 	
 	public static void main (String[] args)throws Exception{//function for the test

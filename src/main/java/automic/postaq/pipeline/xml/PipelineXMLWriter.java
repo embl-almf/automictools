@@ -18,7 +18,7 @@ import org.w3c.dom.Element;
 
 import automic.parameters.ParameterCollection;
 import automic.postaq.pipeline.PipelineInterface;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.RunningStep;
 import automic.utils.FileUtils;
 
 public class PipelineXMLWriter {
@@ -64,7 +64,7 @@ public class PipelineXMLWriter {
 		Element stepsElement=document.createElement(PipelineXMLTags.StepsTagName);
 		
 		//get pipeline steps
-		AbstractStep[] steps=pipeline.getStepsArray();
+		RunningStep[] steps=pipeline.getStepsArray();
 		
 		Element stepElement;
 		Element settingElement;
@@ -74,7 +74,7 @@ public class PipelineXMLWriter {
 		String stepClassName, stepName;
 		ParameterCollection stepParameterCollection;
 		Set<String> stepKeys;
-		for (AbstractStep step:steps){
+		for (RunningStep step:steps){
 			stepClassName=step.getClass().getSimpleName();
 			if (!stepClassName.startsWith(PipelineXMLTags.StepPrefix))
 				throw new Exception("Step class is not named correctly");

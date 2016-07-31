@@ -7,23 +7,23 @@ import java.util.Set;
 import automic.parameters.Parameter;
 import automic.parameters.ParameterCollection;
 import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
-import automic.postaq.step.AbstractStep;
+import automic.postaq.step.RunningStep;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
 
 class PipelineBuilder implements PipelineInterface{
-	AbstractStep[] processingSteps;
+	RunningStep[] processingSteps;
 	
-	public PipelineBuilder(AbstractStep[] _stepArray){
+	public PipelineBuilder(RunningStep[] _stepArray){
 		processingSteps=_stepArray;
 	}
 	
-	public PipelineBuilder(List<AbstractStep> _stepList) {
-		processingSteps=_stepList.toArray(new AbstractStep[_stepList.size()]) ;
+	public PipelineBuilder(List<RunningStep> _stepList) {
+		processingSteps=_stepList.toArray(new RunningStep[_stepList.size()]) ;
 	}
 	
 	@Override
-	public AbstractStep[] getStepsArray(){
+	public RunningStep[] getStepsArray(){
 		return processingSteps;
 	}
 	
@@ -31,27 +31,27 @@ class PipelineBuilder implements PipelineInterface{
 }
 
 public class PipelineFactory{
-	List<AbstractStep> processingSteps;
+	List<RunningStep> processingSteps;
 	
 	public PipelineFactory(){
-		processingSteps=new ArrayList<AbstractStep>();
+		processingSteps=new ArrayList<RunningStep>();
 	}
 	
-	public PipelineFactory(AbstractStep[] _analysisSteps){
+	public PipelineFactory(RunningStep[] _analysisSteps){
 		this();
-		for (AbstractStep step:_analysisSteps)
+		for (RunningStep step:_analysisSteps)
 			this.addStep(step);
 	}
 	
-	public PipelineFactory(List<AbstractStep> _analysisSteps){
+	public PipelineFactory(List<RunningStep> _analysisSteps){
 		processingSteps=_analysisSteps;
 	}
 	
-	public PipelineFactory(PredefinedPipelineSteps _predefinedSteps){
+	public PipelineFactory(PredefinedPipelineSteps _predefinedSteps)throws Exception{
 		this(_predefinedSteps.createStepsList());
 	}
 	
-	public void addStep(AbstractStep _analysisStep){
+	public void addStep(RunningStep _analysisStep){
 		processingSteps.add(_analysisStep);
 	}
 	
@@ -68,7 +68,7 @@ public class PipelineFactory{
 		
 		Logger logger=ApplicationLogger.getLogger();
 		
-		for (AbstractStep step:_pipeline.getStepsArray()){
+		for (RunningStep step:_pipeline.getStepsArray()){
 			parameters=step.getParameterCollection();
 			parameterKeys=parameters.getParametersIndetifiers();
 			for (String key:parameterKeys){
