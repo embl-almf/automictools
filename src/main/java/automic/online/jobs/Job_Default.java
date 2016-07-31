@@ -13,6 +13,7 @@ import automic.utils.Utils;
 import automic.utils.roi.ROIManipulator2D;
 import automic.utils.roi.ROIManipulator3D;
 import automic.utils.roi.RoiSelector3D;
+
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
@@ -46,7 +47,7 @@ public class Job_Default {
 	protected String fileTag;		//unique name of the triggering tag
 	protected boolean visOnline;	//flag telling whether visualisation should run online
 	
-	Map<String,Object> sharData;
+	private Map<String,Object> sharData;
 
 	
 	/**
@@ -96,7 +97,10 @@ public class Job_Default {
 	protected void setSharedValue(String _key, Object _val){
 		sharData.put(_key, _val);
 	}
-
+	
+	protected void clearSharedData(){
+		sharData.clear();
+	}
 	
 	/**
 	 * runs image processing

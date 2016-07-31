@@ -1,8 +1,9 @@
-package automic.online.jobs;
+package automic.online.jobs.common;
 
 import java.awt.Color;
 
 import automic.online.jobdistributors.ZeissKeys;
+import automic.online.jobs.Job_Default;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -25,7 +26,7 @@ public class Job_AutofocusInit  extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
-		sharData.clear();
+		super.clearSharedData();
 		curTbl.cleanRecord(curDInd);
 		curTbl.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 		

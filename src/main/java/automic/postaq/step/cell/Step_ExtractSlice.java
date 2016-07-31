@@ -12,7 +12,6 @@ import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
 
 public class Step_ExtractSlice  implements StepFunctions{
-	//private final String[] outputRoiTags={"Zoom.Roi","Bleach.Roi","Eres.LZ.Position"}; 
 	
 	
 	//input parameters

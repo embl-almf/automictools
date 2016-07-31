@@ -7,10 +7,10 @@ import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
 import automic.online.jobs.Job_Default;
-import automic.online.jobs.Job_AutofocusInit;
-import automic.online.jobs.Job_GetCell_EresYfp_mCherryGolgi;
-import automic.online.jobs.Job_SegERES_HZ_3D;
-import automic.online.jobs.Job_GetFRAPFinish;
+import automic.online.jobs.common.Job_AutofocusInit;
+import automic.online.jobs.common.Job_GetFRAPFinish;
+import automic.online.jobs.eres.Job_GetCell_EresYfp_mCherryGolgi;
+import automic.online.jobs.eres.Job_SegERES_HZ_3D;
 import automic.table.TableModel;
 
 public class JobDistributor_FRAP_EresYfp_mCherryGolgi extends JobDistributor_Abstract implements PlugIn {

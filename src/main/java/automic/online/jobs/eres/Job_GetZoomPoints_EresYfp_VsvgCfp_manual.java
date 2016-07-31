@@ -1,4 +1,4 @@
-package automic.online.jobs;
+package automic.online.jobs.eres;
 
 
 import java.awt.Polygon;
@@ -7,6 +7,7 @@ import java.io.File;
 
 //import ah.utils.roi.ROIManipulator2D;
 import automic.online.jobdistributors.ZeissKeys;
+import automic.online.jobs.Job_Default;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;

@@ -1,5 +1,6 @@
-package automic.online.jobs;
+package automic.online.jobs.common;
 
+import automic.online.jobs.Job_Default;
 import automic.utils.Utils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import ij.ImagePlus;

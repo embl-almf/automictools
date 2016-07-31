@@ -1,9 +1,10 @@
-package automic.online.jobs;
+package automic.online.jobs.eres;
 
 import java.awt.geom.Point2D;
 import java.io.File;
 
 import automic.online.jobdistributors.ZeissKeys;
+import automic.online.jobs.Job_Default;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator3D;
@@ -20,9 +21,9 @@ import mcib3d.image3d.ImageHandler;
 import mcib3d.geom.Objects3DPopulation;
 import process.spotseg.ERESSegm_3D;
 
-public class Job_SegERES_HZ_3D_Cargo_ForTimelapse extends Job_Default{
+public class Job_SegERES_HZ_3D_Cargo extends Job_Default{
 	public static final String INPUT_IMG_TAG="HZ.CFPYFP";
-	public static String TIME_IMG_TAG="Time.CFPYFP";
+	public static String FRAP_IMG_TAG="FRAP.YFP";
 	
 	int eresChanelNumber=2;
 	int vsvgChanelNumber=1;
@@ -68,7 +69,7 @@ public class Job_SegERES_HZ_3D_Cargo_ForTimelapse extends Job_Default{
 	/**
 	 * initialise all service classes and structures
 	 */
-	public	Job_SegERES_HZ_3D_Cargo_ForTimelapse(){
+	public	Job_SegERES_HZ_3D_Cargo(){
 		super();
 
 
@@ -209,18 +210,16 @@ public class Job_SegERES_HZ_3D_Cargo_ForTimelapse extends Job_Default{
 		showDebug(eresInputImage, "ERES-to carrier distance filter",true,EresSelector);
 		
 		//select random ERES from remaining structures
-		if(EresSelector.getNPassed()<1){
+		if(EresSelector.getNPassed()<1)
 			selPoint=preSelectedPoint;// false;
-			return true;
-		}else{
-			selPoint=null;
-			return false;
-			//EresSelector.selectRandomObjects(1);
+		else{
+			EresSelector.selectRandomObjects(1);
 		
 			//calculate focus point in 3D
 			//currently center of mass of the selected particle
-			//selPoint=EresSelector.getSelectedObject(0).getCenterAsPoint();
+			selPoint=EresSelector.getSelectedObject(0).getCenterAsPoint();
 		}
+		return true;
 	}
 	
 	
@@ -249,11 +248,11 @@ public class Job_SegERES_HZ_3D_Cargo_ForTimelapse extends Job_Default{
 	 */
 	@Override
 	public void postProcessSuccess()throws Exception{
-//		double x=selPoint.x;
-//		double y=selPoint.y;
-//		String xroi=""+x+", "+(x+6);
-//		String yroi=""+y+", "+(y+6);
-		ZeissKeys.submitCommandsToMicroscope("trigger2",Double.toString(selPoint.x),Double.toString(selPoint.y),Double.toString(selPoint.z),"","", "", "","");
+		double x=selPoint.x;
+		double y=selPoint.y;
+		String xroi=""+x+", "+(x+6);
+		String yroi=""+y+", "+(y+6);
+		ZeissKeys.submitCommandsToMicroscope("trigger2","63.5","63.5",Double.toString(selPoint.z),"circle","bleachAnalyse", xroi, yroi,"");
 		save3DRoisForImage(newImgFile, EresSelector);
 	}
 
@@ -290,7 +289,7 @@ public class Job_SegERES_HZ_3D_Cargo_ForTimelapse extends Job_Default{
 	
 	private void cleanHZRecord()throws Exception{
 		curTbl.cleanFileRecord(0, INPUT_IMG_TAG, "IMG");
-		curTbl.cleanFileRecord(0, TIME_IMG_TAG, "IMG");
+		curTbl.cleanFileRecord(0, FRAP_IMG_TAG, "IMG");
 		curTbl.cleanRecordField(0, "Zoom.X_NUM");
 		curTbl.cleanRecordField(0, "Zoom.Y_NUM");
 		curTbl.cleanRecordField(0, "Success_BOOL");
@@ -303,7 +302,7 @@ public class Job_SegERES_HZ_3D_Cargo_ForTimelapse extends Job_Default{
 
 		final String tblAPth="C:/tempDat/VSVG experiments/15042016--AutoFRAP--cargo/summary_gr2_.txt";
 		final String imgFnm="gr2_TR1_1_W0001_P0001_T0001.lsm";
-		Job_SegERES_HZ_3D_Cargo_ForTimelapse testJob=new Job_SegERES_HZ_3D_Cargo_ForTimelapse();
+		Job_SegERES_HZ_3D_Cargo testJob=new Job_SegERES_HZ_3D_Cargo();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));
 		
