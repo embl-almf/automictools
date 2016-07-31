@@ -1,17 +1,12 @@
 package automic.postaq.step;
 
-import automic.parameters.ParameterCollection;
+import automic.parameters.ParametrisedFunction;
 import automic.utils.DebugVisualiserSettings;
 
-public interface StepFunctions {
+public interface StepFunctions extends ParametrisedFunction{
 
 	String getStepInformation();
 
-	ParameterCollection createParameterCollection();
-	
-	void parseInputSettingValues(ParameterCollection _stepParameterCollection);
-
-	
 	/**
 	 *  Perfore before iterating through datasets.
 	 *  For example, add columns to the table where analysis results will be stored.

@@ -11,8 +11,11 @@ import ij.gui.WaitForUserDialog;
 
 public class RunningStep {
 	StepData data;
+
 	StepFunctions functions;
 	ParameterCollection parameters;
+
+	
 	
 	public static Logger logger;
 	
