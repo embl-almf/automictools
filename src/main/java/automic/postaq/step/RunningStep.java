@@ -14,8 +14,6 @@ public class RunningStep {
 
 	StepFunctions functions;
 	ParameterCollection parameters;
-
-	
 	
 	public static Logger logger;
 	

@@ -12,5 +12,5 @@ public class JobData {
 	private TableModel currentTable;
 	private int currentRowIndex;
 
-	private Overlay overlay;
+
 }
