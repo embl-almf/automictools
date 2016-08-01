@@ -22,8 +22,8 @@ public class ReadAndRunPipelineXml {
 		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/08072016--Sec23 stacks--fixed--siRNA";
 		protocolInput.subPathAnalysis ="Analysis1-22072016_gr1_xml";
 		protocolInput.globalExperimentTableName="summary_global_manual_gr1.txt";
-		protocolInput.startStep=-1;
-		protocolInput.endStep=-1;
+		protocolInput.startStep=2;
+		protocolInput.endStep=4;
 		protocolInput.startDataset=0;
 		protocolInput.endDataset=3;
 		

@@ -2,6 +2,7 @@ package automic.postaq.step;
 
 import java.io.File;
 
+import automic.parameters.Parameter;
 import automic.parameters.ParameterCollection;
 import automic.utils.IndexRange;
 import automic.utils.logger.ApplicationLogger;
@@ -29,6 +30,27 @@ public class RunningStep {
 	
 	public ParameterCollection getParameterCollection(){
 		return parameters;
+	}
+	
+	public void fillUnderfindedParametersWithDefaultValues(){
+		Parameter parameter;
+		
+		for (String key:parameters.getParametersIndetifiers()){
+
+			parameter=parameters.getParameterObject(key);
+			if(parameter.isDefined()) continue;
+			if(parameter.hasDefault()){
+				parameter.setUnderfinedValueFromDefault();
+				logger.sendWarningMessage(String.format("Parameter %s of the step %s is set by its default value %s", key,getStepName(),parameter.getStringValue()));
+			}else{
+				logger.sendErrorMessage(String.format("Parameter %s of the step %s is not specified and has not default value. Processing willl be aborted", key,getStepName()));
+				throw new IllegalStateException("Problem with pipeline consistency");
+			}
+		}
+	}
+	
+	public void parseFunctionParameters(){
+		functions.parseInputSettingValues(parameters);
 	}
 	
 	public String getStepName(){

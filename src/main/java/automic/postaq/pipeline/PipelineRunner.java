@@ -19,7 +19,7 @@ import java.text.DateFormat;
 import java.util.Date;
 
 public class PipelineRunner {
-	public static boolean hideLogAndRm=true;
+	//public static boolean hideLogAndRm=true;
 	
 	private	PipelineInterface	pipeline=null;		//pipeline to run
 	private int 				pipelineLength;
@@ -76,7 +76,7 @@ public class PipelineRunner {
 		logger.sendInfoMessage(String.format("%d of %d pipeline steps are to be performed[%d-%d]",stepLoopRange.end-stepLoopRange.start,pipelineSteps.length,stepLoopRange.start+1,stepLoopRange.end));
 
 		
-		if(hideLogAndRm){
+		if(!_debugRun){
 			IJ.log("");
 			logWindow=WindowManager.getWindow("Log");
 			logWindow.setVisible(false);
@@ -96,7 +96,7 @@ public class PipelineRunner {
 			throw new RuntimeException();
 		}
 		
-		if(hideLogAndRm){
+		if(!_debugRun){
 			logWindow.setVisible(true);
 			rMan.setVisible(true);
 		}

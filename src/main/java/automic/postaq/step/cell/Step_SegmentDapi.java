@@ -24,12 +24,11 @@ public class Step_SegmentDapi implements StepFunctions {
 	
 	//non-passed parameters
 	double nucMinSize=3000;
-	double nucFilterSize=20;
+	double nucFilterSize=10;
 	double nucThresh=10000;
 	
 	
 	//?variables referenced by different functions
-	ImagePlus yfpImage=null;
 	ImagePlus dapiImage=null;
 	Roi [] nucRois=null;
 	

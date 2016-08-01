@@ -49,7 +49,7 @@ public class Process_FRAP_ERES_plugin implements PlugIn {
 		}
 		try{
 			String[] consInput=new String[]{rootPath,analysisFolderName,inputTableFileName,"-1"};
-			PipelineRunner.hideLogAndRm=true;
+			//PipelineRunner.hideLogAndRm=true;
 			PipelineRunner pipelineRunner=new PipelineRunner(EresFRAPPipeline,new PipelineInput(consInput));
 			pipelineRunner.runPipeline();
 		}catch (Exception e){

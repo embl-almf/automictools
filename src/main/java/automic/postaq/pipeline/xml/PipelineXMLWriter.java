@@ -71,14 +71,14 @@ public class PipelineXMLWriter {
 		Attr stepTypeAttribute;
 		Attr settingKeyAttribute;
 		Attr settingValueAttribute;
-		String stepClassName, stepName;
+		String stepTypeName, stepName;
 		ParameterCollection stepParameterCollection;
 		Set<String> stepKeys;
 		for (RunningStep step:steps){
-			stepClassName=step.getClass().getSimpleName();
-			if (!stepClassName.startsWith(PipelineXMLTags.StepPrefix))
+			stepTypeName=step.getStepName();
+			if (!stepTypeName.startsWith(PipelineXMLTags.StepPrefix))
 				throw new Exception("Step class is not named correctly");
-			stepName=stepClassName.replaceFirst(PipelineXMLTags.StepPrefix, "");
+			stepName=stepTypeName.replaceFirst(PipelineXMLTags.StepPrefix, "");
 			
 			stepElement=document.createElement(PipelineXMLTags.StepTagName);
 			

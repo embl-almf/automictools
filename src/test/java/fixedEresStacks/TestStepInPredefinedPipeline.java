@@ -5,19 +5,21 @@ import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineReader;
 import automic.postaq.pipeline.PipelineRunner;
+import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D_steps;
 import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
+import ij.IJ;
 import ij.ImageJ;
 
 public abstract class TestStepInPredefinedPipeline {
-	static final String testDataPath			="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/08072016--Sec23 stacks--fixed--siRNA";
-	static final String testSubPathAnalysis 	="Analysis1-21072016_gr1";
+	static final String testDataPath			="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/24062016--Sec23 stacks--fixed";
+	static final String testSubPathAnalysis 	="Analysis1-03082016";
 	static final String testExperimentTableName	="summary_global_manual_gr1.txt";
 	static final int	testStepIndex			=4;
-	static final int	testDatasetStart		=0;
-	static final int	testDatasetEnd			=3;
+	static final int	testDatasetStart		=37;
+	static final int	testDatasetEnd			=37;
 	
 	
 	public static void printPipelineSteps(PipelineInterface _pipeline){
@@ -53,9 +55,9 @@ public abstract class TestStepInPredefinedPipeline {
 
 	
 	public static void runTest()throws Exception{
+		IJ.run("Synchronize Windows", "");
 		
-		
-		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_3D_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		
 		printPipelineSteps(pipelineObject);
 		

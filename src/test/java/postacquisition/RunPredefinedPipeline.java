@@ -4,6 +4,7 @@ import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineRunner;
+import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D_steps;
 import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
@@ -18,13 +19,13 @@ public abstract class RunPredefinedPipeline {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/08072016--Sec23 stacks--fixed--siRNA";
-		protocolInput.subPathAnalysis ="Analysis1-21072016_gr1";
-		protocolInput.globalExperimentTableName="summary_global_manual_gr1.txt";
-		protocolInput.startStep=-1;
-		protocolInput.endStep=-1;
-		protocolInput.startDataset=0;
-		protocolInput.endDataset=3;
+		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/24062016--Sec23 stacks--fixed";
+		protocolInput.subPathAnalysis ="Analysis1-03082016";
+		protocolInput.globalExperimentTableName="summary_global_manual.txt";
+		protocolInput.startStep=4;
+		protocolInput.endStep=4;
+		protocolInput.startDataset=-1;
+		protocolInput.endDataset=-1;
 		
 		return protocolInput;
 	}
@@ -42,7 +43,7 @@ public abstract class RunPredefinedPipeline {
 		PipelineInterface	pipelineObject;
 		PipelineRunner		pipelineRunner;
 		try{
-			pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+			pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_3D_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 			pipelineRunner=new PipelineRunner(pipelineObject, getDefaultInput());
 		}catch (Exception ex){
 			logger.sendExceptionMessage("Pipeline initialisation crashed", ex);

@@ -43,6 +43,6 @@ public class TextWindowLogger implements Logger{
 	@Override
 	public void sendExceptionMessage(String _message,Exception _ex){
 		String exceptionString=(_ex==null)?"null":_ex.getMessage();
-		sendErrorMessage(String.format("Exception raised %s. Program message %s", exceptionString,_message));
+		sendErrorMessage(String.format("Exception raised: \"%s\". Program message: \"%s\"", exceptionString,_message));
 	}
 }

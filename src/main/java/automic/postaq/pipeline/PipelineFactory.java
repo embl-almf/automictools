@@ -57,32 +57,16 @@ public class PipelineFactory{
 	
 	public PipelineInterface getPipeline(){
 		PipelineInterface pipeline=new PipelineBuilder(processingSteps);
-		this.fillWithDefaultAndValidateSettings(pipeline);
+		this.setActualParameters(pipeline);
 		return pipeline;
 	}
 	
-	private void fillWithDefaultAndValidateSettings(PipelineInterface _pipeline){
-		ParameterCollection parameters;
-		Set<String> parameterKeys;
-		Parameter parameter;
-		
-		Logger logger=ApplicationLogger.getLogger();
+	private void setActualParameters(PipelineInterface _pipeline){
 		
 		for (RunningStep step:_pipeline.getStepsArray()){
-			parameters=step.getParameterCollection();
-			parameterKeys=parameters.getParametersIndetifiers();
-			for (String key:parameterKeys){
-				parameter=parameters.getParameterObject(key);
-				if(parameter.isDefined()) continue;
-				if(parameter.hasDefault()){
-					parameter.setUnderfinedValueFromDefault();
-					logger.sendWarningMessage(String.format("Parameter %s of the step %s is set by its default value %s", key,step.getStepName(),parameter.getStringValue()));
-				}else{
-					logger.sendErrorMessage(String.format("Parameter %s of the step %s is not specified and has not default value. Processing willl be aborted", key,step.getStepName()));
-					throw new IllegalStateException("Problem with pipeline consistency");
-				}
-				
-			}
+			step.fillUnderfindedParametersWithDefaultValues();
+			
+			step.parseFunctionParameters();
 		}
 	}
 }
