@@ -33,8 +33,6 @@ public class Job_Default {
 //	public static boolean saveOvl;
 	DebugVisualiser DebugVis=null;
 	
-
-	
 	private boolean processingSuccess;	//flag that determines whether last processing round was successful
 	
 	protected boolean Debug;
