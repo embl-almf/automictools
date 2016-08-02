@@ -2,14 +2,14 @@ package automic.postaq.pipeline;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
+//import java.util.Set;
 
-import automic.parameters.Parameter;
-import automic.parameters.ParameterCollection;
+//import automic.parameters.Parameter;
+//import automic.parameters.ParameterCollection;
 import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
 import automic.postaq.step.RunningStep;
-import automic.utils.logger.ApplicationLogger;
-import automic.utils.logger.Logger;
+//import automic.utils.logger.ApplicationLogger;
+//import automic.utils.logger.Logger;
 
 class PipelineBuilder implements PipelineInterface{
 	RunningStep[] processingSteps;

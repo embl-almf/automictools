@@ -8,18 +8,24 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpener;
+import automic.utils.roi.ParticleFilterer;
 import automic.utils.roi.ROIManipulator2D;
+import ij.IJ;
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
+import ij.plugin.filter.MaximumFinder;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
+import ij.process.ImageProcessor;
 import mcib3d.image3d.ImageFloat;
 import mcib3d.image3d.ImageShort;
 import mcib3d.image3d.processing.FastFilters3D;
 import mcib3d.utils.ThreadUtil;
-import process.segment.ParticleSegmentor;
+//import process.segment.ParticleSegmentor;
+
+import fiji.threshold.Auto_Local_Threshold;
 
 public class Step_SegmentDapi_3D implements StepFunctions {
 	//input parameters
@@ -28,18 +34,27 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 	String dapiImageTag;
 	
 	//non-passed parameters
-	double nucMinSize=3000;
+	double minimalNucleusSize=3000;
 	//double nucFilterSize=10;
-	double nucThresh=500;
+	double nucThresh=1000;
 	
 	// local-only parameters
 	int dapiChannelIndex=1;
 	
-	int opening_radius_xy=3;
-	int opening_radius_z=2;
+	//int opening_radius_xy=10;
+	//int opening_radius_z=1;
 	int median_radius_xy=3;
-	int median_radius_z=3;
+	int median_radius_z=1;
 	
+	int radiusOtsu=40;
+	double minMaximumProjectedImage=10000;
+
+	double minimalNucleusCircularity=0.15;
+	
+	//double minimalSolidity=0.5;
+	double minimalIntegratedInensity=3e6;
+	double minimalIntensityRange=1500;
+	double watershedNoiseTolerance=10;
 	
 	//?variables referenced by different functions
 	//ImagePlus inputImage=null;
@@ -47,7 +62,9 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 	
 	Duplicator duplicator;
 	ImageOpener imageOpener;
-	ZProjector maxProjector;
+	ZProjector meanProjector;
+	Auto_Local_Threshold localThresholder;
+	MaximumFinder maximumFinder;
 	
 	@Override
 	public String getStepInformation(){
@@ -63,7 +80,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		
 		//parameters with default values
 		
-		newParameterCollection.addParameter("Minimal nucleus size", 	null, nucMinSize, 	ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Minimal nucleus size", 	null, minimalNucleusSize, 	ParameterType.DOUBLE_PARAMETER);
 		//newParameterCollection.addParameter("Filter Size Nucleus",		null, nucFilterSize,ParameterType.DOUBLE_PARAMETER);
 		newParameterCollection.addParameter("Nucleus Threshold",		null, nucThresh,	ParameterType.DOUBLE_PARAMETER);
 		
@@ -76,7 +93,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		segmentedNucleiTag=	(String)_stepParameterCollection.getParameterValue("Segmented Nuclei Roi Tag");
 		dapiImageTag=		(String)_stepParameterCollection.getParameterValue("DAPI Image Tag");
 			
-		nucMinSize=			(Double)_stepParameterCollection.getParameterValue("Minimal nucleus size");
+		minimalNucleusSize=			(Double)_stepParameterCollection.getParameterValue("Minimal nucleus size");
 		//nucFilterSize=		(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
 		nucThresh=			(Double)_stepParameterCollection.getParameterValue("Nucleus Threshold");
 	}
@@ -85,8 +102,12 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
 		duplicator=new Duplicator();
 		imageOpener=new ImageOpener();
-		maxProjector=new ZProjector();
-		maxProjector.setMethod(ZProjector.MAX_METHOD);
+		meanProjector=new ZProjector();
+		meanProjector.setMethod(ZProjector.AVG_METHOD);
+		
+		localThresholder=new Auto_Local_Threshold();
+		maximumFinder=new MaximumFinder();
+		
 		
 		TableProcessor workingProcessor=_data.getWorkingProcessor();
 		workingProcessor.addFileColumns(segmentedNucleiTag, "ROI");
@@ -122,7 +143,14 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		int ncpu=ThreadUtil.getNbCpus();
 		
 		ImageFloat HandOrig=new ImageShort(_dapiStackImage).convertToFloat(true);
-		//ImageFloat HandOpened=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.OPENGRAY, opening_radius_xy,opening_radius_xy, opening_radius_z, ncpu,false);
+		
+		ImageFloat HandMedian=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, median_radius_xy,median_radius_xy, median_radius_z, ncpu,false);
+		ImagePlus medianImage=HandMedian.getImagePlus();
+
+		_data.showDebugImage(medianImage, "Median result", true, null);
+		
+		
+		//ImageFloat HandOpened=FastFilters3D.filterFloatImage(HandMedian, FastFilters3D.OPENGRAY, opening_radius_xy,opening_radius_xy, opening_radius_z, ncpu,false);
 		//ImagePlus openedImage=HandOpened.getImagePlus();
 
 		//_data.showDebugImage(openedImage, "Opening result", true, null);
@@ -133,31 +161,79 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		
 		//_data.showDebugImage(closedImage, "Closing result", true, null);
 		
-		ImageFloat HandMedian=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.TOPHAT, median_radius_xy,median_radius_xy, median_radius_z, ncpu,false);
-		ImagePlus medianImage=HandMedian.getImagePlus();
 
-		_data.showDebugImage(medianImage, "Median result", true, null);
 		
-		maxProjector.setImage(medianImage);
-		maxProjector.doProjection();
+		meanProjector.setImage(medianImage);
+		meanProjector.doProjection();
 		
-		ImagePlus projectedImage=maxProjector.getProjection();
+		ImagePlus projectedImage=meanProjector.getProjection();
 		
 		_data.showDebugImage(projectedImage, "Projecting result", true, null);
 		
+		ImagePlus maskImage=projectedImage.duplicate();
+		
+		//avoid segmentation of empty images. Set
+		ImageProcessor maskProcessor=maskImage.getProcessor();
+		double maxValue=maskProcessor.getMax();
+		_data.showDebugMessage("maxValue of projected image is "+maxValue);
+		if(maxValue<minMaximumProjectedImage)
+			maskProcessor.setMinAndMax(0,minMaximumProjectedImage);
+		
+		IJ.run(maskImage, "8-bit", "");
+		//IJ.run(maskImage, "Auto Local Threshold", String.format("method=Otsu radius=%d parameter_1=0 parameter_2=0 white",radiusOtsu));
+		
+		
+		localThresholder.exec(maskImage, "Otsu", radiusOtsu, 0, 0, true);
+		_data.showDebugImage(maskImage, "Local Otsu mask", true, null);
+		
+		IJ.run(maskImage, "Dilate", "");
+		IJ.run(maskImage, "Dilate", "");
+		IJ.run(maskImage, "Dilate", "");
+		IJ.run(maskImage, "Erode", "");
+		IJ.run(maskImage, "Erode", "");
+		IJ.run(maskImage, "Erode", "");
+		
+		_data.showDebugImage(maskImage, "Closed mask", true, null);
+		
+		IJ.run(maskImage, "Fill Holes", "");
+		_data.showDebugImage(maskImage, "Holes filled", true, null);
+
+		IJ.run(maskImage, "Distance Map", "");
+		_data.showDebugImage(maskImage, "Distance map", true, null);
+
+		IJ.setThreshold(maskImage, 1, 255);
+		maskProcessor=maskImage.getProcessor();
+		ImageProcessor newMaskProcessor=maximumFinder.findMaxima(maskProcessor, watershedNoiseTolerance, 3, MaximumFinder.SEGMENTED, false, false);
+		ImagePlus newMaskImage=new ImagePlus("WaterShedMaskImage", newMaskProcessor);
+
+		_data.showDebugImage(newMaskImage, "watershedMaskImage", true, null);
 		
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
-		//_data.showDebugMessage("nucFilterSize="+nucFilterSize);
-		_data.showDebugMessage("nucMinSize="+nucMinSize);
-		_data.showDebugMessage("nucThresh="+nucThresh);
 		
-		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
-		nucSegm.SegSliceThreshold(projectedImage, ParticleAnalyzer.SHOW_NONE, true, nucThresh);
+		int part_opt=ParticleAnalyzer.SHOW_NONE|ParticleAnalyzer.INCLUDE_HOLES|ParticleAnalyzer.ADD_TO_MANAGER/*|ParticleAnalyzer.FOUR_CONNECTED*/;
+		ParticleAnalyzer PartAn=new ParticleAnalyzer(part_opt,0,null,minimalNucleusSize,Double.POSITIVE_INFINITY,minimalNucleusCircularity,1);
+		PartAn.setHideOutputImage(true);
+		PartAn.analyze(newMaskImage,newMaskProcessor);
 		
 		Roi[] nucRois=rMan.getRoisAsArray();
 		ROIManipulator2D.removeSliceInfo(nucRois);
-			
-		_data.showDebugImage(_dapiStackImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
+
+		_data.showDebugImage(projectedImage, "Projected with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
+		
+		//subtract minimal value from projected image
+		projectedImage.setRoi((Roi)null);
+		double backValue=projectedImage.getStatistics().min;
+		IJ.run(projectedImage, "Subtract...", "value="+backValue);
+		
+		
+		//filter Rois based on range of values and integrated intensity
+		ParticleFilterer particleFilterer=new ParticleFilterer(projectedImage.getProcessor(),nucRois);
+		particleFilterer.filterThr(ParticleFilterer.INTEGRATED, minimalIntegratedInensity, 	Double.POSITIVE_INFINITY);
+		particleFilterer.filterThr(ParticleFilterer.RANGE, 		minimalIntensityRange,		Double.POSITIVE_INFINITY);		
+		
+		nucRois=particleFilterer.getPassedRois();
+		
+		_data.showDebugImage(projectedImage, "Projected with filtered ROIs overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
 		
 		return nucRois;
 	}
@@ -167,6 +243,6 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 	
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){
-		return new DebugVisualiserSettings(-1,10,300,1);
+		return new DebugVisualiserSettings(-2,10,10,2);
 	}
 }

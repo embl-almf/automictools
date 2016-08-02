@@ -6,7 +6,7 @@ import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineReader;
 import automic.postaq.pipeline.PipelineRunner;
 import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D_steps;
-import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
+//import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
@@ -18,8 +18,8 @@ public abstract class TestStepInPredefinedPipeline {
 	static final String testSubPathAnalysis 	="Analysis1-03082016";
 	static final String testExperimentTableName	="summary_global_manual_gr1.txt";
 	static final int	testStepIndex			=4;
-	static final int	testDatasetStart		=37;
-	static final int	testDatasetEnd			=37;
+	static final int	testDatasetStart		=33;
+	static final int	testDatasetEnd			=39;
 	
 	
 	public static void printPipelineSteps(PipelineInterface _pipeline){

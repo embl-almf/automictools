@@ -63,8 +63,9 @@ public class Process_fixed_YFP_stacks_3D_steps implements PredefinedPipelineStep
 		
         //segment nuclei
         step=new RunningStepFactory(Step_SegmentCellsBrightFieldStack.class).create();
-        step.setInputSettingValue("Segmented Nuclei Roi Tag", "Nuclei.Roi");
-        step.setInputSettingValue("Segmented Cells Roi Tag", "Cells.Roi");
+        step.setInputSettingValue("Pre-Segmented Nuclei Roi Tag", "Nuclei.Roi");
+        step.setInputSettingValue("Cells Roi Tag", "Cells.Roi");
+        step.setInputSettingValue("Background Roi Tag", "Background.Roi");
         step.setInputSettingValue("Bright Field Image Tag", "DAPI");
         step.setInputSettingValue("Bright Field Channel Index", 2);
         stepList.add(step);
