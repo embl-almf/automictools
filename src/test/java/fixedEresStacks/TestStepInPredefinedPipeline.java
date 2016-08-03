@@ -17,9 +17,9 @@ public abstract class TestStepInPredefinedPipeline {
 	static final String testDataPath			="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/24062016--Sec23 stacks--fixed";
 	static final String testSubPathAnalysis 	="Analysis1-03082016";
 	static final String testExperimentTableName	="summary_global_manual_gr1.txt";
-	static final int	testStepIndex			=4;
-	static final int	testDatasetStart		=33;
-	static final int	testDatasetEnd			=39;
+	static final int	testStepIndex			=6;
+	static final int	testDatasetStart		=4;
+	static final int	testDatasetEnd			=5;
 	
 	
 	public static void printPipelineSteps(PipelineInterface _pipeline){

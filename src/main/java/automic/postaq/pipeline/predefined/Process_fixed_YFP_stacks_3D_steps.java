@@ -10,6 +10,7 @@ import automic.postaq.step.cell.Step_GetStackMaxProjection;
 import automic.postaq.step.cell.Step_SegmentCellsBrightFieldStack;
 //import automic.postaq.step.cell.Step_SegmentDapi;
 import automic.postaq.step.cell.Step_SegmentDapi_3D;
+import automic.postaq.step.table.Step_ExpandSingleRoiObjects;
 import automic.postaq.step.table.Step_MergeMoveCondition;
 
 public class Process_fixed_YFP_stacks_3D_steps implements PredefinedPipelineSteps {
@@ -61,13 +62,20 @@ public class Process_fixed_YFP_stacks_3D_steps implements PredefinedPipelineStep
         step.setInputSettingValue("DAPI Image Tag", "DAPI");
         stepList.add(step);
 		
-        //segment nuclei
+        //segment cytoplasm
         step=new RunningStepFactory(Step_SegmentCellsBrightFieldStack.class).create();
         step.setInputSettingValue("Pre-Segmented Nuclei Roi Tag", "Nuclei.Roi");
         step.setInputSettingValue("Cells Roi Tag", "Cells.Roi");
         step.setInputSettingValue("Background Roi Tag", "Background.Roi");
         step.setInputSettingValue("Bright Field Image Tag", "DAPI");
         step.setInputSettingValue("Bright Field Channel Index", 2);
+        stepList.add(step);
+        
+        //expandTable to have each cell object as row in the table
+        step=new RunningStepFactory(Step_ExpandSingleRoiObjects.class).create();
+        step.setInputSettingValue("Grouped Rois column Tag", "Cells.Roi");
+        step.setInputSettingValue("Individual Rois column Tag", "SingleCell.Roi");
+        step.setInputSettingValue("Process flag column tag", "Success");
         stepList.add(step);
         
         return stepList;

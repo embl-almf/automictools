@@ -1,5 +1,7 @@
 package automic.postaq.step.cell;
 
+import java.awt.Color;
+
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.StepData;
@@ -55,6 +57,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 	double minimalIntegratedInensity=3e6;
 	double minimalIntensityRange=1500;
 	double watershedNoiseTolerance=10;
+	//String nucleiMaskImageTag;
 	
 	//?variables referenced by different functions
 	//ImagePlus inputImage=null;
@@ -110,7 +113,9 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		
 		
 		TableProcessor workingProcessor=_data.getWorkingProcessor();
+		//workingProcessor.addFileColumns(nucleiMaskImageTag, "IMG");
 		workingProcessor.addFileColumns(segmentedNucleiTag, "ROI");
+		
 	}
 	
 	@Override
@@ -131,6 +136,8 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 			workingTable.setBooleanValue(false, _rowIndex, "Success");
 		}else{
 			workingTable.setBooleanValue(true, _rowIndex, "Success");
+			for (Roi r:nucRois)
+				r.setStrokeColor(Color.CYAN);
 			workingProcessor.saveRoisToTable(_rowIndex, nucRois, segmentedNucleiTag, String.format("Dataset_%05d", _rowIndex+1));
 		}
 		return;

@@ -59,7 +59,7 @@ public class ColumnSpecification{
 
 	public ColumnSpecification(List<String> _colNames){
 		initialiseMaps();
-		columnNames=_colNames;
+		columnNames=new ArrayList<String>(_colNames);// to have list modifiable for sure
 		identifyTags(columnNames);
 	}
 	
