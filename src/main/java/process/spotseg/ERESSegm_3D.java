@@ -180,7 +180,17 @@ public class ERESSegm_3D implements PlugIn {
 		int nZ=_img.getNSlices();
 		if (nZ<2) throw new Exception("Job_ERESSegm_3D.Seg3D:wrong dimensions of input image");
 		showDebug(_img,"Original");
-		ImageFloat HandOrig=new ImageByte(_img).convertToFloat(true);
+		
+		ImageFloat HandOrig=null;
+		switch(_img.getType()){
+			case ImagePlus.GRAY8:	HandOrig=new ImageByte(_img).convertToFloat(true);	break;
+			case ImagePlus.GRAY16:	HandOrig=new ImageShort(_img).convertToFloat(true);	break;
+			case ImagePlus.GRAY32:	HandOrig=new ImageFloat(_img);						break;
+			default:
+				throw new Exception("Unsupported format of input image");
+		}
+		
+		
 		ImageFloat HandSmooth=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, sm_xy,sm_xy, sm_z, ncpu,false);//.filterIntImage(HandOrig, FastFilters3D.MEDIAN, sm_xy, sm_z, ncpu,false);
 		ImagePlus imgSmooth=HandSmooth.getImagePlus();
 		showDebug(imgSmooth,"Filtered");

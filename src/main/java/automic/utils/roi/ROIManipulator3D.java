@@ -143,7 +143,39 @@ public class ROIManipulator3D/* extends ROIManipulator */{
         
         return roi;
     }
-	
+
+//    private static Roi createRoi(Object3D _obj,int _z) {
+//        int xPosition=_obj.getXmin();
+//        int yPosition=_obj.getYmin();
+//    	// IJ.write("create roi " + z);
+//        int width =_obj.getXmax() - _obj.getXmin() + 1;
+//        int height =_obj.getYmax() -_obj.getYmin() + 1;
+//        ByteProcessor roiMaskProcessor = new ByteProcessor(width, height);
+//        // object black on white
+//        //mask.invert();
+//        _obj.translate(-xPosition, -yPosition, 0);
+//        _obj.draw(roiMaskProcessor, _z, 255);
+//        if (roiMaskProcessor.getStatistics().max<2) return null;
+//        roiMaskProcessor.setThreshold(1, 255, roiMaskProcessor.getLutUpdateMode());
+//        //ImagePlus maskPlus = new ImagePlus("mask " + _z, roiMaskProcessor);
+//        //maskPlus.show();
+//        //IJ.run("Create Selection");
+//       
+//        ThresholdToSelection tts = new ThresholdToSelection();
+//        Roi roi=tts.convert(roiMaskProcessor);
+//        //tts.setup("", maskPlus);
+//        //tts.run(roiMaskProcessor);
+//        //maskPlus.updateAndDraw();
+//        // IJ.write("sel=" + maskPlus.getRoi());
+//        //maskPlus.hide();
+//        //Roi roi = maskPlus.getRoi();
+//        //Rectangle rect = roi.getBounds();
+//        //rect.x += _obj.getXmin();
+//        //rect.y += _obj.getYmin();
+//        roi.setLocation(xPosition, yPosition);
+//        
+//        return roi;
+//    }
 	
 	public static void populationToFile(String _pth, String _fileNmNoExt,Objects3DPopulation _r3pop){
 		// fast fix: change object names if empty

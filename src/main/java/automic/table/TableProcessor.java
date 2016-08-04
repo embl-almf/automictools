@@ -2,6 +2,7 @@ package automic.table;
 
 import ij.ImagePlus;
 import ij.gui.Roi;
+import mcib3d.geom.Objects3DPopulation;
 
 import java.lang.Exception;
 import java.util.HashMap;
@@ -10,6 +11,7 @@ import java.util.Map;
 import automic.utils.FileUtils;
 import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
+import automic.utils.roi.ROIManipulator3D;
 
 import java.io.File;
 
@@ -94,10 +96,25 @@ public class TableProcessor{
 		if ((roiRecord==null)||(!roiRecord.type.equals("ROI")))
 			throw new Exception("TableProcessor.saveRoisToTable: wrong Roi tag");
 		ROIManipulator2D.saveRoisToFile(roiRecord.folderAbsolutePath, _fileNameWithoutExtension, _rois);
+
 		//Add record to the table
-		
 		table.setFileAbsolutePath(new File(roiRecord.folderFile,_fileNameWithoutExtension+"."+ROIManipulator2D.ext), _rowIndex, _roiTag, "ROI");
 	}
+
+	public void save3DRoisToTable(int _rowIndex, Objects3DPopulation _roi3DPopulation,String _roiTag, String _fileNameWithoutExtension)throws Exception{
+		if (_roi3DPopulation==null)
+			throw new Exception("Null 3D ROI population can not be saved");
+		if (_roi3DPopulation.getNbObjects()<1)
+			throw new Exception("Empty 3D ROI population can not be saved");
+		FileRecord roiRecord=addtionalFileRecords.get(_roiTag);
+		if ((roiRecord==null)||(!roiRecord.type.equals("ROI")))
+			throw new Exception("TableProcessor.saveRoisToTable: wrong Roi tag");
+		ROIManipulator3D.populationToFile(roiRecord.folderAbsolutePath, _fileNameWithoutExtension, _roi3DPopulation);
+
+		//Add record to the table
+		table.setFileAbsolutePath(new File(roiRecord.folderFile,_fileNameWithoutExtension+"."+ROIManipulator2D.ext), _rowIndex, _roiTag, "ROI");
+	}
+
 	
 	public void saveTableToTable(int _rowIndex, TableModel _childTable,String _tableTextTag, String _fileNameWithoutExtension)throws Exception{
 		if (_childTable==null)
