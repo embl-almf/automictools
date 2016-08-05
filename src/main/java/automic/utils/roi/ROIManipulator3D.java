@@ -11,6 +11,7 @@ import mcib3d.geom.Objects3DPopulation;
 //import mcib_plugins.tools.RoiManager3D_2;
 
 import java.awt.Color;
+import java.awt.Rectangle;
 import java.io.File;
 
 import automic.utils.Utils;
@@ -102,13 +103,38 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		zmax=_obj.getZmax();
 		Roi tempRoi=null;
 
+		int xPosition=_obj.getXmin();
+        int yPosition=_obj.getYmin();
+        int width =_obj.getXmax() - xPosition + 1;
+        int height =_obj.getYmax() -yPosition + 1;
+
+        _obj.translate(-xPosition, -yPosition, 0);
+		
+        ByteProcessor roiMaskProcessor = new ByteProcessor(width, height);
+        roiMaskProcessor.setColor(0);
+        
 		for (int z=zmin;z<=zmax;z++){
-			tempRoi=createRoi(_obj,z);//tempObj.createRoi(z+1);
+			roiMaskProcessor.fill();
+
+	        _obj.draw(roiMaskProcessor, z, 255);
+	        if (roiMaskProcessor.getStatistics().max<2) continue;
+	        roiMaskProcessor.setThreshold(1, 255, roiMaskProcessor.getLutUpdateMode());
+	       
+	        ThresholdToSelection tts = new ThresholdToSelection();
+	        tempRoi=tts.convert(roiMaskProcessor);
+	        
+	        Rectangle shiftedBounds=tempRoi.getBounds();
+	        tempRoi.setLocation(xPosition+shiftedBounds.x, yPosition+shiftedBounds.y);
+			
+			//tempRoi=createRoi(_obj,z);//tempObj.createRoi(z+1);
 			tempRoi.setPosition(0, z+1, 0);
 			tempRoi.setPosition(z+1);
 			tempRoi.setStrokeColor(_col);
 			_ovl.add(tempRoi);
 		}
+		
+		//put object back to place
+        _obj.translate(xPosition, yPosition, 0);
 	}
 	
 	/**
@@ -116,63 +142,30 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 	 * @param z
 	 * @return
 	 */
-    public static Roi createRoi(Object3D _obj,int _z) {
-        // IJ.write("create roi " + z);
-        int sx =_obj.getXmax()+1;// _obj.getXmax() - _obj.getXmin() + 1;
-        int sy =_obj.getYmax()+1;//  _obj.getYmax() -_obj.getYmin() + 1;
-        ByteProcessor mask = new ByteProcessor(sx, sy);
-        // object black on white
-        //mask.invert();
-        _obj.draw(mask, _z, 255);
-        if (mask.getStatistics().max<2) return null;
-        mask.setThreshold(1, 255, mask.getLutUpdateMode());
-        ImagePlus maskPlus = new ImagePlus("mask " + _z, mask);
-        //maskPlus.show();
-        //IJ.run("Create Selection");
-       
-        ThresholdToSelection tts = new ThresholdToSelection();
-        tts.setup("", maskPlus);
-        tts.run(mask);
-        //maskPlus.updateAndDraw();
-        // IJ.write("sel=" + maskPlus.getRoi());
-        //maskPlus.hide();
-        Roi roi = maskPlus.getRoi();
-        //Rectangle rect = roi.getBounds();
-        //rect.x += _obj.getXmin();
-        //rect.y += _obj.getYmin();
-        
-        return roi;
-    }
-
-//    private static Roi createRoi(Object3D _obj,int _z) {
-//        int xPosition=_obj.getXmin();
-//        int yPosition=_obj.getYmin();
-//    	// IJ.write("create roi " + z);
-//        int width =_obj.getXmax() - _obj.getXmin() + 1;
-//        int height =_obj.getYmax() -_obj.getYmin() + 1;
-//        ByteProcessor roiMaskProcessor = new ByteProcessor(width, height);
+//    public static Roi createRoi(Object3D _obj,int _z) {
+//        // IJ.write("create roi " + z);
+//        int sx =_obj.getXmax()+1;// _obj.getXmax() - _obj.getXmin() + 1;
+//        int sy =_obj.getYmax()+1;//  _obj.getYmax() -_obj.getYmin() + 1;
+//        ByteProcessor mask = new ByteProcessor(sx, sy);
 //        // object black on white
 //        //mask.invert();
-//        _obj.translate(-xPosition, -yPosition, 0);
-//        _obj.draw(roiMaskProcessor, _z, 255);
-//        if (roiMaskProcessor.getStatistics().max<2) return null;
-//        roiMaskProcessor.setThreshold(1, 255, roiMaskProcessor.getLutUpdateMode());
-//        //ImagePlus maskPlus = new ImagePlus("mask " + _z, roiMaskProcessor);
+//        _obj.draw(mask, _z, 255);
+//        if (mask.getStatistics().max<2) return null;
+//        mask.setThreshold(1, 255, mask.getLutUpdateMode());
+//        ImagePlus maskPlus = new ImagePlus("mask " + _z, mask);
 //        //maskPlus.show();
 //        //IJ.run("Create Selection");
 //       
 //        ThresholdToSelection tts = new ThresholdToSelection();
-//        Roi roi=tts.convert(roiMaskProcessor);
-//        //tts.setup("", maskPlus);
-//        //tts.run(roiMaskProcessor);
+//        tts.setup("", maskPlus);
+//        tts.run(mask);
 //        //maskPlus.updateAndDraw();
 //        // IJ.write("sel=" + maskPlus.getRoi());
 //        //maskPlus.hide();
-//        //Roi roi = maskPlus.getRoi();
+//        Roi roi = maskPlus.getRoi();
 //        //Rectangle rect = roi.getBounds();
 //        //rect.x += _obj.getXmin();
 //        //rect.y += _obj.getYmin();
-//        roi.setLocation(xPosition, yPosition);
 //        
 //        return roi;
 //    }
@@ -220,25 +213,26 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		String inRoi3Fnm="testROIs3D";
 		String inImgMaskFnm="test16mask.tif";
 
-		ImagePlus imgMask=null;
+		ImagePlus imageMask=null;
 		try{
-			imgMask=TIFProcessorImageJ.openTIFImage(new File(pth,inImgMaskFnm)); 
+			imageMask=TIFProcessorImageJ.openTIFImage(new File(pth,inImgMaskFnm)); 
 		}catch (Exception ex){
 			IJ.error("Can not open test file");
 			return;
 		}
-		imgMask.show();
+		ImagePlus imageMaskCopy=imageMask.duplicate();
+		imageMask.show();
 		
 		
-		System.out.println(imgMask.getNChannels());
-		System.out.println(imgMask.getNSlices());
-		System.out.println(imgMask.getNFrames());
+		System.out.println(imageMask.getNChannels());
+		System.out.println(imageMask.getNSlices());
+		System.out.println(imageMask.getNFrames());
 		
-		IJ.resetMinAndMax(imgMask);
+		IJ.resetMinAndMax(imageMask);
 		
 		Objects3DPopulation pp=fileToPopulation(pth, inRoi3Fnm);
 		Overlay ovl=populationToOverlay(pp,Color.PINK);
-		imgMask.setOverlay(ovl);
+		imageMask.setOverlay(ovl);
 		
 		//test comment functionality
 		Object3D obj=pp.getObject(0);
@@ -253,6 +247,18 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		Objects3DPopulation pp_new=ROIManipulator3D.fileToPopulation(pth, inRoi3Fnm_com);
 		Object3D obj_new=pp_new.getObject(0);
 		System.out.println("Comment after opening and saving file is: "+obj_new.getComment());
+		
+		System.out.println("Object value: "+obj_new.getValue());
+		System.out.println("Object type: "+obj_new.getClass());
+		System.out.println("Object type: "+obj_new.getClass());
+		
+		imageMaskCopy.show();
+		IJ.resetMinAndMax(imageMaskCopy);
+		Overlay overlay=new Overlay();
+		addObjectToOverlay(obj_new, overlay, Color.ORANGE);
+		imageMaskCopy.setOverlay(overlay);
+		
+		//Object3D obj_clone=obj_new
 				
 //		try{
 //			SaveTIF(img,new File(pth,out_fnm));

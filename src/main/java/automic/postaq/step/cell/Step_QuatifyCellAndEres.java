@@ -11,7 +11,6 @@ import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 //import automic.utils.FileUtils;
 import automic.utils.imagefiles.ImageOpener;
-import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
 import automic.utils.roi.ROIManipulator3D;
 import ij.IJ;
@@ -111,7 +110,7 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 		if (!workingTable.getBooleanValue(_rowIndex, processBooleanTag))//do not process unnecessary datasets
 			return;
 		
-		ImagePlus	originalStackImage=TIFProcessorImageJ.openTIFImage(workingTable.getFile(_rowIndex, eresImageTag, "IMG"));
+		ImagePlus	originalStackImage=imageOpener.openImage(workingTable.getFile(_rowIndex, eresImageTag, "IMG"));
 		if (originalStackImage.getNDimensions()!=3)
 			throw new Exception("Wrong dimensions of input image");
 		IJ.run(originalStackImage, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
@@ -189,15 +188,12 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 		ImageHandler imageHandler=new ImageFloat(_stackFloatImage);
 		//int eresNumber=_eresPopulation.getNbObjects();
 		
-		Object3D[] eres3DRois=_eresPopulation.getObjectsArray();
-		for (Object3D eres3DRoi:eres3DRois){
+		for (Object3D eres3DRoi:_eresPopulation.getObjectsList()){
 			//eresRoi3D=_eresPopulation.g
 			result+=eres3DRoi.getIntegratedDensity(imageHandler);
 		}
-			
 		
 		return result;
-		
 	}
 	
 	@Override
@@ -205,6 +201,6 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 	
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){
-		return new DebugVisualiserSettings(-1,10,200,2);
+		return new DebugVisualiserSettings(-2,10,100,2);
 	}
 }

@@ -1,6 +1,7 @@
 package automic.postaq.step.cell;
 
 import java.awt.Color;
+import java.awt.Rectangle;
 import java.io.File;
 
 import automic.parameters.ParameterCollection;
@@ -19,6 +20,7 @@ import ij.ImagePlus;
 //import ij.ImageStack;
 import ij.gui.Overlay;
 import ij.gui.Roi;
+import mcib3d.geom.Object3D;
 //import ij.process.ImageProcessor;
 import mcib3d.geom.Objects3DPopulation;
 import mcib3d.image3d.ImageFloat;
@@ -42,20 +44,20 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 	//stack preprocessing and seeg finding
 	double smoothXY=1;
 	double smoothZ=1;
-	double smoothBackXY=7;
-	double smoothBackZ=2;
-	double findMaxXY=3;
-	double findMaxZ=2;
+	double smoothBackXY=10;
+	double smoothBackZ=3;
+	double findMaxXY=2.5;
+	double findMaxZ=1.4;
 	
 	//stack ERES segmentation
 	private static int localThreshold=0;
-	private static int seedThreshold=7000;
+	private static int seedThreshold=6000;
 	private static int volumeMin=10;
 	private static int volumeMax=1000;
 	
 	//special for Local Gauss segmentation
 	private static int maximumRadius=10;
-	private static double sd=1.285;
+	private static double sd=2;//1.285;
 
 	
 	
@@ -153,10 +155,18 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 	private Objects3DPopulation segmentEres(ImagePlus _stackImage,Roi _cellRoi,StepData _data)throws Exception{
 		_data.showDebugImage(_stackImage, "32-bit raw data with cell Roi", true, ROIManipulator2D.roisToOverlay(new Roi[]{_cellRoi})/*new Overlay(_cellRoi)*/);
 		
+		Rectangle cellRoiRectangle=_cellRoi.getBounds();
+		
 		this.fillBlackOutOfCell(_stackImage, _cellRoi);
 
 		_data.showDebugImage(_stackImage, "raw data with black out of cell", true, null);
 		
+		_stackImage.setRoi(_cellRoi);
+		
+		ImagePlus cropImage=_stackImage.duplicate();
+		cropImage.setRoi((Roi)null);
+		_stackImage.setRoi((Roi)null);
+		_data.showDebugImage(cropImage, "Crop Image", true, null);
 		
 //		int ncpu=ThreadUtil.getNbCpus();
 //		ImageFloat originalHandler=new ImageFloat(_stackImage);
@@ -170,19 +180,25 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 //		ImageFloat seedHandler= FastFilters3D.filterFloatImage(cleanHandler,FastFilters3D.MAXLOCAL,(float)findMaxXY,(float)findMaxXY,(float)findMaxZ,ncpu,false);
 //		_data.showDebugImage(seedHandler.getImagePlus(), "ERES seeds", true, null);
 
+
+		
 		ERESSegm_3D eresSegmentor=new ERESSegm_3D();
 		eresSegmentor.setFiltParams(smoothXY, smoothZ, smoothBackXY, smoothBackZ, findMaxXY, findMaxZ);
 		eresSegmentor.setSegLocalGauss(maximumRadius, sd, volumeMin, volumeMax, seedThreshold, localThreshold);
 		
 		
-		Objects3DPopulation segmentedEresPopulation=eresSegmentor.segment3D(_stackImage);
+		Objects3DPopulation segmentedEresPopulation=eresSegmentor.segment3D(cropImage);
 		ImagePlus cleanedImage=eresSegmentor.getCleanedImagePlus();
 		_data.showDebugImage(cleanedImage, "Cleaned image", true, null);
 		_data.showDebugImage(cleanedImage, "Cleaned image with segmented ERES overlay", true, ROIManipulator3D.populationToOverlay(segmentedEresPopulation,Color.ORANGE));
 		_data.showDebugImage(eresSegmentor.getMaskImage(), "ERES Mask image", true, null);
 
+		for (Object3D eresObject:segmentedEresPopulation.getObjectsList())
+			eresObject.translate(cellRoiRectangle.x, cellRoiRectangle.y, 0);
 		
-		return segmentedEresPopulation;// new Objects3DPopulation();//
+		_data.showDebugImage(_stackImage, "Original image with segmented ERES overlay", true, ROIManipulator3D.populationToOverlay(segmentedEresPopulation,Color.ORANGE));
+		
+		return  segmentedEresPopulation;//new Objects3DPopulation();//
 	}
 	
 	private void fillBlackOutOfCell(ImagePlus _stackImage,Roi _cellRoi){
@@ -211,6 +227,6 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 	
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){
-		return new DebugVisualiserSettings(-1,10,200,1);
+		return new DebugVisualiserSettings(-2,10,10,2);
 	}
 }
