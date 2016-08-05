@@ -1,6 +1,6 @@
 package automic.postaq.step.cell;
 
-//import java.io.File;
+import java.io.File;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
@@ -44,6 +44,9 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 	
 	ImageOpener imageOpener;
 	ZProjector sumProjector;
+	
+	
+	Double[] backgroundIntensitiesArray;
 	
 	@Override
 	public String getStepInformation(){
@@ -100,6 +103,7 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 		imageOpener=new ImageOpener();
 		sumProjector=new ZProjector();
 		sumProjector.setMethod(ZProjector.SUM_METHOD);
+		
 	}
 	
 	@Override
@@ -115,10 +119,14 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 			throw new Exception("Wrong dimensions of input image");
 		IJ.run(originalStackImage, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
 		
-		//File 		cellRoiFile=workingTable.getFile(_rowIndex, cellRoiTag, "ROI");
 		Roi 		cellRoi= ROIManipulator2D.flsToRois(workingTable.getFile(_rowIndex, cellRoiTag, "ROI"))[0];
-		//String		outputDatasetName=FileUtils.cutExtension(cellRoiFile.getName());
-		Roi 		backgroundRoi=ROIManipulator2D.flsToRois(workingTable.getFile(_rowIndex, backgroundRoiTag, "ROI"))[0];
+
+		File 		backgroundRoiFile=workingTable.getFile(_rowIndex, backgroundRoiTag, "ROI");
+		Roi 		backgroundRoi;
+		if (backgroundRoiFile!=null)
+			backgroundRoi=ROIManipulator2D.flsToRois(backgroundRoiFile)[0];
+		else
+			backgroundRoi=null;
 		
 		_data.showDebugImage(originalStackImage, "Original stack with background Roi", true, new Overlay(backgroundRoi));
 		
@@ -172,13 +180,24 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 		
 		ImageProcessor processor;
 		double backgroundValue;
-		for (int sliceIndex=1;sliceIndex<=numberOfSlices;sliceIndex++){
-			processor=stack.getProcessor(sliceIndex);
-			processor.setRoi(_backgroundRoi);
-			backgroundValue=processor.getStatistics().mean;
-			_data.showDebugMessage(String.format("Slice: %d; Background Value: %f", sliceIndex,backgroundValue));
-			processor.resetRoi();
-			processor.subtract(backgroundValue);
+		if (_backgroundRoi!=null){
+			backgroundIntensitiesArray=new Double[numberOfSlices];
+			for (int sliceIndex=1;sliceIndex<=numberOfSlices;sliceIndex++){
+				processor=stack.getProcessor(sliceIndex);
+				processor.setRoi(_backgroundRoi);
+				backgroundValue=processor.getStatistics().mean;
+				_data.showDebugMessage(String.format("Slice: %d; Background Value: %f", sliceIndex,backgroundValue));
+				processor.resetRoi();
+				processor.subtract(backgroundValue);
+				backgroundIntensitiesArray[sliceIndex-1]=backgroundValue;
+			}
+		}else{
+			for (int sliceIndex=1;sliceIndex<=numberOfSlices;sliceIndex++){
+				processor=stack.getProcessor(sliceIndex);
+				processor.resetRoi();
+				backgroundValue=backgroundIntensitiesArray[sliceIndex-1];
+				processor.subtract(backgroundValue);
+			}
 		}
 	}
 	

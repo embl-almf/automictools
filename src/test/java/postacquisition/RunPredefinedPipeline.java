@@ -22,8 +22,8 @@ public abstract class RunPredefinedPipeline {
 		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/29062016--Sec23 stacks--fixed";
 		protocolInput.subPathAnalysis ="Analysis1-05082016";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=-1;
-		protocolInput.endStep=-1;
+		protocolInput.startStep=5;
+		protocolInput.endStep=8;
 		protocolInput.startDataset=-1;
 		protocolInput.endDataset=-1;
 		

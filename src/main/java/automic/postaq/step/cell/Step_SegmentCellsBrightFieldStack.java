@@ -155,12 +155,20 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 		//IJ.setAutoThreshold(averageProjectedSdImage, "Triangle");
 		
 		Roi backgroundRoi=thresholdToSelection.convert(projectedProcessor);
-		Roi erodedBackGroundRoi=RoiEnlarger.enlarge(backgroundRoi, -backgroundDilationPixels);
-		erodedBackGroundRoi.setStrokeColor(Color.BLUE);
-		
+		_data.showDebugImage(averageProjectedSdImage, "Background Roi", true, new Overlay(backgroundRoi));
+		Roi erodedBackGroundRoi;
+		try{
+			erodedBackGroundRoi=RoiEnlarger.enlarge(backgroundRoi, -backgroundDilationPixels);
+		}catch(Exception ex){//this exception appears if there is no background on the image
+			erodedBackGroundRoi=null;
+		}
+		if(erodedBackGroundRoi!=null){
+			erodedBackGroundRoi.setStrokeColor(Color.BLUE);
+			workingProcessor.saveRoiToTable(_rowIndex, erodedBackGroundRoi, backgroundRoiTag, outputFileName);
+		}
 		_data.showDebugImage(averageProjectedSdImage, "Background Roi", true, new Overlay(backgroundRoi));
 		_data.showDebugImage(averageProjectedSdImage, "Eroded Background Roi", true, new Overlay(erodedBackGroundRoi));
-		workingProcessor.saveRoiToTable(_rowIndex, erodedBackGroundRoi, backgroundRoiTag, outputFileName);
+		
 		
 		//run watershed
 		
