@@ -1,8 +1,9 @@
-package automic.postaq.pipeline.predefined;
+package automic.postaq.pipeline.predefined.plugins;
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineRunner;
+import automic.postaq.pipeline.predefined.Process_FRAP_ERES;
 import automic.utils.Utils;
 import ij.IJ;
 //import ij.ImageJ;
@@ -23,7 +24,7 @@ public class Process_FRAP_ERES_plugin implements PlugIn {
 		
 		if (!arg.equals("no dialog")){
 			try{
-				EresFRAPPipeline=new PipelineFactory(new Process_FRAP_ERES_steps()).getPipeline();
+				EresFRAPPipeline=new PipelineFactory(new Process_FRAP_ERES()).getPipeline();
 			}catch (Exception ex){
 				Utils.generateErrorMessage("Can not initialise pipeline", ex);
 			}

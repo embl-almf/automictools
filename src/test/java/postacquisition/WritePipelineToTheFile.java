@@ -4,7 +4,7 @@ import java.io.File;
 
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInterface;
-import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
+import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks;
 import automic.postaq.pipeline.xml.PipelineXMLWriter;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
@@ -26,7 +26,7 @@ public class WritePipelineToTheFile {
 		// create pipeline object
 		PipelineInterface	pipelineObject;
 		try{
-			pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+			pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		}catch (Exception ex){
 			logger.sendExceptionMessage("Pipeline initialisation crashed", ex);
 			return;

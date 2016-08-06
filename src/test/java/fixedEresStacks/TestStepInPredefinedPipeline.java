@@ -5,7 +5,7 @@ import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineReader;
 import automic.postaq.pipeline.PipelineRunner;
-import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D_steps;
+import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D;
 //import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
@@ -57,7 +57,7 @@ public abstract class TestStepInPredefinedPipeline {
 	public static void runTest()throws Exception{
 		IJ.run("Synchronize Windows", "");
 		
-		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_3D_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_3D()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		
 		printPipelineSteps(pipelineObject);
 		

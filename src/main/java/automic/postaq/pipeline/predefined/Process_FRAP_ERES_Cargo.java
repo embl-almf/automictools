@@ -10,7 +10,7 @@ import automic.postaq.step.cargo.Step_GetStackMaxProjection2Col;
 import automic.postaq.step.frap.Step_GetZoomRois;
 import automic.postaq.step.table.Step_MergeMoveCondition;
 
-public class Process_FRAP_ERES_Cargo_steps implements PredefinedPipelineSteps {
+public class Process_FRAP_ERES_Cargo implements PredefinedPipelineSteps {
 	
 	@Override
 	public List<RunningStep> createStepsList()throws Exception{

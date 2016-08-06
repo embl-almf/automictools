@@ -15,7 +15,7 @@ import automic.postaq.step.cell.Step_SegmentEresInCell3D;
 import automic.postaq.step.table.Step_ExpandSingleRoiObjects;
 import automic.postaq.step.table.Step_MergeMoveCondition;
 
-public class Process_fixed_YFP_stacks_3D_steps implements PredefinedPipelineSteps {
+public class Process_fixed_YFP_stacks_3D implements PredefinedPipelineSteps {
 	
 	@Override
 	public List<RunningStep> createStepsList()throws Exception{

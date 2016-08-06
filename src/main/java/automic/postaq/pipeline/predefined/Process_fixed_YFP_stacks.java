@@ -11,7 +11,7 @@ import automic.postaq.step.cell.Step_SegmentCellsBrightFieldStack;
 import automic.postaq.step.cell.Step_SegmentDapi;
 import automic.postaq.step.table.Step_MergeMoveCondition;
 
-public class Process_fixed_YFP_stacks_steps implements PredefinedPipelineSteps {
+public class Process_fixed_YFP_stacks implements PredefinedPipelineSteps {
 	
 	@Override
 	public List<RunningStep> createStepsList()throws Exception{

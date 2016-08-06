@@ -4,7 +4,7 @@ import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineRunner;
-import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D_steps;
+import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D;
 //import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
@@ -43,7 +43,7 @@ public abstract class RunPredefinedPipeline {
 		PipelineInterface	pipelineObject;
 		PipelineRunner		pipelineRunner;
 		try{
-			pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_3D_steps()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+			pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_3D()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 			pipelineRunner=new PipelineRunner(pipelineObject, getDefaultInput());
 		}catch (Exception ex){
 			logger.sendExceptionMessage("Pipeline initialisation crashed", ex);
