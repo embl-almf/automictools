@@ -71,12 +71,12 @@ public class Process_fixed_YFP_stacks_3D_plugin implements PlugIn {
 		
 		PipelineInput pipelineInput=new PipelineInput();
 		pipelineInput.dataPath=rootPath;
-		pipelineInput.subPathAnalysis ="Analysis1-05082016";
-		pipelineInput.globalExperimentTableName="summary_global_manual.txt";
-		pipelineInput.startStep=5;
-		pipelineInput.endStep=8;
-		pipelineInput.startDataset=-1;
-		pipelineInput.endDataset=-1;
+		pipelineInput.subPathAnalysis =analysisFolderName;
+		pipelineInput.globalExperimentTableName=inputTableFileName;
+		pipelineInput.startStep=startStep;
+		pipelineInput.endStep=endStep;
+		pipelineInput.startDataset=startDataset;
+		pipelineInput.endDataset=endDataset;
 
 		try{
 			PipelineRunner pipelineRunner=new PipelineRunner(EresFRAPPipeline,pipelineInput);
