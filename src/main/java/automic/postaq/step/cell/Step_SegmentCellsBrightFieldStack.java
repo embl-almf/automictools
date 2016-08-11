@@ -154,7 +154,11 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 		_data.showDebugMessage("Threshold level is "+backgroundThreshold);
 		//IJ.setAutoThreshold(averageProjectedSdImage, "Triangle");
 		
-		Roi backgroundRoi=thresholdToSelection.convert(projectedProcessor);
+		Roi backgroundRoi;
+		if (projectedProcessor.getStatistics().min<backgroundThreshold)
+			backgroundRoi=thresholdToSelection.convert(projectedProcessor);
+		else
+			backgroundRoi=null;
 		_data.showDebugImage(averageProjectedSdImage, "Background Roi", true, new Overlay(backgroundRoi));
 		Roi erodedBackGroundRoi;
 		try{

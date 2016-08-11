@@ -18,16 +18,16 @@ import automic.utils.roi.ROIManipulator3D;
 import ij.IJ;
 import ij.ImagePlus;
 //import ij.ImageStack;
-import ij.gui.Overlay;
+//import ij.gui.Overlay;
 import ij.gui.Roi;
 import mcib3d.geom.Object3D;
 //import ij.process.ImageProcessor;
 import mcib3d.geom.Objects3DPopulation;
-import mcib3d.image3d.ImageFloat;
-import mcib3d.image3d.ImageHandler;
-import mcib3d.image3d.ImageShort;
-import mcib3d.image3d.processing.FastFilters3D;
-import mcib3d.utils.ThreadUtil;
+//import mcib3d.image3d.ImageFloat;
+//import mcib3d.image3d.ImageHandler;
+//import mcib3d.image3d.ImageShort;
+//import mcib3d.image3d.processing.FastFilters3D;
+//import mcib3d.utils.ThreadUtil;
 import process.spotseg.ERESSegm_3D;
 
 public class Step_SegmentEresInCell3D implements StepFunctions {
