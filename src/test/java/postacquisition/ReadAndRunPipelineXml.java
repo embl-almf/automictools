@@ -6,8 +6,8 @@ import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineRunner;
 import automic.postaq.pipeline.xml.PipelineXmlReader;
-import automic.table.ManualControlFrame;
 import automic.table.TableModel;
+import automic.table.browser.AutomicBrowser;
 import automic.utils.Utils;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.TextWindowLogger;
@@ -51,7 +51,7 @@ public class ReadAndRunPipelineXml {
 			Utils.generateErrorMessage("Pipeline running crashed", ex);
 		}
 		try{
-			ManualControlFrame frame=new ManualControlFrame(new TableModel(pipelineRunner.getLastOutputTableFile()));
+			AutomicBrowser frame=new AutomicBrowser(new TableModel(pipelineRunner.getLastOutputTableFile()));
 			frame.setVisible(true);
 		}catch(Exception ex){
 			Utils.generateErrorMessage("Result visualisation crashed", ex);

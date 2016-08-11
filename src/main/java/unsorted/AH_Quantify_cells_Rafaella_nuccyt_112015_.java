@@ -22,7 +22,7 @@ import java.io.IOException;
 import java.io.File;
 import java.util.Date;
 
-import automic.table.ManualControlFrame;
+import automic.table.browser.AutomicBrowser;
 import automic.utils.Utils;
 import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
@@ -554,7 +554,7 @@ public class AH_Quantify_cells_Rafaella_nuccyt_112015_ implements PlugIn {
 	 */
 	public static void main(String[] args){
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz =ManualControlFrame.class;
+		Class<?> clazz =AutomicBrowser.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);

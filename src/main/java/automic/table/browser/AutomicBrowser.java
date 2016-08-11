@@ -1,4 +1,4 @@
-package automic.table;
+package automic.table.browser;
 
 import java.awt.BorderLayout;
 import java.awt.Container;
@@ -31,6 +31,7 @@ import javax.swing.border.BevelBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import automic.table.TableModel;
 import automic.utils.FileUtils;
 import automic.utils.Utils;
 import automic.utils.imagefiles.ImageOpener;
@@ -62,7 +63,7 @@ import ij.io.OpenDialog;
 //Previous version: ManualControlFrame5_plot_PostRois
 
 @SuppressWarnings("serial")
-public class ManualControlFrame extends JFrame implements PlugIn {
+public class AutomicBrowser extends JFrame implements PlugIn {
 	
 	private static final String nextString="Next>>";
 	private static final String prevString="<<prev";
@@ -184,7 +185,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
      * Needed to run as a plugin from ImageJ/Fiji menu
      * Use other constructors if called explicitly 
      */
-    public ManualControlFrame() {
+    public AutomicBrowser() {
     	super("Manual data check tool");
     	Utils.checkJavaVersion(1.7);
     	imageOpener=new ImageOpener();
@@ -194,7 +195,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
      * constructor based on previously created model
      * @param _tbModel TableModel that contains relevant data
      */
-    public ManualControlFrame(TableModel _tbModel) {
+    public AutomicBrowser(TableModel _tbModel) {
     	this();
     	this.Initialise(_tbModel);
     }    
@@ -204,7 +205,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
      * Creates TableModel from these data.
      * @param _abspth Absolute path to this file 
      */
-    public ManualControlFrame(String _abspth) {
+    public AutomicBrowser(String _abspth) {
     	this();
     	this.Initialise(_abspth);
     }    
@@ -1038,7 +1039,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
      */
 	public static void main(String[] args)throws Exception{
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz =ManualControlFrame.class;
+		Class<?> clazz =AutomicBrowser.class;
 		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		System.setProperty("plugins.dir", pluginsDir);

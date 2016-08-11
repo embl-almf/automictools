@@ -5,9 +5,8 @@ import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineRunner;
 import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D;
-//import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
-import automic.table.ManualControlFrame;
 import automic.table.TableModel;
+import automic.table.browser.AutomicBrowser;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
@@ -61,7 +60,7 @@ public abstract class RunPredefinedPipeline {
 		
 		//visualise results
 		try{
-			ManualControlFrame frame=new ManualControlFrame(new TableModel(pipelineRunner.getLastOutputTableFile()));
+			AutomicBrowser frame=new AutomicBrowser(new TableModel(pipelineRunner.getLastOutputTableFile()));
 			frame.setVisible(true);
 		}catch(Exception ex){
 			logger.sendExceptionMessage("Result visualisation crashed", ex);
