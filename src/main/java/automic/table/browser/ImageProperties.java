@@ -1,4 +1,4 @@
-package automic.table;
+package automic.table.browser;
 
 import java.awt.Point;
 

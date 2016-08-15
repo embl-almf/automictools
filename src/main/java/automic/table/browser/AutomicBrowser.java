@@ -1,35 +1,35 @@
 package automic.table.browser;
 
-import java.awt.BorderLayout;
-import java.awt.Container;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
+//import java.awt.BorderLayout;
+//import java.awt.Container;
+//import java.awt.Dimension;
+//import java.awt.Font;
+//import java.awt.GridLayout;
 import java.awt.Point;
-import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
+//import java.awt.Toolkit;
+//import java.awt.event.ActionEvent;
+//import java.awt.event.ActionListener;
+//import java.awt.event.ItemEvent;
+//import java.awt.event.ItemListener;
+//import java.awt.event.KeyAdapter;
+//import java.awt.event.KeyEvent;
 import java.io.File;
 
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
-import javax.swing.border.BevelBorder;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
+//import javax.swing.Box;
+//import javax.swing.BoxLayout;
+//import javax.swing.JButton;
+//import javax.swing.JCheckBox;
+//import javax.swing.JComboBox;
+//import javax.swing.JPanel;
+//import javax.swing.JScrollPane;
+//import javax.swing.JFrame;
+//import javax.swing.JLabel;
+//import javax.swing.JTable;
+//import javax.swing.ListSelectionModel;
+//import javax.swing.SwingConstants;
+//import javax.swing.border.BevelBorder;
+//import javax.swing.event.ListSelectionEvent;
+//import javax.swing.event.ListSelectionListener;
 
 import automic.table.TableModel;
 import automic.utils.FileUtils;
@@ -41,11 +41,11 @@ import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
-import ij.gui.GenericDialog;
+//import ij.gui.GenericDialog;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
-import ij.gui.Roi;
-import ij.gui.WaitForUserDialog;
+//import ij.gui.Roi;
+//import ij.gui.WaitForUserDialog;
 import ij.plugin.PlugIn;
 import ij.plugin.frame.RoiManager;
 import ij.process.ImageStatistics;
@@ -66,7 +66,7 @@ public class AutomicBrowser implements PlugIn {
 	MainWindow mainWindow;
 	
 	/**tag for the BOOL column used in combination with the data quality control checkbox*/
-	public static final String successWord="Success";
+	//public static final String successWord="Success";
 	
 	private int nImg;
 	private int nPostRoi;
@@ -86,60 +86,22 @@ public class AutomicBrowser implements PlugIn {
 	private static final int RMAN_Y=200;
 	
 	
-	private int cur_ind=-1;
+	private int datasetIndex=-1;
 
 	private static RoiManager rMan;
 
 	private TableModel tbModel;
 	
-	private ImageOpenerInterface imageOpener; 
+	private ImageOpenerInterface imageOpener;
+	private BrowserSettings browserSettings;
     
-    private boolean fitImg=false;
-    private boolean repaintImg=false;
     
     //for Roi recording
-    private int outTblInd=0;
-	private static final String outRoiTg="ManualOVL";
-	private String outRoiApth=null;
+    //private int outTblInd=0;
+	//private static final String outRoiTg="ManualOVL";
+	//private String outRoiApth=null;
 	private static String defOutTblNm="UpdatedTable.txt";
     
-    class ChbShImgListener implements ItemListener{
-    	public void itemStateChanged(ItemEvent e) {
-    		Object source=e.getSource();
-    		
-    		for (int i=0;i<nImg;i++){
-    			if (source==ImgPanels[i].getchbImg()){
-    				if (e.getStateChange()==ItemEvent.SELECTED){
-    					VisImg[i]=true;
-    				}else{
-    					VisImg[i]=false;
-    				}
-    				visualise(cur_ind);
-    				break;
-    			}
-    				
-    		}
-    	}
-    } 
-    class ChbShRoiListener implements ItemListener{
-    	public void itemStateChanged(ItemEvent e) {
-    		int imgInd=-1;
-    		boolean state=(e.getStateChange()==ItemEvent.SELECTED);
-    		Object source=e.getSource();
-    		for (int j=0;j<nImg;j++)
-    			for (int i=0;i<=nPostRoi;i++)
-    				if (source==ImgPanels[j].getchbRoi(i)){
-    					imgInd=j;
-    					VisRoi[imgInd][i]=state;
-    					break;
-    				}
-    		visRois(imgInd);
-    	}
-    } 
-
-    
-    ChbShImgListener chbImgListener;
-    ChbShRoiListener chbRoiListener;
     //
     
     /**
@@ -147,8 +109,9 @@ public class AutomicBrowser implements PlugIn {
      * Needed to run as a plugin from ImageJ/Fiji menu
      * Use other constructors if called explicitly 
      */
-    public AutomicBrowser() {
+    private AutomicBrowser() {
     	imageOpener=new ImageOpener();
+    	browserSettings=new BrowserSettings();
 	}
     
     /**
@@ -157,7 +120,7 @@ public class AutomicBrowser implements PlugIn {
      */
     public AutomicBrowser(TableModel _tbModel) {
     	this();
-    	mainWindow=new MainWindow();
+    	mainWindow=new MainWindow(_tbModel);
     	this.Initialise(_tbModel);
     }    
 
@@ -168,8 +131,9 @@ public class AutomicBrowser implements PlugIn {
      */
     public AutomicBrowser(String _abspth) {
     	this();
-    	mainWindow=new MainWindow();
     	this.Initialise(_abspth);
+    	mainWindow=new MainWindow(tbModel);
+    	
     }    
 
     /**
@@ -195,8 +159,8 @@ public class AutomicBrowser implements PlugIn {
 		tbModel=_tbModel;
 		
 		//create form event listeners
-		chbImgListener=new ChbShImgListener();
-		chbRoiListener=new ChbShRoiListener();
+		//chbImgListener=new ChbShImgListener();
+		//chbRoiListener=new ChbShRoiListener();
 		
 		//get tags for images and ROIs
 		ImgTags=tbModel.getFileTags("IMG");
@@ -225,7 +189,7 @@ public class AutomicBrowser implements PlugIn {
 		rMan=ROIManipulator2D.getEmptyRm();
 		rMan.setLocation(RMAN_X, RMAN_Y);
 
-		generateGUI();
+		//generateGUI();
 	}
 	
 	/**
@@ -253,69 +217,69 @@ public class AutomicBrowser implements PlugIn {
 
 
 	
-	class KListener extends KeyAdapter{
-		public void keyPressed(KeyEvent e) {
-			int key = e.getKeyCode();
-			if (key==KeyEvent.VK_U){
-				//IJ.log("U pressed");
-				chbUseful.setSelected(!chbUseful.isSelected());
-			}
-		}
+//	class KListener extends KeyAdapter{
+//		public void keyPressed(KeyEvent e) {
+//			int key = e.getKeyCode();
+//			if (key==KeyEvent.VK_U){
+//				//IJ.log("U pressed");
+//				chbUseful.setSelected(!chbUseful.isSelected());
+//			}
+//		}
+//	
+//		public void keyReleased(KeyEvent e) {}
+//		public void keyTyped(KeyEvent e) {}
+//	}
 	
-		public void keyReleased(KeyEvent e) {}
-		public void keyTyped(KeyEvent e) {}
-	}
-	
-	class ContrastListener implements ActionListener {
-        public void actionPerformed(ActionEvent e){
-        	setContrast();
-        }
-    }
-	private ContrastListener contrListener=new ContrastListener();
+//	class ContrastListener implements ActionListener {
+//        public void actionPerformed(ActionEvent e){
+//        	setContrast();
+//        }
+//    }
+//	private ContrastListener contrListener=new ContrastListener();
 
 	
 
-	class NextListener implements ActionListener {
-        public void actionPerformed(ActionEvent e) {
-        	int ind=dsets.getSelectedRow()+1;
-        	dsets.setRowSelectionInterval(ind, ind);
-        }
-    }
-	
-    class PrevListener implements ActionListener {
-        public void actionPerformed(ActionEvent e) {
-        	int ind=dsets.getSelectedRow()-1;
-        	dsets.setRowSelectionInterval(ind, ind);
-        }
-    }
-    
-    class SaveListener implements ActionListener {
-        public void actionPerformed(ActionEvent e) {
-        	//save data to the text file
-        	//SaveDialog dls=new SaveDialog("Save modified summary file",tbModel.getRootPath(),"filtered",".txt");
-        	//String pth=dls.getDirectory();
-        	GenericDialog gd=new GenericDialog("Save current table");
-        	gd.addStringField("Output FileName", defOutTblNm);
-        	gd.showDialog();
-            if (gd.wasCanceled()) return;
-            defOutTblNm= gd.getNextString();
-        	if (defOutTblNm==null)return;
-        	try{
-        		tbModel.writeNewFile(defOutTblNm, true);//RecordFileHandler.WriteFile(new File(fnm), datas);
-        	}catch (Exception ex){
-        		new WaitForUserDialog("Unable to create a file");
-        		return;
-        	}
-        	IJ.log("Summary file successfully saved");
-        	
-        	
-        }
-    }
-
-    class PlotListener implements ActionListener {
-        boolean active=false;
-    	public void actionPerformed(ActionEvent e) {
-    		/* TO DO: reimplement plot listener with JFreeChart*/
+//	class NextListener implements ActionListener {
+//        public void actionPerformed(ActionEvent e) {
+//        	int ind=dsets.getSelectedRow()+1;
+//        	dsets.setRowSelectionInterval(ind, ind);
+//        }
+//    }
+//	
+//    class PrevListener implements ActionListener {
+//        public void actionPerformed(ActionEvent e) {
+//        	int ind=dsets.getSelectedRow()-1;
+//        	dsets.setRowSelectionInterval(ind, ind);
+//        }
+//    }
+//    
+//    class SaveListener implements ActionListener {
+//        public void actionPerformed(ActionEvent e) {
+//        	//save data to the text file
+//        	//SaveDialog dls=new SaveDialog("Save modified summary file",tbModel.getRootPath(),"filtered",".txt");
+//        	//String pth=dls.getDirectory();
+//        	GenericDialog gd=new GenericDialog("Save current table");
+//        	gd.addStringField("Output FileName", defOutTblNm);
+//        	gd.showDialog();
+//            if (gd.wasCanceled()) return;
+//            defOutTblNm= gd.getNextString();
+//        	if (defOutTblNm==null)return;
+//        	try{
+//        		tbModel.writeNewFile(defOutTblNm, true);//RecordFileHandler.WriteFile(new File(fnm), datas);
+//        	}catch (Exception ex){
+//        		new WaitForUserDialog("Unable to create a file");
+//        		return;
+//        	}
+//        	IJ.log("Summary file successfully saved");
+//        	
+//        	
+//        }
+//    }
+//
+//    class PlotListener implements ActionListener {
+//        boolean active=false;
+//    	public void actionPerformed(ActionEvent e) {
+//    		/* TO DO: reimplement plot listener with JFreeChart*/
 //			int xind,yind;
 //    		if (!Rengine.versionCheck()) {
 //			    IJ.error("** Version mismatch - Java files don't match library version.");
@@ -373,134 +337,114 @@ public class AutomicBrowser implements PlugIn {
 //    		    }
 //    		}
 //    		active=!active;
-        }
-    }
+//       }
+//    }
 
-    class PlotIdListener implements ActionListener {
-        int ind;
-    	public void actionPerformed(ActionEvent e) {
+//    class PlotIdListener implements ActionListener {
+//        int ind;
+//    	public void actionPerformed(ActionEvent e) {
     		//identify point
     		/*reimplement Identifying point with JFreeChart */
 //	       	ind=re.eval("identify(xv,yv,n=1,plot=F)").asInt();
 //	       	IJ.log("Point index is "+ind);
 //	       	dsets.setRowSelectionInterval(ind-1,ind-1);
         	
-        }
-    }
+//       }
+//    }
     
-    class GetRoiListener implements ActionListener {
-    	public void actionPerformed(ActionEvent e) {
-    		try{
-    			getRoisFromManager();
-    		}catch (Exception ex){
-				IJ.error("Unresolved Problem when Getting Rois");
-			}
-    	}
-    }
+//    class GetRoiListener implements ActionListener {
+//    	public void actionPerformed(ActionEvent e) {
+//    		try{
+//    			getRoisFromManager();
+//    		}catch (Exception ex){
+//				IJ.error("Unresolved Problem when Getting Rois");
+//			}
+//    	}
+//    }
 
-    private void getRoisFromManager()throws Exception{
-    	//RoiManager rmo=RoiManager.getInstance();
-   		if (rMan==null){
-			IJ.log("no ROI manager to pick up Rois");
-			return;
-		}
-		Roi[] Rs=rMan.getRoisAsArray();
-		if (Rs==null){
-			IJ.log("Roi List is empty");
-			return;
-		}
-		if (Rs.length==0){
-			IJ.log("Roi List is empty");
-			return;
-		}
-		
-		//generate structures for saving ROIs
-		File roiFldFl=new File(tbModel.getRootPath(),outRoiTg);
-		if (!roiFldFl.isDirectory())
-			roiFldFl.mkdir();
-		outRoiApth=roiFldFl.getAbsolutePath();
-		if(!tbModel.hasFileTag(outRoiTg, "ROI")){
-			tbModel.addFileColumns(outRoiTg, "ROI");//tbModel.AddCols(adColsR);
-		}
-		//remove position tags if required
-		if (this.chbRemRoiPos.isSelected())
-			ROIManipulator2D.removeSliceInfo(Rs);
-		
-		String fnmNoExt=null;
-		File rfl=null;
-		
-		do{
-			outTblInd++;
-			fnmNoExt=String.format("ManRois_%04d", outTblInd);
-			rfl=new File(outRoiApth,fnmNoExt+".zip");
-		}while (rfl.exists());
-		
-		tbModel.setFileAbsolutePath(rfl, cur_ind, outRoiTg, "ROI");
-		ROIManipulator2D.saveRoisToFile(outRoiApth, fnmNoExt, Rs);
-		rMan.runCommand("Reset");
-    }
-    
-    
-    class ListHandler implements ListSelectionListener {
-    	public void valueChanged(ListSelectionEvent e) { 
-    		if (e.getValueIsAdjusting() == false) {
-    			cur_ind=dsets.getSelectedRow();
-    			dsets.scrollRectToVisible(dsets.getCellRect(cur_ind,0, true));//!!!selected string always visible 
-    			if ((cur_ind>-1)&&(chbUseful.isEnabled())){
-    				try{
-    					chbUseful.setSelected(tbModel.getBooleanValue(cur_ind, successWord));
-    				}catch (Exception ex){
-    					Utils.generateErrorMessage("ManualMicControlFrame_.ListHandler:Problem with accessing data usability flag",ex);
-    				}
-    				prevButton.setEnabled(cur_ind>0);
-    				nextButton.setEnabled(cur_ind<(tbModel.getRowCount()-1));
-    			}
-    			visualise(cur_ind);
-    		}
-    	}
-    }
+//    private void getRoisFromManager()throws Exception{
+//    	//RoiManager rmo=RoiManager.getInstance();
+//   		if (rMan==null){
+//			IJ.log("no ROI manager to pick up Rois");
+//			return;
+//		}
+//		Roi[] Rs=rMan.getRoisAsArray();
+//		if (Rs==null){
+//			IJ.log("Roi List is empty");
+//			return;
+//		}
+//		if (Rs.length==0){
+//			IJ.log("Roi List is empty");
+//			return;
+//		}
+//		
+//		//generate structures for saving ROIs
+//		File roiFldFl=new File(tbModel.getRootPath(),outRoiTg);
+//		if (!roiFldFl.isDirectory())
+//			roiFldFl.mkdir();
+//		outRoiApth=roiFldFl.getAbsolutePath();
+//		if(!tbModel.hasFileTag(outRoiTg, "ROI")){
+//			tbModel.addFileColumns(outRoiTg, "ROI");//tbModel.AddCols(adColsR);
+//		}
+//		//remove position tags if required
+//		if (this.chbRemRoiPos.isSelected())
+//			ROIManipulator2D.removeSliceInfo(Rs);
+//		
+//		String fnmNoExt=null;
+//		File rfl=null;
+//		
+//		do{
+//			outTblInd++;
+//			fnmNoExt=String.format("ManRois_%04d", outTblInd);
+//			rfl=new File(outRoiApth,fnmNoExt+".zip");
+//		}while (rfl.exists());
+//		
+//		tbModel.setFileAbsolutePath(rfl, datasetIndex, outRoiTg, "ROI");
+//		ROIManipulator2D.saveRoisToFile(outRoiApth, fnmNoExt, Rs);
+//		rMan.runCommand("Reset");
+//    }
 
-    class ChbUseListener implements ItemListener{
-    	public void itemStateChanged(ItemEvent e) {
-    		try{
-    			tbModel.setBooleanValue((e.getStateChange()==ItemEvent.SELECTED),cur_ind, successWord);
-    		}catch (Exception ex){
-				Utils.generateErrorMessage("ManualMicControlFrame_.ChbUseListener:Unable to change success flag",ex);
-			}
-    	}
-    }
+//    class ChbUseListener implements ItemListener{
+//    	public void itemStateChanged(ItemEvent e) {
+//    		try{
+//    			tbModel.setBooleanValue((e.getStateChange()==ItemEvent.SELECTED),cur_ind, successWord);
+//    		}catch (Exception ex){
+//				Utils.generateErrorMessage("ManualMicControlFrame_.ChbUseListener:Unable to change success flag",ex);
+//			}
+//    	}
+//    }
 
-    class ChbFitListener implements ItemListener{
-    	public void itemStateChanged(ItemEvent e) {
-    		if (e.getStateChange()==ItemEvent.SELECTED){
-    			fitImg=true;
-    			fitImages();
-    		}else
-    			fitImg=false;
-    	}
-    }
+//    class ChbFitListener implements ItemListener{
+//    	public void itemStateChanged(ItemEvent e) {
+//    		if (e.getStateChange()==ItemEvent.SELECTED){
+//    			fitImg=true;
+//    			fitImages();
+//    		}else
+//    			fitImg=false;
+//    	}
+//    }
     
-    class ChbRepaintListener implements ItemListener{
-    	public void itemStateChanged(ItemEvent e) {
-    		if (e.getStateChange()==ItemEvent.SELECTED){
-    			repaintImg=true;
-    			visualise(cur_ind);
-    		}else
-    			repaintImg=false;
-    	}
-    }
+//    class ChbRepaintListener implements ItemListener{
+//    	public void itemStateChanged(ItemEvent e) {
+//    		if (e.getStateChange()==ItemEvent.SELECTED){
+//    			repaintImg=true;
+//    			visualise(cur_ind);
+//    		}else
+//    			repaintImg=false;
+//    	}
+//    }
     
-    class ChbShowOvlListener implements ItemListener{
-    	public void itemStateChanged(ItemEvent e) {
-    		boolean state=(e.getStateChange()==ItemEvent.SELECTED);
-    		for (ImgRoiPanel pn:ImgPanels)
-    			pn.setchbRoiEnabled(state);
-    		visRois();
-    	}
-    }
+//    class ChbShowOvlListener implements ItemListener{
+//    	public void itemStateChanged(ItemEvent e) {
+//    		boolean state=(e.getStateChange()==ItemEvent.SELECTED);
+//    		for (ImageRoiPanel pn:ImgPanels)
+//    			pn.setRoiCheckBoxEnabled(state);
+//    		visRois();
+//    	}
+//    }
 
     private void visRois(){
-    	if (!chbShowOvl.isSelected()){
+    	if (!browserSettings.showOverlays/*chbShowOvl.isSelected()*/){
     		this.clearOverlays();
         	//clear RoiManager
         	rMan.runCommand("Reset");
@@ -526,7 +470,7 @@ public class AutomicBrowser implements PlugIn {
     	for (int i=0;i<nPostRoi;i++){
     		if(needOvls[i]){
     			try{
-    				PostOvls[i]=ROIManipulator.flsToOverlay(tbModel.getFile(cur_ind, PostRoiTags[i], "ROI"));
+    				PostOvls[i]=ROIManipulator.flsToOverlay(tbModel.getFile(datasetIndex, PostRoiTags[i], "ROI"));
     			}catch(Exception ex){
     				PostOvls[i]=new Overlay();
     			}
@@ -568,7 +512,7 @@ public class AutomicBrowser implements PlugIn {
     }
     
     private void visRois(int _imgInd){//changeOverlay for Only one image
-    	if (!chbShowOvl.isSelected()){
+    	if (!browserSettings.showOverlays/*chbShowOvl.isSelected()*/){
     		this.clearOverlays();
         	//clear RoiManager
         	rMan.runCommand("Reset");
@@ -582,7 +526,7 @@ public class AutomicBrowser implements PlugIn {
     	for (int i=0;i<nPostRoi;i++)
     		if(VisRoi[_imgInd][i])
     			try{
-    				postOvl=ROIManipulator.flsToOverlay(tbModel.getFile(cur_ind, PostRoiTags[i], "ROI"));
+    				postOvl=ROIManipulator.flsToOverlay(tbModel.getFile(datasetIndex, PostRoiTags[i], "ROI"));
     				ROIManipulator2D.addOvlToOvl(imOvl,postOvl);
     			}catch(Exception ex){}
     	if (VisRoi[_imgInd][nPostRoi]){
@@ -599,25 +543,25 @@ public class AutomicBrowser implements PlugIn {
     	rMan.runCommand("Reset");
     }
     
-    private void setContrast(){
-    	switch (comboContrast.getSelectedIndex()){
-    		case 0://"No adjustment"
-    			break; 
-    		case 1://"Default range"
-    			this.setDefContr();
-    			break;
-    		case 2://"Min_max"
-    			this.setMinMaxContr();
-    			break;
-    		default:
-            	Utils.generateErrorMessage("Uknown contrast adjustment method", "Can not process contract preference opotion");
-    }
+//    private void setContrast(){
+//    	switch (comboContrast.getSelectedIndex()){
+//    		case 0://"No adjustment"
+//    			break; 
+//    		case 1://"Default range"
+//    			this.setDefContr();
+//    			break;
+//    		case 2://"Min_max"
+//    			this.setMinMaxContr();
+//    			break;
+//    		default:
+//            	Utils.generateErrorMessage("Uknown contrast adjustment method", "Can not process contract preference opotion");
+//    }
 //    	
 //    	if (butContrDef.isSelected())
 //    		this.setDefContr();
 //    	if (butContrMinMax.isSelected())
 //    		this.setMinMaxContr();
-    }
+//   }
     
     /**
      * xghxgfx
@@ -630,7 +574,7 @@ public class AutomicBrowser implements PlugIn {
     	File fl;
     	
     	try{
-    		fl=tbModel.getFile(cur_ind, ImgTags[_imInd], "IMG");
+    		fl=tbModel.getFile(datasetIndex, ImgTags[_imInd], "IMG");
     		o=ROIManipulator.flsToOverlay(fl.getParent(), FileUtils.cutExtension(fl.getName()));
     	}catch(Exception ex){
     			//AH_Utils.generErrMsg("ManualMicControlFrame_.getExpOverlay: problem with getting correct path", ex);
@@ -723,7 +667,7 @@ public class AutomicBrowser implements PlugIn {
     			closeImg(i);
     			continue;
     		}
-    		if (repaintImg)
+    		if (browserSettings.repaintImages)
     			closeImg(i);
     		
     		try{
@@ -740,14 +684,14 @@ public class AutomicBrowser implements PlugIn {
     		}catch (Exception e){//exception will be also thrown when there is no image 
     			closeImg(i);
     		}
-    		ImgPanels[i].setchbRoiEnabled(Img[i]!=null);
+    		mainWindow.setRoiCheckboxesEnabled(i,Img[i]!=null);
     	}
 
-    	if(fitImg)
+    	if(browserSettings.fitImages)
 			this.fitImages();
     	this.visRois();
-    	this.setContrast();
-    	this.toFront();
+//    	this.setContrast();
+    	mainWindow.toFront();
     }
     
     private void closeImg(int _imInd){
@@ -759,6 +703,12 @@ public class AutomicBrowser implements PlugIn {
 		}
     }
 
+    public void show(){
+    	mainWindow.setVisible(true);
+    	for(int i=0;i<nImg;i++)
+    		this.visualise(i);
+    }
+    
     /**
      * method is called when class used as Fiji/ImageJ plugin via GUI.
      * Opens dialog for selecting data file and creates frame with the data
@@ -775,7 +725,8 @@ public class AutomicBrowser implements PlugIn {
 			if (abs_pth==null) return;
 			this.Initialise(abs_pth);
 		}
-		this.setVisible(true);
+		this.show();
+//		mainWindow.setVisible(true);
 	}
 	
     /**

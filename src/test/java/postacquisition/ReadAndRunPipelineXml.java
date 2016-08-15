@@ -52,7 +52,7 @@ public class ReadAndRunPipelineXml {
 		}
 		try{
 			AutomicBrowser frame=new AutomicBrowser(new TableModel(pipelineRunner.getLastOutputTableFile()));
-			frame.setVisible(true);
+			frame.show();
 		}catch(Exception ex){
 			Utils.generateErrorMessage("Result visualisation crashed", ex);
 		}

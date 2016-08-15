@@ -61,7 +61,7 @@ public abstract class RunPredefinedPipeline {
 		//visualise results
 		try{
 			AutomicBrowser frame=new AutomicBrowser(new TableModel(pipelineRunner.getLastOutputTableFile()));
-			frame.setVisible(true);
+			frame.show();
 		}catch(Exception ex){
 			logger.sendExceptionMessage("Result visualisation crashed", ex);
 			return;
