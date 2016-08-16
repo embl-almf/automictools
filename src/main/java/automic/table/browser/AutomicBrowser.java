@@ -56,7 +56,7 @@ import ij.io.OpenDialog;
  * <p>
  * WARNING: Java 1.7 or later is required. 
  * <p>
- * Last update: 11/08/2016
+ * Last update: 16/08/2016
  * @author Aliaksandr Halavatyi
  */
 
@@ -90,7 +90,7 @@ public class AutomicBrowser implements PlugIn {
 
 	private static RoiManager rMan;
 
-	private TableModel tbModel;
+	private TableModel tableModel;
 	
 	private ImageOpenerInterface imageOpener;
 	private BrowserSettings browserSettings;
@@ -100,7 +100,7 @@ public class AutomicBrowser implements PlugIn {
     //private int outTblInd=0;
 	//private static final String outRoiTg="ManualOVL";
 	//private String outRoiApth=null;
-	private static String defOutTblNm="UpdatedTable.txt";
+//	private static String defOutTblNm="UpdatedTable.txt";
     
     //
     
@@ -109,31 +109,28 @@ public class AutomicBrowser implements PlugIn {
      * Needed to run as a plugin from ImageJ/Fiji menu
      * Use other constructors if called explicitly 
      */
-    private AutomicBrowser() {
+    public AutomicBrowser() {
     	imageOpener=new ImageOpener();
     	browserSettings=new BrowserSettings();
 	}
     
     /**
      * constructor based on previously created model
-     * @param _tbModel TableModel that contains relevant data
+     * @param _tableModel TableModel that contains relevant data
      */
-    public AutomicBrowser(TableModel _tbModel) {
+    public AutomicBrowser(TableModel _tableModel) {
     	this();
-    	mainWindow=new MainWindow(_tbModel);
-    	this.Initialise(_tbModel);
+    	this.Initialise(_tableModel);
     }    
 
     /**
      * Constructs table model from the text file in which data are saved.
      * Creates TableModel from these data.
-     * @param _abspth Absolute path to this file 
+     * @param _absoluteTableFilePath Absolute path to this file 
      */
-    public AutomicBrowser(String _abspth) {
+    public AutomicBrowser(String _absoluteTableFilePath) {
     	this();
-    	this.Initialise(_abspth);
-    	mainWindow=new MainWindow(tbModel);
-    	
+    	this.Initialise(_absoluteTableFilePath);
     }    
 
     /**
@@ -153,18 +150,18 @@ public class AutomicBrowser implements PlugIn {
     
     /**
      * Runs initialisation with provided data
-     * @param _tbModel created TableModel
+     * @param _tableModel created TableModel
      */
-	protected void Initialise(TableModel _tbModel) {
-		tbModel=_tbModel;
+	protected void Initialise(TableModel _tableModel) {
+		tableModel=_tableModel;
 		
 		//create form event listeners
 		//chbImgListener=new ChbShImgListener();
 		//chbRoiListener=new ChbShRoiListener();
 		
 		//get tags for images and ROIs
-		ImgTags=tbModel.getFileTags("IMG");
-		PostRoiTags=tbModel.getFileTags("ROI");
+		ImgTags=tableModel.getFileTags("IMG");
+		PostRoiTags=tableModel.getFileTags("ROI");
 		nImg=(ImgTags==null)?0:ImgTags.length;
 		nPostRoi=(PostRoiTags==null)?0:PostRoiTags.length;
 		
@@ -189,33 +186,51 @@ public class AutomicBrowser implements PlugIn {
 		rMan=ROIManipulator2D.getEmptyRm();
 		rMan.setLocation(RMAN_X, RMAN_Y);
 
-		//generateGUI();
+		mainWindow=new MainWindow(_tableModel);
+		mainWindow.addDatasetEventListener(new MainDatasetEventListener());
+		mainWindow.addShowIndexesEventListener(new MainShowIndexesEventListener());
+		if(_tableModel.getRowCount()>0)
+			mainWindow.setSelectedDataset(0);
 	}
 	
 	/**
 	 * Runs initialisation with the data stored in a text file.
-	 * @param _abspth absolute path to the text file with the data
+	 * @param _absoluteTableFilePath absolute path to the text file with the data
 	 */
-	protected void Initialise(String _abspth) {
-		File fl=new File(_abspth);
-		if (!fl.exists()){
-			IJ.error("Input error", "ManualMicControlFrame_: Wrong summary file name");
+	protected void Initialise(String _absoluteTableFilePath) {
+		File tableFile=new File(_absoluteTableFilePath);
+		if (!tableFile.exists()){
+			IJ.error("Input error", this.getClass().getSimpleName()+": Wrong summary file name");
 			return;
 		}
 		
 		try{
-			this.Initialise(new TableModel(fl));
+			this.Initialise(new TableModel(tableFile));
 		}catch (Exception ex){
-			IJ.error("ManualMicControlFrame_: Unable to create Table Model");
+			IJ.error(this.getClass().getSimpleName()+": can not initialise plugin");
 			return;
 		}
 	}
-    
- 
 	
+	class MainDatasetEventListener implements DatasetEventListener{
+		public void selectDatasetEventTriggered(DatasetEvent _event){
+			datasetIndex=_event.getDatasetIndex();
+			visualise(datasetIndex);
+		}
+	}
 
-
-
+	class MainShowIndexesEventListener implements ShowIndexesEventListener{
+		public void showImageEventTriggered(ShowImageEvent _event){
+			VisImg[_event.getImageIndex()]=_event.getImageVisible();
+			visualise(datasetIndex);
+		}
+		
+		public void showRoiEventTriggered(ShowRoiEvent _event){
+			int imageIndex=_event.getImageIndex();
+			VisRoi[imageIndex][_event.getRoiIndex()]=_event.getRoiVisible();
+			showRois(imageIndex);
+		}
+	}
 	
 //	class KListener extends KeyAdapter{
 //		public void keyPressed(KeyEvent e) {
@@ -443,7 +458,7 @@ public class AutomicBrowser implements PlugIn {
 //    	}
 //    }
 
-    private void visRois(){
+    private void showRois(){
     	if (!browserSettings.showOverlays/*chbShowOvl.isSelected()*/){
     		this.clearOverlays();
         	//clear RoiManager
@@ -470,7 +485,7 @@ public class AutomicBrowser implements PlugIn {
     	for (int i=0;i<nPostRoi;i++){
     		if(needOvls[i]){
     			try{
-    				PostOvls[i]=ROIManipulator.flsToOverlay(tbModel.getFile(datasetIndex, PostRoiTags[i], "ROI"));
+    				PostOvls[i]=ROIManipulator.flsToOverlay(tableModel.getFile(datasetIndex, PostRoiTags[i], "ROI"));
     			}catch(Exception ex){
     				PostOvls[i]=new Overlay();
     			}
@@ -511,26 +526,26 @@ public class AutomicBrowser implements PlugIn {
     	
     }
     
-    private void visRois(int _imgInd){//changeOverlay for Only one image
+    private void showRois(int _imageIndex){//changeOverlay for Only one image
     	if (!browserSettings.showOverlays/*chbShowOvl.isSelected()*/){
     		this.clearOverlays();
         	//clear RoiManager
         	rMan.runCommand("Reset");
     		return;
     	}
-    	if(Img[_imgInd]==null)return;
+    	if(Img[_imageIndex]==null)return;
     	
     	//put Overlays on images after combining and adding experimental Rois if necessary
     	Overlay imOvl,experOvl,postOvl;
     	imOvl=new Overlay();
     	for (int i=0;i<nPostRoi;i++)
-    		if(VisRoi[_imgInd][i])
+    		if(VisRoi[_imageIndex][i])
     			try{
-    				postOvl=ROIManipulator.flsToOverlay(tbModel.getFile(datasetIndex, PostRoiTags[i], "ROI"));
+    				postOvl=ROIManipulator.flsToOverlay(tableModel.getFile(datasetIndex, PostRoiTags[i], "ROI"));
     				ROIManipulator2D.addOvlToOvl(imOvl,postOvl);
     			}catch(Exception ex){}
-    	if (VisRoi[_imgInd][nPostRoi]){
-    		experOvl=this.getExpOverlay(_imgInd);
+    	if (VisRoi[_imageIndex][nPostRoi]){
+    		experOvl=this.getExpOverlay(_imageIndex);
     		if (experOvl!=null)
 				try{
 					ROIManipulator2D.addOvlToOvl(imOvl,experOvl);
@@ -538,7 +553,7 @@ public class AutomicBrowser implements PlugIn {
 					Utils.generateErrorMessage("ManualMicControlFrame_:visRois", ex);
 				}
     	}
-   		Img[_imgInd].setOverlay(imOvl);
+   		Img[_imageIndex].setOverlay(imOvl);
     	//clear RoiManager
     	rMan.runCommand("Reset");
     }
@@ -564,17 +579,17 @@ public class AutomicBrowser implements PlugIn {
 //   }
     
     /**
-     * xghxgfx
-     * @param _imIndjh j
-     * @return gvyy
+     * loads file with experimental ROIs and creates overlay from them
+     * @param _imageIndex	index of image to create overlay
+     * @return 				resulting overlay (null if file does not exist)
      */
-    private Overlay getExpOverlay(int _imInd){
+    private Overlay getExpOverlay(int _imageIndex){
     	//show Overlays
     	Overlay o=null;
     	File fl;
     	
     	try{
-    		fl=tbModel.getFile(datasetIndex, ImgTags[_imInd], "IMG");
+    		fl=tableModel.getFile(datasetIndex, ImgTags[_imageIndex], "IMG");
     		o=ROIManipulator.flsToOverlay(fl.getParent(), FileUtils.cutExtension(fl.getName()));
     	}catch(Exception ex){
     			//AH_Utils.generErrMsg("ManualMicControlFrame_.getExpOverlay: problem with getting correct path", ex);
@@ -588,7 +603,7 @@ public class AutomicBrowser implements PlugIn {
     			Img[i].setOverlay(null);
     }
     
-    private void setDefContr(ImagePlus _img){
+    private void setDefaultContrast(ImagePlus _img){
     	int mxlev;
     	if (_img==null) return;
     	if ((_img.getType()==ImagePlus.GRAY8)||(_img.getType()==ImagePlus.COLOR_RGB))
@@ -602,13 +617,13 @@ public class AutomicBrowser implements PlugIn {
     	IJ.setMinAndMax(_img,0,mxlev);
     }
     
-    private void setDefContr(){
+    private void setDefaultContrast(){
     	for (int i=0;i<nImg;i++)
     		if (VisImg[i])
-    			setDefContr(Img[i]);
+    			setDefaultContrast(Img[i]);
     }
     
-    private void setMinMaxContr(ImagePlus _img){
+    private void setMinMaxContrast(ImagePlus _img){
     	if (_img==null) return;
     	if ((_img.getType()==ImagePlus.GRAY8)||(_img.getType()==ImagePlus.GRAY16)||(_img.getType()==ImagePlus.GRAY32))
     		IJ.run(_img, "Enhance Contrast...", "saturated=0.5");
@@ -618,50 +633,35 @@ public class AutomicBrowser implements PlugIn {
        	}
     }
     
-    private void setMinMaxContr(){
+    private void setMinMaxContrast(){
     	for (int i=0;i<nImg;i++)
     		if (VisImg[i])
-    			setMinMaxContr(Img[i]);
+    			setMinMaxContrast(Img[i]);
 
     }
     
-    private void fitImages(){
+    private void fitImagesToWindow(){
     	for (int i=0;i<nImg;i++)
     		if (VisImg[i]&&Img[i]!=null)
     			Img[i].getCanvas().fitToWindow();
     }
     
 
-    private ImagePlus openImageFile(int _ind,String _tag)throws Exception{
-    	File fl=tbModel.getFile(_ind, _tag,"IMG");
+    private ImagePlus openImageFile(int _datasetIndex,String _imageFileTag)throws Exception{
+    	File fl=tableModel.getFile(_datasetIndex, _imageFileTag,"IMG");
     	if(fl==null)
     		throw new Exception("ManualControlFrame.openImageFile: file is not specified");
     	if (!fl.isFile())
     		throw new Exception("ManualControlFrame.openImageFile: file does not exist");
     	
-    	
     	ImagePlus img=null;
     	img=imageOpener.openImage(fl);
-//    	//opening with default Fiji function if possible
-//    	img=IJ.openImage(fl.getAbsolutePath());
-//    	if (img!=null)
-//    		return img;
-//    	//
-//    	
-//    	String fnm=fl.getName();
-//    	String ext=fnm.substring(fnm.lastIndexOf("."));
-//    	if(ext.equals(".lsm")){
-//    		img=ImageOpenerWithBioformats.openImage(fl);
-//    	}else if(ext.equals(".tif")){
-//    		img=TIFprocessor.OpenTIF(fl);
-//    	}else
-//    		throw new Exception("Unknown image type");
-    	
+
     	return img;
     }
     
     
-    private void visualise(int _ind){
+    private void visualise(int _datasetIndex){
     	for (int i=0;i<nImg;i++){
     		if (!VisImg[i]){//if image not visualisable: close if image was opened before and continue
     			closeImg(i);
@@ -671,7 +671,7 @@ public class AutomicBrowser implements PlugIn {
     			closeImg(i);
     		
     		try{
-    			Img[i]=this.openImageFile(_ind,ImgTags[i]);
+    			Img[i]=this.openImageFile(_datasetIndex,ImgTags[i]);
     			if (WindImg[i]==null){//now visualisation window, should be called in the beginning
     				ImageWindow.setNextLocation(Img_Loc[i]);
     	    		Img[i].setTitle(ImgTags[i]+" Visualisation window");
@@ -688,10 +688,11 @@ public class AutomicBrowser implements PlugIn {
     	}
 
     	if(browserSettings.fitImages)
-			this.fitImages();
-    	this.visRois();
+			this.fitImagesToWindow();
+    	this.showRois();
 //    	this.setContrast();
     	mainWindow.toFront();
+    	mainWindow.writeStatusBarLabel();
     }
     
     private void closeImg(int _imInd){
@@ -705,8 +706,8 @@ public class AutomicBrowser implements PlugIn {
 
     public void show(){
     	mainWindow.setVisible(true);
-    	for(int i=0;i<nImg;i++)
-    		this.visualise(i);
+    	//for(int i=0;i<nImg;i++)
+    	//	this.visualise(i);
     }
     
     /**
@@ -746,8 +747,8 @@ public class AutomicBrowser implements PlugIn {
 		//Debug.run(plugin, parameters);
 		//new WaitForUserDialog("test Maven project").show();
 		
-		IJ.runPlugIn(clazz.getName(),"");
-		//IJ.runPlugIn(clazz.getName(),"C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX/Analysis-20062016/analysisSummary_Segment track quantify FRAP_step2.txt");
+		//IJ.runPlugIn(clazz.getName(),"");
+		IJ.runPlugIn(clazz.getName(),"C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX/Analysis-20062016/analysisSummary_Segment track quantify FRAP_step2.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");

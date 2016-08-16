@@ -4,6 +4,7 @@ package automic.table.browser;
 //import java.awt.Event;
 import java.util.EventObject;
 
+@SuppressWarnings("serial")
 public class ShowImageEvent extends EventObject{
 	
 	int imageIndex;

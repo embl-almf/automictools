@@ -91,19 +91,27 @@ public class MainWindow extends JFrame{
 	
 //	private static final Dimension butDim=new Dimension(100,20);
 
-	public void addMyEventListener(AutomicBrowserEventListener listener) {
-		listenerList.add(AutomicBrowserEventListener.class, listener);
+	public void addDatasetEventListener(DatasetEventListener listener) {
+		listenerList.add(DatasetEventListener.class, listener);
+	}
+
+	public void addShowIndexesEventListener(ShowIndexesEventListener listener) {
+		listenerList.add(ShowIndexesEventListener.class, listener);
 	}
 	
-	public void removeMyEventListener(AutomicBrowserEventListener listener) {
-		listenerList.remove(AutomicBrowserEventListener.class, listener);
+	public void removeDatasetEventListener(DatasetEventListener listener) {
+		listenerList.remove(DatasetEventListener.class, listener);
+	}
+
+	public void removeShowIndexesEventListener(ShowIndexesEventListener listener) {
+		listenerList.remove(ShowIndexesEventListener.class, listener);
 	}
 	
 	private void fireShowImageEvent(int _imageIndex,boolean _setVisible) {
 		Object[] listeners = listenerList.getListenerList();
 		for (int i = 0; i < listeners.length; i = i+2) {
-			if (listeners[i] == AutomicBrowserEventListener.class) {
-				((AutomicBrowserEventListener) listeners[i+1]).showImageEventTriggered(new ShowImageEvent(this, _imageIndex, _setVisible));
+			if (listeners[i] == ShowIndexesEventListener.class) {
+				((ShowIndexesEventListener) listeners[i+1]).showImageEventTriggered(new ShowImageEvent(this, _imageIndex, _setVisible));
 		    }
 		}
 	}
@@ -111,8 +119,8 @@ public class MainWindow extends JFrame{
 	private void fireShowRoiEvent(int _imageIndex,int _roiIndex, boolean _setRoiVisible) {
 		Object[] listeners = listenerList.getListenerList();
 		for (int i = 0; i < listeners.length; i = i+2) {
-			if (listeners[i] == AutomicBrowserEventListener.class) {
-				((AutomicBrowserEventListener) listeners[i+1]).showRoiEventTriggered(new ShowRoiEvent(this, _imageIndex, _roiIndex, _setRoiVisible));
+			if (listeners[i] == ShowIndexesEventListener.class) {
+				((ShowIndexesEventListener) listeners[i+1]).showRoiEventTriggered(new ShowRoiEvent(this, _imageIndex, _roiIndex, _setRoiVisible));
 		    }
 		}
 	}
@@ -120,12 +128,11 @@ public class MainWindow extends JFrame{
 	private void fireSelectDatasetEvent(int _datasetIndex) {
 		Object[] listeners = listenerList.getListenerList();
 		for (int i = 0; i < listeners.length; i = i+2) {
-			if (listeners[i] == AutomicBrowserEventListener.class) {
-				((AutomicBrowserEventListener) listeners[i+1]).selectDatasetEventTriggered(new DatasetEvent(this, _datasetIndex));
+			if (listeners[i] == DatasetEventListener.class) {
+				((DatasetEventListener) listeners[i+1]).selectDatasetEventTriggered(new DatasetEvent(this, _datasetIndex));
 		    }
 		}
 	}
-
 	
     class ChbShImgListener implements ItemListener{
     	public void itemStateChanged(ItemEvent e) {
@@ -134,33 +141,21 @@ public class MainWindow extends JFrame{
     		for (int i=0;i<nImages;i++){
     			if (source==imagePanels[i].getImageCheckBox()){
     				fireShowImageEvent(i,e.getStateChange()==ItemEvent.SELECTED);
-    				//if (e.getStateChange()==ItemEvent.SELECTED){
-    				//	VisImg[i]=true;
-    				//}else{
-    				//	VisImg[i]=false;
-    				//}
-    				//visualise(cur_ind);
-    				return;//break;
+    				return;
     			}
-    				
     		}
     	}
     }
     
     class ChbShRoiListener implements ItemListener{
     	public void itemStateChanged(ItemEvent e) {
-    		//int imgInd=-1;
-    		//boolean state=(e.getStateChange()==ItemEvent.SELECTED);
     		Object source=e.getSource();
     		for (int j=0;j<nImages;j++)
-    			for (int i=0;i<=nRois;i++)
+    			for (int i=0;i<nRois;i++)
     				if (source==imagePanels[j].getRoiCheckBox(i)){
     					fireShowRoiEvent(j,i,e.getStateChange()==ItemEvent.SELECTED);
-    					//imgInd=j;
-    					//VisRoi[imgInd][i]=state;
-    					return;//break;
+    					return;
     				}
-    		//visRois(imgInd);
     	}
     }
 
@@ -186,7 +181,7 @@ public class MainWindow extends JFrame{
 
 
     
-    ChbShImgListener checkboxbImageListener;
+    ChbShImgListener checkboxImageListener;
     ChbShRoiListener checkboxRoiListener;
 
 	
@@ -203,12 +198,12 @@ public class MainWindow extends JFrame{
 	    	Font rfont=new Font(ofont.getName(),Font.ITALIC,ofont.getSize());
 	    		
 	    	checkboxShowImage.setFont(ifont);
-	    	checkboxShowImage.addItemListener(checkboxbImageListener);
+	    	checkboxShowImage.addItemListener(checkboxImageListener);
 	    	this.add(checkboxShowImage);
 	    		
 	    	nRois=_postRoiNames.length+1;//last checkbox reserved for experimental ROIs
 	    	checkboxesShowRois=new JCheckBox[nRois];
-	    	for (int i=0;i<nRois;i++){
+	    	for (int i=0;i<nRois-1;i++){
 	    		checkboxesShowRois[i]=new JCheckBox(_postRoiNames[i],false);
 	    		checkboxesShowRois[i].setFont(rfont);
 	    		checkboxesShowRois[i].addItemListener(checkboxRoiListener);
@@ -240,7 +235,7 @@ public class MainWindow extends JFrame{
 	public MainWindow(TableModel _table){
 		super("AutoMic Data Browser");
     	Utils.checkJavaVersion(1.7);
-    	checkboxbImageListener=new ChbShImgListener();
+    	checkboxImageListener=new ChbShImgListener();
     	checkboxRoiListener=new ChbShRoiListener();
     	setTable(_table);
     	generateGUI();
@@ -416,9 +411,6 @@ public class MainWindow extends JFrame{
 
 		
 		contPane.add(statusBar,BorderLayout.PAGE_END);//,BorderLayout.PAGE_END
-		
-		if (tableModel.getRowCount()>0)
-			tablePanel.setRowSelectionInterval(0,0);
 	}
 	
 	public void setTable(TableModel _tableModel){
@@ -429,22 +421,21 @@ public class MainWindow extends JFrame{
 		
 		postRoiTags=tableModel.getColumnSpecification().getFileTags("ROI");
 		nRois=postRoiTags.length+1;
-		//tablePanel.setModel(tableModel);
-    	//if (tableModel.getRowCount()>0)
-			//tablePanel.setRowSelectionInterval(0,0);
-    //	nextButton.setEnabled(tableModel.getRowCount()>1);
- 
-        	
-    	//writeStatusBarLabel();
-    	
+
+		//	nextButton.setEnabled(tableModel.getRowCount()>1);
 	}
 	
 	public void writeStatusBarLabel(){
-		statusBarLabel.setText(String.format("RootPath: %s; Table index(0 based): %d", tableModel.getRootPath(),tablePanel.getSelectedRow()));
+		statusBarLabel.setText(String.format("RootPath: %s;        Dataset index(0 based): %d", tableModel.getRootPath(),tablePanel.getSelectedRow()));
 	}
 	
 	public void setRoiCheckboxesEnabled(int _imageIndex,boolean _state){
 		imagePanels[_imageIndex].setRoiCheckBoxEnabled(_state);
 	}
 	
+	public void setSelectedDataset(int _datasetIndex){
+		if((_datasetIndex<0)||(_datasetIndex>tableModel.getRowCount()-1))
+			return;
+		tablePanel.setRowSelectionInterval(_datasetIndex, _datasetIndex);
+	}
 }
