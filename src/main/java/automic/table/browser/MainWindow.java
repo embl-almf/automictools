@@ -8,6 +8,7 @@ import java.awt.GridLayout;
 import java.awt.Toolkit;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.util.List;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -235,7 +236,7 @@ public class MainWindow extends JFrame{
 	
 	ImageRoiPanel[] imagePanels;
 	
-	public MainWindow(TableModel _table,BrowserActions _eventActions){
+	public MainWindow(TableModel _table,List<BrowserAction> _eventActions){
 		super("AutoMic Data Browser");
     	Utils.checkJavaVersion(1.7);
     	checkboxImageListener=new ChbShImgListener();
@@ -244,7 +245,7 @@ public class MainWindow extends JFrame{
     	generateGUI(_eventActions);
 	}
 	
-	private void generateGUI(BrowserActions _eventActions){
+	private void generateGUI(List<BrowserAction> _eventActions){
 		
 		
 		//KListener Listen=new KListener();
@@ -420,24 +421,28 @@ public class MainWindow extends JFrame{
 		contPane.add(statusBar,BorderLayout.PAGE_END);//,BorderLayout.PAGE_END
 	}
 	
-	private JMenuBar createMenuBar(BrowserActions _eventActions){
+	private JMenuBar createMenuBar(List<BrowserAction> _eventActions){
 		JMenuBar newMenuBar=new JMenuBar();
-		JMenu menu;
 		
-		//crate data menu
-		menu=new JMenu("Data");
-		menu.add(_eventActions.getAction(BrowserActions.SAVE_DATA_TABLE));//alternative .add(new JMenuItem(_eventActions.getAction(BrowserActions.SAVE_DATA_TABLE)));
-		menu.add(_eventActions.getAction(BrowserActions.CHANGE_ROOT_PATH_DEEP));
-		newMenuBar.add(menu);
+		//crate menus
+		JMenu dataMenu=new JMenu("Data");
+		JMenu settingsMenu=new JMenu("Image_Settings");
+		JMenu extentionsMenu=new JMenu("Extensions");
 		
-		//create settings menu
-		menu=new JMenu("Image_Settings");
-		newMenuBar.add(menu);
+		//populate menus with actions
+		for (BrowserAction _eventAction:_eventActions){
+			switch(_eventAction.getActionType()){
+				case BrowserAction.SAVE_DATA_TABLE:
+				case BrowserAction.CHANGE_ROOT_PATH_DEEP:			 dataMenu.add(_eventAction); 	  break;
+				case BrowserAction.SET_IMAGE_BOOLEAN_VISUALISATION_SETTINGS: settingsMenu.add(_eventAction);  break;
+				case BrowserAction.START_EXTENTION:					 extentionsMenu.add(_eventAction);break;
+			}
+		}
 		
-		//create extensions menu;
-		menu=new JMenu("Extensions");
-		newMenuBar.add(menu);
-
+		//add menus to the menu bar
+		newMenuBar.add(dataMenu);
+		newMenuBar.add(settingsMenu);
+		newMenuBar.add(extentionsMenu);
 		
 		return newMenuBar;
 	}

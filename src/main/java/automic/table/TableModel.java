@@ -312,6 +312,7 @@ public class TableModel extends DefaultTableModel {
 					pathString=(String)this.getValueAt(iDat, columnIndex);
 					if(pathString==null)continue;
 					filePath=resolveRelativePath(Paths.get(pathString),oldPath);
+					filePath=filePath.normalize();
 					this.setValueAt(relativizePath(filePath, rootPth).toString(), iDat, columnIndex);
 				}
 			}

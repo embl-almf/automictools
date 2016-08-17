@@ -14,6 +14,8 @@ import java.awt.event.ActionEvent;
 //import java.awt.event.KeyAdapter;
 //import java.awt.event.KeyEvent;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 //import javax.swing.Box;
 //import javax.swing.BoxLayout;
@@ -30,7 +32,6 @@ import java.io.File;
 //import javax.swing.border.BevelBorder;
 //import javax.swing.event.ListSelectionEvent;
 //import javax.swing.event.ListSelectionListener;
-import javax.swing.AbstractAction;
 
 import automic.table.TableModel;
 import automic.utils.FileUtils;
@@ -98,7 +99,7 @@ public class AutomicBrowser implements PlugIn {
 	
 	private ImageOpenerInterface imageOpener;
 	private BrowserSettings browserSettings;
-	private BrowserActions browserActions;
+	private List<BrowserAction> browserActionList;
 	
 	private Logger logger;
 	private Logger errorLogger;
@@ -106,10 +107,11 @@ public class AutomicBrowser implements PlugIn {
 	private String defaultOutputTableName="UpdatedTable.txt";
 	
 	//actions are defined as inner classes to have an access to local class fields
-    class SaveTableAction extends AbstractAction{
+    class SaveTableAction extends BrowserAction{
     	public SaveTableAction(){
-    		super("Save Table");
-    		super.putValue(AbstractAction.SHORT_DESCRIPTION, "Saves current table as a file at the Root path with the provided name");
+    		super("Save Table",
+    			  "Saves current table as a file at the Root path with the provided name",
+    			  BrowserAction.SAVE_DATA_TABLE);
     	}
     	
     	@Override
@@ -131,11 +133,11 @@ public class AutomicBrowser implements PlugIn {
     	}
     }
     
-    class ChangeRootPathDeepAction extends AbstractAction{
+    class ChangeRootPathDeepAction extends BrowserAction{
     	public ChangeRootPathDeepAction(){
-    		super("Change Root Path");
-    		super.putValue(AbstractAction.SHORT_DESCRIPTION, "Updates all PathNames in accordance with new root path in the table.\n"
-    														+ "Neither changes nor moves any data files.");
+    		super("Change Root Path",
+    			  "Updates all PathNames in accordance with new root path in the table.\n Neither changes nor moves any data files.",
+    			  BrowserAction.CHANGE_ROOT_PATH_DEEP);
     	}
     	
     	@Override
@@ -155,6 +157,8 @@ public class AutomicBrowser implements PlugIn {
     		logger.sendMessage("Root path changed to "+ newRootPath);
     	}
     }
+    
+    
 	
 	//for Roi recording
     //private int outTblInd=0;
@@ -246,12 +250,12 @@ public class AutomicBrowser implements PlugIn {
 		rMan=ROIManipulator2D.getEmptyRm();
 		rMan.setLocation(RMAN_X, RMAN_Y);
 
-		browserActions=new BrowserActions();
-		browserActions.addAction(BrowserActions.SAVE_DATA_TABLE, new SaveTableAction());
-		browserActions.addAction(BrowserActions.CHANGE_ROOT_PATH_DEEP, new ChangeRootPathDeepAction());
+		browserActionList=new ArrayList<BrowserAction>();
+		browserActionList.add(new SaveTableAction());
+		browserActionList.add(new ChangeRootPathDeepAction());
 		
 		
-		mainWindow=new MainWindow(_tableModel,browserActions);
+		mainWindow=new MainWindow(_tableModel,browserActionList);
 		mainWindow.addDatasetEventListener(new MainDatasetEventListener());
 		mainWindow.addShowIndexesEventListener(new MainShowIndexesEventListener());
 		if(_tableModel.getRowCount()>0)
