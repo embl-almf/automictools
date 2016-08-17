@@ -6,7 +6,7 @@ import ij.text.TextPanel;
 public class IJLogLogger implements Logger{
 	TextPanel outputTextPanel=null;
 	
-	public IJLogLogger(String _windowName) {
+	public IJLogLogger() {
 		IJ.log("");
 	}
 	

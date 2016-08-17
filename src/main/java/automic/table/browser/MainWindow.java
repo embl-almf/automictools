@@ -16,6 +16,9 @@ import javax.swing.JCheckBox;
 //import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+//import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -232,16 +235,18 @@ public class MainWindow extends JFrame{
 	
 	ImageRoiPanel[] imagePanels;
 	
-	public MainWindow(TableModel _table){
+	public MainWindow(TableModel _table,BrowserActions _eventActions){
 		super("AutoMic Data Browser");
     	Utils.checkJavaVersion(1.7);
     	checkboxImageListener=new ChbShImgListener();
     	checkboxRoiListener=new ChbShRoiListener();
     	setTable(_table);
-    	generateGUI();
+    	generateGUI(_eventActions);
 	}
 	
-	private void generateGUI(){
+	private void generateGUI(BrowserActions _eventActions){
+		
+		
 		//KListener Listen=new KListener();
 		
 		this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -253,6 +258,8 @@ public class MainWindow extends JFrame{
 		this.setLocation( 5,
 						 kit.getScreenSize().height - FrameHEIGHT-42);
 		this.setSize(kit.getScreenSize().width-5,FrameHEIGHT);
+	
+		this.setJMenuBar(this.createMenuBar(_eventActions));
 		
 		JPanel mainPanel=new JPanel(new BorderLayout(10,10)); //this.getContentPane();//Box mainBox = Box.createVerticalBox();
 		
@@ -411,6 +418,28 @@ public class MainWindow extends JFrame{
 
 		
 		contPane.add(statusBar,BorderLayout.PAGE_END);//,BorderLayout.PAGE_END
+	}
+	
+	private JMenuBar createMenuBar(BrowserActions _eventActions){
+		JMenuBar newMenuBar=new JMenuBar();
+		JMenu menu;
+		
+		//crate data menu
+		menu=new JMenu("Data");
+		menu.add(_eventActions.getAction(BrowserActions.SAVE_DATA_TABLE));//alternative .add(new JMenuItem(_eventActions.getAction(BrowserActions.SAVE_DATA_TABLE)));
+		menu.add(_eventActions.getAction(BrowserActions.CHANGE_ROOT_PATH_DEEP));
+		newMenuBar.add(menu);
+		
+		//create settings menu
+		menu=new JMenu("Image_Settings");
+		newMenuBar.add(menu);
+		
+		//create extensions menu;
+		menu=new JMenu("Extensions");
+		newMenuBar.add(menu);
+
+		
+		return newMenuBar;
 	}
 	
 	public void setTable(TableModel _tableModel){

@@ -7,7 +7,7 @@ package automic.table.browser;
 //import java.awt.GridLayout;
 import java.awt.Point;
 //import java.awt.Toolkit;
-//import java.awt.event.ActionEvent;
+import java.awt.event.ActionEvent;
 //import java.awt.event.ActionListener;
 //import java.awt.event.ItemEvent;
 //import java.awt.event.ItemListener;
@@ -30,25 +30,29 @@ import java.io.File;
 //import javax.swing.border.BevelBorder;
 //import javax.swing.event.ListSelectionEvent;
 //import javax.swing.event.ListSelectionListener;
+import javax.swing.AbstractAction;
 
 import automic.table.TableModel;
 import automic.utils.FileUtils;
 import automic.utils.Utils;
 import automic.utils.imagefiles.ImageOpener;
 import automic.utils.imagefiles.ImageOpenerInterface;
+import automic.utils.logger.DialogWindowsLogger;
+import automic.utils.logger.IJLogLogger;
+import automic.utils.logger.Logger;
 import automic.utils.roi.ROIManipulator;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
-//import ij.gui.GenericDialog;
+import ij.gui.GenericDialog;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 //import ij.gui.Roi;
-//import ij.gui.WaitForUserDialog;
 import ij.plugin.PlugIn;
 import ij.plugin.frame.RoiManager;
 import ij.process.ImageStatistics;
+import ij.io.DirectoryChooser;
 import ij.io.OpenDialog;
 
 /**
@@ -60,7 +64,7 @@ import ij.io.OpenDialog;
  * @author Aliaksandr Halavatyi
  */
 
-
+@SuppressWarnings("serial")
 public class AutomicBrowser implements PlugIn {
 	
 	MainWindow mainWindow;
@@ -94,13 +98,69 @@ public class AutomicBrowser implements PlugIn {
 	
 	private ImageOpenerInterface imageOpener;
 	private BrowserSettings browserSettings;
+	private BrowserActions browserActions;
+	
+	private Logger logger;
+	private Logger errorLogger;
+	
+	private String defaultOutputTableName="UpdatedTable.txt";
+	
+	//actions are defined as inner classes to have an access to local class fields
+    class SaveTableAction extends AbstractAction{
+    	public SaveTableAction(){
+    		super("Save Table");
+    		super.putValue(AbstractAction.SHORT_DESCRIPTION, "Saves current table as a file at the Root path with the provided name");
+    	}
+    	
+    	@Override
+    	public void actionPerformed(ActionEvent _event){
+        	//save data to the text file
+        	GenericDialog gd=new GenericDialog("Save current table");
+        	gd.addStringField("Output FileName", defaultOutputTableName);
+        	gd.showDialog();
+            if (gd.wasCanceled()) return;
+            defaultOutputTableName= gd.getNextString();
+        	if (defaultOutputTableName==null)return;
+        	try{
+        		tableModel.writeNewFile(defaultOutputTableName, true);
+        	}catch (Exception ex){
+        		errorLogger.sendExceptionMessage(String.format("AutomicBrowser error.\n Unable to create a file %s",defaultOutputTableName),ex);
+        		return;
+        	}
+        	logger.sendMessage("Summary file saved");
+    	}
+    }
     
-    
-    //for Roi recording
+    class ChangeRootPathDeepAction extends AbstractAction{
+    	public ChangeRootPathDeepAction(){
+    		super("Change Root Path");
+    		super.putValue(AbstractAction.SHORT_DESCRIPTION, "Updates all PathNames in accordance with new root path in the table.\n"
+    														+ "Neither changes nor moves any data files.");
+    	}
+    	
+    	@Override
+    	public void actionPerformed(ActionEvent _event){
+    		DirectoryChooser.setDefaultDirectory(tableModel.getRootPath());
+    		DirectoryChooser directoryChooser=new DirectoryChooser("Select new root path directory");
+    		String newRootPath=directoryChooser.getDirectory();
+    		
+    		if(newRootPath==null)
+    			return;
+    		try{
+    			tableModel.setRootPathDeep(newRootPath);
+    		}catch(Exception ex){
+        		errorLogger.sendExceptionMessage("AutomicBrowser error.\n Unable to change root path",ex);
+        		return;
+    		}
+    		logger.sendMessage("Root path changed to "+ newRootPath);
+    	}
+    }
+	
+	//for Roi recording
     //private int outTblInd=0;
 	//private static final String outRoiTg="ManualOVL";
 	//private String outRoiApth=null;
-//	private static String defOutTblNm="UpdatedTable.txt";
+
     
     //
     
@@ -186,11 +246,19 @@ public class AutomicBrowser implements PlugIn {
 		rMan=ROIManipulator2D.getEmptyRm();
 		rMan.setLocation(RMAN_X, RMAN_Y);
 
-		mainWindow=new MainWindow(_tableModel);
+		browserActions=new BrowserActions();
+		browserActions.addAction(BrowserActions.SAVE_DATA_TABLE, new SaveTableAction());
+		browserActions.addAction(BrowserActions.CHANGE_ROOT_PATH_DEEP, new ChangeRootPathDeepAction());
+		
+		
+		mainWindow=new MainWindow(_tableModel,browserActions);
 		mainWindow.addDatasetEventListener(new MainDatasetEventListener());
 		mainWindow.addShowIndexesEventListener(new MainShowIndexesEventListener());
 		if(_tableModel.getRowCount()>0)
 			mainWindow.setSelectedDataset(0);
+		
+		logger=new IJLogLogger();//set another logger
+		errorLogger=new DialogWindowsLogger();
 	}
 	
 	/**
@@ -268,29 +336,6 @@ public class AutomicBrowser implements PlugIn {
 //        }
 //    }
 //    
-//    class SaveListener implements ActionListener {
-//        public void actionPerformed(ActionEvent e) {
-//        	//save data to the text file
-//        	//SaveDialog dls=new SaveDialog("Save modified summary file",tbModel.getRootPath(),"filtered",".txt");
-//        	//String pth=dls.getDirectory();
-//        	GenericDialog gd=new GenericDialog("Save current table");
-//        	gd.addStringField("Output FileName", defOutTblNm);
-//        	gd.showDialog();
-//            if (gd.wasCanceled()) return;
-//            defOutTblNm= gd.getNextString();
-//        	if (defOutTblNm==null)return;
-//        	try{
-//        		tbModel.writeNewFile(defOutTblNm, true);//RecordFileHandler.WriteFile(new File(fnm), datas);
-//        	}catch (Exception ex){
-//        		new WaitForUserDialog("Unable to create a file");
-//        		return;
-//        	}
-//        	IJ.log("Summary file successfully saved");
-//        	
-//        	
-//        }
-//    }
-//
 //    class PlotListener implements ActionListener {
 //        boolean active=false;
 //    	public void actionPerformed(ActionEvent e) {
@@ -727,7 +772,6 @@ public class AutomicBrowser implements PlugIn {
 			this.Initialise(abs_pth);
 		}
 		this.show();
-//		mainWindow.setVisible(true);
 	}
 	
     /**
