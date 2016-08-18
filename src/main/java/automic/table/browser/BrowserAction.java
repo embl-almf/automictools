@@ -10,6 +10,8 @@ public abstract class BrowserAction extends AbstractAction{
 	public static final String SELECT_DATASET="Select Dataset";
 
 	public static final String SET_IMAGE_BOOLEAN_VISUALISATION_SETTINGS="Set boolean setting";
+	
+	public static final String SET_IMAGE_BOOLEAN_VISUALISATION_SETTINGS="Set boolean setting";
 	public static final String SET_IMAGE_CHOISE_VISUALISATION_SETTINGS="Set choise setting";
 	
 	

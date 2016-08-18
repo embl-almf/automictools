@@ -4,8 +4,6 @@ import java.awt.event.ActionEvent;
 
 import javax.swing.AbstractButton;
 
-import ij.gui.GenericDialog;
-
 @SuppressWarnings("serial")
 public class BooleanSettingsAction extends BrowserAction{
 	//public final String BooleanSettingsNamesKey="Boolean Settings Key";
