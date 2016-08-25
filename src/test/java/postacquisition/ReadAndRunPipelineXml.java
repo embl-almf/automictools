@@ -14,18 +14,18 @@ import automic.utils.logger.TextWindowLogger;
 import ij.ImageJ;
 
 public class ReadAndRunPipelineXml {
-	static String pipelinePath="C:/tempDat/testPipelineXML";//"C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines";
-	static String pipelineFileName="Pipeline.xml";//"YFP_stacks.xml";
+	static String pipelinePath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/10082016--HelaKyoto--drugs--stacks--fixed/Analysis_Pipelines";//"C:/tempDat/testPipelineXML";//"C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines";
+	static String pipelineFileName="Extract_Projections_and_Slices-17082016.xml";//"YFP_stacks.xml";
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/08072016--Sec23 stacks--fixed--siRNA";
-		protocolInput.subPathAnalysis ="Analysis1-22072016_gr1_xml";
-		protocolInput.globalExperimentTableName="summary_global_manual_gr1.txt";
-		protocolInput.startStep=2;
-		protocolInput.endStep=4;
-		protocolInput.startDataset=0;
-		protocolInput.endDataset=3;
+		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/10082016--HelaKyoto--drugs--stacks--fixed";
+		protocolInput.subPathAnalysis ="Analysis1-maxProjections and Slices";
+		protocolInput.globalExperimentTableName="summary_global_manual.txt";
+		protocolInput.startStep=-1;
+		protocolInput.endStep=-1;
+		protocolInput.startDataset=-1;
+		protocolInput.endDataset=-1;
 		
 		return protocolInput;
 	}
