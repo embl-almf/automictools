@@ -42,10 +42,11 @@ public class Process_FRAP_ERES implements PredefinedPipelineSteps {
 		stepList.add(step);
 		
 		step=new RunningStepFactory(Step_PrepareFilesForFrapAnalyser.class).create();
-		step.setInputSettingValue("FRAP File Tag", "Quant.FRAP.Table");
-		step.setInputSettingValue("Ref File Tag", "Quant.Ref.Table");
-		step.setInputSettingValue("Ref Column Tag", "Ref");
-		step.setInputSettingValue("Factor Tag", "Experiment.Tag");
+		step.setInputSettingValue("Input FRAP File Tag", "Quant.FRAP.Table");
+		step.setInputSettingValue("Input Reference File Tag", "Quant.Ref.Table");
+		step.setInputSettingValue("Input FRAP Column Tag", "FRAP");
+		step.setInputSettingValue("Input Reference Column Tag", "Ref");
+		step.setInputSettingValue("Condition Factor Tag", "Experiment.Tag");
 		stepList.add(step);
 		
 		return stepList;
