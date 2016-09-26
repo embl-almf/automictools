@@ -33,11 +33,12 @@ public class PipelineXmlReader{
 	
 	
 	private static DocumentBuilder documentBuilder;
-	private static Map<String, RunningStepFactory> stepFactoriesByName = new HashMap<String, RunningStepFactory>();
+	private static Map<String, RunningStepFactory> stepFactoriesByName;
 	
 	private Document document;
 	
 	static {
+		stepFactoriesByName = new HashMap<String, RunningStepFactory>();
 		try {
 			documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 		} catch (ParserConfigurationException e) {

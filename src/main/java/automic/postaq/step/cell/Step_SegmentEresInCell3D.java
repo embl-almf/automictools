@@ -20,6 +20,7 @@ import ij.ImagePlus;
 //import ij.ImageStack;
 //import ij.gui.Overlay;
 import ij.gui.Roi;
+import ij.plugin.Duplicator;
 import mcib3d.geom.Object3D;
 //import ij.process.ImageProcessor;
 import mcib3d.geom.Objects3DPopulation;
@@ -61,7 +62,7 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 
 	
 	
-	
+	private int eresChannelIndex=1;
 	
 //	double nucMinSize=3000;
 //	double nucFilterSize=10;
@@ -73,6 +74,7 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 	//Roi [] nucRois=null;
 	
 	ImageOpener imageOpener;
+	Duplicator duplicator;
 	
 	@Override
 	public String getStepInformation(){
@@ -92,6 +94,8 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 
 		
 		//parameters with default values
+		newParameterCollection.addParameter("Eres Channel Index",			null, eresChannelIndex, ParameterType.INT_PARAMETER);
+
 		
 //		newParameterCollection.addParameter("Minimal nucleus size", 	null, nucMinSize, 	ParameterType.DOUBLE_PARAMETER);
 //		newParameterCollection.addParameter("Filter Size Nucleus",		null, nucFilterSize,ParameterType.DOUBLE_PARAMETER);
@@ -109,7 +113,7 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 		segmentedEresNumberTag=	(String)_stepParameterCollection.getParameterValue("Segmented ERES Number Tag");
 		processBooleanTag=		(String)_stepParameterCollection.getParameterValue("Process flag column tag");
 
-
+		eresChannelIndex=		(Integer)_stepParameterCollection.getParameterValue("Eres Channel Index");
 		
 //		nucMinSize=			(Double)_stepParameterCollection.getParameterValue("Minimal nucleus size");
 //		nucFilterSize=		(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
@@ -123,6 +127,7 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 		workingProcessor.addValueColumn(segmentedEresNumberTag, "NUM");
 		
 		imageOpener=new ImageOpener();
+		duplicator=new Duplicator();
 	}
 	
 	@Override
@@ -134,6 +139,9 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 			return;
 		
 		ImagePlus	originalStackImage=imageOpener.openImage(workingTable.getFile(_rowIndex, eresImageTag, "IMG"));
+		if (originalStackImage.getNChannels()>1)
+			originalStackImage=duplicator.run(originalStackImage, eresChannelIndex, eresChannelIndex, 1, originalStackImage.getNSlices(), 1, originalStackImage.getNFrames());
+		
 		IJ.run(originalStackImage, "32-bit", "");
 		
 		File 		cellRoiFile=workingTable.getFile(_rowIndex, cellRoiTag, "ROI");

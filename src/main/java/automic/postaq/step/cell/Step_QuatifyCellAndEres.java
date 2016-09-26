@@ -18,6 +18,7 @@ import ij.ImagePlus;
 import ij.ImageStack;
 import ij.gui.Overlay;
 import ij.gui.Roi;
+import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
@@ -40,10 +41,14 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 	String outputTotalIntensityTag;
 	String outputEresRatioTag;
 	
+	private int eresChannelIndex=1;
+
+	
 	//non-passed parameters
 	
 	ImageOpener imageOpener;
 	ZProjector sumProjector;
+	Duplicator duplicator;
 	
 	
 	Double[] backgroundIntensitiesArray;
@@ -71,6 +76,8 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 
 		
 		//parameters with default values
+		newParameterCollection.addParameter("Eres Channel Index",			null, eresChannelIndex, ParameterType.INT_PARAMETER);
+
 		
 		return newParameterCollection;
 	}
@@ -88,9 +95,8 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 		outputCellAreaTag=		(String)_stepParameterCollection.getParameterValue("Cell Area Tag");
 		outputTotalIntensityTag=(String)_stepParameterCollection.getParameterValue("Cell Integrated Intensity Tag");
 		outputEresRatioTag=		(String)_stepParameterCollection.getParameterValue("ERES Fraction Tag");
-
-
 		
+		eresChannelIndex=		(Integer)_stepParameterCollection.getParameterValue("Eres Channel Index");
 	}
 	
 	@Override
@@ -103,7 +109,7 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 		imageOpener=new ImageOpener();
 		sumProjector=new ZProjector();
 		sumProjector.setMethod(ZProjector.SUM_METHOD);
-		
+		duplicator=new Duplicator();
 	}
 	
 	@Override
@@ -115,6 +121,8 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 			return;
 		
 		ImagePlus	originalStackImage=imageOpener.openImage(workingTable.getFile(_rowIndex, eresImageTag, "IMG"));
+		if (originalStackImage.getNChannels()>1)
+			originalStackImage=duplicator.run(originalStackImage, eresChannelIndex, eresChannelIndex, 1, originalStackImage.getNSlices(), 1, originalStackImage.getNFrames());
 		if (originalStackImage.getNDimensions()!=3)
 			throw new Exception("Wrong dimensions of input image");
 		IJ.run(originalStackImage, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel");
