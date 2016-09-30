@@ -1,4 +1,4 @@
-package automic.postaq.pipeline.predefined.plugins;
+package automic.postaq.pipeline.plugins;
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
@@ -15,7 +15,7 @@ import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
 
 
-public class Process_fixed_YFP_stacks_3D_plugin implements PlugIn {
+public class Run_pipeline_XML implements PlugIn {
 	PipelineInterface EresFRAPPipeline=null;
 	
 	static String rootPath;

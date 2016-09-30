@@ -19,10 +19,10 @@ public class ReadAndRunPipelineXml {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/17082016--HelaKyoto--drugs--stacks--fixed";
+		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/19082016--HelaKyoto--drugs--stacks--fixed";
 		protocolInput.subPathAnalysis ="Analysis-quantify_ERES_2_channles";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=-1;
+		protocolInput.startStep=9;
 		protocolInput.endStep=-1;
 		protocolInput.startDataset=-1;
 		protocolInput.endDataset=-1;

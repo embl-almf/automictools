@@ -1,4 +1,4 @@
-package automic.postaq.pipeline.predefined.plugins;
+package automic.postaq.pipeline.plugins;
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
