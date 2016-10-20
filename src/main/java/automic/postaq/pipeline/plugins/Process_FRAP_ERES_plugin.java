@@ -6,7 +6,7 @@ import automic.postaq.pipeline.PipelineRunner;
 import automic.postaq.pipeline.predefined.Process_FRAP_ERES;
 import automic.utils.Utils;
 import ij.IJ;
-//import ij.ImageJ;
+import ij.ImageJ;
 import ij.io.*;
 import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
@@ -67,27 +67,27 @@ public class Process_FRAP_ERES_plugin implements PlugIn {
 	 *
 	 * @param args unused
 	 */
-//	public static void main(String[] args) {
-//		// set the plugins.dir property to make the plugin appear in the Plugins menu
-//		Class<?> clazz = Process_FRAP_ERES_plugin.class;
-//		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
-//		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
-//		System.setProperty("plugins.dir", pluginsDir);
-//
-//		// start ImageJ
-//		new ImageJ();
-//		//DEBUG=true;
-//		//Debug.run(plugin, parameters);
-//		//new WaitForUserDialog("test Maven project").show();
-//		
-//		// open the Clown sample
-//		//ImagePlus image = IJ.openImage("http://imagej.net/images/clown.jpg");
-//		//image.show();
-//		
-//		//out_pth="Z:\\halavaty\\Sec23 with red 09042014\\Analysis\\FRAP Quantification";
-//		//this.ProcessData();
-//		IJ.runPlugIn(clazz.getName(), "");
-//
-//	}
+	public static void main(String[] args) {
+		// set the plugins.dir property to make the plugin appear in the Plugins menu
+		Class<?> clazz = Process_FRAP_ERES_plugin.class;
+		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
+		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
+		System.setProperty("plugins.dir", pluginsDir);
+
+		// start ImageJ
+		new ImageJ();
+		//DEBUG=true;
+		//Debug.run(plugin, parameters);
+		//new WaitForUserDialog("test Maven project").show();
+		
+		// open the Clown sample
+		//ImagePlus image = IJ.openImage("http://imagej.net/images/clown.jpg");
+		//image.show();
+		
+		//out_pth="Z:\\halavaty\\Sec23 with red 09042014\\Analysis\\FRAP Quantification";
+		//this.ProcessData();
+		IJ.runPlugIn(clazz.getName(), "");
+
+	}
 
 }
