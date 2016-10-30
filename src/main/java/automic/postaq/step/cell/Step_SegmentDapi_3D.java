@@ -14,6 +14,7 @@ import automic.utils.roi.ParticleFilterer;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
+import ij.Prefs;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
@@ -38,7 +39,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 	//non-passed parameters
 	double minimalNucleusSize=3000;
 	//double nucFilterSize=10;
-	double nucThresh=1000;
+	double nucThresh=900;
 	
 	// local-only parameters
 	int dapiChannelIndex=1;
@@ -193,15 +194,20 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		localThresholder.exec(maskImage, "Otsu", radiusOtsu, 0, 0, true);
 		_data.showDebugImage(maskImage, "Local Otsu mask", true, null);
 		
+		IJ.run("Options...", "iterations=1 count=1 black pad edm=Overwrite do=Nothing");//do not expand borders when eroding
+		
 		IJ.run(maskImage, "Dilate", "");
 		IJ.run(maskImage, "Dilate", "");
 		IJ.run(maskImage, "Dilate", "");
+		
+		
 		IJ.run(maskImage, "Erode", "");
 		IJ.run(maskImage, "Erode", "");
 		IJ.run(maskImage, "Erode", "");
 		
 		_data.showDebugImage(maskImage, "Closed mask", true, null);
 		
+		//IJ.run("Options...", "iterations=1 count=1 black pad edm=Overwrite do=Nothing");
 		IJ.run(maskImage, "Fill Holes", "");
 		_data.showDebugImage(maskImage, "Holes filled", true, null);
 

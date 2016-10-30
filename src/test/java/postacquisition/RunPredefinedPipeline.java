@@ -19,10 +19,10 @@ public abstract class RunPredefinedPipeline {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/siRNA--Sec23-YFP/25082016--Sec23-YFP--fixed--siRNA";
-		protocolInput.subPathAnalysis ="Analysis1-29092016";
+		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/siRNA--Sec23-YFP/14102016--Sec23-YFP--fixed--siRNA";
+		protocolInput.subPathAnalysis ="Analysis-29102016";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=8;
+		protocolInput.startStep=4;
 		protocolInput.endStep=8;
 		protocolInput.startDataset=-1;
 		protocolInput.endDataset=-1;

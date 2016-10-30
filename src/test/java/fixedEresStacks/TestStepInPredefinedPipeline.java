@@ -14,12 +14,12 @@ import ij.IJ;
 import ij.ImageJ;
 
 public abstract class TestStepInPredefinedPipeline {
-	static final String testDataPath			="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/09072016--Sec23 stacks--fixed--siRNA";
-	static final String testSubPathAnalysis 	="Analysis1-09082016";
+	static final String testDataPath			="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/siRNA--Sec23-YFP/14102016--Sec23-YFP--fixed--siRNA";
+	static final String testSubPathAnalysis 	="Analysis-29102016";
 	static final String testExperimentTableName	="summary_global_manual.txt";
-	static final int	testStepIndex			=5;
-	static final int	testDatasetStart		=5;
-	static final int	testDatasetEnd			=20;
+	static final int	testStepIndex			=4;
+	static final int	testDatasetStart		=0;
+	static final int	testDatasetEnd			=0;
 	
 	
 	public static void printPipelineSteps(PipelineInterface _pipeline){
