@@ -10,7 +10,7 @@ import automic.postaq.pipeline.PipelineRunner;
 import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
 import automic.postaq.step.RunningStep;
 import automic.postaq.step.RunningStepFactory;
-
+import automic.postaq.step.cell.Step_SegmentDapi_Time;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 import automic.utils.logger.ApplicationLogger;
@@ -31,6 +31,19 @@ class FLIPRPipeline implements PredefinedPipelineSteps {
 		step=new RunningStepFactory(Step_ExtractSeries.class).create();
 		stepList.add(step);
 		
+        //segment nuclei
+        step=new RunningStepFactory(Step_SegmentDapi_Time.class).create();
+        step.setInputSettingValue("Segmented Nuclei Roi Tag", "Nuclei.Roi");
+        step.setInputSettingValue("DAPI Image Tag", "Extracted.Series");
+        step.setInputSettingValue("Input Channel Index", 1);
+        
+        step.setInputSettingValue("Minimal nucleus size", 100.0);
+        step.setInputSettingValue("Filter Size Nucleus", 5.0);
+        step.setInputSettingValue("Nucleus Threshold", 50.0);
+        
+        stepList.add(step);
+
+		
 		return stepList;
 	}
 }
@@ -43,9 +56,9 @@ public abstract class RunFLIPRPipeline {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/Data Anita TLRC/Analysis FLIPR 27102016";
-		protocolInput.subPathAnalysis ="Test 1";
-		protocolInput.globalExperimentTableName="manual_summary.txt";
+		protocolInput.dataPath="D:/tempDat/Data--Anita--TLRC/Analysis--FLIPR--27102016";
+		protocolInput.subPathAnalysis ="Test_1";
+		protocolInput.globalExperimentTableName="Manual_summary_file.txt";
 		protocolInput.startStep=-1;
 		protocolInput.endStep=-1;
 		protocolInput.startDataset=-1;
