@@ -1,25 +1,30 @@
-package fixedEresStacks;
+package postacquisition;
+
+import java.lang.reflect.Constructor;
 
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineReader;
 import automic.postaq.pipeline.PipelineRunner;
-import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D;
+import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
+//import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D;
 //import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
+import flip_anita.FLIPRPipeline;
 import ij.IJ;
 import ij.ImageJ;
 
 public abstract class TestStepInPredefinedPipeline {
-	static final String testDataPath			="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/siRNA--Sec23-YFP/14102016--Sec23-YFP--fixed--siRNA";
-	static final String testSubPathAnalysis 	="Analysis-29102016";
-	static final String testExperimentTableName	="summary_global_manual.txt";
-	static final int	testStepIndex			=4;
+	static final String testDataPath			="D:/tempDat/Data--Anita--TLRC/Analysis--FLIPR--27102016";
+	static final String testSubPathAnalysis 	="Test_1";
+	static final String testExperimentTableName	="Manual_summary_file.txt";
+	static final int	testStepIndex			=1;
 	static final int	testDatasetStart		=0;
 	static final int	testDatasetEnd			=0;
+	static final Class<?> testPipelineClass		=FLIPRPipeline.class;
 	
 	
 	public static void printPipelineSteps(PipelineInterface _pipeline){
@@ -57,7 +62,10 @@ public abstract class TestStepInPredefinedPipeline {
 	public static void runTest()throws Exception{
 		IJ.run("Synchronize Windows", "");
 		
-		PipelineInterface	pipelineObject=new PipelineFactory(new Process_fixed_YFP_stacks_3D()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+		Constructor<?> firstConstructor=testPipelineClass.getConstructor();  
+		//Constructor<?>[] constructors=testPipelineClass.getConstructors();
+		Object testPipeline=(PredefinedPipelineSteps)firstConstructor.newInstance();//constructors[0].newInstance();
+		PipelineInterface	pipelineObject=new PipelineFactory((PredefinedPipelineSteps)testPipeline).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		
 		printPipelineSteps(pipelineObject);
 		

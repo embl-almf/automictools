@@ -14,7 +14,6 @@ import automic.utils.roi.ParticleFilterer;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
-import ij.Prefs;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;

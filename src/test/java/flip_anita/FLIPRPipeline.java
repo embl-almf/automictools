@@ -1,0 +1,39 @@
+package flip_anita;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
+import automic.postaq.step.RunningStep;
+import automic.postaq.step.RunningStepFactory;
+import automic.postaq.step.cell.Step_SegmentDapi_Time;
+
+public class FLIPRPipeline implements PredefinedPipelineSteps {
+	
+	@Override
+	public List<RunningStep> createStepsList()throws Exception{
+		
+		List<RunningStep> stepList=new ArrayList<RunningStep>();
+		RunningStep step;
+		
+		//extract series for quantification
+		step=new RunningStepFactory(Step_ExtractSeries.class).create();
+		stepList.add(step);
+		
+        //segment nuclei
+        step=new RunningStepFactory(Step_SegmentDapi_Time.class).create();
+        step.setInputSettingValue("Segmented Nuclei Roi Tag", "Nuclei.Roi");
+        step.setInputSettingValue("DAPI Image Tag", "Extracted.Series");
+        step.setInputSettingValue("Input Channel Index", 1);
+        
+        step.setInputSettingValue("Minimal nucleus size", 100.0);
+        step.setInputSettingValue("Filter Size Nucleus", 3.0);
+        step.setInputSettingValue("Nucleus Threshold", 100.0);
+        
+        stepList.add(step);
+
+		
+		return stepList;
+	}
+}
+

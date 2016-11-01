@@ -134,6 +134,6 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 	
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){
-		return new DebugVisualiserSettings(-2,10,10,2);
+		return new DebugVisualiserSettings(-1,10,10,2);
 	}
 }
