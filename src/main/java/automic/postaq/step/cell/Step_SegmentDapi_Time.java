@@ -1,7 +1,8 @@
 package automic.postaq.step.cell;
 
-//import java.util.ArrayList;
-//import java.util.List;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
@@ -12,13 +13,18 @@ import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
-import ij.IJ;
+import fiji.threshold.Auto_Local_Threshold;
+//import ij.IJ;
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
-import ij.plugin.filter.ParticleAnalyzer;
+//import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
-import process.segment.ParticleSegmentor;
+import mcib3d.image3d.ImageFloat;
+import mcib3d.image3d.ImageShort;
+import mcib3d.image3d.processing.FastFilters3D;
+import mcib3d.utils.ThreadUtil;
+//import process.segment.ParticleSegmentor;
 
 public class Step_SegmentDapi_Time implements StepFunctions {
 	//input parameters
@@ -31,6 +37,7 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 	double nucMinSize=3000;
 	double nucFilterSize=10;
 	double nucThresh=10000;
+	int radiusOtsu=10;
 	String nucIdentTag="Nuclei.Found";
 	
 	
@@ -38,6 +45,7 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 	ImagePlus dapiImage=null;
 	
 	Duplicator duplicator;
+	Auto_Local_Threshold localThresholder;
 	
 	@Override
 	public String getStepInformation(){
@@ -82,6 +90,7 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		workingProcessor.addValueColumn(nucIdentTag, "BOOL");
 		
 		duplicator=new Duplicator();
+		localThresholder=new Auto_Local_Threshold();
 	}
 	
 	@Override
@@ -105,28 +114,52 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		return;
 	}
 	
-	private Roi[] segmentNuclei(ImagePlus _rawDapiMaxImage,StepData _data)throws Exception{
-		//List<Roi> roiList=new ArrayList<Roi>();
+	private Roi[] segmentNuclei(ImagePlus _rawDapiImage,StepData _data)throws Exception{
+		List<Roi> roiList=new ArrayList<Roi>();
 		
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
 		
-		_data.showDebugImage(_rawDapiMaxImage, "Original image", true, null);
+		_data.showDebugImage(_rawDapiImage, "Original image", true, null);
 		//IJ.run(_rawDapiMaxImage, "Subtract...", "value="+back_DAPIMax);
-		IJ.run(_rawDapiMaxImage, "Median...", String.format("radius=%f stack",nucFilterSize));
-		_data.showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
+//		IJ.run(_rawDapiMaxImage, "Median...", String.format("radius=%f stack",nucFilterSize));
+//		_data.showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
+//		
+//		//int nFrames=_rawDapiMaxImage.getnF
+//		
+//		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
+//		nucSegm.setMinimalThreshold(nucThresh);
+//		nucSegm.segstack(_rawDapiMaxImage, null, true, ParticleAnalyzer.SHOW_NONE, "threshold");
+//		
+//		Roi[] nucRois=rMan.getRoisAsArray();
 		
-		//int nFrames=_rawDapiMaxImage.getnF
+		int tSize=_rawDapiImage.getNFrames();
 		
-		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
-		nucSegm.segstack(_rawDapiMaxImage, null, true, ParticleAnalyzer.SHOW_NONE, "threshold");
+		Roi[] sliceRois;
+		for (int tIndex=1;tIndex<=tSize;tIndex++){
+			sliceRois=segmentNucleiOnSlice(_rawDapiImage, tIndex, _data);
+			if(sliceRois==null)
+				continue;
+			roiList=Arrays.asList(sliceRois);
+			//for (Roi nucRoi:sliceRois)
+			//	roiList.addAll(sliceRois);//.add(nucRoi);
+		}
 		
-		Roi[] nucRois=rMan.getRoisAsArray();
+		return roiList.toArray(new Roi[roiList.size()]);
+		
 			
-		//Roi[] nucRois=roiList.toArray(new Roi[roiList.size()]);
-		_data.showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
+	}
+	
+	private Roi[] segmentNucleiOnSlice(ImagePlus _rawDapiImage, int _tIndex,StepData _data)throws Exception{
+		int ncpu=ThreadUtil.getNbCpus();
+		ImageFloat HandOrig=new ImageShort(duplicator.run(_rawDapiImage, 1, 1, 1, 1, _tIndex, _tIndex)).convertToFloat(true);
+		ImageFloat HandMedian=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, (float)nucFilterSize, (float)nucFilterSize, 1, ncpu,false);
+		
+		ImagePlus maskImage=HandMedian.getImagePlus();
+		
+		localThresholder.exec(maskImage, "Otsu", radiusOtsu, 0, 0, true);
 		
 		
-		return nucRois;
+		return null;
 	}
 	
 	@Override

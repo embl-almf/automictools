@@ -36,7 +36,7 @@ public class ParticleSegmentor{
 									"TopHat",
 									"watershed"
 										  };//titles of implemented analysis methods
-	private static int mintr=0;				//minimal threshold
+	private double mintr=0;				//minimal threshold
 	
 	//private static RoiManager RMan;	
 	//private int rolling_ball;				//radius of rolling ball for subtracting background
@@ -236,7 +236,7 @@ public class ParticleSegmentor{
 	}
 	
 	
-	public ImagePlus SegSliceWatershed(ImagePlus _init, boolean _proi, int _mintr) throws IOException {
+	public ImagePlus SegSliceWatershed(ImagePlus _init, boolean _proi, double _mintr) throws IOException {
 		/**
 		 * watershed segmentation for focal adhesions. Image has to be prepared before (e.g smoothing and background subtraction)
 		 * 
@@ -250,7 +250,8 @@ public class ParticleSegmentor{
 		ImageStatistics im_stat=_init.getStatistics(ImageStatistics.MIN_MAX);
 		ImageProcessor im_proc=_init.getProcessor();
 		int max_intens=(int)im_stat.max;
-		int lev_num=max_intens-_mintr+1;
+		int minThresholdInt=(int)_mintr;
+		int lev_num=max_intens-minThresholdInt+1;
 		int [] offset=new int[lev_num];
 		int [] cur_cnt=new int[lev_num];
 		int obj_pix_num=0;
@@ -263,11 +264,11 @@ public class ParticleSegmentor{
 		
 		offset[0]=0;
 		cur_cnt[0]=0;
-		obj_pix_num=hist[_mintr];
+		obj_pix_num=hist[minThresholdInt];
 		for (int i=1;i<lev_num;i++){
-			offset[i]=offset[i-1]+hist[i+_mintr-1];
+			offset[i]=offset[i-1]+hist[i+minThresholdInt-1];
 			cur_cnt[i]=0;
-			obj_pix_num+=hist[_mintr+i];
+			obj_pix_num+=hist[minThresholdInt+i];
 		}
 
 		int [] x_pix=new int[obj_pix_num];
@@ -648,4 +649,7 @@ public class ParticleSegmentor{
 			return null;
 	}
 	
+	public void setMinimalThreshold(double _minimalThreshold){
+		mintr=_minimalThreshold;
+	}
 }

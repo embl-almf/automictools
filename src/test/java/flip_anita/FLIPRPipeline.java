@@ -28,7 +28,7 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
         
         step.setInputSettingValue("Minimal nucleus size", 100.0);
         step.setInputSettingValue("Filter Size Nucleus", 3.0);
-        step.setInputSettingValue("Nucleus Threshold", 100.0);
+        step.setInputSettingValue("Nucleus Threshold", 20.0);
         
         stepList.add(step);
 
