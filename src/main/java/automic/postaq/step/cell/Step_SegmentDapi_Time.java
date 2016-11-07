@@ -1,8 +1,8 @@
 package automic.postaq.step.cell;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+//import java.util.ArrayList;
+//import java.util.Arrays;
+//import java.util.List;
 
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
@@ -12,16 +12,17 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.TIFProcessorImageJ;
-import automic.utils.roi.ROIManipulator2D;
+//import automic.utils.roi.ROIManipulator2D;
 import fiji.threshold.Auto_Local_Threshold;
-//import ij.IJ;
+import ij.IJ;
 import ij.ImagePlus;
-import ij.gui.Roi;
+//import ij.gui.Roi;
 import ij.plugin.Duplicator;
 //import ij.plugin.filter.ParticleAnalyzer;
-import ij.plugin.frame.RoiManager;
+//import ij.plugin.frame.RoiManager;
+import mcib3d.image3d.ImageByte;
 import mcib3d.image3d.ImageFloat;
-import mcib3d.image3d.ImageShort;
+//import mcib3d.image3d.ImageShort;
 import mcib3d.image3d.processing.FastFilters3D;
 import mcib3d.utils.ThreadUtil;
 //import process.segment.ParticleSegmentor;
@@ -29,7 +30,8 @@ import mcib3d.utils.ThreadUtil;
 public class Step_SegmentDapi_Time implements StepFunctions {
 	//input parameters
 	
-	String segmentedNucleiTag;
+	String segmentedNucleiRoiTag;
+	String segmentedNucleiMasksTag;
 	String dapiImageTag;
 	int channelIndex;
 	
@@ -57,6 +59,7 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		ParameterCollection newParameterCollection=new ParameterCollection();
 		//parameters without default values
 		newParameterCollection.addParameter("Segmented Nuclei Roi Tag", null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Segmented Nuclei Mask Tag", null, null, ParameterType.STRING_PARAMETER);
 		newParameterCollection.addParameter("DAPI Image Tag", 			null, null, ParameterType.STRING_PARAMETER);
 		newParameterCollection.addParameter("Input Channel Index", 		null, null, ParameterType.INT_PARAMETER);
 		
@@ -73,7 +76,8 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 	
 	@Override
 	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
-		segmentedNucleiTag=	(String)_stepParameterCollection.getParameterValue("Segmented Nuclei Roi Tag");
+		segmentedNucleiRoiTag=		(String)_stepParameterCollection.getParameterValue("Segmented Nuclei Roi Tag");
+		segmentedNucleiMasksTag=	(String)_stepParameterCollection.getParameterValue("Segmented Nuclei Mask Tag");
 		dapiImageTag=		(String)_stepParameterCollection.getParameterValue("DAPI Image Tag");
 		channelIndex=		(Integer)_stepParameterCollection.getParameterValue("Input Channel Index");
 			
@@ -86,7 +90,8 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 	@Override
 	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
 		TableProcessor workingProcessor=_data.getWorkingProcessor();
-		workingProcessor.addFileColumns(segmentedNucleiTag, "ROI");
+		workingProcessor.addFileColumns(segmentedNucleiRoiTag, "ROI");
+		workingProcessor.addFileColumns(segmentedNucleiMasksTag, "IMG");
 		workingProcessor.addValueColumn(nucIdentTag, "BOOL");
 		
 		duplicator=new Duplicator();
@@ -103,21 +108,24 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		if ((dapiImage.getNChannels()>1)||(channelIndex>1))
 			dapiImage=duplicator.run(dapiImage, channelIndex, channelIndex, 1, dapiImage.getNSlices(), 1, dapiImage.getNFrames());
 			
-		Roi[] nucRois=segmentNuclei(dapiImage,_data);
+		ImagePlus maskImage=segmentNuclei(dapiImage,_data);
 		
-		if (ROIManipulator2D.isEmptyRoiArr(nucRois)){
-			workingTable.setBooleanValue(false, _rowIndex, nucIdentTag);
-		}else{
-			workingTable.setBooleanValue(true, _rowIndex, nucIdentTag);
-			workingProcessor.saveRoisToTable(_rowIndex, nucRois, segmentedNucleiTag, String.format("Dataset_%05d", _rowIndex+1));
-		}
+		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedNucleiMasksTag, "Dataset_%05d");
+		
+//		if (ROIManipulator2D.isEmptyRoiArr(nucRois)){
+//			workingTable.setBooleanValue(false, _rowIndex, nucIdentTag);
+//		}else{
+//			workingTable.setBooleanValue(true, _rowIndex, nucIdentTag);
+//			
+//			workingProcessor.saveRoisToTable(_rowIndex, nucRois, segmentedNucleiRoiTag, String.format("Dataset_%05d", _rowIndex+1));
+//		}
 		return;
 	}
 	
-	private Roi[] segmentNuclei(ImagePlus _rawDapiImage,StepData _data)throws Exception{
-		List<Roi> roiList=new ArrayList<Roi>();
+	private ImagePlus/*Roi[]*/ segmentNuclei(ImagePlus _rawDapiImage,StepData _data)throws Exception{
+		//List<Roi> roiList=new ArrayList<Roi>();
 		
-		RoiManager rMan=ROIManipulator2D.getEmptyRm();
+		//RoiManager rMan=ROIManipulator2D.getEmptyRm();
 		
 		_data.showDebugImage(_rawDapiImage, "Original image", true, null);
 		//IJ.run(_rawDapiMaxImage, "Subtract...", "value="+back_DAPIMax);
@@ -132,35 +140,52 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 //		
 //		Roi[] nucRois=rMan.getRoisAsArray();
 		
-		int tSize=_rawDapiImage.getNFrames();
+		//int ncpu=ThreadUtil.getNbCpus();
+		//ImageFloat HandOrig=new ImageByte(_rawDapiImage/*duplicator.run(_rawDapiImage, 1, 1, 1, 1, _tIndex, _tIndex)*/).convertToFloat(true);
+		//ImageFloat HandMedian=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, (float)nucFilterSize, (float)nucFilterSize, 1, ncpu,false);
 		
-		Roi[] sliceRois;
-		for (int tIndex=1;tIndex<=tSize;tIndex++){
-			sliceRois=segmentNucleiOnSlice(_rawDapiImage, tIndex, _data);
-			if(sliceRois==null)
-				continue;
-			roiList=Arrays.asList(sliceRois);
-			//for (Roi nucRoi:sliceRois)
-			//	roiList.addAll(sliceRois);//.add(nucRoi);
-		}
+		//ImagePlus maskImage=HandMedian.getImagePlus();
+		ImagePlus processedImage=_rawDapiImage.duplicate();
+		IJ.run(processedImage, "Median...", String.format("radius=%f stack",nucFilterSize));
 		
-		return roiList.toArray(new Roi[roiList.size()]);
+		
+		_data.showDebugImage(processedImage, "Filtered nuclei image", true, null);
+		
+		
+		IJ.run(processedImage, "Auto Local Threshold", String.format("method=Otsu radius=%d parameter_1=0 parameter_2=0 white stack", radiusOtsu));
+		//localThresholder.exec(processedImage, "Otsu", radiusOtsu, 0, 0, true);
+		_data.showDebugImage(processedImage, "Nuclei masks image", true, null);
+		
+		
+		//int tSize=_rawDapiImage.getNFrames();
+		
+//		Roi[] sliceRois;
+//		for (int tIndex=1;tIndex<=tSize;tIndex++){
+//			sliceRois=segmentNucleiOnSlice(_rawDapiImage, tIndex, _data);
+//			if(sliceRois==null)
+//				continue;
+//			roiList=Arrays.asList(sliceRois);
+//			//for (Roi nucRoi:sliceRois)
+//			//	roiList.addAll(sliceRois);//.add(nucRoi);
+//		}
+		
+		return processedImage;//roiList.toArray(new Roi[roiList.size()]);
 		
 			
 	}
 	
-	private Roi[] segmentNucleiOnSlice(ImagePlus _rawDapiImage, int _tIndex,StepData _data)throws Exception{
-		int ncpu=ThreadUtil.getNbCpus();
-		ImageFloat HandOrig=new ImageShort(duplicator.run(_rawDapiImage, 1, 1, 1, 1, _tIndex, _tIndex)).convertToFloat(true);
-		ImageFloat HandMedian=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, (float)nucFilterSize, (float)nucFilterSize, 1, ncpu,false);
-		
-		ImagePlus maskImage=HandMedian.getImagePlus();
-		
-		localThresholder.exec(maskImage, "Otsu", radiusOtsu, 0, 0, true);
-		
-		
-		return null;
-	}
+//	private Roi[] segmentNucleiOnSlice(ImagePlus _rawDapiImage, int _tIndex,StepData _data)throws Exception{
+//		int ncpu=ThreadUtil.getNbCpus();
+//		ImageFloat HandOrig=new ImageShort(duplicator.run(_rawDapiImage, 1, 1, 1, 1, _tIndex, _tIndex)).convertToFloat(true);
+//		ImageFloat HandMedian=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, (float)nucFilterSize, (float)nucFilterSize, 1, ncpu,false);
+//		
+//		ImagePlus maskImage=HandMedian.getImagePlus();
+//		
+//		localThresholder.exec(maskImage, "Otsu", radiusOtsu, 0, 0, true);
+//		
+//		
+//		return null;
+//	}
 	
 	@Override
 	public void doAfterIteratingThroughDatasets(StepData _data) throws Exception{}
