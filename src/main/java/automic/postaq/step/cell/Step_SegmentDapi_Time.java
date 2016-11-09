@@ -13,18 +13,21 @@ import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.TIFProcessorImageJ;
 //import automic.utils.roi.ROIManipulator2D;
-import fiji.threshold.Auto_Local_Threshold;
+//import fiji.threshold.Auto_Local_Threshold;
 import ij.IJ;
 import ij.ImagePlus;
+import ij.ImageStack;
 //import ij.gui.Roi;
 import ij.plugin.Duplicator;
+import ij.plugin.filter.MaximumFinder;
+import ij.process.ImageProcessor;
 //import ij.plugin.filter.ParticleAnalyzer;
 //import ij.plugin.frame.RoiManager;
-import mcib3d.image3d.ImageByte;
-import mcib3d.image3d.ImageFloat;
+//import mcib3d.image3d.ImageByte;
+//import mcib3d.image3d.ImageFloat;
 //import mcib3d.image3d.ImageShort;
-import mcib3d.image3d.processing.FastFilters3D;
-import mcib3d.utils.ThreadUtil;
+//import mcib3d.image3d.processing.FastFilters3D;
+//import mcib3d.utils.ThreadUtil;
 //import process.segment.ParticleSegmentor;
 
 public class Step_SegmentDapi_Time implements StepFunctions {
@@ -47,7 +50,8 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 	ImagePlus dapiImage=null;
 	
 	Duplicator duplicator;
-	Auto_Local_Threshold localThresholder;
+	//Auto_Local_Threshold localThresholder;
+	MaximumFinder waterSegmentor;
 	
 	@Override
 	public String getStepInformation(){
@@ -95,7 +99,8 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		workingProcessor.addValueColumn(nucIdentTag, "BOOL");
 		
 		duplicator=new Duplicator();
-		localThresholder=new Auto_Local_Threshold();
+		//localThresholder=new Auto_Local_Threshold();
+		waterSegmentor=new MaximumFinder();
 	}
 	
 	@Override
@@ -107,7 +112,7 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		//dapiImage.show();
 		if ((dapiImage.getNChannels()>1)||(channelIndex>1))
 			dapiImage=duplicator.run(dapiImage, channelIndex, channelIndex, 1, dapiImage.getNSlices(), 1, dapiImage.getNFrames());
-			
+		IJ.run(dapiImage, "32-bit", "");	
 		ImagePlus maskImage=segmentNuclei(dapiImage,_data);
 		
 		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedNucleiMasksTag, "Dataset_%05d");
@@ -145,30 +150,37 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		//ImageFloat HandMedian=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, (float)nucFilterSize, (float)nucFilterSize, 1, ncpu,false);
 		
 		//ImagePlus maskImage=HandMedian.getImagePlus();
-		ImagePlus processedImage=_rawDapiImage.duplicate();
-		IJ.run(processedImage, "Median...", String.format("radius=%f stack",nucFilterSize));
+		//ImagePlus processedImage=_rawDapiImage.duplicate();
+		IJ.run(_rawDapiImage, "Median...", String.format("radius=%f stack",nucFilterSize));
 		
 		
-		_data.showDebugImage(processedImage, "Filtered nuclei image", true, null);
+		_data.showDebugImage(_rawDapiImage, "Filtered nuclei image", true, null);
 		
 		
-		IJ.run(processedImage, "Auto Local Threshold", String.format("method=Otsu radius=%d parameter_1=0 parameter_2=0 white stack", radiusOtsu));
+		
+		//IJ.run(processedImage, "Auto Local Threshold", String.format("method=Otsu radius=%d parameter_1=0 parameter_2=0 white stack", radiusOtsu));
 		//localThresholder.exec(processedImage, "Otsu", radiusOtsu, 0, 0, true);
-		_data.showDebugImage(processedImage, "Nuclei masks image", true, null);
 		
 		
-		//int tSize=_rawDapiImage.getNFrames();
 		
-//		Roi[] sliceRois;
-//		for (int tIndex=1;tIndex<=tSize;tIndex++){
+		int tSize=_rawDapiImage.getNFrames();
+		ImageStack maskStack= new ImageStack(_rawDapiImage.getWidth(), _rawDapiImage.getHeight());
+		ImageStack rawStack=_rawDapiImage.getStack();
+		ImageProcessor maskProcessor;
+		//Roi[] sliceRois;
+		for (int tIndex=1;tIndex<=tSize;tIndex++){
+			maskProcessor=waterSegmentor.findMaxima(rawStack.getProcessor(tIndex),20,nucThresh,MaximumFinder.SEGMENTED,false,false);
 //			sliceRois=segmentNucleiOnSlice(_rawDapiImage, tIndex, _data);
 //			if(sliceRois==null)
 //				continue;
 //			roiList=Arrays.asList(sliceRois);
 //			//for (Roi nucRoi:sliceRois)
 //			//	roiList.addAll(sliceRois);//.add(nucRoi);
-//		}
+			maskStack.addSlice(maskProcessor);
+		}
 		
+		ImagePlus processedImage=new ImagePlus("Nuclei Masks Image", maskStack);
+		_data.showDebugImage(processedImage, "Nuclei masks image", true, null);
 		return processedImage;//roiList.toArray(new Roi[roiList.size()]);
 		
 			
