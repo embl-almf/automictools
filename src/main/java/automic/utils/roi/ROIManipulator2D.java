@@ -454,4 +454,9 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 		for (Roi r:_rois)
 			r.setStrokeColor(_newStrokeColor);
 	}
+	
+	public static Roi[] maskToRois(ImagePlus _maskImage){
+		return null;
+		
+	}
 }

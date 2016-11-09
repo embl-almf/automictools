@@ -115,7 +115,7 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		IJ.run(dapiImage, "32-bit", "");	
 		ImagePlus maskImage=segmentNuclei(dapiImage,_data);
 		
-		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedNucleiMasksTag, "Dataset_%05d");
+		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedNucleiMasksTag, String.format("Dataset_%05d",_rowIndex));
 		
 //		if (ROIManipulator2D.isEmptyRoiArr(nucRois)){
 //			workingTable.setBooleanValue(false, _rowIndex, nucIdentTag);
