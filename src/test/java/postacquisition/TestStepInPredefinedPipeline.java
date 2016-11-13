@@ -18,7 +18,7 @@ import ij.IJ;
 import ij.ImageJ;
 
 public abstract class TestStepInPredefinedPipeline {
-	static final String testDataPath			="D:/tempDat/Data--Anita--TLRC/Analysis--FLIPR--27102016";
+	static final String testDataPath			="C:/tempDat/Data--Anita--TLRC/Analysis--FLIPR--27102016";
 	static final String testSubPathAnalysis 	="Test_1";
 	static final String testExperimentTableName	="Manual_summary_file.txt";
 	static final int	testStepIndex			=1;

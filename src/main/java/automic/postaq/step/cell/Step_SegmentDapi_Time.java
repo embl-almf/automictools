@@ -12,12 +12,13 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.TIFProcessorImageJ;
+import automic.utils.roi.ROIManipulator2D;
 //import automic.utils.roi.ROIManipulator2D;
 //import fiji.threshold.Auto_Local_Threshold;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.ImageStack;
-//import ij.gui.Roi;
+import ij.gui.Roi;
 import ij.plugin.Duplicator;
 import ij.plugin.filter.MaximumFinder;
 import ij.process.ImageProcessor;
@@ -115,7 +116,18 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		IJ.run(dapiImage, "32-bit", "");	
 		ImagePlus maskImage=segmentNuclei(dapiImage,_data);
 		
-		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedNucleiMasksTag, String.format("Dataset_%05d",_rowIndex));
+		String datasetName=String.format("Dataset_%05d",_rowIndex+1);
+		
+		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedNucleiMasksTag, datasetName);
+		Roi [] nucleiRoi=ROIManipulator2D.maskToRois(maskImage);
+		
+		_data.showDebugImage(dapiImage, "DAPI image with ROIs", true, ROIManipulator2D.roisToOverlay(nucleiRoi));
+		
+		if (ROIManipulator2D.isEmptyRoiArr(nucleiRoi))
+			return;
+		workingProcessor.saveRoisToTable(_rowIndex, nucleiRoi, segmentedNucleiRoiTag, datasetName);
+		
+
 		
 //		if (ROIManipulator2D.isEmptyRoiArr(nucRois)){
 //			workingTable.setBooleanValue(false, _rowIndex, nucIdentTag);

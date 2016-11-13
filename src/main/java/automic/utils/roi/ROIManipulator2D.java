@@ -2,7 +2,9 @@ package automic.utils.roi;
 
 import ij.IJ;
 import ij.ImagePlus;
+import ij.ImageStack;
 import ij.plugin.filter.EDM;
+import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import ij.process.ByteProcessor;
 import ij.process.FloatPolygon;
@@ -19,6 +21,7 @@ import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.geom.Point2D;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -455,8 +458,42 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 			r.setStrokeColor(_newStrokeColor);
 	}
 	
+	
 	public static Roi[] maskToRois(ImagePlus _maskImage){
-		return null;
+		List<Roi> roiList=new ArrayList<Roi>();
 		
+		RoiManager roiManager=getEmptyRm();
+		int analyzerOptions=ParticleAnalyzer.ADD_TO_MANAGER|ParticleAnalyzer.SHOW_NONE;
+		boolean hyperStack=_maskImage.isHyperStack();
+		IJ.setThreshold(_maskImage, 1, Double.MAX_VALUE);
+		ImageStack maskStack=_maskImage.getStack();
+		int nStackSlices=maskStack.getSize();
+		ParticleAnalyzer particleAnalyzer=new ParticleAnalyzer(analyzerOptions,0,null,0,Double.POSITIVE_INFINITY,0,1);
+
+		Roi[] sliceRois;
+		int[] hyperstackPosition;
+		for (int sliceIndex=1;sliceIndex<=nStackSlices;sliceIndex++){
+			particleAnalyzer.analyze(_maskImage,maskStack.getProcessor(sliceIndex));
+			sliceRois=roiManager.getRoisAsArray();
+			if(isEmptyRoiArr(sliceRois))continue;
+			for(Roi roi:sliceRois){
+				if(hyperStack){
+					hyperstackPosition = _maskImage.convertIndexToPosition(sliceIndex);
+					roi.setPosition(hyperstackPosition[0],hyperstackPosition[1],hyperstackPosition[2]);
+				}else if(nStackSlices>1){
+					roi.setPosition(sliceIndex);
+				}else{
+					roi.setPosition(0);
+				}
+				
+				roiList.add(roi);
+			}
+			
+			roiManager.reset();
+		}
+		
+		IJ.resetThreshold(_maskImage);
+		
+		return roiList.toArray(new Roi[roiList.size()]);
 	}
 }
