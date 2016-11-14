@@ -6,6 +6,7 @@ import java.util.List;
 import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
 import automic.postaq.step.RunningStep;
 import automic.postaq.step.RunningStepFactory;
+import automic.postaq.step.cell.Step_SegmentCellWatershed_Time;
 import automic.postaq.step.cell.Step_SegmentDapi_Time;
 
 public class FLIPRPipeline implements PredefinedPipelineSteps {
@@ -33,7 +34,21 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
         
         stepList.add(step);
 
-		
+        //segment cells
+        step=new RunningStepFactory(Step_SegmentCellWatershed_Time.class).create();
+        step.setInputSettingValue("Segmented Cells Roi Tag", "Cells.Roi");
+        step.setInputSettingValue("Segmented Cells Mask Tag","Cells.Mask");
+        step.setInputSettingValue("Input Image Tag", "Extracted.Series");
+        step.setInputSettingValue("Input Channel Index", 1);
+        step.setInputSettingValue("Nuclei Masks Image Tag", "Nuclei.Mask");
+        
+        step.setInputSettingValue("Minimal cell size", 500.0);
+        step.setInputSettingValue("Filter Size Cells", 5.0);
+        step.setInputSettingValue("Cells Threshold", 30.0);
+        
+        stepList.add(step);
+
+        
 		return stepList;
 	}
 }

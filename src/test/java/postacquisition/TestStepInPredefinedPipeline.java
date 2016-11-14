@@ -21,7 +21,7 @@ public abstract class TestStepInPredefinedPipeline {
 	static final String testDataPath			="C:/tempDat/Data--Anita--TLRC/Analysis--FLIPR--27102016";
 	static final String testSubPathAnalysis 	="Test_1";
 	static final String testExperimentTableName	="Manual_summary_file.txt";
-	static final int	testStepIndex			=1;
+	static final int	testStepIndex			=2;
 	static final int	testDatasetStart		=0;
 	static final int	testDatasetEnd			=0;
 	static final Class<?> testPipelineClass		=FLIPRPipeline.class;
