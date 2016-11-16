@@ -459,21 +459,31 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 	}
 	
 	
+	/**
+	 * Converts mask image (2D, stack or hyperstack) to the set of ROIs
+	 * @param _maskImage is an input binary image 2-5D (multichannel is possible)
+	 * @return array of ROIs. For stack and hyperstack each ROI saves it's position index(es).
+	 */
 	public static Roi[] maskToRois(ImagePlus _maskImage){
+		
 		List<Roi> roiList=new ArrayList<Roi>();
 		
 		RoiManager roiManager=getEmptyRm();
 		int analyzerOptions=ParticleAnalyzer.ADD_TO_MANAGER|ParticleAnalyzer.SHOW_NONE;
 		boolean hyperStack=_maskImage.isHyperStack();
-		IJ.setThreshold(_maskImage, 1, Double.MAX_VALUE);
+		//IJ.setThreshold(_maskImage, 1, Double.MAX_VALUE);
 		ImageStack maskStack=_maskImage.getStack();
 		int nStackSlices=maskStack.getSize();
 		ParticleAnalyzer particleAnalyzer=new ParticleAnalyzer(analyzerOptions,0,null,0,Double.POSITIVE_INFINITY,0,1);
 
 		Roi[] sliceRois;
 		int[] hyperstackPosition;
+		ImageProcessor currentProcessor;
 		for (int sliceIndex=1;sliceIndex<=nStackSlices;sliceIndex++){
-			particleAnalyzer.analyze(_maskImage,maskStack.getProcessor(sliceIndex));
+			currentProcessor=maskStack.getProcessor(sliceIndex);
+			if(!currentProcessor.isBinary())
+				throw new IllegalArgumentException("ROIManipulator2D.maskToRois: wrong format of input image");
+			particleAnalyzer.analyze(_maskImage,currentProcessor);
 			sliceRois=roiManager.getRoisAsArray();
 			if(isEmptyRoiArr(sliceRois))continue;
 			for(Roi roi:sliceRois){
@@ -485,14 +495,13 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 				}else{
 					roi.setPosition(0);
 				}
-				
 				roiList.add(roi);
 			}
 			
 			roiManager.reset();
 		}
 		
-		IJ.resetThreshold(_maskImage);
+		//IJ.resetThreshold(_maskImage);
 		
 		return roiList.toArray(new Roi[roiList.size()]);
 	}

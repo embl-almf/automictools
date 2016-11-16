@@ -39,7 +39,7 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
         step.setInputSettingValue("Segmented Cells Roi Tag", "Cells.Roi");
         step.setInputSettingValue("Segmented Cells Mask Tag","Cells.Mask");
         step.setInputSettingValue("Input Image Tag", "Extracted.Series");
-        step.setInputSettingValue("Input Channel Index", 1);
+        step.setInputSettingValue("Input Channel Index", 3);
         step.setInputSettingValue("Nuclei Masks Image Tag", "Nuclei.Mask");
         
         step.setInputSettingValue("Minimal cell size", 500.0);

@@ -14,17 +14,19 @@ import ij.ImagePlus;
 import ij.ImageStack;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
+import ij.plugin.ImageCalculator;
 import ij.plugin.filter.MaximumFinder;
+//import ij.process.ByteProcessor;
 import ij.process.ImageProcessor;
 
 public class Step_SegmentCellWatershed_Time implements StepFunctions {
 	//input parameters
 	
-	String segmentedCellsRoiTag;
-	String segmentedCellsMasksTag;
-	String inputImageTag;
-	int channelIndex;
-	String nucleiMasksImageTag;
+	String	segmentedCellsRoiTag;
+	String	segmentedCellsMasksTag;
+	String	inputImageTag;
+	int		channelIndex;
+	String	nucleiMasksImageTag;
 	
 	//non-passed parameters
 	double cellMinSize=3000;
@@ -36,10 +38,11 @@ public class Step_SegmentCellWatershed_Time implements StepFunctions {
 	Duplicator duplicator;
 	//Auto_Local_Threshold localThresholder;
 	MaximumFinder waterSegmentor;
+	ImageCalculator imageCalculator;
 	
 	@Override
 	public String getStepInformation(){
-		return "Segment nuclei in time series";
+		return "Segment cells watershed in time series";
 	}
 
 	@Override
@@ -86,8 +89,8 @@ public class Step_SegmentCellWatershed_Time implements StepFunctions {
 		workingProcessor.addValueColumn(cellIdentTag, "BOOL");
 		
 		duplicator=new Duplicator();
-		//localThresholder=new Auto_Local_Threshold();
 		waterSegmentor=new MaximumFinder();
+		imageCalculator=new ImageCalculator();
 	}
 	
 	@Override
@@ -99,7 +102,7 @@ public class Step_SegmentCellWatershed_Time implements StepFunctions {
 
 		if ((cellImage.getNChannels()>1)||(channelIndex>1))
 			cellImage=duplicator.run(cellImage, channelIndex, channelIndex, 1, cellImage.getNSlices(), 1, cellImage.getNFrames());
-		IJ.run(cellImage, "32-bit", "");	
+			
 		
 		ImagePlus nucleiMasksImage=TIFProcessorImageJ.openTIFImage(workingTable.getFile(_rowIndex, nucleiMasksImageTag, "IMG"));
 		
@@ -126,7 +129,33 @@ public class Step_SegmentCellWatershed_Time implements StepFunctions {
 		_data.showDebugImage(_rawCellsImage, "Original image", true, null);
 		_data.showDebugImage(_nucleiMasksImage, "Cell Masks image", true, null);
 		
-		return _rawCellsImage;
+		IJ.run(_rawCellsImage, "32-bit", "");
+		IJ.run(_nucleiMasksImage, "32-bit", "");
+		
+		ImageStack nucleiMasksStack=_nucleiMasksImage.getStack();
+		int tSize=nucleiMasksStack.getSize();
+		
+		for (int sliceIndex=1;sliceIndex<=tSize;sliceIndex++)
+			nucleiMasksStack.getProcessor(sliceIndex).multiply(3);
+		
+		ImagePlus sumImage = imageCalculator.run("Add create 32-bit stack", _rawCellsImage, _nucleiMasksImage);
+		_data.showDebugImage(sumImage, "Summ image", true, null);
+		
+		ImageStack cellMaskStack= new ImageStack(sumImage.getWidth(), sumImage.getHeight());
+		ImageStack rawStack=sumImage.getStack();
+
+		ImageProcessor maskProcessor;
+		for (int tIndex=1;tIndex<=tSize;tIndex++){
+			maskProcessor=waterSegmentor.findMaxima(rawStack.getProcessor(tIndex),512,cellThresh,MaximumFinder.SEGMENTED,false,false);
+
+			cellMaskStack.addSlice(maskProcessor);
+		}
+		
+		ImagePlus processedImage=new ImagePlus("Cell Masks Image", cellMaskStack);
+		_data.showDebugImage(processedImage, "Cell Masks Image", true, null);
+		
+		
+		return processedImage;//new ImagePlus("test",new ByteProcessor(_rawCellsImage.getWidth(),_rawCellsImage.getHeight()));
 	}
 	
 //	private ImagePlus/*Roi[]*/ segmentNuclei(ImagePlus _rawDapiImage,StepData _data)throws Exception{
