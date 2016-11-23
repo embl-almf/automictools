@@ -95,17 +95,17 @@ public class Step_SegmentDapi implements StepFunctions {
 		_data.showDebugMessage("nucMinSize="+nucMinSize);
 		_data.showDebugMessage("nucThresh="+nucThresh);
 		
-		_data.showDebugImage(_rawDapiMaxImage, "Original image", true, null);
+		_data.showDebugImage(_rawDapiMaxImage, "Original image", true);
 		//IJ.run(_rawDapiMaxImage, "Subtract...", "value="+back_DAPIMax);
 		IJ.run(_rawDapiMaxImage, "Median...", "radius="+nucFilterSize);
-		_data.showDebugImage(_rawDapiMaxImage, "Filtered image", true, null);
+		_data.showDebugImage(_rawDapiMaxImage, "Filtered image", true);
 		
 		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
 		/*ImagePlus nucMaskImg=*/nucSegm.SegSliceThreshold(_rawDapiMaxImage, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
 		
 		nucRois=rMan.getRoisAsArray();
 			
-		_data.showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
+		_data.showDebugImage(_rawDapiMaxImage, "Filtered image with overlay", true, nucRois);
 		
 		
 		return nucRois;

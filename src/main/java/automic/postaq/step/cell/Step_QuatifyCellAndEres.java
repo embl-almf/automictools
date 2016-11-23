@@ -9,14 +9,12 @@ import automic.postaq.step.StepFunctions;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
-//import automic.utils.FileUtils;
 import automic.utils.imagefiles.ImageOpener;
 import automic.utils.roi.ROIManipulator2D;
 import automic.utils.roi.ROIManipulator3D;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.ImageStack;
-import ij.gui.Overlay;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
@@ -136,17 +134,17 @@ public class Step_QuatifyCellAndEres implements StepFunctions {
 		else
 			backgroundRoi=null;
 		
-		_data.showDebugImage(originalStackImage, "Original stack with background Roi", true, new Overlay(backgroundRoi));
+		_data.showDebugImage(originalStackImage, "Original stack with background Roi", true,backgroundRoi);
 		
 		IJ.run(originalStackImage, "32-bit", "");
 		this.subtractBackground(originalStackImage, backgroundRoi,_data);
-		_data.showDebugImage(originalStackImage, "32-bit background subtracted stack", true, new Overlay(backgroundRoi));
+		_data.showDebugImage(originalStackImage, "32-bit background subtracted stack", true,backgroundRoi);
 		
 		sumProjector.setImage(originalStackImage);
 		sumProjector.doProjection();
 		ImagePlus sumProjectedImage=sumProjector.getProjection();
-		_data.showDebugImage(sumProjectedImage, "Sum Projected Image", true,null);
-		_data.showDebugImage(sumProjectedImage, "Sum Projected Image with cell Roi", true, new Overlay(cellRoi));
+		_data.showDebugImage(sumProjectedImage, "Sum Projected Image", true);
+		_data.showDebugImage(sumProjectedImage, "Sum Projected Image with cell Roi", true,cellRoi);
 		
 		sumProjectedImage.setRoi(cellRoi);
 		ImageStatistics cellStatistics=sumProjectedImage.getStatistics(ImageStatistics.AREA|ImageStatistics.MEAN);

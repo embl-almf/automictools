@@ -103,7 +103,7 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedNucleiMasksTag, datasetName);
 		Roi [] nucleiRoi=ROIManipulator2D.maskToRois(maskImage);
 		
-		_data.showDebugImage(dapiImage, "DAPI image with ROIs", true, ROIManipulator2D.roisToOverlay(nucleiRoi));
+		_data.showDebugImage(dapiImage, "DAPI image with ROIs", true, nucleiRoi);
 		
 		if (ROIManipulator2D.isEmptyRoiArr(nucleiRoi)){
 			workingProcessor.setValue(false, _rowIndex, nucIdentTag, "BOOL");
@@ -118,12 +118,12 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 	
 	private ImagePlus segmentNuclei(ImagePlus _rawDapiImage,StepData _data)throws Exception{
 		
-		_data.showDebugImage(_rawDapiImage, "Original image", true, null);
+		_data.showDebugImage(_rawDapiImage, "Original image", true);
 
 		IJ.run(_rawDapiImage, "Median...", String.format("radius=%f stack",nucFilterSize));
 		
 		
-		_data.showDebugImage(_rawDapiImage, "Filtered nuclei image", true, null);
+		_data.showDebugImage(_rawDapiImage, "Filtered nuclei image", true);
 		
 		int tSize=_rawDapiImage.getNFrames();
 		ImageStack maskStack= new ImageStack(_rawDapiImage.getWidth(), _rawDapiImage.getHeight());
@@ -137,7 +137,7 @@ public class Step_SegmentDapi_Time implements StepFunctions {
 		}
 		
 		ImagePlus processedImage=new ImagePlus("Nuclei Masks Image", maskStack);
-		_data.showDebugImage(processedImage, "Nuclei masks image", true, null);
+		_data.showDebugImage(processedImage, "Nuclei masks image", true);
 		return processedImage;
 	}
 	

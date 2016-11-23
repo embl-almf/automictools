@@ -145,7 +145,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 	
 	private Roi[] segmentNuclei3D(ImagePlus _dapiStackImage,StepData _data)throws Exception{
 
-		_data.showDebugImage(_dapiStackImage, "Original image", true, null);
+		_data.showDebugImage(_dapiStackImage, "Original image", true);
 		
 		int ncpu=ThreadUtil.getNbCpus();
 		
@@ -154,7 +154,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		ImageFloat HandMedian=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, median_radius_xy,median_radius_xy, median_radius_z, ncpu,false);
 		ImagePlus medianImage=HandMedian.getImagePlus();
 
-		_data.showDebugImage(medianImage, "Median result", true, null);
+		_data.showDebugImage(medianImage, "Median result", true);
 		
 		
 		//ImageFloat HandOpened=FastFilters3D.filterFloatImage(HandMedian, FastFilters3D.OPENGRAY, opening_radius_xy,opening_radius_xy, opening_radius_z, ncpu,false);
@@ -175,7 +175,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		
 		ImagePlus projectedImage=meanProjector.getProjection();
 		
-		_data.showDebugImage(projectedImage, "Projecting result", true, null);
+		_data.showDebugImage(projectedImage, "Projecting result", true);
 		
 		ImagePlus maskImage=projectedImage.duplicate();
 		
@@ -191,7 +191,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		
 		
 		localThresholder.exec(maskImage, "Otsu", radiusOtsu, 0, 0, true);
-		_data.showDebugImage(maskImage, "Local Otsu mask", true, null);
+		_data.showDebugImage(maskImage, "Local Otsu mask", true);
 		
 		IJ.run("Options...", "iterations=1 count=1 black pad edm=Overwrite do=Nothing");//do not expand borders when eroding
 		
@@ -204,21 +204,21 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		IJ.run(maskImage, "Erode", "");
 		IJ.run(maskImage, "Erode", "");
 		
-		_data.showDebugImage(maskImage, "Closed mask", true, null);
+		_data.showDebugImage(maskImage, "Closed mask", true);
 		
 		//IJ.run("Options...", "iterations=1 count=1 black pad edm=Overwrite do=Nothing");
 		IJ.run(maskImage, "Fill Holes", "");
-		_data.showDebugImage(maskImage, "Holes filled", true, null);
+		_data.showDebugImage(maskImage, "Holes filled", true);
 
 		IJ.run(maskImage, "Distance Map", "");
-		_data.showDebugImage(maskImage, "Distance map", true, null);
+		_data.showDebugImage(maskImage, "Distance map", true);
 
 		IJ.setThreshold(maskImage, 1, 255);
 		maskProcessor=maskImage.getProcessor();
 		ImageProcessor newMaskProcessor=maximumFinder.findMaxima(maskProcessor, watershedNoiseTolerance, 3, MaximumFinder.SEGMENTED, false, false);
 		ImagePlus newMaskImage=new ImagePlus("WaterShedMaskImage", newMaskProcessor);
 
-		_data.showDebugImage(newMaskImage, "watershedMaskImage", true, null);
+		_data.showDebugImage(newMaskImage, "watershedMaskImage", true);
 		
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
 		
@@ -230,7 +230,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		Roi[] nucRois=rMan.getRoisAsArray();
 		ROIManipulator2D.removeSliceInfo(nucRois);
 
-		_data.showDebugImage(projectedImage, "Projected with overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
+		_data.showDebugImage(projectedImage, "Projected with overlay", true, nucRois);
 		
 		//subtract minimal value from projected image
 		projectedImage.setRoi((Roi)null);
@@ -245,7 +245,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		
 		nucRois=particleFilterer.getPassedRois();
 		
-		_data.showDebugImage(projectedImage, "Projected with filtered ROIs overlay", true, ROIManipulator2D.roisToOverlay(nucRois));
+		_data.showDebugImage(projectedImage, "Projected with filtered ROIs overlay", true,nucRois);
 		
 		return nucRois;
 	}

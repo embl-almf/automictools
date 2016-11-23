@@ -1,5 +1,6 @@
 package automic.postaq.step;
 
+import java.awt.Color;
 import java.io.File;
 import java.util.Date;
 
@@ -8,8 +9,12 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiser;
 import automic.utils.DebugVisualiserSettings;
+import automic.utils.roi.ROIManipulator2D;
+import automic.utils.roi.ROIManipulator3D;
 import ij.ImagePlus;
 import ij.gui.Overlay;
+import ij.gui.Roi;
+import mcib3d.geom.Objects3DPopulation;
 
 public class StepData {
 	
@@ -75,10 +80,30 @@ public class StepData {
 	public boolean getDebugFlag(){
 		return debugFlag;
 	}
-	
+
+	public void showDebugImage(ImagePlus _image,String _title,boolean _imageCopy){
+		if(!debugFlag)return;
+		debugVisualiser.addImage(_image, _title, _imageCopy);
+	}
+
 	public void showDebugImage(ImagePlus _image,String _title,boolean _imageCopy,Overlay _overlay){
 		if(!debugFlag)return;
 		debugVisualiser.addImage(_image, _title, _imageCopy, _overlay);
+	}
+
+	public void showDebugImage(ImagePlus _image,String _title,boolean _imageCopy,Roi _roi){
+		if(!debugFlag)return;
+		debugVisualiser.addImage(_image, _title, _imageCopy, new Overlay(_roi));
+	}
+	
+	public void showDebugImage(ImagePlus _image,String _title,boolean _imageCopy,Roi[] _rois){
+		if(!debugFlag)return;
+		debugVisualiser.addImage(_image, _title, _imageCopy, ROIManipulator2D.roisToOverlay(_rois));
+	}
+
+	public void showDebugImage(ImagePlus _image,String _title,boolean _imageCopy,Objects3DPopulation _objects3D, Color _color){
+		if(!debugFlag)return;
+		debugVisualiser.addImage(_image, _title, _imageCopy, ROIManipulator3D.populationToOverlay(_objects3D, _color));
 	}
 	
 	public void showDebugMessage(String _message){

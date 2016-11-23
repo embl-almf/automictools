@@ -14,18 +14,18 @@ import automic.utils.logger.TextWindowLogger;
 import ij.ImageJ;
 
 public class ReadAndRunPipelineXml {
-	static String pipelinePath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/Analysis_Pipelines";//"C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/10082016--HelaKyoto--drugs--stacks--fixed/Analysis_Pipelines";//"C:/tempDat/testPipelineXML";//"C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines";
-	static String pipelineFileName="Quantify_Eres-25092016.xml";//"Extract_Projections_and_Slices-17082016.xml";//"YFP_stacks.xml";
+	static String pipelinePath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Analysis_Pipelines/";//"C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/10082016--HelaKyoto--drugs--stacks--fixed/Analysis_Pipelines";//"C:/tempDat/testPipelineXML";//"C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines";
+	static String pipelineFileName="Quantify_Eres-2chan-19112016.xml";//"Extract_Projections_and_Slices-17082016.xml";//"YFP_stacks.xml";
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/19082016--HelaKyoto--drugs--stacks--fixed";
-		protocolInput.subPathAnalysis ="Analysis-quantify_ERES_2_channles";
+		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/siRNA--Sec23-YFP/04112016--Sec23-YFP--Sec31-A568--fixed--siRNA";
+		protocolInput.subPathAnalysis ="Analysis-test";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=9;
+		protocolInput.startStep=-1;
 		protocolInput.endStep=-1;
-		protocolInput.startDataset=-1;
-		protocolInput.endDataset=-1;
+		protocolInput.startDataset=0;
+		protocolInput.endDataset=2;
 		
 		return protocolInput;
 	}

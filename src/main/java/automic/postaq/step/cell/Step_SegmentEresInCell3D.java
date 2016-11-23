@@ -14,11 +14,9 @@ import automic.utils.DebugVisualiserSettings;
 import automic.utils.FileUtils;
 import automic.utils.imagefiles.ImageOpener;
 import automic.utils.roi.ROIManipulator2D;
-import automic.utils.roi.ROIManipulator3D;
 import ij.IJ;
 import ij.ImagePlus;
 //import ij.ImageStack;
-//import ij.gui.Overlay;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
 import mcib3d.geom.Object3D;
@@ -161,20 +159,20 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 	
 	
 	private Objects3DPopulation segmentEres(ImagePlus _stackImage,Roi _cellRoi,StepData _data)throws Exception{
-		_data.showDebugImage(_stackImage, "32-bit raw data with cell Roi", true, ROIManipulator2D.roisToOverlay(new Roi[]{_cellRoi})/*new Overlay(_cellRoi)*/);
+		_data.showDebugImage(_stackImage, "32-bit raw data with cell Roi", true,_cellRoi);
 		
 		Rectangle cellRoiRectangle=_cellRoi.getBounds();
 		
 		this.fillBlackOutOfCell(_stackImage, _cellRoi);
 
-		_data.showDebugImage(_stackImage, "raw data with black out of cell", true, null);
+		_data.showDebugImage(_stackImage, "raw data with black out of cell", true);
 		
 		_stackImage.setRoi(_cellRoi);
 		
 		ImagePlus cropImage=_stackImage.duplicate();
 		cropImage.setRoi((Roi)null);
 		_stackImage.setRoi((Roi)null);
-		_data.showDebugImage(cropImage, "Crop Image", true, null);
+		_data.showDebugImage(cropImage, "Crop Image", true);
 		
 //		int ncpu=ThreadUtil.getNbCpus();
 //		ImageFloat originalHandler=new ImageFloat(_stackImage);
@@ -197,14 +195,14 @@ public class Step_SegmentEresInCell3D implements StepFunctions {
 		
 		Objects3DPopulation segmentedEresPopulation=eresSegmentor.segment3D(cropImage);
 		ImagePlus cleanedImage=eresSegmentor.getCleanedImagePlus();
-		_data.showDebugImage(cleanedImage, "Cleaned image", true, null);
-		_data.showDebugImage(cleanedImage, "Cleaned image with segmented ERES overlay", true, ROIManipulator3D.populationToOverlay(segmentedEresPopulation,Color.ORANGE));
-		_data.showDebugImage(eresSegmentor.getMaskImage(), "ERES Mask image", true, null);
+		_data.showDebugImage(cleanedImage, "Cleaned image", true);
+		_data.showDebugImage(cleanedImage, "Cleaned image with segmented ERES overlay", true, segmentedEresPopulation,Color.ORANGE);
+		_data.showDebugImage(eresSegmentor.getMaskImage(), "ERES Mask image", true);
 
 		for (Object3D eresObject:segmentedEresPopulation.getObjectsList())
 			eresObject.translate(cellRoiRectangle.x, cellRoiRectangle.y, 0);
 		
-		_data.showDebugImage(_stackImage, "Original image with segmented ERES overlay", true, ROIManipulator3D.populationToOverlay(segmentedEresPopulation,Color.ORANGE));
+		_data.showDebugImage(_stackImage, "Original image with segmented ERES overlay", true, segmentedEresPopulation,Color.ORANGE);
 		
 		return  segmentedEresPopulation;//new Objects3DPopulation();//
 	}

@@ -114,7 +114,7 @@ public class Step_SegmentCellWatershed_Time implements StepFunctions {
 		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedCellsMasksTag, datasetName);
 		Roi [] cellsRoi=ROIManipulator2D.maskToRois(maskImage);
 		
-		_data.showDebugImage(cellImage, "Cell image image with ROIs", true, ROIManipulator2D.roisToOverlay(cellsRoi));
+		_data.showDebugImage(cellImage, "Cell image image with ROIs", true, cellsRoi);
 		
 		if (ROIManipulator2D.isEmptyRoiArr(cellsRoi)){
 			workingProcessor.setValue(false, _rowIndex, cellIdentTag, "BOOL");
@@ -126,8 +126,8 @@ public class Step_SegmentCellWatershed_Time implements StepFunctions {
 	}
 	
 	private ImagePlus segmentCells(ImagePlus _rawCellsImage,ImagePlus _nucleiMasksImage,StepData _data)throws Exception{
-		_data.showDebugImage(_rawCellsImage, "Original image", true, null);
-		_data.showDebugImage(_nucleiMasksImage, "Cell Masks image", true, null);
+		_data.showDebugImage(_rawCellsImage, "Original image", true);
+		_data.showDebugImage(_nucleiMasksImage, "Cell Masks image", true);
 		
 		IJ.run(_rawCellsImage, "32-bit", "");
 		IJ.run(_nucleiMasksImage, "32-bit", "");
@@ -139,7 +139,7 @@ public class Step_SegmentCellWatershed_Time implements StepFunctions {
 			nucleiMasksStack.getProcessor(sliceIndex).multiply(3);
 		
 		ImagePlus sumImage = imageCalculator.run("Add create 32-bit stack", _rawCellsImage, _nucleiMasksImage);
-		_data.showDebugImage(sumImage, "Summ image", true, null);
+		_data.showDebugImage(sumImage, "Summ image", true);
 		
 		ImageStack cellMaskStack= new ImageStack(sumImage.getWidth(), sumImage.getHeight());
 		ImageStack rawStack=sumImage.getStack();
@@ -152,7 +152,7 @@ public class Step_SegmentCellWatershed_Time implements StepFunctions {
 		}
 		
 		ImagePlus processedImage=new ImagePlus("Cell Masks Image", cellMaskStack);
-		_data.showDebugImage(processedImage, "Cell Masks Image", true, null);
+		_data.showDebugImage(processedImage, "Cell Masks Image", true);
 		
 		
 		return processedImage;//new ImagePlus("test",new ByteProcessor(_rawCellsImage.getWidth(),_rawCellsImage.getHeight()));

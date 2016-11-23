@@ -17,7 +17,6 @@ import automic.utils.imagefiles.ImageOpener;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImagePlus;
-import ij.gui.Overlay;
 import ij.gui.Roi;
 import ij.gui.ShapeRoi;
 //import ij.gui.Roi;
@@ -116,17 +115,17 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 			brightImageStack=duplicator.run(brightImageStack, brightFieldChannelIndex, brightFieldChannelIndex, 1, brightImageStack.getNSlices(), 1, 1);
 			
 		IJ.run(brightImageStack, "Grays", "");
-		_data.showDebugImage(brightImageStack, "Original image in gray", true, null);
+		_data.showDebugImage(brightImageStack, "Original image in gray", true);
 
 		//preparing seed image
 		Roi[] nucRois=ROIManipulator2D.flsToRois(workingTable.getFile(_rowIndex, nucleiRoiTag,"ROI"));
-		_data.showDebugImage(brightImageStack, "Original image in gray with nucRois", true, ROIManipulator2D.roisToOverlay(nucRois));
+		_data.showDebugImage(brightImageStack, "Original image in gray with nucRois", true, nucRois);
 		
 		ImagePlus nucleiMask=createNucleiMask(brightImageStack.getWidth(), brightImageStack.getHeight(), nucRois);
-		_data.showDebugImage(nucleiMask, "Nuclei Masks", true, null);
+		_data.showDebugImage(nucleiMask, "Nuclei Masks", true);
 		
 		drawWhiteRectangle(nucleiMask, nucleiMaskBorderWidth);
-		_data.showDebugImage(nucleiMask, "Nuclei Masks with rectangle", true, null);
+		_data.showDebugImage(nucleiMask, "Nuclei Masks with rectangle", true);
 		
 		//preparing image for watershed
 		int ncpu=ThreadUtil.getNbCpus();
@@ -137,13 +136,13 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 		ImagePlus varianceImage=HandVariance.getImagePlus();
 		IJ.run(varianceImage, "Square Root"/*"Log"*/, "stack");
 
-		_data.showDebugImage(varianceImage, "Standard deviation 3d filter result", true, null);
+		_data.showDebugImage(varianceImage, "Standard deviation 3d filter result", true);
 		
 		averageProjector.setImage(varianceImage);
 		averageProjector.doProjection();
 
 		ImagePlus averageProjectedSdImage=averageProjector.getProjection();
-		_data.showDebugImage(averageProjectedSdImage, "Average Projected SD image", true, null);
+		_data.showDebugImage(averageProjectedSdImage, "Average Projected SD image", true);
 
 		ImageProcessor projectedProcessor=averageProjectedSdImage.getProcessor();
 		projectedProcessor.setThreshold(0, brightfieldThreshold, projectedProcessor.getLutUpdateMode());
@@ -159,7 +158,7 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 			backgroundRoi=thresholdToSelection.convert(projectedProcessor);
 		else
 			backgroundRoi=null;
-		_data.showDebugImage(averageProjectedSdImage, "Background Roi", true, new Overlay(backgroundRoi));
+		_data.showDebugImage(averageProjectedSdImage, "Background Roi", true, backgroundRoi);
 		Roi erodedBackGroundRoi;
 		try{
 			erodedBackGroundRoi=RoiEnlarger.enlarge(backgroundRoi, -backgroundDilationPixels);
@@ -170,8 +169,8 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 			erodedBackGroundRoi.setStrokeColor(Color.BLUE);
 			workingProcessor.saveRoiToTable(_rowIndex, erodedBackGroundRoi, backgroundRoiTag, outputFileName);
 		}
-		_data.showDebugImage(averageProjectedSdImage, "Background Roi", true, new Overlay(backgroundRoi));
-		_data.showDebugImage(averageProjectedSdImage, "Eroded Background Roi", true, new Overlay(erodedBackGroundRoi));
+		_data.showDebugImage(averageProjectedSdImage, "Background Roi", true, backgroundRoi);
+		_data.showDebugImage(averageProjectedSdImage, "Eroded Background Roi", true, erodedBackGroundRoi);
 		
 		
 		//run watershed
@@ -179,7 +178,7 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 		Watershed3D watershed3D=new Watershed3D(averageProjectedSdImage.getImageStack(), nucleiMask.getImageStack(), (int)backgroundThreshold, 125);
 		ImagePlus cellMask16=watershed3D.getWatershedImage3D().getImagePlus();
 		
-		_data.showDebugImage(cellMask16, "Cell Masks", true, null);
+		_data.showDebugImage(cellMask16, "Cell Masks", true);
 		
 		Roi[] cellRois=this.getCellRoisFrom16BitMask(cellMask16);
 		int nCells=(cellRois==null)?0:cellRois.length;
@@ -193,7 +192,7 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 			workingTable.setBooleanValue(false, _rowIndex, "Success");
 
 		_data.showDebugMessage("Number of found cells is"+nCells);
-		_data.showDebugImage(brightImageStack, "Original Stack Overlayed with cell masks", true, ROIManipulator2D.roisToOverlay(cellRois));
+		_data.showDebugImage(brightImageStack, "Original Stack Overlayed with cell masks", true, cellRois);
 		
 		return;
 	}
