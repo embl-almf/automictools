@@ -855,6 +855,7 @@ public class AutomicBrowser implements PlugIn {
 		//new WaitForUserDialog("test Maven project").show();
 		
 		//IJ.runPlugIn(clazz.getName(),"");
+
 		IJ.runPlugIn(clazz.getName(),"C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/siRNA--Sec23-YFP/Summary analysis 2 replicates 04112016 and 05112016/summary_merged_filtered6 neg9 and control 68h no threshold.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
