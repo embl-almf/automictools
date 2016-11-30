@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class BrowserSettings{
-    boolean fitImages=false;
+    boolean fitImages=true;
     boolean repaintImages=false;
     boolean showOverlays=true;
 

@@ -494,6 +494,15 @@ public class TableModel extends DefaultTableModel {
 		return resultArray;
 	}
 
+	public boolean[] getBooleanArray(String _tag)throws Exception{
+		int columnIndex=colSpec.getValueColumnIndex(_tag, "BOOL");
+		final int nData=this.getRowCount();
+		boolean[] resultArray=new boolean[nData];
+		for(int i=0;i<nData;i++)
+			resultArray[i]=(boolean)this.getValueAt(i, columnIndex);
+		return resultArray;
+	}
+	
 	public String[] getUniqueFactorValues(String _tag)throws Exception{
 		String[] factorArray=this.getFactorArray(_tag);
 		Set<String> set = new LinkedHashSet<String>(Arrays.asList(factorArray));
@@ -558,7 +567,9 @@ public class TableModel extends DefaultTableModel {
 		double[] res=new double[ndat];
 		
 		for (int i=0;i<ndat;i++){
-			res[i]=(Double)this.getValueAt(i, columnIndex);//Double.parseDouble(sdata[i][icol]);
+			Double value=(Double)this.getValueAt(i, columnIndex);
+			if(value==null) value=Double.NaN;
+			res[i]=value;//Double.parseDouble(sdata[i][icol]);
 		}
 		return res;
 	}

@@ -432,10 +432,10 @@ public class MainWindow extends JFrame{
 		//populate menus with actions
 		for (BrowserAction _eventAction:_eventActions){
 			switch(_eventAction.getActionType()){
-				case BrowserAction.SAVE_DATA_TABLE:
-				case BrowserAction.CHANGE_ROOT_PATH_DEEP:					 dataMenu.add(_eventAction); 	  break;
+				case BrowserAction.DATA_MANIPULATION:						 dataMenu.add(_eventAction); 	  break;
+				case BrowserAction.SET_IMAGE_CHOISE_VISUALISATION_SETTINGS:
 				case BrowserAction.SET_IMAGE_BOOLEAN_VISUALISATION_SETTINGS: settingsMenu.add(_eventAction);  break;
-				case BrowserAction.START_EXTENTION:					 		 extentionsMenu.add(_eventAction);break;
+				case BrowserAction.START_EXTENSION:					 		 extentionsMenu.add(_eventAction);break;
 			}
 		}
 		

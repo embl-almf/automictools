@@ -11,15 +11,15 @@ public abstract class BrowserAction extends AbstractAction{
 
 	public static final String SET_IMAGE_BOOLEAN_VISUALISATION_SETTINGS="Set boolean setting";
 	
-	public static final String SET_IMAGE_BOOLEAN_VISUALISATION_SETTINGS="Set boolean setting";
+	//public static final String SET_IMAGE_BOOLEAN_VISUALISATION_SETTINGS="Set boolean setting";
 	public static final String SET_IMAGE_CHOISE_VISUALISATION_SETTINGS="Set choise setting";
 	
 	
-	public static final String SAVE_DATA_TABLE="Save data table";
-	public static final String CHANGE_ROOT_PATH_DEEP="Change root path";
+	public static final String DATA_MANIPULATION="Data manipulation";
+	//public static final String CHANGE_ROOT_PATH_DEEP="Change root path";
 	
 	
-	public static final String START_EXTENTION="Start extention";
+	public static final String START_EXTENSION="Start extention";
 	
 	private String actionType; 
 	
