@@ -17,11 +17,11 @@ public abstract class RunFLIPRPipeline {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/Data--Anita--TLRC/Analysis--FLIPR--27102016";
+		protocolInput.dataPath="D:/tempDat/TLRC/Anita--FLIPR/Analysis--FLIPR--27102016";
 		protocolInput.subPathAnalysis ="Test_1";
 		protocolInput.globalExperimentTableName="Manual_summary_file.txt";
-		protocolInput.startStep=-1;
-		protocolInput.endStep=-1;
+		protocolInput.startStep=2;
+		protocolInput.endStep=2;
 		protocolInput.startDataset=-1;
 		protocolInput.endDataset=-1;
 		

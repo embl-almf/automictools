@@ -21,11 +21,21 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
 		step=new RunningStepFactory(Step_ExtractSeries.class).create();
 		stepList.add(step);
 		
-        //segment nuclei
+		//remove empty slices
+		step=new RunningStepFactory(Step_DeleteFrames.class).create();
+		step.setInputSettingValue("Channel Index", 1);
+		stepList.add(step);
+		
+		//remove empty slices
+		step=new RunningStepFactory(Step_AlignTime.class).create();
+		step.setInputSettingValue("Reference Channel Index", 1);
+		stepList.add(step);
+		
+		//segment nuclei
         step=new RunningStepFactory(Step_SegmentDapi_Time.class).create();
         step.setInputSettingValue("Segmented Nuclei Roi Tag", "Nuclei.Roi");
         step.setInputSettingValue("Segmented Nuclei Mask Tag", "Nuclei.Mask");
-        step.setInputSettingValue("DAPI Image Tag", "Extracted.Series");
+        step.setInputSettingValue("DAPI Image Tag", "Aligned.Series");
         step.setInputSettingValue("Input Channel Index", 1);
         
         step.setInputSettingValue("Minimal nucleus size", 100.0);
@@ -38,7 +48,7 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
         step=new RunningStepFactory(Step_SegmentCellWatershed_Time.class).create();
         step.setInputSettingValue("Segmented Cells Roi Tag", "Cells.Roi");
         step.setInputSettingValue("Segmented Cells Mask Tag","Cells.Mask");
-        step.setInputSettingValue("Input Image Tag", "Extracted.Series");
+        step.setInputSettingValue("Input Image Tag", "Aligned.Series");
         step.setInputSettingValue("Input Channel Index", 3);
         step.setInputSettingValue("Nuclei Masks Image Tag", "Nuclei.Mask");
         

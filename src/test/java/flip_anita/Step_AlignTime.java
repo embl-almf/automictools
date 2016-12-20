@@ -1,0 +1,141 @@
+package flip_anita;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import automic.parameters.ParameterCollection;
+import automic.parameters.ParameterType;
+import automic.postaq.step.StepData;
+import automic.postaq.step.StepFunctions;
+import automic.table.TableProcessor;
+import automic.utils.DebugVisualiserSettings;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
+import de.embl.cmci.registration.MultiStackReg_;
+import ij.CompositeImage;
+import ij.IJ;
+import ij.ImagePlus;
+import ij.plugin.Duplicator;
+import ij.plugin.RGBStackMerge;
+import ij.process.LUT;
+
+public class Step_AlignTime implements StepFunctions {
+	private static final String tempAlignmentFileName="tempAlignment.txt";
+	//default parameters values
+	private final String DEFAULT_RAW_IMAGE_TAG=	"Extracted.Series.Cut";
+	private final String DEFAULT_OUTPUT_IMAGE_TAG="Aligned.Series";
+	
+	//input parameters
+	
+	String 	rawImageTag;
+	int 	referenceChannelIndex;
+	String 	outputImageTag;
+	
+	Duplicator duplicator;
+	MultiStackReg_ stackRegistrator;
+	String tempFileFullString;
+	Path tempFileFullPath;
+	
+	@Override
+	public String getStepInformation(){
+		return "Align time series";
+	}
+	
+	@Override
+	public ParameterCollection createParameterCollection() {
+		ParameterCollection newParameterCollection=new ParameterCollection();
+		
+		//parameters without default values
+		
+		//parameters with default values
+		newParameterCollection.addParameter("Raw Image Tag", 		null, DEFAULT_RAW_IMAGE_TAG, 		ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Reference Channel Index",	null, null, 					ParameterType.INT_PARAMETER);
+		newParameterCollection.addParameter("Output Image Tag", 	null, DEFAULT_OUTPUT_IMAGE_TAG, 	ParameterType.STRING_PARAMETER);
+		
+		return newParameterCollection;
+	}
+	
+	@Override
+	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
+		
+		rawImageTag=		(String)_stepParameterCollection.getParameterValue("Raw Image Tag");
+		referenceChannelIndex=(int)	_stepParameterCollection.getParameterValue("Reference Channel Index");
+		outputImageTag=		(String)_stepParameterCollection.getParameterValue("Output Image Tag");
+	}
+
+	@Override
+	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
+		TableProcessor tableProcessor=_data.getWorkingProcessor();
+		
+		tableProcessor.addFileColumns(outputImageTag, "IMG");
+		
+		duplicator=new Duplicator();
+		stackRegistrator=new MultiStackReg_();
+		stackRegistrator.setTransformation(MultiStackReg_.TRANSLATION);
+		
+		tempFileFullPath=Paths.get(_data.getWorkingTable().getRootPath(),tempAlignmentFileName);
+		tempFileFullString=tempFileFullPath.toString();
+		//stackRegistrator.setLoadPath(rootPath);
+		//stackRegistrator.setSavePath(rootPath);
+		
+		//stackRegistrator.setLoadFile(tempAlignmentFileName);
+		//stackRegistrator.setSaveFile(tempAlignmentFileName);
+	}
+
+	@Override
+	public void doWithEachDataset(StepData _data,int _rowIndex)throws Exception{
+		TableProcessor workingProcessor=_data.getWorkingProcessor();
+		
+		final String outputFileName=String.format("Dataset %05d", _rowIndex+1);
+		
+		File inputFile=workingProcessor.getFile(_rowIndex, rawImageTag, "IMG");
+		
+		ImagePlus inputImage=ImageOpenerWithBioformats.openImage(inputFile);
+		LUT[] originalLuts=inputImage.getLuts();
+		
+		int nChannels=inputImage.getNChannels();
+		int nTimePoints=inputImage.getNFrames();
+		
+		ImagePlus[] channelImages=new ImagePlus[nChannels];
+		for (int channelIndex=1;channelIndex<=nChannels;channelIndex++){
+			channelImages[channelIndex-1]=duplicator.run(inputImage, channelIndex, channelIndex, 1, 1, 1, nTimePoints);
+		}
+		ImagePlus referenceChannel=channelImages[referenceChannelIndex-1];
+		
+		stackRegistrator.setSaveTransform(true);
+		stackRegistrator.setSrcAction("Align");
+		
+		stackRegistrator.setSrcImg(referenceChannel);
+		stackRegistrator.core(tempFileFullString, "");
+		
+		stackRegistrator.setSaveTransform(false);
+		stackRegistrator.setSrcAction("Load Transformation File");
+	//stackRegistrator.setTransformation(MultiStackReg_.RIGID_BODY);
+		for (int channelIndex=0;channelIndex<nChannels;channelIndex++){
+			if (channelIndex==referenceChannelIndex-1) continue;
+			stackRegistrator.setSrcImg(channelImages[channelIndex]);
+			stackRegistrator.core("", tempFileFullString);
+			
+		}
+		
+		ImagePlus outputImage=(CompositeImage)RGBStackMerge.mergeChannels(channelImages, false);
+		if(nChannels>1)
+			((CompositeImage)outputImage).setLuts(originalLuts);
+		else
+			outputImage.setLut(originalLuts[0]);
+
+		outputImage.setDisplayMode(IJ.COLOR);		
+		workingProcessor.saveImageToTable(_rowIndex, outputImage, outputImageTag, outputFileName);
+		Files.delete(tempFileFullPath);
+	}
+	
+	@Override
+	public void doAfterIteratingThroughDatasets(StepData _data) throws Exception{}
+
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
+		return null;
+	}
+}

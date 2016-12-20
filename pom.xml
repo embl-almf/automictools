@@ -79,6 +79,10 @@
 			<groupId>sc.fiji</groupId>
 			<artifactId>IO_</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>com.github.cmci</groupId>
+			<artifactId>MultiStackRegistration</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -204,11 +208,6 @@
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
-				<groupId>sc.fiji</groupId>
-				<artifactId>Auto_Threshold</artifactId>
-				<version>1.16-SNAPSHOT</version>
-			</dependency>
-			<dependency>
 				<groupId>commons-io</groupId>
 				<artifactId>commons-io</artifactId>
 				<version>2.4</version>
@@ -297,6 +296,16 @@
 				<groupId>sc.fiji</groupId>
 				<artifactId>IO_</artifactId>
 				<version>2.3.1</version>
+			</dependency>
+			<dependency>
+				<groupId>sc.fiji</groupId>
+				<artifactId>Auto_Threshold</artifactId>
+				<version>1.16.4</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.cmci</groupId>
+				<artifactId>MultiStackRegistration</artifactId>
+				<version>v1.46.2</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
