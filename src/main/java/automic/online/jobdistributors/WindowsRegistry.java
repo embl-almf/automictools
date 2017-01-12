@@ -10,7 +10,7 @@ import java.io.StringWriter;
 /**
  * @author Oleg Ryaboy, based on work by Miguel Enriquez 
  */
-class WindowsRegistry {
+public class WindowsRegistry {
 
 	/**
 	 * 
