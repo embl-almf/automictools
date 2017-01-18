@@ -71,8 +71,6 @@ public class Step_AlignTime implements StepFunctions {
 		tableProcessor.addFileColumns(outputImageTag, "IMG");
 		
 		duplicator=new Duplicator();
-		stackRegistrator=new MultiStackReg_();
-		stackRegistrator.setTransformation(MultiStackReg_.TRANSLATION);
 		
 		tempFileFullPath=Paths.get(_data.getWorkingTable().getRootPath(),tempAlignmentFileName);
 		tempFileFullString=tempFileFullPath.toString();
@@ -92,40 +90,61 @@ public class Step_AlignTime implements StepFunctions {
 		File inputFile=workingProcessor.getFile(_rowIndex, rawImageTag, "IMG");
 		
 		ImagePlus inputImage=ImageOpenerWithBioformats.openImage(inputFile);
-		LUT[] originalLuts=inputImage.getLuts();
 		
 		int nChannels=inputImage.getNChannels();
 		int nTimePoints=inputImage.getNFrames();
 		
 		ImagePlus[] channelImages=new ImagePlus[nChannels];
+		//LUT[] originalLuts=inputImage.getLuts();
+		LUT[] originalLuts=new LUT[nChannels];
 		for (int channelIndex=1;channelIndex<=nChannels;channelIndex++){
+			//originalLuts[channelIndex-1]=inputImage.getChannelProcessor();
 			channelImages[channelIndex-1]=duplicator.run(inputImage, channelIndex, channelIndex, 1, 1, 1, nTimePoints);
+			//originalLuts[channelIndex-1]=channelImages[channelIndex-1].getProcessor().getLut();
 		}
 		ImagePlus referenceChannel=channelImages[referenceChannelIndex-1];
+
+		stackRegistrator=new MultiStackReg_();
+		stackRegistrator.setTransformation(MultiStackReg_.TRANSLATION);
+		stackRegistrator.setLoadPath("");
+		stackRegistrator.setSavePath("");
 		
 		stackRegistrator.setSaveTransform(true);
 		stackRegistrator.setSrcAction("Align");
+		stackRegistrator.setTgtAction("");
 		
 		stackRegistrator.setSrcImg(referenceChannel);
 		stackRegistrator.core(tempFileFullString, "");
 		
-		stackRegistrator.setSaveTransform(false);
-		stackRegistrator.setSrcAction("Load Transformation File");
-	//stackRegistrator.setTransformation(MultiStackReg_.RIGID_BODY);
+
 		for (int channelIndex=0;channelIndex<nChannels;channelIndex++){
 			if (channelIndex==referenceChannelIndex-1) continue;
-			stackRegistrator.setSrcImg(channelImages[channelIndex]);
-			stackRegistrator.core("", tempFileFullString);
+
+			stackRegistrator=new MultiStackReg_();
+			stackRegistrator.setLoadPath("");
+			stackRegistrator.setSavePath("");
+			
+			stackRegistrator.setSaveTransform(false);
+			stackRegistrator.setSrcAction("Ignore");
+			stackRegistrator.setTgtAction("Load Transformation File");
+			stackRegistrator.setTransformation(MultiStackReg_.TRANSLATION);
+			
+			stackRegistrator.setTgtImg(channelImages[channelIndex]);
+			stackRegistrator.setSrcImg(referenceChannel);
+			stackRegistrator.core("",tempFileFullString);
 			
 		}
 		
 		ImagePlus outputImage=(CompositeImage)RGBStackMerge.mergeChannels(channelImages, false);
-		if(nChannels>1)
-			((CompositeImage)outputImage).setLuts(originalLuts);
-		else
-			outputImage.setLut(originalLuts[0]);
+		
+//		if(nChannels>1)
+//			((CompositeImage)outputImage).setLuts(originalLuts);
+//		else
+//			outputImage.setLut(originalLuts[0]);
 
-		outputImage.setDisplayMode(IJ.COLOR);		
+		//outputImage.setDisplayMode(IJ.COLOR);		
+		outputImage.setDisplayMode(IJ.GRAYSCALE);
+		
 		workingProcessor.saveImageToTable(_rowIndex, outputImage, outputImageTag, outputFileName);
 		Files.delete(tempFileFullPath);
 	}
