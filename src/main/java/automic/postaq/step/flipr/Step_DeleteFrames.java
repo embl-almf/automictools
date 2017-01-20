@@ -1,4 +1,4 @@
-package flip_anita;
+package automic.postaq.step.flipr;
 
 import java.io.File;
 
@@ -20,13 +20,15 @@ public class Step_DeleteFrames implements StepFunctions {
 	private final String DEFAULT_RAW_IMAGE_TAG=	"Extracted.Series";
 	private final String DEFAULT_SLICE_INDEXES_TAG="Removed.Slices";
 	private final String DEFAULT_OUTPUT_IMAGE_TAG="Extracted.Series.Cut";
-	private final int	 DEFAULT_SUBTRACT_VALUE=30;
+	private final int	 DEFAULT_SUBTRACT_VALUE=1;
+	private final double DEFAULT_EMPTINESS_VALUE=0.5;
 	
 	//input parameters
 	
 	String 	rawImageTag;
 	int 	channelIndex;
 	int 	subtractValue;
+	double 	emptinessValue;
 	String 	removedSlicesTag;
 	String 	outputImageTag;
 	
@@ -47,6 +49,7 @@ public class Step_DeleteFrames implements StepFunctions {
 		newParameterCollection.addParameter("Raw Image Tag", 		null, DEFAULT_RAW_IMAGE_TAG, 		ParameterType.STRING_PARAMETER);
 		newParameterCollection.addParameter("Channel Index",		null, null, 						ParameterType.INT_PARAMETER);
 		newParameterCollection.addParameter("Subtract Value",		null, DEFAULT_SUBTRACT_VALUE, 		ParameterType.INT_PARAMETER);
+		newParameterCollection.addParameter("Emptiness Value",		null, DEFAULT_EMPTINESS_VALUE, 		ParameterType.DOUBLE_PARAMETER);
 		newParameterCollection.addParameter("Removed slices tag",	null, DEFAULT_SLICE_INDEXES_TAG, 	ParameterType.STRING_PARAMETER);
 		newParameterCollection.addParameter("Output Image Tag", 	null, DEFAULT_OUTPUT_IMAGE_TAG, 	ParameterType.STRING_PARAMETER);
 		
@@ -59,6 +62,7 @@ public class Step_DeleteFrames implements StepFunctions {
 		rawImageTag=		(String)_stepParameterCollection.getParameterValue("Raw Image Tag");
 		channelIndex=		(int)	_stepParameterCollection.getParameterValue("Channel Index");
 		subtractValue=		(int)	_stepParameterCollection.getParameterValue("Subtract Value");
+		emptinessValue=		(double)_stepParameterCollection.getParameterValue("Emptiness Value");
 		removedSlicesTag=	(String)_stepParameterCollection.getParameterValue("Removed slices tag");
 		outputImageTag=		(String)_stepParameterCollection.getParameterValue("Output Image Tag");
 	}
@@ -84,7 +88,7 @@ public class Step_DeleteFrames implements StepFunctions {
 		ImagePlus inputImage=ImageOpenerWithBioformats.openImage(inputFile);
 		
 		ImageStack channelImageStack=duplicator.run(inputImage, channelIndex, channelIndex, 1, 1, 1, inputImage.getNFrames()).getStack();
-		long critical0=(int)(inputImage.getWidth()*inputImage.getHeight()*0.7);
+		long critical0=(int)(inputImage.getWidth()*inputImage.getHeight()*emptinessValue);
 		String indexString="";
 		ImageProcessor currentProcessor;
 		for (int frameIndex=inputImage.getNFrames();frameIndex>0;frameIndex--){

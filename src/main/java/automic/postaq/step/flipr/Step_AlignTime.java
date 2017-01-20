@@ -1,4 +1,4 @@
-package flip_anita;
+package automic.postaq.step.flipr;
 
 import java.io.File;
 import java.nio.file.Files;

@@ -32,7 +32,7 @@ public class Step_SegmentCellWatershed_Time_immob implements StepFunctions {
 	double cellMinSize=3000;
 	//double cellFilterSize=5;
 	double cellThresh=10000;
-	String cellIdentTag="Nuclei.Found";
+	String cellIdentTag="Cells.Found";
 	
 	
 	Duplicator duplicator;
@@ -115,17 +115,23 @@ public class Step_SegmentCellWatershed_Time_immob implements StepFunctions {
 		String datasetName=String.format("Dataset_%05d",_rowIndex+1);
 		
 		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedCellsMasksTag, datasetName);
+
 		Roi [] cellsRoi=ROIManipulator2D.maskToRois(maskImage);
 		
 		_data.showDebugImage(cellImage, "Cell image image with ROIs", true, cellsRoi);
 		
 		if (ROIManipulator2D.isEmptyRoiArr(cellsRoi)){
 			workingProcessor.setValue(false, _rowIndex, cellIdentTag, "BOOL");
+			return;
 		}
-		else{
-			workingProcessor.setValue(true, _rowIndex, cellIdentTag, "BOOL");
-			workingProcessor.saveRoisToTable(_rowIndex, cellsRoi, segmentedCellsRoiTag, datasetName);
-		}
+		
+		int nCells=cellsRoi.length;
+		for (int i=0;i<nCells;i++)
+			cellsRoi[i].setName(String.format("C%04d", i+1));
+		
+		workingProcessor.setValue(true, _rowIndex, cellIdentTag, "BOOL");
+		workingProcessor.saveRoisToTable(_rowIndex, cellsRoi, segmentedCellsRoiTag, datasetName);
+		
 	}
 	
 	private ImagePlus segmentCells(ImagePlus _rawCellsImage,ImagePlus _nucleiMasksImage,StepData _data)throws Exception{

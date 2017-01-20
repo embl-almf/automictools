@@ -8,6 +8,11 @@ import automic.postaq.step.RunningStep;
 import automic.postaq.step.RunningStepFactory;
 import automic.postaq.step.cell.Step_SegmentCellWatershed_Time_immob;
 import automic.postaq.step.cell.Step_SegmentDapi_Time_immob;
+import automic.postaq.step.flipr.Step_AlignTime;
+import automic.postaq.step.flipr.Step_DeleteFrames;
+import automic.postaq.step.flipr.Step_ExtractSeries;
+import automic.postaq.step.flipr.Step_FilterCells;
+import automic.postaq.step.flipr.Step_QuantifyCells;
 
 public class FLIPRPipeline implements PredefinedPipelineSteps {
 	
@@ -49,7 +54,7 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
         step.setInputSettingValue("Segmented Cells Roi Tag", "Cells.Roi");
         step.setInputSettingValue("Segmented Cells Mask Tag","Cells.Mask");
         step.setInputSettingValue("Input Image Tag", "Aligned.Series");
-        step.setInputSettingValue("Input Channel Index", 3);
+        step.setInputSettingValue("Input Channel Index", 2);
         step.setInputSettingValue("Nuclei Masks Image Tag", "Nuclei.Mask");
         
         step.setInputSettingValue("Minimal cell size", 500.0);
@@ -58,6 +63,31 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
         
         stepList.add(step);
 
+        //fliter cells
+        step=new RunningStepFactory(Step_FilterCells.class).create();
+        step.setInputSettingValue("Cells Roi Tag", "Cells.Roi");
+        step.setInputSettingValue("Input Image Tag", "Aligned.Series");
+        step.setInputSettingValue("FLIPR Channel Index", 2);
+        step.setInputSettingValue("Filtered Cells Roi Tag", "Filtered.Cells.Roi");
+        
+        step.setInputSettingValue("Minimal cell size", 10.0);
+        step.setInputSettingValue("Maximal cell size", 10000.0);
+        step.setInputSettingValue("Maximal FLIPR intensity", 254.0);
+        
+        step.setInputSettingValue("Cells Identified Tag", "Cells.Found");
+        
+        stepList.add(step);
+        
+        //quantify cells
+        step=new RunningStepFactory(Step_QuantifyCells.class).create();
+        step.setInputSettingValue("Cells Roi Tag", "Filtered.Cells.Roi");
+        step.setInputSettingValue("Input Image Tag", "Aligned.Series");
+        step.setInputSettingValue("Input Channel Index", 2);
+        step.setInputSettingValue("Quantified Tables Tag", "Quantified.Tables");
+        
+        step.setInputSettingValue("Cells Identified Tag", "Cells.Found");
+        
+        stepList.add(step);
         
 		return stepList;
 	}

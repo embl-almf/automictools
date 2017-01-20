@@ -1,4 +1,4 @@
-package flip_anita;
+package automic.postaq.step.flipr;
 
 import java.io.File;
 
@@ -53,6 +53,8 @@ public class Step_ExtractSeries implements StepFunctions {
 
 	@Override
 	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
+		_data.getWorkingTable().setRootPathDeep(_data.getAnalysisPath());
+		
 		TableProcessor tableProcessor=_data.getWorkingProcessor();
 		
 		tableProcessor.addFileColumns(extractedSeriesTag, "IMG");
@@ -65,7 +67,7 @@ public class Step_ExtractSeries implements StepFunctions {
 		
 		final String outputFileName=String.format("Dataset %05d", _rowIndex+1);
 		
-		File inputFile=workingProcessor.getFile(_rowIndex, rawImageTag, "IMG");
+		File inputFile=workingProcessor.getFile(_rowIndex, rawImageTag, "IMGS");
 		
 		ImagePlus[] allSeries=ImageOpenerWithBioformats.openImageSeries(inputFile);
 		
