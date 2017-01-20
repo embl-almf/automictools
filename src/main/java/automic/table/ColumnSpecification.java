@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  */
 @SuppressWarnings("serial")
 public class ColumnSpecification{
-	public static final List<String> fileTypes=Arrays.asList("IMG","ROI","TXT");			//identifiable types of files
+	public static final List<String> fileTypes=Arrays.asList("IMG","IMGS","ROI","TXT");			//identifiable types of files
 	public static final List<String> valueTypes=Arrays.asList("NUM","BOOL","FACT");// = {};	//identifiable types of values
 //	private static final int nFileTypes=fileTypes.size();
 //	private static final int nValTypes= valueTypes.size();
