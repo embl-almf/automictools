@@ -107,7 +107,7 @@ public class PipelineRunner {
 	}
 	
 	private File getStepOutputFile(int _stepIndex){
-		String fileName=String.format("analysisSummary_%s_step%d",getPipelineStep(_stepIndex).getStepName(),_stepIndex);
+		String fileName=String.format("analysisSummary_%s_step%d",getPipelineStep(_stepIndex).getStepName(),_stepIndex+1);
 		if(_stepIndex==(pipelineLength-1))
 			fileName+="_final";
 		return new File(analysisPath,fileName+".txt");

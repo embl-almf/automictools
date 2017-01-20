@@ -57,10 +57,10 @@ public class Run_pipeline_XML implements PlugIn {
 		
 		gd_in.addStringField("Analysis folder name: ", analysisFolderName,30);
 			
-		gd_in.addNumericField("Start analysis step (0 based)", 	startStep, 0);
-		gd_in.addNumericField("End analysis step (0 based)", 	endStep, 0);
-		gd_in.addNumericField("Start dataset (0 based)", 		startDataset, 0);
-		gd_in.addNumericField("End dataset (0 based)", 			endDataset, 0);
+		gd_in.addNumericField("Start analysis step ", 	startStep+1, 0);
+		gd_in.addNumericField("End analysis step", 		endStep+1, 0);
+		gd_in.addNumericField("Start dataset", 			startDataset+1, 0);
+		gd_in.addNumericField("End dataset", 			endDataset+1, 0);
 
 		gd_in.showDialog();
 		if (gd_in.wasCanceled()){
@@ -71,10 +71,10 @@ public class Run_pipeline_XML implements PlugIn {
 		pipelinePath=gd_in.getNextString();
 		inputSummaryPath=gd_in.getNextString();
 		analysisFolderName=gd_in.getNextString();
-		startStep=(int)gd_in.getNextNumber();
-		endStep=(int)gd_in.getNextNumber();
-		startDataset=(int)gd_in.getNextNumber();
-		endDataset=(int)gd_in.getNextNumber();
+		startStep=(int)gd_in.getNextNumber()-1;
+		endStep=(int)gd_in.getNextNumber()-1;
+		startDataset=(int)gd_in.getNextNumber()-1;
+		endDataset=(int)gd_in.getNextNumber()-1;
 		
 		Prefs.set(pipelinePrefsTag, pipelinePath);
 		Prefs.set(inputPrefsTag, inputSummaryPath);
