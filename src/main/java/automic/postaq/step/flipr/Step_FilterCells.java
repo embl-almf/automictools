@@ -1,5 +1,7 @@
 package automic.postaq.step.flipr;
 
+import java.io.File;
+
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.StepData;
@@ -13,6 +15,7 @@ import automic.utils.roi.ROIManipulator2D;
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
+import ij.plugin.RoiEnlarger;
 import ij.plugin.ZProjector;
 
 public class Step_FilterCells implements StepFunctions {
@@ -23,6 +26,8 @@ public class Step_FilterCells implements StepFunctions {
 	String	inputImageTag;
 	int		dapiChannelIndex;
 	int		fliprChannelIndex;
+	String 	rejectionRoiTag;
+	
 	double	cellSizeMin;
 	double	cellSizeMax;
 	//double 	dapiIntensMax;
@@ -50,6 +55,7 @@ public class Step_FilterCells implements StepFunctions {
 		//newParameterCollection.addParameter("DAPI Channel Index", 		null, null, ParameterType.INT_PARAMETER);
 		newParameterCollection.addParameter("FLIPR Channel Index", 		null, null, ParameterType.INT_PARAMETER);
 		newParameterCollection.addParameter("Filtered Cells Roi Tag",	null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Rejection Roi Tag", 		null, null, ParameterType.STRING_PARAMETER);
 		
 		newParameterCollection.addParameter("Minimal cell size",		null, null, ParameterType.DOUBLE_PARAMETER);
 		newParameterCollection.addParameter("Maximal cell size",		null, null, ParameterType.DOUBLE_PARAMETER);
@@ -70,6 +76,8 @@ public class Step_FilterCells implements StepFunctions {
 		inputImageTag=		(String)_stepParameterCollection.getParameterValue("Input Image Tag");
 		//dapiChannelIndex=	(Integer)_stepParameterCollection.getParameterValue("DAPI Channel Index");
 		fliprChannelIndex=	(Integer)_stepParameterCollection.getParameterValue("FLIPR Channel Index");
+		rejectionRoiTag=	(String)_stepParameterCollection.getParameterStringValue("Rejection Roi Tag");
+		
 		cellSizeMin=		(double)_stepParameterCollection.getParameterValue("Minimal cell size");
 		cellSizeMax=		(double)_stepParameterCollection.getParameterValue("Maximal cell size");
 		fliprIntensMax=		(double)_stepParameterCollection.getParameterValue("Maximal FLIPR intensity");
@@ -114,6 +122,16 @@ public class Step_FilterCells implements StepFunctions {
 		ParticleFilterer roiFilter=new ParticleFilterer(fliprImageMax.getProcessor(), cellRois);
 		roiFilter.filterThr(ParticleFilterer.AREA, cellSizeMin, cellSizeMax);
 		roiFilter.filterThr(ParticleFilterer.MAX, 0, fliprIntensMax);
+		
+		//filter to be not in or touching rejection ROI
+		File rejectionRoiFile=workingTable.getFile(_rowIndex, rejectionRoiTag, "ROI");
+		if (rejectionRoiFile.exists()){
+			Roi rejectionRoi=RoiEnlarger.enlarge(ROIManipulator2D.flsToRois(rejectionRoiFile)[0],1);
+			roiFilter.filterNotInRoi(rejectionRoi);
+		}
+		
+		
+		
 		
 		Roi[] filteredCellRois=roiFilter.getPassedRois();
 		

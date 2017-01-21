@@ -16,8 +16,13 @@ import de.embl.cmci.registration.MultiStackReg_;
 import ij.CompositeImage;
 import ij.IJ;
 import ij.ImagePlus;
+import ij.ImageStack;
+import ij.gui.Roi;
 import ij.plugin.Duplicator;
 import ij.plugin.RGBStackMerge;
+import ij.plugin.ZProjector;
+import ij.plugin.filter.RankFilters;
+import ij.plugin.filter.ThresholdToSelection;
 import ij.process.LUT;
 
 public class Step_AlignTime implements StepFunctions {
@@ -31,9 +36,13 @@ public class Step_AlignTime implements StepFunctions {
 	String 	rawImageTag;
 	int 	referenceChannelIndex;
 	String 	outputImageTag;
+	String rejectionRoiTag;
 	
 	Duplicator duplicator;
 	MultiStackReg_ stackRegistrator;
+	ZProjector minProjector;
+	RankFilters outlierFilter;
+	
 	String tempFileFullString;
 	Path tempFileFullPath;
 	
@@ -52,6 +61,7 @@ public class Step_AlignTime implements StepFunctions {
 		newParameterCollection.addParameter("Raw Image Tag", 		null, DEFAULT_RAW_IMAGE_TAG, 		ParameterType.STRING_PARAMETER);
 		newParameterCollection.addParameter("Reference Channel Index",	null, null, 					ParameterType.INT_PARAMETER);
 		newParameterCollection.addParameter("Output Image Tag", 	null, DEFAULT_OUTPUT_IMAGE_TAG, 	ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Rejection Roi Tag", 	null, null, 						ParameterType.STRING_PARAMETER);
 		
 		return newParameterCollection;
 	}
@@ -62,6 +72,8 @@ public class Step_AlignTime implements StepFunctions {
 		rawImageTag=		(String)_stepParameterCollection.getParameterValue("Raw Image Tag");
 		referenceChannelIndex=(int)	_stepParameterCollection.getParameterValue("Reference Channel Index");
 		outputImageTag=		(String)_stepParameterCollection.getParameterValue("Output Image Tag");
+		
+		rejectionRoiTag=	(String)_stepParameterCollection.getParameterStringValue("Rejection Roi Tag");
 	}
 
 	@Override
@@ -69,8 +81,12 @@ public class Step_AlignTime implements StepFunctions {
 		TableProcessor tableProcessor=_data.getWorkingProcessor();
 		
 		tableProcessor.addFileColumns(outputImageTag, "IMG");
+		tableProcessor.addFileColumns(rejectionRoiTag, "ROI");
 		
 		duplicator=new Duplicator();
+		minProjector=new ZProjector();
+		minProjector.setMethod(ZProjector.MIN_METHOD);
+		outlierFilter=new RankFilters();
 		
 		tempFileFullPath=Paths.get(_data.getWorkingTable().getRootPath(),tempAlignmentFileName);
 		tempFileFullString=tempFileFullPath.toString();
@@ -102,7 +118,16 @@ public class Step_AlignTime implements StepFunctions {
 			channelImages[channelIndex-1]=duplicator.run(inputImage, channelIndex, channelIndex, 1, 1, 1, nTimePoints);
 			//originalLuts[channelIndex-1]=channelImages[channelIndex-1].getProcessor().getLut();
 		}
-		ImagePlus referenceChannel=channelImages[referenceChannelIndex-1];
+		ImagePlus referenceImage=channelImages[referenceChannelIndex-1].duplicate();
+		_data.showDebugImage(referenceImage, "Original reference image", true);
+		
+		ImageStack referenceStack=referenceImage.getStack();
+		int nTimeFrames=referenceStack.getSize();
+		for (int tIndex=1; tIndex<=nTimeFrames;tIndex++){
+			referenceStack.getProcessor(tIndex).add(5);
+		}
+		_data.showDebugImage(referenceImage, "Reference image with offset", true);
+		
 
 		stackRegistrator=new MultiStackReg_();
 		stackRegistrator.setTransformation(MultiStackReg_.TRANSLATION);
@@ -113,12 +138,13 @@ public class Step_AlignTime implements StepFunctions {
 		stackRegistrator.setSrcAction("Align");
 		stackRegistrator.setTgtAction("");
 		
-		stackRegistrator.setSrcImg(referenceChannel);
+		stackRegistrator.setSrcImg(referenceImage);
 		stackRegistrator.core(tempFileFullString, "");
 		
+		_data.showDebugImage(referenceImage, "Reference image with offset aligned", true);
 
 		for (int channelIndex=0;channelIndex<nChannels;channelIndex++){
-			if (channelIndex==referenceChannelIndex-1) continue;
+			//if (channelIndex==referenceChannelIndex-1) continue;
 
 			stackRegistrator=new MultiStackReg_();
 			stackRegistrator.setLoadPath("");
@@ -130,7 +156,7 @@ public class Step_AlignTime implements StepFunctions {
 			stackRegistrator.setTransformation(MultiStackReg_.TRANSLATION);
 			
 			stackRegistrator.setTgtImg(channelImages[channelIndex]);
-			stackRegistrator.setSrcImg(referenceChannel);
+			stackRegistrator.setSrcImg(referenceImage);
 			stackRegistrator.core("",tempFileFullString);
 			
 		}
@@ -147,6 +173,21 @@ public class Step_AlignTime implements StepFunctions {
 		
 		workingProcessor.saveImageToTable(_rowIndex, outputImage, outputImageTag, outputFileName);
 		Files.delete(tempFileFullPath);
+		
+		//create rejection region
+		//---- first remove dark outliers
+		referenceStack=referenceImage.getStack();
+		for (int tIndex=1; tIndex<=nTimeFrames;tIndex++){
+			outlierFilter.rank(referenceStack.getProcessor(tIndex), 1, RankFilters.MEDIAN);
+		}
+		
+		minProjector.setImage(referenceImage);
+		minProjector.doProjection();
+		ImagePlus referenceImageMin=minProjector.getProjection();
+		IJ.setThreshold(referenceImageMin,0, 0);
+		Roi rejectionRoi=ThresholdToSelection.run(referenceImageMin);
+		if(rejectionRoi!=null)
+			workingProcessor.saveRoiToTable(_rowIndex, rejectionRoi, rejectionRoiTag, outputFileName);
 	}
 	
 	@Override
@@ -155,6 +196,6 @@ public class Step_AlignTime implements StepFunctions {
 	
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){
-		return null;
+		return new DebugVisualiserSettings(-1,10,10,2);
 	}
 }

@@ -21,7 +21,9 @@ public class Step_QuantifyCells implements StepFunctions {
 	String	cellsRoiTag;
 	String	inputImageTag;
 	int		channelIndex;
-	String	quantifiedTablesTag;
+	String	meanTableTag;
+	String	integratedTableTag;
+
 	
 	//non-passed parameters
 	String cellIdentTag="Cells.Found";
@@ -39,11 +41,12 @@ public class Step_QuantifyCells implements StepFunctions {
 	public ParameterCollection createParameterCollection() {
 		ParameterCollection newParameterCollection=new ParameterCollection();
 		//parameters without default values
-		newParameterCollection.addParameter("Cells Roi Tag",			null, null, ParameterType.STRING_PARAMETER);
-		newParameterCollection.addParameter("Input Image Tag", 			null, null, ParameterType.STRING_PARAMETER);
-		newParameterCollection.addParameter("Input Channel Index", 		null, null, ParameterType.INT_PARAMETER);
-		newParameterCollection.addParameter("Quantified Tables Tag",	null, null, ParameterType.STRING_PARAMETER);
-
+		newParameterCollection.addParameter("Cells Roi Tag",					null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Input Image Tag", 					null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Input Channel Index", 				null, null, ParameterType.INT_PARAMETER);
+		newParameterCollection.addParameter("Mean Intensity Table Tag",			null, null, ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Integrated Intensity Table Tag",	null, null, ParameterType.STRING_PARAMETER);
+		
 		
 		//parameters with default values
 		
@@ -55,18 +58,22 @@ public class Step_QuantifyCells implements StepFunctions {
 	
 	@Override
 	public void parseInputSettingValues(ParameterCollection _stepParameterCollection){
-		cellsRoiTag=		(String)_stepParameterCollection.getParameterValue("Cells Roi Tag");
-		inputImageTag=		(String)_stepParameterCollection.getParameterValue("Input Image Tag");
-		channelIndex=		(Integer)_stepParameterCollection.getParameterValue("Input Channel Index");
-		quantifiedTablesTag=(String)_stepParameterCollection.getParameterValue("Quantified Tables Tag");
+		cellsRoiTag=		(String)	_stepParameterCollection.getParameterValue("Cells Roi Tag");
+		inputImageTag=		(String)	_stepParameterCollection.getParameterValue("Input Image Tag");
+		channelIndex=		(Integer)	_stepParameterCollection.getParameterValue("Input Channel Index");
 		
-		cellIdentTag=			(String)_stepParameterCollection.getParameterValue("Cells Identified Tag");
+		meanTableTag=		(String)	_stepParameterCollection.getParameterValue("Mean Intensity Table Tag");
+		integratedTableTag=	(String)	_stepParameterCollection.getParameterValue("Integrated Intensity Table Tag");
+		
+		cellIdentTag=		(String)	_stepParameterCollection.getParameterValue("Cells Identified Tag");
 	}
 	
 	@Override
 	public void doBeforeIteratingThroughDatasets(StepData _data)throws Exception{
 		TableProcessor workingProcessor=_data.getWorkingProcessor();
-		workingProcessor.addFileColumns(quantifiedTablesTag, "TXT");
+		
+		workingProcessor.addFileColumns(meanTableTag, "TXT");
+		workingProcessor.addFileColumns(integratedTableTag, "TXT");
 		
 		duplicator=new Duplicator();
 	}
@@ -88,26 +95,30 @@ public class Step_QuantifyCells implements StepFunctions {
 		Roi[] cellRois=ROIManipulator2D.flsToRois(workingTable.getFile(_rowIndex, cellsRoiTag, "ROI"));
 		int nCells=cellRois.length;
 		
-		TableModel quantifiedTable=new TableModel(_data.getAnalysisPath());
+		TableModel meanTable=new TableModel(_data.getAnalysisPath());
+		TableModel integratedTable=new TableModel(_data.getAnalysisPath());
+		
 		
 		for (int cellIndex=0;cellIndex<nCells;cellIndex++)
-			quantifiedTable.addValueColumn(cellRois[cellIndex].getName(), "NUM");
+			meanTable.addValueColumn(cellRois[cellIndex].getName(), "NUM");
 		
 		for (int timeIndex=0;timeIndex<nTimePoints;timeIndex++)
-			quantifiedTable.addRow();
+			meanTable.addRow();
 		
 		ImageStack cellStack=cellImage.getImageStack();
 		ImageProcessor currentProcessor;
+		double meanValue;
 		for (int timeIndex=0;timeIndex<nTimePoints;timeIndex++){
 			currentProcessor=cellStack.getProcessor(timeIndex+1);
 			for (int cellIndex=0;cellIndex<nCells;cellIndex++){
 				currentProcessor.setRoi(cellRois[cellIndex]);
-				quantifiedTable.setNumericValue(currentProcessor.getStatistics().mean, timeIndex, cellRois[cellIndex].getName());
+				meanValue=currentProcessor.getStatistics().mean;
+				meanTable.setNumericValue(currentProcessor.getStatistics().mean, timeIndex, cellRois[cellIndex].getName());
 			}
 		}
 		
 		String datasetName=String.format("Dataset_%05d",_rowIndex+1);
-		workingProcessor.saveTableToTable(_rowIndex, quantifiedTable, quantifiedTablesTag, datasetName);
+		workingProcessor.saveTableToTable(_rowIndex, meanTable, meanTableTag, datasetName);
 		
 	}
 	

@@ -31,9 +31,10 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
 		step.setInputSettingValue("Channel Index", 1);
 		stepList.add(step);
 		
-		//remove empty slices
+		//align time points
 		step=new RunningStepFactory(Step_AlignTime.class).create();
 		step.setInputSettingValue("Reference Channel Index", 1);
+		step.setInputSettingValue("Rejection Roi Tag", "Rejection.Roi");
 		stepList.add(step);
 		
 		//segment nuclei
@@ -63,12 +64,13 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
         
         stepList.add(step);
 
-        //fliter cells
+        //filter cells
         step=new RunningStepFactory(Step_FilterCells.class).create();
         step.setInputSettingValue("Cells Roi Tag", "Cells.Roi");
         step.setInputSettingValue("Input Image Tag", "Aligned.Series");
         step.setInputSettingValue("FLIPR Channel Index", 2);
         step.setInputSettingValue("Filtered Cells Roi Tag", "Filtered.Cells.Roi");
+        step.setInputSettingValue("Rejection Roi Tag", "Rejection.Roi");
         
         step.setInputSettingValue("Minimal cell size", 10.0);
         step.setInputSettingValue("Maximal cell size", 10000.0);

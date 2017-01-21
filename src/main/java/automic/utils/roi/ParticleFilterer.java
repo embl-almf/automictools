@@ -2,6 +2,7 @@ package automic.utils.roi;
 import automic.utils.ArrIndUtils;
 import ij.IJ;
 import ij.gui.Roi;
+import ij.gui.ShapeRoi;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
 import ij.measure.Calibration;
@@ -78,9 +79,20 @@ public class ParticleFilterer{
 	
 	public void filterInRoi(Roi _refRoi)throws Exception{
 		if(_refRoi==null)throw new Exception("ParticleFilterer.filterInRoi: argument can not be null");
+		
 		for (int i=0;i<nraw;i++){
 			if (Passed[i]){//check only those ROIs which were not filtered out before
 				Passed[i]=_refRoi.contains((int)RStats[i].xCentroid,(int)RStats[i].yCentroid); //(new ShapeRoi(RawROIs[i]).not(shapeRef)==null);
+			}
+		}		
+	}
+
+	public void filterNotInRoi(Roi _refRoi)throws Exception{
+		if(_refRoi==null)throw new Exception("ParticleFilterer.filterNotInRoi: argument can not be null");
+		ShapeRoi refRoiShape=new ShapeRoi(_refRoi);
+		for (int i=0;i<nraw;i++){
+			if (Passed[i]){//check only those ROIs which were not filtered out before
+				Passed[i]=ROIManipulator2D.isEmptyRoi(new ShapeRoi(RawROIs[i]).and(refRoiShape));
 			}
 		}		
 	}
