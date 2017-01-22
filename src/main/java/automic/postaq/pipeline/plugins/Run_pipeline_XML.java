@@ -1,6 +1,7 @@
 package automic.postaq.pipeline.plugins;
 
 import java.io.File;
+import java.util.Locale;
 
 import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
@@ -35,6 +36,8 @@ public class Run_pipeline_XML implements PlugIn {
 	
 	@Override
 	public void run(String arg) {
+		Locale.setDefault(Locale.UK);
+		
 		Logger logger=new TextWindowLogger("Run XML pipeline");
 		ApplicationLogger.setLogger(logger);
 		
