@@ -1,5 +1,7 @@
 package automic.postaq.step.cell;
 
+import java.awt.Color;
+
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.StepData;
@@ -107,6 +109,7 @@ public class Step_SegmentDapi_Time_immob implements StepFunctions {
 		
 		workingProcessor.saveImageToTable(_rowIndex, maskImage, segmentedNucleiMasksTag, datasetName);
 		Roi [] nucleiRoi=ROIManipulator2D.maskToRois(maskImage);
+		ROIManipulator2D.paintRoisStroke(nucleiRoi, Color.BLUE);
 		
 		_data.showDebugImage(dapiImage, "DAPI image with ROIs", true, nucleiRoi);
 		

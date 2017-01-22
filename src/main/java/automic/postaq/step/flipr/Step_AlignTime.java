@@ -1,5 +1,6 @@
 package automic.postaq.step.flipr;
 
+import java.awt.Color;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,7 +24,7 @@ import ij.plugin.RGBStackMerge;
 import ij.plugin.ZProjector;
 import ij.plugin.filter.RankFilters;
 import ij.plugin.filter.ThresholdToSelection;
-import ij.process.LUT;
+//import ij.process.LUT;
 
 public class Step_AlignTime implements StepFunctions {
 	private static final String tempAlignmentFileName="tempAlignment.txt";
@@ -112,7 +113,7 @@ public class Step_AlignTime implements StepFunctions {
 		
 		ImagePlus[] channelImages=new ImagePlus[nChannels];
 		//LUT[] originalLuts=inputImage.getLuts();
-		LUT[] originalLuts=new LUT[nChannels];
+		//LUT[] originalLuts=new LUT[nChannels];
 		for (int channelIndex=1;channelIndex<=nChannels;channelIndex++){
 			//originalLuts[channelIndex-1]=inputImage.getChannelProcessor();
 			channelImages[channelIndex-1]=duplicator.run(inputImage, channelIndex, channelIndex, 1, 1, 1, nTimePoints);
@@ -186,8 +187,10 @@ public class Step_AlignTime implements StepFunctions {
 		ImagePlus referenceImageMin=minProjector.getProjection();
 		IJ.setThreshold(referenceImageMin,0, 0);
 		Roi rejectionRoi=ThresholdToSelection.run(referenceImageMin);
-		if(rejectionRoi!=null)
+		if(rejectionRoi!=null){
+			rejectionRoi.setStrokeColor(Color.pink);
 			workingProcessor.saveRoiToTable(_rowIndex, rejectionRoi, rejectionRoiTag, outputFileName);
+		}
 	}
 	
 	@Override

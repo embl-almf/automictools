@@ -13,8 +13,8 @@ import flip_anita.FLIPRPipeline;
 import ij.ImageJ;
 
 public class WritePipelineToTheFile {
-	static String filePath="C:/tempDat/TLRC/Anita--FLIPR/pipeline";
-	static String fileName="Pipeline_20170119_2.xml";
+	static String filePath="D:/tempDat/TLRC/Anita--FLIPR/pipeline";
+	static String fileName="Pipeline_20170122_1.xml";
 	
 	public static void main(String[] args) {
 		// start ImageJ

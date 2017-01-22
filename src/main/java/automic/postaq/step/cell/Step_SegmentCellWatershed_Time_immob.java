@@ -1,5 +1,7 @@
 package automic.postaq.step.cell;
 
+import java.awt.Color;
+
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.StepData;
@@ -124,6 +126,7 @@ public class Step_SegmentCellWatershed_Time_immob implements StepFunctions {
 			workingProcessor.setValue(false, _rowIndex, cellIdentTag, "BOOL");
 			return;
 		}
+		ROIManipulator2D.paintRoisStroke(cellsRoi, Color.yellow);
 		
 		int nCells=cellsRoi.length;
 		for (int i=0;i<nCells;i++)

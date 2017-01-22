@@ -15,7 +15,7 @@ import ij.plugin.frame.RoiManager;
  * Class for filtering particles based on range of parameters
  * 
  * @author Aliaksandr Halavatyi
- * Last Update: 10.11.2014
+ * Last Update: 22.01.2014
  *
  */
 public class ParticleFilterer{
@@ -34,6 +34,8 @@ public class ParticleFilterer{
 	private boolean [] Passed=null;
 	private ImageStatistics [] RStats=null;
 	
+	private static final int stat_options=ImageStatistics.AREA|ImageStatistics.CENTER_OF_MASS|ImageStatistics.MIN_MAX|ImageStatistics.MEAN|ImageStatistics.CENTROID;
+	private static final Calibration defaultCalibration=new Calibration();
 	
 	/**
 	 * Initiates the class. Gets the required statistics and parameters
@@ -55,11 +57,20 @@ public class ParticleFilterer{
 		for (i=0;i<nraw;i++)
 			Passed[i]=true;
 		RStats=new ImageStatistics[nraw];
-		final Calibration cl=new Calibration();
-		final int stat_options=ImageStatistics.AREA|ImageStatistics.CENTER_OF_MASS|ImageStatistics.MIN_MAX|ImageStatistics.MEAN|ImageStatistics.CENTROID;
+		
+		
 		for (i=0;i<nraw;i++){
 			_ipr.setRoi(RawROIs[i]);
-			RStats[i]=ImageStatistics.getStatistics(_ipr, stat_options, cl);
+			RStats[i]=ImageStatistics.getStatistics(_ipr, stat_options, defaultCalibration);
+		}
+	}
+	
+	public void setProcessor(ImageProcessor _ipr) throws Exception{
+		if (_ipr==null)
+			throw new Exception ("ParticleFilterer: image is not defined");
+		
+		for (int roiIndex=0; roiIndex<nraw;roiIndex++){
+			RStats[roiIndex]=(Passed[roiIndex])?ImageStatistics.getStatistics(_ipr, stat_options, defaultCalibration):null;
 		}
 	}
 	

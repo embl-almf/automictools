@@ -68,12 +68,15 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
         step=new RunningStepFactory(Step_FilterCells.class).create();
         step.setInputSettingValue("Cells Roi Tag", "Cells.Roi");
         step.setInputSettingValue("Input Image Tag", "Aligned.Series");
+        step.setInputSettingValue("DAPI Channel Index", 1);
         step.setInputSettingValue("FLIPR Channel Index", 2);
         step.setInputSettingValue("Filtered Cells Roi Tag", "Filtered.Cells.Roi");
         step.setInputSettingValue("Rejection Roi Tag", "Rejection.Roi");
         
-        step.setInputSettingValue("Minimal cell size", 10.0);
-        step.setInputSettingValue("Maximal cell size", 10000.0);
+        step.setInputSettingValue("Median filter radius", 	1.0);
+        step.setInputSettingValue("Minimal cell size", 		400.0);
+        step.setInputSettingValue("Maximal cell size", 		10000.0);
+        step.setInputSettingValue("Maximal DAPI intensity", 255.0);
         step.setInputSettingValue("Maximal FLIPR intensity", 254.0);
         
         step.setInputSettingValue("Cells Identified Tag", "Cells.Found");
@@ -85,7 +88,9 @@ public class FLIPRPipeline implements PredefinedPipelineSteps {
         step.setInputSettingValue("Cells Roi Tag", "Filtered.Cells.Roi");
         step.setInputSettingValue("Input Image Tag", "Aligned.Series");
         step.setInputSettingValue("Input Channel Index", 2);
-        step.setInputSettingValue("Quantified Tables Tag", "Quantified.Tables");
+        step.setInputSettingValue("Mean Intensity Table Tag", "Mean.Intensity.Tables");
+        step.setInputSettingValue("Integrated Intensity Table Tag", "Integrated.Intensity.Tables");
+
         
         step.setInputSettingValue("Cells Identified Tag", "Cells.Found");
         

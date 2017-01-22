@@ -3,6 +3,7 @@ package automic.utils.roi;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.ImageStack;
+import ij.plugin.RoiEnlarger;
 import ij.plugin.filter.EDM;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
@@ -504,5 +505,17 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 		//IJ.resetThreshold(_maskImage);
 		
 		return roiList.toArray(new Roi[roiList.size()]);
+	}
+	
+	public static ShapeRoi getFrameRoi(ImagePlus _image,int _width)throws Exception{
+		if (_image==null)
+			throw new Exception("ROIManipulator2D.getFrameRoi: input image can not be null");
+		
+		ShapeRoi outerFrame=new ShapeRoi(new Roi(0,0, _image.getWidth(), _image.getHeight()));
+		
+		ShapeRoi innerFrame=new ShapeRoi(new Roi(_width, _width, _image.getWidth()-2*_width, _image.getHeight()-2*_width));
+		
+		return outerFrame.not(innerFrame);
+
 	}
 }

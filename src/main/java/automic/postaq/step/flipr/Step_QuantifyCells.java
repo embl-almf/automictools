@@ -14,6 +14,7 @@ import ij.ImageStack;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
 import ij.process.ImageProcessor;
+import ij.process.ImageStatistics;
 
 public class Step_QuantifyCells implements StepFunctions {
 	//input parameters
@@ -99,26 +100,36 @@ public class Step_QuantifyCells implements StepFunctions {
 		TableModel integratedTable=new TableModel(_data.getAnalysisPath());
 		
 		
-		for (int cellIndex=0;cellIndex<nCells;cellIndex++)
+		for (int cellIndex=0;cellIndex<nCells;cellIndex++){
 			meanTable.addValueColumn(cellRois[cellIndex].getName(), "NUM");
+			integratedTable.addValueColumn(cellRois[cellIndex].getName(), "NUM");
+		}
 		
-		for (int timeIndex=0;timeIndex<nTimePoints;timeIndex++)
+		for (int timeIndex=0;timeIndex<nTimePoints;timeIndex++){
 			meanTable.addRow();
+			integratedTable.addRow();
+		}
 		
 		ImageStack cellStack=cellImage.getImageStack();
 		ImageProcessor currentProcessor;
 		double meanValue;
+		String roiName;
+		ImageStatistics currentStatistics;
 		for (int timeIndex=0;timeIndex<nTimePoints;timeIndex++){
 			currentProcessor=cellStack.getProcessor(timeIndex+1);
 			for (int cellIndex=0;cellIndex<nCells;cellIndex++){
+				roiName=cellRois[cellIndex].getName();
 				currentProcessor.setRoi(cellRois[cellIndex]);
-				meanValue=currentProcessor.getStatistics().mean;
-				meanTable.setNumericValue(currentProcessor.getStatistics().mean, timeIndex, cellRois[cellIndex].getName());
+				currentStatistics=currentProcessor.getStatistics();
+				meanValue=currentStatistics.mean;
+				meanTable.setNumericValue(meanValue, timeIndex, roiName);
+				integratedTable.setNumericValue(meanValue*currentStatistics.area, timeIndex, roiName);
 			}
 		}
 		
 		String datasetName=String.format("Dataset_%05d",_rowIndex+1);
 		workingProcessor.saveTableToTable(_rowIndex, meanTable, meanTableTag, datasetName);
+		workingProcessor.saveTableToTable(_rowIndex, integratedTable, integratedTableTag, datasetName);
 		
 	}
 	

@@ -18,12 +18,12 @@ import ij.IJ;
 import ij.ImageJ;
 
 public abstract class TestStepInPredefinedPipeline {
-	static final String testDataPath			="C:/tempDat/TLRC/Anita--FLIPR/31102016";
-	static final String testSubPathAnalysis 	="Analysis_22";
+	static final String testDataPath			="D:/tempDat/TLRC/Anita--FLIPR/31102016";
+	static final String testSubPathAnalysis 	="Analysis_30";
 	static final String testExperimentTableName	="Manual_summary_file.txt";
-	static final int	testStepIndex			=2;
-	static final int	testDatasetStart		=0;
-	static final int	testDatasetEnd			=0;
+	static final int	testStepIndex			=5;
+	static final int	testDatasetStart		=6;
+	static final int	testDatasetEnd			=6;
 	static final Class<?> testPipelineClass		=FLIPRPipeline.class;
 	
 	
