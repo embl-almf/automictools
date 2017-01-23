@@ -27,8 +27,8 @@ public class Process_FRAP_ERES_TrackMate_NoRef implements PredefinedPipelineStep
 		stepList.add(step);
 		
 		step=new RunningStepFactory(Step_GetZoomRois.class).create();
-		step.setInputSettingValue("Low Zoom Image Tag", "Z1.CFPYFP");
-		step.setInputSettingValue("High Zoom Image Tag", "HZ.CFPYFP");
+		step.setInputSettingValue("Low Zoom Image Tag", "Z1.YFP");
+		step.setInputSettingValue("High Zoom Image Tag", "HZ.YFP");
 		step.setInputSettingValue("FRAP Image Tag", "FRAP.YFP");
 		step.setInputSettingValue("Zoom X tag", "Zoom.X");
 		step.setInputSettingValue("Zoom Y tag", "Zoom.Y");
@@ -41,11 +41,9 @@ public class Process_FRAP_ERES_TrackMate_NoRef implements PredefinedPipelineStep
 		stepList.add(step);
 		
 		step=new RunningStepFactory(Step_PrepareFilesForFrapAnalyser_noRef.class).create();
-		step.setInputSettingValue("FRAP File Tag", "Quant.FRAP.Table");
-		step.setInputSettingValue("Ref File Tag", "Quant.Ref.Table");
-		step.setInputSettingValue("FRAP Column Tag", "FRAP");
-		step.setInputSettingValue("Ref Column Tag", "Ref");
-		step.setInputSettingValue("Factor Tag", "Experiment.Tag");
+		step.setInputSettingValue("Input FRAP File Tag", "Quant.FRAP.Table");
+		step.setInputSettingValue("Input FRAP Column Tag", "FRAP");
+		step.setInputSettingValue("Condition Factor Tag", "Experiment.Tag");
 		stepList.add(step);
 		
 		return stepList;

@@ -86,6 +86,7 @@ public class PipelineRunner {
 		RunningStep stepToRun;
 		try{
 			for (int stepIndex=stepLoopRange.start;stepIndex<stepLoopRange.end;stepIndex++){
+				IJ.freeMemory();
 				stepToRun=pipelineSteps[stepIndex];
 				logger.sendInfoMessage(String.format("Staring Step %d \"%s\"",stepIndex+1,stepToRun.getStepName()));
 				stepToRun.setStepData(getStepInputFile(stepIndex), getStepOutputFile(stepIndex), _debugRun);

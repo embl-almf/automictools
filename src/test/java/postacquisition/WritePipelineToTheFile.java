@@ -4,6 +4,7 @@ import java.io.File;
 
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInterface;
+import automic.postaq.pipeline.predefined.Process_FRAP_ERES;
 //import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D;
 import automic.postaq.pipeline.xml.PipelineXMLWriter;
 import automic.utils.logger.ApplicationLogger;
@@ -13,8 +14,8 @@ import flip_anita.FLIPRPipeline;
 import ij.ImageJ;
 
 public class WritePipelineToTheFile {
-	static String filePath="D:/tempDat/TLRC/Anita--FLIPR/pipeline";
-	static String fileName="Pipeline_20170122_1.xml";
+	static String filePath="C:/tempDat/pipeline_frap";
+	static String fileName="Pipeline_FRAP_20170123.xml";
 	
 	public static void main(String[] args) {
 		// start ImageJ
@@ -27,7 +28,7 @@ public class WritePipelineToTheFile {
 		// create pipeline object
 		PipelineInterface	pipelineObject;
 		try{
-			pipelineObject=new PipelineFactory(new FLIPRPipeline()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+			pipelineObject=new PipelineFactory(new Process_FRAP_ERES()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		}catch (Exception ex){
 			logger.sendExceptionMessage("Pipeline initialisation crashed", ex);
 			return;

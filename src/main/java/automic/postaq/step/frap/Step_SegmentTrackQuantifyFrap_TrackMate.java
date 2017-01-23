@@ -1,37 +1,53 @@
 package automic.postaq.step.frap;
 
 
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.StepData;
 import automic.postaq.step.StepFunctions;
-
-//import java.awt.Color;
 
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
+import fiji.plugin.trackmate.FeatureModel;
+import fiji.plugin.trackmate.Logger;
+import fiji.plugin.trackmate.Model;
+import fiji.plugin.trackmate.SelectionModel;
+import fiji.plugin.trackmate.Settings;
+import fiji.plugin.trackmate.Spot;
+import fiji.plugin.trackmate.TrackMate;
+import fiji.plugin.trackmate.TrackModel;
+import fiji.plugin.trackmate.detection.DogDetectorFactory;
+import fiji.plugin.trackmate.features.FeatureFilter;
+import fiji.plugin.trackmate.features.track.TrackBranchingAnalyzer;
+import fiji.plugin.trackmate.features.track.TrackDurationAnalyzer;
+import fiji.plugin.trackmate.features.track.TrackLocationAnalyzer;
+import fiji.plugin.trackmate.features.track.TrackSpotQualityFeatureAnalyzer;
+import fiji.plugin.trackmate.tracking.LAPUtils;
+import fiji.plugin.trackmate.tracking.sparselap.SparseLAPTrackerFactory;
+import fiji.plugin.trackmate.visualization.hyperstack.HyperStackDisplayer;
 import ij.IJ;
 import ij.ImagePlus;
-//import ij.ImageStack;
+import ij.ImageStack;
+import ij.gui.OvalRoi;
+import ij.gui.Overlay;
+import ij.gui.Plot;
 import ij.gui.Roi;
-//import ij.gui.ShapeRoi;
 import ij.plugin.ChannelSplitter;
-//import ij.plugin.Duplicator;
-//import ij.plugin.RoiEnlarger;
-//import ij.plugin.filter.ParticleAnalyzer;
+import ij.plugin.RoiEnlarger;
 import ij.plugin.frame.RoiManager;
-//import ij.process.ImageProcessor;
-//import ij.process.ShortProcessor;
-//import mcib3d.geom.Objects3DPopulation;
-//import mcib3d.image3d.ImageShort;
-//import process.segment.ParticleSegmentor;
-//import process.spotseg.ERESSegm_3D;
-//import process.track.ParticleTracker;
-import process.track.TrackMate_FRAP_Tracker;
-//import unsorted.ParticleQuantifier;
+import ij.process.ImageProcessor;
+import ij.process.ImageStatistics;
 
 
 public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
@@ -41,8 +57,22 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
 	String bleachRoiTag;
 	int nPrebleach;
 	int maxEresJump=10;
-	double quantificationRadius1=2;
-	double quantificationRadius2=4;
+	double quantificationRadius1=6;
+	double quantificationRadius2=9;
+	
+	//parameters currently not recordered
+	double trackParticleRadius=5;
+	double trackparticleQuality=0.6;
+	public int minimalTrackDuration=100; //minimal number of frames for the track
+	public int maxFrameGap=5;
+	public double qualityPenalty=3;
+	public double intensityPenalty=10;
+	
+	public double gausBlurRadius=1;
+	public int nFramesPrebleah=10;
+	public int exclusionReferenceRadius=20;
+
+	
 
 	//output parameters
 	String eresTrackRoiTag="Bleached.Eres.Track";
@@ -159,11 +189,7 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
 		tableProcessor.addFileColumns(quantRefTableTag, "TXT");
 		tableProcessor.addValueColumn("Analysis.Result", null);
 
-		
 		rMan=ROIManipulator2D.getEmptyRm();
-		//PSegm=new ParticleSegmentor(0,5);
-		//PTrack=new ParticleTracker(/*out_pth*/null,this.maxEresJump,false);
-		//PQuant=new ParticleQuantifier(this.quantificationRadius1,this.quantificationRadius2);
 	}
 
 	
@@ -176,12 +202,21 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
 		String frapImageFileApth;
 		
 		frapImageFileApth=workingProcessor.getFileAbsolutePath(_rowIndex, frapImageTag, "IMG");
-		int outputCode=ProcFlERES(frapImageFileApth, "DS"+String.format("%04d", _rowIndex+1),workingProcessor, _rowIndex);
+		int outputCode=ProcFlERES(frapImageFileApth, "DS"+String.format("%04d", _rowIndex+1),workingProcessor, _rowIndex, _data);
 		
 		workingProcessor.setValue(getSuccessWord(outputCode), _rowIndex, "Analysis.Result", null);
 	}
 	
-	private int ProcFlERES(String _in_file, String _name, TableProcessor _tableProcessor, int _rowIndex) throws Exception{//currently assume always one channel for simplicity
+	@Override
+	public void doAfterIteratingThroughDatasets(StepData _data) throws Exception{}
+	
+	@Override
+	public DebugVisualiserSettings getDebugVisualiserSettings(){
+		return new DebugVisualiserSettings(3,10,10,2);
+	}
+
+	
+	private int ProcFlERES(String _in_file, String _name, TableProcessor _tableProcessor, int _rowIndex, StepData _data) throws Exception{//currently assume always one channel for simplicity
 		
 		rMan.reset();
 		ImagePlus init=null;
@@ -217,6 +252,7 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
 		//quantify FRAP region
 		double [] time=new double[npoints];
 		Double [] frap_intens=null;
+		Double [] ref_intens=null;
 				
 		//get time tags
 		try{
@@ -234,12 +270,36 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
 		
 		TrackMate_FRAP_Tracker mateTracker=new TrackMate_FRAP_Tracker();
 		try{
-			frap_intens=mateTracker.trackAndQuantFrap(init,bl_roi);
+			mateTracker.trackAndQuantFrap(init,bl_roi,_data);
 		}catch (Exception ex){
 			init.changes=false;
 			init.close();
 			return TRACK_ERR_CODE;
 		}
+		
+		frap_intens=mateTracker.getFRAPIntensityArray();
+		ref_intens=mateTracker.getReferenceIntensityArray();
+		
+		if(ref_intens!=null){
+			try {
+				_tableProcessor.saveRoisToTable(_rowIndex, mateTracker.getRefRoiArray(),  refTrackRoiTag, _name);
+				TableModel outTable=new TableModel(_tableProcessor.getFolderAbsolutePath(quantRefTableTag, "TXT"));
+				outTable.addValueColumn("Time.s", "NUM");
+				outTable.addValueColumn("Ref", "NUM");
+				for (int i=0;i<npoints;i++){
+					outTable.addRow();
+					outTable.setNumericValue(time[i], i, "Time.s");
+					if(ref_intens[i]!=null)
+						outTable.setNumericValue(ref_intens[i], i, "Ref");
+				}
+				if(_data.getDebugFlag()){
+					Plot plot=new Plot("Quantified reference plot", "Time", "Signal",outTable.getNumericColumn("Time.s"),outTable.getNumericColumn("Ref"));
+					plot.show();
+				}
+				_tableProcessor.saveTableToTable(_rowIndex, outTable, quantRefTableTag, _name);
+			} catch (Exception e) {}
+		}
+		
 		
 		if (frap_intens==null){
 			init.changes=false;
@@ -248,133 +308,7 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
 		}
 		
 		_tableProcessor.saveRoisToTable(_rowIndex, mateTracker.getFRAPRoiArray(), eresTrackRoiTag, _name);
-			
-//		ImagePlus iseg=null;
-//		try{
-//			iseg=this.segmentEresStack(init);//PSegm.segstack(init, null, false, ParticleAnalyzer.SHOW_ROI_MASKS, "TopHat");
-//		}catch (Exception ex){
-//			init.changes=false;
-//			init.close();
-//			return SEGM_ERR_CODE;
-//		}
-//		
-//		//
-//		//iseg.duplicate().show();
-//		//IJ.run(iseg, "Enhance Contrast...", "saturated=0.3");
-//		//
-//		
-//		//tracking - get transformed file
-//		try{
-//			PTrack.matchstack(iseg, _name);
-//		}catch (Exception ex){
-//			init.changes=false;
-//			init.close();
-//			iseg.changes=false;
-//			iseg.close();
-//			return TRACK_ERR_CODE;
-//		}
-//		
-//		ImageStack sseg=iseg.getStack();
-//		
-//		_tableProcessor.saveImageToTable(_rowIndex, iseg, this.trackMaskTag, _name);
-//		
-//		//get reference track
-//		ShapeRoi unBleachedRoi=new ShapeRoi(new Roi(0,0,iseg.getWidth(),iseg.getHeight()));
-//		unBleachedRoi=unBleachedRoi.not(new ShapeRoi(RoiEnlarger.enlarge(bl_roi, 10)));
-//		int refInd=0;
-//		ShortProcessor startProcessor=(ShortProcessor)sseg.getProcessor(1);
-//		ShortProcessor endProcessor=(ShortProcessor)sseg.getProcessor(npoints);
-//		for (int ind=1;ind<=sseg.getProcessor(1).getStatistics().max;ind++){
-//			if ((PTrack.getRoiByValue(startProcessor, ind,unBleachedRoi)!=null)&&(PTrack.getRoiByValue(endProcessor, ind,unBleachedRoi)!=null)){
-//				refInd=ind;
-//				break;
-//			}
-//		}
-//		if(refInd>0){
-//			Roi[] ref_tr_rois=new Roi[npoints];
-//			Roi refRoi;
-//			for (int j=0;j<npoints;j++){
-//				refRoi=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), refInd);
-//				if(refRoi!=null){
-//					refRoi.setPosition(j+1);
-//					refRoi.setStrokeColor(Color.ORANGE);
-//					refRoi.setName(String.format("Ref%d", (j+1)));
-//				}
-//				ref_tr_rois[j]=refRoi;
-//			}
-//			_tableProcessor.saveRoisToTable(_rowIndex, ref_tr_rois, this.refTrackRoiTag, _name);
-//			double[] refIntens=PQuant.MeasureStackMov(init, ref_tr_rois, ref_tr_rois[0], null, null);
-//			TableModel refTable=new TableModel(_tableProcessor.getFolderAbsolutePath(quantRefTableTag, "TXT"));
-//			refTable.addValueColumn("Time.s", "NUM");
-//			refTable.addValueColumn("Ref", "NUM");
-//			for (int i=0;i<npoints;i++){
-//				refTable.addRow();
-//				refTable.setNumericValue(time[i], i, "Time.s");
-//				refTable.setNumericValue(refIntens[i], i, "Ref");
-//			}
-//			_tableProcessor.saveTableToTable(_rowIndex, refTable, quantRefTableTag, _name);
-//		}
-//		
-//		
-//		//
-//		
-//		//find if the particle inside bleached roi at bleached time point
-//		//iseg.setRoi(bl_roi);
-//		
-//		ShortProcessor cproc=(ShortProcessor)sseg.getProcessor(nPrebleach);
-//		ShapeRoi[] cand=PTrack.CntMasksToSRois(cproc,new ShapeRoi(bl_roi));
-//		ShapeRoi eroi=PTrack.ClosestSRoi(new ShapeRoi(bl_roi), cand);
-//		int eind=PTrack.getRoiValue(cproc, eroi);
-//		if ((eroi==null)||(eind==0)){
-//			init.changes=false;
-//			init.close();
-//			iseg.changes=false;
-//			iseg.close();
-//			return NO_BL_PARTICLE_CODE;
-//		}
-//		
-//		//get and save tracked Rois
-//		Roi[] tr_rois=new Roi[npoints];
-//		Roi frapRoi;
-//		for (int j=0;j<npoints;j++){
-//			frapRoi=PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(j+1), eind);
-//			if(frapRoi!=null){
-//				frapRoi.setPosition(j+1);
-//				frapRoi.setStrokeColor(Color.ORANGE);
-//				frapRoi.setName(String.format("FRAP%d", (j+1)));
-//			}
-//			tr_rois[j]=frapRoi;
-//			
-//		}
-//		_tableProcessor.saveRoisToTable(_rowIndex, tr_rois, eresTrackRoiTag, _name);
-//		
-//		
-//		//check if the particle exists on the first and on the last frame
-//		/**
-//		 * change code in order to get parts of the tracks as well
-//		 */
-//		if ((PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(1), eind)==null)||(PTrack.getRoiByValue((ShortProcessor)sseg.getProcessor(npoints), eind)==null)){
-//			init.changes=false;
-//			init.close();
-//			iseg.changes=false;
-//			iseg.close();
-//			return NO_TRACK_CODE;
-//		}
-//		
-//		
-//		
-//		IJ.run(init, "Gaussian Blur...", "sigma=1 stack");
-//		
-//		frap_intens=PQuant.MeasureStackMov(init, tr_rois, tr_rois[0], null, null);//QuantTrack(init,npoints,tr_rois);
-//		if (frap_intens==null){
-//			init.changes=false;
-//			init.close();
-//			iseg.changes=false;
-//			iseg.close();
-//			return QUANT_ERR_CODE;
-//		}
-//		ImageProcessor pinit=init.getStack().getProcessor(1);
-//		pinit.setRoi(tr_rois[0]);
+		
 		
 		//
 		try {
@@ -387,6 +321,10 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
 				if(frap_intens[i]!=null)
 					outTable.setNumericValue(frap_intens[i], i, "FRAP");
 			}
+			if(_data.getDebugFlag()){
+				Plot plot=new Plot("Quantified FRAP plot", "Time", "Signal",outTable.getNumericColumn("Time.s"),outTable.getNumericColumn("FRAP"));
+				plot.show();
+			}
 			_tableProcessor.saveTableToTable(_rowIndex, outTable, quantFrapTableTag, _name);
 		} catch (Exception e) {
 			return WRITE_ERR_CODE;
@@ -396,67 +334,316 @@ public class Step_SegmentTrackQuantifyFrap_TrackMate implements StepFunctions {
 		
 		init.changes=false;
 		init.close();
-//		iseg.changes=false;
-//		iseg.close();
 
 		return FINE_CODE;
 	}
 	
-//	private ImagePlus segmentEresStack(ImagePlus _originalImage)throws Exception{
-//		if(_originalImage==null)
-//			throw new Exception("Input can not be null");
-//		if(_originalImage.getNDimensions()!=3)
-//			throw new Exception("Input image has to be a stack (nDimensions=3)");
-//		_originalImage.setRoi((Roi)null);
-//		
-//		int nSlices=_originalImage.getStackSize();
-//		Duplicator duplicator=new Duplicator();
-//		ImageStack outputStack=new ImageStack(_originalImage.getWidth(),_originalImage.getHeight());
-//		ImagePlus sliceImage/*,maskImage*/;
-//
-//		ERESSegm_3D EresSegmentor=new ERESSegm_3D();
-//		EresSegmentor.setFiltParams(1,0,10.0,0,5.0,0);//put as parameters
-//		
-//		
-//		ImageShort emptyShortHandler=new ImageShort("Empty short image", _originalImage.getWidth(),_originalImage.getHeight(),1);
-//		Objects3DPopulation segmentedObjects;
-//		ImageShort maskHandler;
-//
-//		for (int i=0;i<nSlices;i++){
-//			
-//			EresSegmentor.setSegLocalGauss(10,1.285,4,50,45,0);//.setSegLocalGauss();
-//
-//			sliceImage=duplicator.run(_originalImage, i+1, i+1);
-//			//sliceImage.show();
-//			segmentedObjects=EresSegmentor.segment2D(sliceImage,true);
-//			maskHandler=emptyShortHandler.duplicate();
-//			segmentedObjects.draw(maskHandler);
-//			//maskImage=EresSegmentor.getMaskImage();
-//			//maskImage.duplicate().show();
-//			outputStack.addSlice("timestep "+(i+1),maskHandler.getImagePlus().getProcessor());//maskImage.getProcessor().duplicate());
-//			//this.clear2DImage(maskImage);
-//		}
-//
-//		ImagePlus outputImage=new ImagePlus("mask stack",outputStack);
-//		IJ.run(outputImage, "Grays", "");// convert LUT to gray scale
-//		return outputImage;
-//		
-//	}
-	
-	//private void addObjectsinImafeHandler()
-//	
-//	private void clear2DImage(ImagePlus _image){
-//		_image.setRoi(new Roi(0,0,_image.getWidth(),_image.getHeight()));
-//		IJ.run(_image, "Clear", "");
-//		_image.setRoi((Roi)null);
-//	}
 
-	@Override
-	public void doAfterIteratingThroughDatasets(StepData _data) throws Exception{}
 	
-	@Override
-	public DebugVisualiserSettings getDebugVisualiserSettings(){
-		return null;
+	class TrackMate_FRAP_Tracker{
+		
+		ImagePlus originalImage32;
+		ImagePlus quantImage;
+		Model trackMateModel;
+		Settings trackMateSettings;
+		List<Roi> frapRoiList=null,refRoiList=null;
+		Integer targetTrackID,referenceTrackID;
+		
+		Double[] frapIntensityArray=null,refIntensityArray=null;
+		
+		public Roi[] getFRAPRoiArray(){
+			if (frapRoiList==null)
+				return null;
+			return frapRoiList.toArray(new Roi[frapRoiList.size()]);
+					
+		}
+		
+		public Roi[] getRefRoiArray(){
+			if (refRoiList==null)
+				return null;
+			return refRoiList.toArray(new Roi[refRoiList.size()]);
+					
+		}
+		
+		public Double[] getFRAPIntensityArray(){
+			return frapIntensityArray;
+		}
+
+		public Double[] getReferenceIntensityArray(){
+			return refIntensityArray;
+		}
+
+		
+//		private void showDebug(ImagePlus _image,String _title,boolean _copy,Overlay _overlay){
+//			if (!Debug)
+//				return;
+//			if(DebugVis==null)
+//				DebugVis=new DebugVisualiser(3,10,10,2);
+//
+//			if(_overlay==null)
+//				DebugVis.addImage(_image, _title, _copy);
+//			else
+//				DebugVis.addImage(_image, _title, _copy,_overlay);
+//		}
+		
+		
+		public void trackAndQuantFrap(ImagePlus _originalImage,Roi _bleachRoi,StepData _data)throws Exception{
+			originalImage32=_originalImage.duplicate();
+			
+			IJ.run(originalImage32, "Set Scale...", "distance=0");
+			
+			IJ.run(originalImage32, "32-bit", "");
+			_data.showDebugImage(originalImage32, "Original Image", true,_bleachRoi);
+			
+			
+			//setup model
+			trackMateModel= new Model();
+			trackMateModel.setLogger((_data.getDebugFlag())?Logger.IJ_LOGGER:Logger.VOID_LOGGER);//set logger
+			
+			//setup settings
+			trackMateSettings=new Settings();
+			trackMateSettings.setFrom(originalImage32);
+			trackMateSettings.detectorFactory=new DogDetectorFactory();
+			//put settings
+			trackMateSettings.detectorSettings.put("DO_SUBPIXEL_LOCALIZATION", true);
+			trackMateSettings.detectorSettings.put("RADIUS", trackParticleRadius);
+			trackMateSettings.detectorSettings.put("TARGET_CHANNEL", 1);
+			trackMateSettings.detectorSettings.put("THRESHOLD", trackparticleQuality);
+			trackMateSettings.detectorSettings.put("DO_MEDIAN_FILTERING", true);
+			
+			trackMateSettings.initialSpotFilterValue=trackparticleQuality;
+			
+			//filter on quality - probably redundant
+			FeatureFilter spotFeatureFilter1 = new FeatureFilter("QUALITY", trackparticleQuality, true);
+			trackMateSettings.addSpotFilter(spotFeatureFilter1);
+			
+			//configure tracker
+			trackMateSettings.trackerFactory=new SparseLAPTrackerFactory();//new LAPTrackerFactory();
+			trackMateSettings.trackerSettings=LAPUtils.getDefaultLAPSettingsMap();
+			trackMateSettings.trackerSettings.put("MAX_FRAME_GAP", maxFrameGap);
+			
+			Map<String, Double> trackPenalties=new HashMap<String,Double>();
+			trackPenalties.put("QUALITY", qualityPenalty);
+			trackMateSettings.trackerSettings.put("LINKING_FEATURE_PENALTIES", trackPenalties);
+			trackMateSettings.trackerSettings.put("GAP_CLOSING_FEATURE_PENALTIES", trackPenalties);
+			//trackMateSettings.trackerSettings.put("ALLOW_TRACK_SPLITTING",true);
+			//trackMateSettings.trackerSettings.put("ALLOW_TRACK_MERGING",true);
+			
+			if(_data.getDebugFlag())
+				System.out.println(trackMateSettings);
+			
+			//analyse tracks
+			TrackDurationAnalyzer trackDurationAnalyzer=new TrackDurationAnalyzer();
+//			if(Debug){
+//				System.out.println(TrackDurationAnalyzer.FEATURE_NAMES);
+//				System.out.println(TrackDurationAnalyzer.FEATURES);
+//			}
+			trackMateSettings.addTrackAnalyzer(trackDurationAnalyzer);
+			trackMateSettings.addTrackAnalyzer(new TrackLocationAnalyzer());
+			trackMateSettings.addTrackAnalyzer(new TrackBranchingAnalyzer());
+			trackMateSettings.addTrackAnalyzer(new TrackSpotQualityFeatureAnalyzer());
+			
+			
+			FeatureFilter trackSpotNumberFilter=new FeatureFilter("NUMBER_SPOTS", minimalTrackDuration, true);
+			trackMateSettings.addTrackFilter(trackSpotNumberFilter);
+			
+			
+			//initialise trackMate and process
+			TrackMate trackMate=new TrackMate(trackMateModel,trackMateSettings);
+			if(!trackMate.checkInput())
+				throw new Exception("TrackMate Input is incompatible");
+			if(!trackMate.process())
+				throw new Exception("TrackMate processing error");
+			//
+			debugTrackOutput(trackMateModel,_data);
+			targetTrackID=getTargetTrackID(trackMateModel, _bleachRoi);
+			referenceTrackID=getReferenceTrackID(trackMateModel, _bleachRoi, originalImage32.getNFrames());
+			
+			_data.showDebugMessage(String.format("Target track ID %d", targetTrackID));
+			_data.showDebugMessage(String.format("Reference track ID %d", referenceTrackID));
+			
+			quantImage=originalImage32.duplicate();
+			
+			IJ.run(quantImage, "Gaussian Blur...", String.format("sigma=%f stack", gausBlurRadius));
+			
+			frapRoiList=new ArrayList<Roi>();
+			refRoiList=new ArrayList<Roi>();
+			
+			frapIntensityArray=this.quantifyTrack(quantImage, trackMateModel, targetTrackID, originalImage32.getNFrames(),frapRoiList);
+			refIntensityArray=this.quantifyTrack(quantImage, trackMateModel, referenceTrackID, originalImage32.getNFrames(),refRoiList);
+			
+			finalDebugViews(_data);
+			
+		}
+		
+		private void finalDebugViews(StepData _data){
+			if(!_data.getDebugFlag())return;
+			//
+			SelectionModel selectionModel=new SelectionModel(trackMateModel);
+			HyperStackDisplayer displayer=new HyperStackDisplayer(trackMateModel, selectionModel,originalImage32.duplicate());
+			displayer.render();
+			displayer.refresh();
+			_data.showDebugImage(displayer.getImp(), "TrackImage result",false);
+
+			//
+			TrackModel trackModel=trackMateModel.getTrackModel();
+			Set<Integer> trackIDs=trackModel.trackIDs(true);
+			for (Integer trackID:trackIDs){
+				trackMateModel.setTrackVisibility(trackID, trackID.equals(targetTrackID));
+			}
+			SelectionModel selectionModel2=new SelectionModel(trackMateModel);
+			HyperStackDisplayer displayer2=new HyperStackDisplayer(trackMateModel, selectionModel2,originalImage32.duplicate());
+			displayer2.render();
+			displayer2.refresh();
+			_data.showDebugImage(displayer2.getImp(), "TrackImage result 2",false);
+
+			_data.showDebugImage(quantImage, "Smooth image to quantify", true);
+			Overlay o=new Overlay();
+			Roi[] spotRois=getFRAPRoiArray();
+			for (Roi r:spotRois)
+				o.add(r);
+			_data.showDebugImage(quantImage, "Smooth image with track Rois", true, o);
+			
+			IJ.run("Synchronize Windows", "");
+		}
+		
+		private Integer getTargetTrackID(Model _trackMateModel, Roi _bleachRoi){
+			TrackModel trackModel=_trackMateModel.getTrackModel();
+			Set<Integer> trackIDs=trackModel.trackIDs(true);
+			
+			Set<Spot> candidateSpots=new HashSet<Spot>();
+			
+			for (Integer trackID:trackIDs){
+				Set<Spot> spots=trackModel.trackSpots(trackID);
+				
+				Spot prebleachSpot=null;
+				for (Spot spot:spots){
+					//System.out.println((int)Math.round(spot.getFeature("FRAME")));
+					if ((int)Math.round(spot.getFeature("FRAME"))==(nFramesPrebleah-1)){
+						prebleachSpot=spot;
+						break;
+					}
+				}
+				if(prebleachSpot==null)
+					continue;
+				double x=prebleachSpot.getFeature("POSITION_X");
+				double y=prebleachSpot.getFeature("POSITION_Y");
+				if (_bleachRoi.contains((int)x, (int)y))
+					candidateSpots.add(prebleachSpot);
+					//return trackID;
+			}
+			if (candidateSpots.isEmpty())
+				return null;
+
+			double bestQuality=0;
+			Spot bestSpot=null;
+			
+			for (Spot spot:candidateSpots){
+				double trialQuality=spot.getFeature("QUALITY");
+				if(trialQuality>bestQuality){
+					bestQuality=trialQuality;
+					bestSpot=spot;
+				}
+			}
+			
+			return trackModel.trackIDOf(bestSpot);
+		}
+		
+		private Integer getReferenceTrackID(Model _trackMateModel, Roi _bleachRoi,int _minimalNumberOfFrames){
+			TrackModel trackModel=_trackMateModel.getTrackModel();
+			Set<Integer> trackIDs=trackModel.trackIDs(true);
+			FeatureModel featureModel=_trackMateModel.getFeatureModel();
+			
+			Roi enlargedBleachRoi=RoiEnlarger.enlarge(_bleachRoi, exclusionReferenceRadius);
+			
+			List<Integer> candidateTrackIDs =new ArrayList<Integer>();
+			
+			for (Integer trackID:trackIDs){
+				if(featureModel.getTrackFeature(trackID, "NUMBER_SPOTS")<_minimalNumberOfFrames)
+					continue;
+				if(enlargedBleachRoi.contains(featureModel.getTrackFeature(trackID, "TRACK_X_LOCATION").intValue(), (int)featureModel.getTrackFeature(trackID, "TRACK_Y_LOCATION").intValue()))
+					continue;
+				candidateTrackIDs.add(trackID);
+			}
+			if(candidateTrackIDs.isEmpty())
+				return null;
+			
+			double bestQuality=Double.MIN_VALUE;
+			Integer resultID=null;
+			Double currentQuality;
+			for (Integer trackID:candidateTrackIDs){
+				currentQuality=featureModel.getTrackFeature(trackID, "TRACK_MEDIAN_QUALITY");
+				if(currentQuality>bestQuality){
+					bestQuality=currentQuality;
+					resultID=trackID;
+				}
+			}
+			return resultID;
+		}
+		
+		private Double[] quantifyTrack(ImagePlus _imageToQuantify, Model _trackMateModel,Integer _trackID,int _nFrames,List<Roi> _roiListToFill){
+			//quantifRoiList=new ArrayList<Roi>();
+			if(_trackID==null)
+				return null;
+			
+			Double[] resultArray=new Double[_nFrames];
+			for (int i=0;i<_nFrames;i++){
+				resultArray[i]=null;
+			}
+			Set<Spot> spots=_trackMateModel.getTrackModel().trackSpots(_trackID);
+			ImageStack imageStack=_imageToQuantify.getStack();
+			for (Spot spot:spots){
+				int frame=(int)Math.round(spot.getFeature("FRAME"));
+				double x=spot.getFeature("POSITION_X");
+				double y=spot.getFeature("POSITION_Y");
+				resultArray[frame]=quantifySpot(imageStack.getProcessor(frame+1),x,y);
+				Roi spotRoi=new OvalRoi(x-quantificationRadius1, y-quantificationRadius1, 2*quantificationRadius1, 2*quantificationRadius1);
+				spotRoi.setPosition(frame+1);
+				spotRoi.setStrokeColor(Color.PINK);
+				_roiListToFill.add(spotRoi);
+			}
+			
+			return resultArray;
+		}
+		
+		private double quantifySpot(ImageProcessor _processor,double _spotX,double _spotY){
+			Roi roi1=new OvalRoi(_spotX-quantificationRadius1, _spotY-quantificationRadius1, 2*quantificationRadius1, 2*quantificationRadius1);
+			Roi roi2=new OvalRoi(_spotX-quantificationRadius2, _spotY-quantificationRadius2, 2*quantificationRadius2, 2*quantificationRadius2);
+			
+			ImageStatistics stat;
+			double It1,It2, A1,A2;
+			_processor.setRoi(roi1);
+			stat=_processor.getStatistics();
+			A1=stat.area;
+			It1=stat.mean*A1;
+		
+			_processor.setRoi(roi2);
+			stat=_processor.getStatistics();
+			A2=stat.area;
+			It2=stat.mean*A2;
+		
+			_processor.setRoi((Roi)null);
+			return It1-(It2-It1)/(A2-A1)*A1;
+		}
+		
+		private void debugTrackOutput(Model _trackMateModel, StepData _data){
+			if(!_data.getDebugFlag())
+				return;
+			FeatureModel featureModel=_trackMateModel.getFeatureModel();
+			TrackModel trackModel=_trackMateModel.getTrackModel();
+			System.out.println(featureModel.getTrackFeatures());
+			
+			Set<Integer> trackIDs=trackModel.trackIDs(true);
+			System.out.println("My track features:");
+			for (Integer id:trackIDs){
+				double trackDuration=featureModel.getTrackFeature(id, "TRACK_DURATION");
+				double spotNum=featureModel.getTrackFeature(id, "NUMBER_SPOTS");
+				double x=featureModel.getTrackFeature(id, "TRACK_X_LOCATION");
+				double y=featureModel.getTrackFeature(id, "TRACK_Y_LOCATION");
+				_data.showDebugMessage(String.format("ID: %d; Duration: %f; N spots: %f; X: %f; Y: %f;", id,trackDuration,spotNum,x,y));
+			}
+		}
+	
 	}
 
 }
