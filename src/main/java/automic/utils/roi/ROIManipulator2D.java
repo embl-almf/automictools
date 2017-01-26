@@ -3,7 +3,7 @@ package automic.utils.roi;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.ImageStack;
-import ij.plugin.RoiEnlarger;
+//import ij.plugin.RoiEnlarger;
 import ij.plugin.filter.EDM;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
