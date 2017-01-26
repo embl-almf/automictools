@@ -17,6 +17,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jfree.ui.RefineryUtilities;
+
 //import javax.swing.Box;
 //import javax.swing.BoxLayout;
 //import javax.swing.JButton;
@@ -111,7 +113,7 @@ public class AutomicBrowser implements PlugIn {
     	public SaveTableAction(){
     		super("Save Table",
     			  "Saves current table as a file at the Root path with the provided name",
-    			  BrowserAction.SAVE_DATA_TABLE);
+    			  BrowserAction.DATA_MANIPULATION);
     	}
     	
     	@Override
@@ -137,7 +139,7 @@ public class AutomicBrowser implements PlugIn {
     	public ChangeRootPathDeepAction(){
     		super("Change Root Path",
     			  "Updates all PathNames in accordance with new root path in the table.\n Neither changes nor moves any data files.",
-    			  BrowserAction.CHANGE_ROOT_PATH_DEEP);
+    			  BrowserAction.DATA_MANIPULATION);
     	}
     	
     	@Override
@@ -158,7 +160,56 @@ public class AutomicBrowser implements PlugIn {
     	}
     }
     
-    
+    class StartInteractiveScatterPlot extends BrowserAction{
+    	public StartInteractiveScatterPlot(){
+    		super("Scatter Plot",
+    			  "Starts interactive Scatter plot to visualise dependencies between two numeric parameters and to navigate through datasets by clicking on data points.",
+    			  BrowserAction.START_EXTENSION);
+    	}
+    	
+    	@Override
+    	public void actionPerformed(ActionEvent _event){
+    		String[] numTags=tableModel.getColumnSpecification().getValueTags("NUM");
+    		String[] factTags=tableModel.getColumnSpecification().getValueTags("FACT");
+    		String[] boolTags=tableModel.getColumnSpecification().getValueTags("BOOL");
+    		
+    		if(numTags.length==0){
+    			logger.sendMessage("AutomicBrowser: no numeric columns in the current table to create plot");
+    			return;
+    		}
+    		
+    		GenericDialog settingDialog=new GenericDialog("Scatter Plot Settings");
+    		
+    		settingDialog.addChoice("X axis", numTags, numTags[0]);
+    		settingDialog.addChoice("Y axis", numTags, numTags[0]);
+    		settingDialog.addChoice("Group Factor", factTags, null/*(factTags.length>0)?factTags[0]:null*/);
+    		settingDialog.addChoice("Show Flag", boolTags, null/*(boolTags.length>0)?boolTags[0]:null*/);
+    		
+    		settingDialog.showDialog();
+            if (settingDialog.wasCanceled()) return;
+            
+            String xTag=settingDialog.getNextChoice();
+            String yTag=settingDialog.getNextChoice();
+            String symbolTag=settingDialog.getNextChoice();
+            String showTag=settingDialog.getNextChoice();
+            
+            ScatterPlot scatterPlot=null;
+            
+            try{
+            	scatterPlot=new ScatterPlot(tableModel, xTag, yTag, symbolTag, showTag);
+            }catch(Exception ex){
+        		errorLogger.sendExceptionMessage("AutomicBrowser error.\n Unable to create plot",ex);
+        		return;
+    		}
+            
+            scatterPlot.pack();
+            RefineryUtilities.centerFrameOnScreen(scatterPlot);
+            scatterPlot.addDatasetEventListener(new PlotDatasetEventListener());
+            scatterPlot.setVisible(true);
+            
+            
+    	}
+    }    
 	
 	//for Roi recording
     //private int outTblInd=0;
@@ -253,6 +304,7 @@ public class AutomicBrowser implements PlugIn {
 		browserActionList=new ArrayList<BrowserAction>();
 		browserActionList.add(new SaveTableAction());
 		browserActionList.add(new ChangeRootPathDeepAction());
+		browserActionList.add(new StartInteractiveScatterPlot());
 		
 		
 		mainWindow=new MainWindow(_tableModel,browserActionList);
@@ -291,6 +343,13 @@ public class AutomicBrowser implements PlugIn {
 		}
 	}
 
+	class PlotDatasetEventListener implements DatasetEventListener{
+		public void selectDatasetEventTriggered(DatasetEvent _event){
+			datasetIndex=_event.getDatasetIndex();
+			mainWindow.setSelectedDataset(datasetIndex);
+		}
+	}
+	
 	class MainShowIndexesEventListener implements ShowIndexesEventListener{
 		public void showImageEventTriggered(ShowImageEvent _event){
 			VisImg[_event.getImageIndex()]=_event.getImageVisible();
@@ -796,14 +855,13 @@ public class AutomicBrowser implements PlugIn {
 		//new WaitForUserDialog("test Maven project").show();
 		
 		IJ.runPlugIn(clazz.getName(),"");
-		//IJ.runPlugIn(clazz.getName(),"D:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX/Analysis-20062016/analysisSummary_Segment track quantify FRAP_step2.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Latest WT/23012015__AutoFRAP__Sec23 Golgi A1 low/Analysis_November_2015/summary_tst8_withOldFit_final.txt");
 		
 //		String svPath="C:/tempDat/";
-//		String svNm="testTable.txt";
+//		String svNm="testTable.txt";11111111111111
 //		TableModel tbModel=new TableModel(svPath);
 //
 //

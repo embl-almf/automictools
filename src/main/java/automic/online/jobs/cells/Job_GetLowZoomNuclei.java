@@ -28,7 +28,7 @@ public class Job_GetLowZoomNuclei  extends Job_Default{
 	//non-passed parameters
 	double nucMinSize=650;
 	double nucFilterSize=2;
-	double nucThresh=10000;
+	double nucThresh=3000;
 	
 	public static String DapiTag="DAPI.LZ";
 	
