@@ -8,6 +8,7 @@ import automic.postaq.step.RunningStepFactory;
 import automic.postaq.step.frap.Step_GetZoomRois;
 import automic.postaq.step.frap.Step_PrepareFilesForFrapAnalyser;
 import automic.postaq.step.frap.Step_SegmentTrackQuantifyFrap_TrackMate;
+import automic.postaq.step.frap.Step_GetFRAPBoundRatio;
 import automic.postaq.step.table.Step_MergeMoveCondition;
 
 public class Process_FRAP_ERES implements PredefinedPipelineSteps {
@@ -48,6 +49,12 @@ public class Process_FRAP_ERES implements PredefinedPipelineSteps {
 		step.setInputSettingValue("Input Reference Column Tag", "Ref");
 		step.setInputSettingValue("Condition Factor Tag", "Experiment.Tag");
 		stepList.add(step);
+
+		step=new RunningStepFactory(Step_GetFRAPBoundRatio.class).create();
+		step.setInputSettingValue("FRAP Image Tag", "FRAP.YFP");
+		step.setInputSettingValue("Number of prebleach images", 10);
+		stepList.add(step);
+
 		
 		return stepList;
 	}

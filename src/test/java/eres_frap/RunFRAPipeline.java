@@ -5,7 +5,7 @@ import automic.postaq.pipeline.PipelineInput;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineRunner;
 import automic.postaq.pipeline.predefined.Process_FRAP_ERES;
-import automic.postaq.pipeline.predefined.Process_FRAP_ERES_TrackMate_NoRef;
+//import automic.postaq.pipeline.predefined.Process_FRAP_ERES_TrackMate_NoRef;
 import automic.table.ManualControlFrame;
 import automic.table.TableModel;
 import automic.utils.logger.ApplicationLogger;
@@ -18,13 +18,13 @@ public abstract class RunFRAPipeline {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/13032015__AutoFRAP__Sec31";
-		protocolInput.subPathAnalysis ="Analysis_23012017_20-datasets";
+		protocolInput.dataPath="D:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX";
+		protocolInput.subPathAnalysis ="Analysis-20170123";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=-1;
-		protocolInput.endStep=-1;
-		protocolInput.startDataset=0;
-		protocolInput.endDataset=20;
+		protocolInput.startStep=4;
+		protocolInput.endStep=4;
+		protocolInput.startDataset=-1;
+		protocolInput.endDataset=-1;
 		
 		return protocolInput;
 	}
