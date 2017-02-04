@@ -195,19 +195,28 @@ public class ManualControlFrame extends JFrame implements PlugIn {
      * @param _tbModel TableModel that contains relevant data
      */
     public ManualControlFrame(TableModel _tbModel) {
-    	this();
-    	this.Initialise(_tbModel);
+    	this(_tbModel,true);
     }    
 
+    public ManualControlFrame(TableModel _tbModel,boolean _imagesVisible){
+    	this();
+    	this.initialise(_tbModel,_imagesVisible);
+    }
+    
     /**
      * Constructs table model from the text file in which data are saved.
      * Creates TableModel from these data.
      * @param _abspth Absolute path to this file 
      */
     public ManualControlFrame(String _abspth) {
+    	this(_abspth,true);
+    }
+    
+    public ManualControlFrame(String _abspth,boolean _imagesVisible){
     	this();
-    	this.Initialise(_abspth);
-    }    
+    	this.initialise(_abspth,_imagesVisible);
+    }
+    
 
     /**
      * Runs dispose method of the parent class to destroy main window and release associated memory.
@@ -229,7 +238,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
      * Runs initialisation with provided data
      * @param _tbModel created TableModel
      */
-	protected void Initialise(TableModel _tbModel) {
+	protected void initialise(TableModel _tbModel, boolean _imagesVisible) {
 		tbModel=_tbModel;
 		
 		//create form event listeners
@@ -252,7 +261,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		for(int i=0;i<nImg;i++){
 			Img[i]=null;
 			WindImg[i]=null;
-			VisImg[i]=true;
+			VisImg[i]=_imagesVisible;
 			Img_Loc[i]=new Point(2+200*i,2);
 			
 			VisRoi[i]=new boolean[nPostRoi+1];		//reserve one for experimental Rois
@@ -270,7 +279,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	 * Runs initialisation with the data stored in a text file.
 	 * @param _abspth absolute path to the text file with the data
 	 */
-	protected void Initialise(String _abspth) {
+	protected void initialise(String _abspth, boolean _imagesVisible) {
 		File fl=new File(_abspth);
 		if (!fl.exists()){
 			IJ.error("Input error", "ManualMicControlFrame_: Wrong summary file name");
@@ -278,7 +287,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		}
 		
 		try{
-			this.Initialise(new TableModel(fl));
+			this.initialise(new TableModel(fl),_imagesVisible);
 		}catch (Exception ex){
 			IJ.error("ManualMicControlFrame_: Unable to create Table Model");
 			return;
@@ -290,9 +299,9 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     	JCheckBox chbShImg;
     	JCheckBox [] chbsShowRois;
     	
-    	public ImgRoiPanel(String _imgNm, String[] _postRoiNms){
+    	public ImgRoiPanel(String _imgNm, String[] _postRoiNms,boolean _imageVisible){
     		super(new GridLayout(0,1));
-    		chbShImg=new JCheckBox(_imgNm,true);
+    		chbShImg=new JCheckBox(_imgNm,_imageVisible);
     		Font ofont=chbShImg.getFont();
     		Font ifont=new Font(ofont.getName(),Font.BOLD,ofont.getSize());
     		Font rfont=new Font(ofont.getName(),Font.ITALIC,ofont.getSize());
@@ -418,7 +427,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 //
 		ImgPanels=new ImgRoiPanel[nImg];
 		for (int i=0;i<nImg;i++){
-			ImgPanels[i]=new ImgRoiPanel(ImgTags[i],PostRoiTags);
+			ImgPanels[i]=new ImgRoiPanel(ImgTags[i],PostRoiTags,VisImg[i]);
 			parBox.add(ImgPanels[i]);
 		}
 		
@@ -1020,13 +1029,13 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     @Override
     public void run(String arg) {
 		if (arg!=""){//test mode
-			this.Initialise(arg);
+			this.initialise(arg,true);
 		}else{//normal mode
 			//select input file and folder
 			OpenDialog dlo = new OpenDialog ("Choose text file with experiment summary", null);
 			String abs_pth=dlo.getPath();
 			if (abs_pth==null) return;
-			this.Initialise(abs_pth);
+			this.initialise(abs_pth,true);
 		}
 		this.setVisible(true);
 	}
@@ -1048,8 +1057,8 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//Debug.run(plugin, parameters);
 		//new WaitForUserDialog("test Maven project").show();
 		
-		IJ.runPlugIn(clazz.getName(),"");
-		//IJ.runPlugIn(clazz.getName(),"C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX/Analysis-20062016/analysisSummary_Segment track quantify FRAP_step2.txt");
+		//IJ.runPlugIn(clazz.getName(),"");
+		IJ.runPlugIn(clazz.getName(),"C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX/Analysis-20062016/analysisSummary_Segment track quantify FRAP_step2.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
