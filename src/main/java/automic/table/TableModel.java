@@ -160,6 +160,8 @@ public class TableModel extends DefaultTableModel {
 			return NullString;
 		if (obj instanceof Double)
 			return Double.toString((Double)obj);
+		if (obj instanceof Integer)
+			return Integer.toString((Integer)obj);
 		if (obj instanceof Boolean)
 			return (Boolean)obj?"1":"0";
 		

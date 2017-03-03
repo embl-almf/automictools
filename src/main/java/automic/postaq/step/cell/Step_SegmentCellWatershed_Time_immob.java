@@ -144,17 +144,21 @@ public class Step_SegmentCellWatershed_Time_immob implements StepFunctions {
 		IJ.run(_rawCellsImage, "32-bit", "");
 		IJ.run(_nucleiMasksImage, "32-bit", "");
 		
-		_nucleiMasksImage.getProcessor().multiply(3);
+		double maxValue=_rawCellsImage.getStatistics().max;
+		
+		_nucleiMasksImage.getProcessor().multiply(maxValue*3/255);
 		
 		medianProjector.setImage(_rawCellsImage);
 		medianProjector.doProjection();
 		ImagePlus projectedCellsImage=medianProjector.getProjection();
 		
+		_data.showDebugImage(projectedCellsImage, "Projected image", true);
+		
 		ImagePlus sumImage = imageCalculator.run("Add create 32-bit", projectedCellsImage, _nucleiMasksImage);
 		_data.showDebugImage(sumImage, "Summ image", true);
 		
 
-		ImageProcessor maskProcessor=waterSegmentor.findMaxima(sumImage.getProcessor(),512,cellThresh,MaximumFinder.SEGMENTED,false,false);
+		ImageProcessor maskProcessor=waterSegmentor.findMaxima(sumImage.getProcessor(),2*maxValue,cellThresh,MaximumFinder.SEGMENTED,false,false);
 		
 		ImagePlus processedImage=new ImagePlus("Cell Masks Image", maskProcessor);
 		_data.showDebugImage(processedImage, "Cell Masks Image", true);

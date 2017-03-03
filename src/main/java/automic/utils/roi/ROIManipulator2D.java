@@ -472,7 +472,7 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 		RoiManager roiManager=getEmptyRm();
 		int analyzerOptions=ParticleAnalyzer.ADD_TO_MANAGER|ParticleAnalyzer.SHOW_NONE;
 		boolean hyperStack=_maskImage.isHyperStack();
-		//IJ.setThreshold(_maskImage, 1, Double.MAX_VALUE);
+		//IJ.setThreshold(_maskImage, 128, 255);
 		ImageStack maskStack=_maskImage.getStack();
 		int nStackSlices=maskStack.getSize();
 		ParticleAnalyzer particleAnalyzer=new ParticleAnalyzer(analyzerOptions,0,null,0,Double.POSITIVE_INFINITY,0,1);
@@ -484,7 +484,9 @@ public class ROIManipulator2D /*extends ROIManipulator */{
 			currentProcessor=maskStack.getProcessor(sliceIndex);
 			if(!currentProcessor.isBinary())
 				throw new IllegalArgumentException("ROIManipulator2D.maskToRois: wrong format of input image");
+			currentProcessor.setThreshold(128, 255, currentProcessor.getLutUpdateMode());
 			particleAnalyzer.analyze(_maskImage,currentProcessor);
+			currentProcessor.resetThreshold();
 			sliceRois=roiManager.getRoisAsArray();
 			if(isEmptyRoiArr(sliceRois))continue;
 			for(Roi roi:sliceRois){

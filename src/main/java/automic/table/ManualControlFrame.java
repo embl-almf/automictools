@@ -1029,13 +1029,13 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     @Override
     public void run(String arg) {
 		if (arg!=""){//test mode
-			this.initialise(arg,true);
+			this.initialise(arg,false);
 		}else{//normal mode
 			//select input file and folder
 			OpenDialog dlo = new OpenDialog ("Choose text file with experiment summary", null);
 			String abs_pth=dlo.getPath();
 			if (abs_pth==null) return;
-			this.initialise(abs_pth,true);
+			this.initialise(abs_pth,false);
 		}
 		this.setVisible(true);
 	}

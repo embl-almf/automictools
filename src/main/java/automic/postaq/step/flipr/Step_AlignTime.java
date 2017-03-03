@@ -12,6 +12,7 @@ import automic.postaq.step.StepData;
 import automic.postaq.step.StepFunctions;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
+import automic.utils.FileUtils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import de.embl.cmci.registration.MultiStackReg_;
 import ij.CompositeImage;
@@ -102,9 +103,11 @@ public class Step_AlignTime implements StepFunctions {
 	public void doWithEachDataset(StepData _data,int _rowIndex)throws Exception{
 		TableProcessor workingProcessor=_data.getWorkingProcessor();
 		
-		final String outputFileName=String.format("Dataset %05d", _rowIndex+1);
+		
 		
 		File inputFile=workingProcessor.getFile(_rowIndex, rawImageTag, "IMG");
+		
+		final String outputFileName=FileUtils.cutExtension(inputFile.getName());//String.format("Dataset %05d", _rowIndex+1);
 		
 		ImagePlus inputImage=ImageOpenerWithBioformats.openImage(inputFile);
 		

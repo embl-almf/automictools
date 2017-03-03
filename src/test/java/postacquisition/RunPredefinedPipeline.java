@@ -21,11 +21,11 @@ public abstract class RunPredefinedPipeline {
 		PipelineInput protocolInput=new PipelineInput();
 		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/siRNA--Sec23-YFP/14102016--Sec23-YFP--fixed--siRNA";
 		protocolInput.subPathAnalysis ="Analysis-29102016";
-		protocolInput.globalExperimentTableName="summary_global_manual.txt";
-		protocolInput.startStep=4;
-		protocolInput.endStep=8;
-		protocolInput.startDataset=-1;
-		protocolInput.endDataset=-1;
+		protocolInput.globalExperimentTableName="Experiment_config.txt";
+		protocolInput.startStep=2;
+		protocolInput.endStep=5;
+		protocolInput.startDataset=0;
+		protocolInput.endDataset=0;
 		
 		return protocolInput;
 	}

@@ -33,7 +33,8 @@ public class Step_SegmentDapi_Time_immob implements StepFunctions {
 	double nucMinSize=3000;
 	double nucFilterSize=10;
 	double nucThresh=10000;
-	int radiusOtsu=10;
+	double watershedTolerance=500;
+	//int radiusOtsu=10;
 	String nucIdentTag="Nuclei.Found";
 	
 	Duplicator duplicator;
@@ -57,10 +58,11 @@ public class Step_SegmentDapi_Time_immob implements StepFunctions {
 		
 		//parameters with default values
 		
-		newParameterCollection.addParameter("Minimal nucleus size", 	null, nucMinSize, 	ParameterType.DOUBLE_PARAMETER);
-		newParameterCollection.addParameter("Filter Size Nucleus",		null, nucFilterSize,ParameterType.DOUBLE_PARAMETER);
-		newParameterCollection.addParameter("Nucleus Threshold",		null, nucThresh,	ParameterType.DOUBLE_PARAMETER);
-		newParameterCollection.addParameter("Nuclei Identified Tag",	null, nucIdentTag,	ParameterType.STRING_PARAMETER);
+		newParameterCollection.addParameter("Minimal nucleus size", 	null, nucMinSize, 			ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Filter Size Nucleus",		null, nucFilterSize,		ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Nucleus Threshold",		null, nucThresh,			ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Watershed Tolerance",		null, watershedTolerance,	ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Nuclei Identified Tag",	null, nucIdentTag,			ParameterType.STRING_PARAMETER);
 		
 		return newParameterCollection;
 	}
@@ -76,6 +78,7 @@ public class Step_SegmentDapi_Time_immob implements StepFunctions {
 		nucMinSize=			(Double)_stepParameterCollection.getParameterValue("Minimal nucleus size");
 		nucFilterSize=		(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
 		nucThresh=			(Double)_stepParameterCollection.getParameterValue("Nucleus Threshold");
+		watershedTolerance=	(Double)_stepParameterCollection.getParameterValue("Watershed Tolerance");
 		nucIdentTag=		(String)_stepParameterCollection.getParameterValue("Nuclei Identified Tag");
 	}
 	
@@ -136,9 +139,11 @@ public class Step_SegmentDapi_Time_immob implements StepFunctions {
 		medianProjector.doProjection();
 		ImagePlus projectedNucleiImage=medianProjector.getProjection();
 		
+		_data.showDebugImage(projectedNucleiImage, "Projected nuclei image", true);
+		
 		//int tSize=_rawDapiImage.getNFrames();
 
-		ImageProcessor maskProcessor=waterSegmentor.findMaxima(projectedNucleiImage.getProcessor(),20,nucThresh,MaximumFinder.SEGMENTED,false,false);
+		ImageProcessor maskProcessor=waterSegmentor.findMaxima(projectedNucleiImage.getProcessor(),watershedTolerance,nucThresh,MaximumFinder.SEGMENTED,false,false);
 		
 		ImagePlus processedImage=new ImagePlus("Nuclei Masks Image", maskProcessor);
 		_data.showDebugImage(processedImage, "Nuclei masks image", true);

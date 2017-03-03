@@ -8,24 +8,25 @@ import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.pipeline.PipelineReader;
 import automic.postaq.pipeline.PipelineRunner;
 import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
-import automic.postaq.pipeline.predefined.Process_FRAP_ERES;
+//import automic.postaq.pipeline.predefined.Process_FRAP_ERES;
 //import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_3D;
 //import automic.postaq.pipeline.predefined.Process_fixed_YFP_stacks_steps;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
+import flip_anita.FLIPRPipeline_MD;
 //import flip_anita.FLIPRPipeline;
 import ij.IJ;
 import ij.ImageJ;
 
 public abstract class TestStepInPredefinedPipeline {
-	static final String testDataPath			="C:/tempDat/AFRAP CHX/12052016--AutoFRAP--Sec31--CHX/";
-	static final String testSubPathAnalysis 	="Analysis_22012017";
-	static final String testExperimentTableName	="summary_global_manual.txt";
-	static final int	testStepIndex			=2;
-	static final int	testDatasetStart		=7;
-	static final int	testDatasetEnd			=7;
-	static final Class<?> testPipelineClass		=Process_FRAP_ERES.class;
+	static final String testDataPath			="C:/tempDat/TLRC/Anita--FLIPR/Analysis_MD_data_20170301";
+	static final String testSubPathAnalysis 	="Analysis_1";
+	static final String testExperimentTableName	="Experiment_config.txt";
+	static final int	testStepIndex			=4;
+	static final int	testDatasetStart		=0;
+	static final int	testDatasetEnd			=0;
+	static final Class<?> testPipelineClass		=FLIPRPipeline_MD.class;
 	
 	
 	public static void printPipelineSteps(PipelineInterface _pipeline){
