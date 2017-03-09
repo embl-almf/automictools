@@ -103,16 +103,22 @@ public class Step_AlignTime implements StepFunctions {
 	public void doWithEachDataset(StepData _data,int _rowIndex)throws Exception{
 		TableProcessor workingProcessor=_data.getWorkingProcessor();
 		
+		IJ.freeMemory();
 		
 		
 		File inputFile=workingProcessor.getFile(_rowIndex, rawImageTag, "IMG");
 		
-		final String outputFileName=FileUtils.cutExtension(inputFile.getName());//String.format("Dataset %05d", _rowIndex+1);
 		
+		final String outputFileName=FileUtils.cutExtension(inputFile.getName());//String.format("Dataset %05d", _rowIndex+1);
+
+		_data.showDebugMessage(String.format("%35s %10d","Memory before",IJ.currentMemory()));
+
 		ImagePlus inputImage=ImageOpenerWithBioformats.openImage(inputFile);
 		
 		int nChannels=inputImage.getNChannels();
 		int nTimePoints=inputImage.getNFrames();
+		
+		_data.showDebugMessage(String.format("%35s %10d","Data opened",IJ.currentMemory()));
 		
 		ImagePlus[] channelImages=new ImagePlus[nChannels];
 		//LUT[] originalLuts=inputImage.getLuts();
@@ -122,15 +128,21 @@ public class Step_AlignTime implements StepFunctions {
 			channelImages[channelIndex-1]=duplicator.run(inputImage, channelIndex, channelIndex, 1, 1, 1, nTimePoints);
 			//originalLuts[channelIndex-1]=channelImages[channelIndex-1].getProcessor().getLut();
 		}
+
+		_data.showDebugMessage(String.format("%35s %10d","Channels duplicated",IJ.currentMemory()));
+		
+		
 		ImagePlus referenceImage=channelImages[referenceChannelIndex-1].duplicate();
-		_data.showDebugImage(referenceImage, "Original reference image", true);
+		//_data.showDebugImage(referenceImage, "Original reference image", true);
+		
+		_data.showDebugMessage(String.format("%35s %10d","Reference channel duplicated",IJ.currentMemory()));
 		
 		ImageStack referenceStack=referenceImage.getStack();
 		int nTimeFrames=referenceStack.getSize();
 		for (int tIndex=1; tIndex<=nTimeFrames;tIndex++){
 			referenceStack.getProcessor(tIndex).add(5);
 		}
-		_data.showDebugImage(referenceImage, "Reference image with offset", true);
+		//_data.showDebugImage(referenceImage, "Reference image with offset", true);
 		
 
 		stackRegistrator=new MultiStackReg_();
@@ -145,7 +157,8 @@ public class Step_AlignTime implements StepFunctions {
 		stackRegistrator.setSrcImg(referenceImage);
 		stackRegistrator.core(tempFileFullString, "");
 		
-		_data.showDebugImage(referenceImage, "Reference image with offset aligned", true);
+		//_data.showDebugImage(referenceImage, "Reference image with offset aligned", true);
+		_data.showDebugMessage(String.format("%35s %10d","Reference channel aligned",IJ.currentMemory()));
 
 		for (int channelIndex=0;channelIndex<nChannels;channelIndex++){
 			//if (channelIndex==referenceChannelIndex-1) continue;
@@ -165,6 +178,8 @@ public class Step_AlignTime implements StepFunctions {
 			
 		}
 		
+		_data.showDebugMessage(String.format("%35s %10d","All channels aligned",IJ.currentMemory()));
+		
 		ImagePlus outputImage=(CompositeImage)RGBStackMerge.mergeChannels(channelImages, false);
 		
 //		if(nChannels>1)
@@ -177,6 +192,8 @@ public class Step_AlignTime implements StepFunctions {
 		
 		workingProcessor.saveImageToTable(_rowIndex, outputImage, outputImageTag, outputFileName);
 		Files.delete(tempFileFullPath);
+		
+		_data.showDebugMessage(String.format("%35s %10d","Output image formed and stored",IJ.currentMemory()));
 		
 		//create rejection region
 		//---- first remove dark outliers
@@ -194,6 +211,8 @@ public class Step_AlignTime implements StepFunctions {
 			rejectionRoi.setStrokeColor(Color.pink);
 			workingProcessor.saveRoiToTable(_rowIndex, rejectionRoi, rejectionRoiTag, outputFileName);
 		}
+		
+		_data.showDebugMessage(String.format("%35s %10d","Rejection ROI formed and stored",IJ.currentMemory()));
 	}
 	
 	@Override
