@@ -16,7 +16,7 @@ import ij.ImageJ;
 
 public class WritePipelineToTheFile {
 	static String filePath="D:/tempDat/TLRC/Anita--FLIPR/pipeline";
-	static String fileName="Pipeline_20170306_1.xml";
+	static String fileName="Pipeline_MD_20170319_1.xml";
 	
 	public static void main(String[] args) {
 		// start ImageJ
@@ -29,7 +29,7 @@ public class WritePipelineToTheFile {
 		// create pipeline object
 		PipelineInterface	pipelineObject;
 		try{
-			pipelineObject=new PipelineFactory(new FLIPRPipeline()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
+			pipelineObject=new PipelineFactory(new FLIPRPipeline_MD()).getPipeline();//new Process_fixed_YFP_stacks();//new Process_FRAP_ERES_Cargo();//
 		}catch (Exception ex){
 			logger.sendExceptionMessage("Pipeline initialisation crashed", ex);
 			return;

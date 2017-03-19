@@ -108,10 +108,14 @@ public class Step_CombineHyperStacks implements StepFunctions {
 			String nfaSubPath=String.format("%s--%s--%s/%s--%s--%s/%s--%s--%s--%s--%s--T00001--Z001--C01.ome.tif",wellTagNum,wellTag,wellTag,positionTag,wellTag,wellTag,nfaFolderName,wellTag,wellTag,wellTagNum,positionTag);
 			
 			ImagePlus img_before=GroupOpenerWithBioformats.openImage(new File(dataPathBaseline,baselineSubPath));
-			ImagePlus img_after=GroupOpenerWithBioformats.openImage(new File(dataPathNFA,nfaSubPath));
-			
-			ImagePlus img_concatenated=new Concatenator().concatenateHyperstacks(new ImagePlus[]{img_before,img_after}, "Concatenated", false);
-			
+
+			ImagePlus img_after=null,img_concatenated=null;
+			if(dataPathNFA.equals(""))
+				img_concatenated=img_before;
+			else{
+				img_after=GroupOpenerWithBioformats.openImage(new File(dataPathNFA,nfaSubPath));
+				img_concatenated=new Concatenator().concatenateHyperstacks(new ImagePlus[]{img_before,img_after}, "Concatenated", false);
+			}			
 			outputTableProcessor.saveImageToTable(outputRowIndex, img_concatenated, outputImageTag, String.format("%s--%s",wellTag,positionTag));
 			outputTableProcessor.setValue(positionIndex, outputRowIndex, outputPositionIndexTag, "NUM");
 		}

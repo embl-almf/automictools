@@ -34,6 +34,7 @@ public class Step_SegmentCellWatershed_Time_immob implements StepFunctions {
 	double cellMinSize=3000;
 	//double cellFilterSize=5;
 	double cellThresh=10000;
+	int    nProjectSlices=0;
 	String cellIdentTag="Cells.Found";
 	
 	
@@ -64,7 +65,9 @@ public class Step_SegmentCellWatershed_Time_immob implements StepFunctions {
 		newParameterCollection.addParameter("Minimal cell size",	 	null, cellMinSize, 	ParameterType.DOUBLE_PARAMETER);
 		//newParameterCollection.addParameter("Filter Size Cells",		null, cellFilterSize,ParameterType.DOUBLE_PARAMETER);
 		newParameterCollection.addParameter("Cells Threshold",			null, cellThresh,	ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Slices to Project",		null, nProjectSlices,ParameterType.INT_PARAMETER);
 		newParameterCollection.addParameter("Cells Identified Tag",		null, cellIdentTag,	ParameterType.STRING_PARAMETER);
+		
 		
 		return newParameterCollection;
 	}
@@ -81,6 +84,7 @@ public class Step_SegmentCellWatershed_Time_immob implements StepFunctions {
 		cellMinSize=			(Double)_stepParameterCollection.getParameterValue("Minimal cell size");
 		//cellFilterSize=			(Double)_stepParameterCollection.getParameterValue("Filter Size Cells");
 		cellThresh=				(Double)_stepParameterCollection.getParameterValue("Cells Threshold");
+		nProjectSlices=			(Integer)_stepParameterCollection.getParameterValue("Slices to Project");
 		cellIdentTag=			(String)_stepParameterCollection.getParameterValue("Cells Identified Tag");
 	}
 	
@@ -147,8 +151,10 @@ public class Step_SegmentCellWatershed_Time_immob implements StepFunctions {
 		double maxValue=_rawCellsImage.getStatistics().max;
 		
 		_nucleiMasksImage.getProcessor().multiply(maxValue*3/255);
-		
+
 		medianProjector.setImage(_rawCellsImage);
+		medianProjector.setStartSlice(1);
+		medianProjector.setStopSlice((nProjectSlices==0)?_rawCellsImage.getStackSize():nProjectSlices);
 		medianProjector.doProjection();
 		ImagePlus projectedCellsImage=medianProjector.getProjection();
 		

@@ -24,8 +24,8 @@ public class FLIPRPipeline_MD implements PredefinedPipelineSteps {
 		//combine hyperstacks
 		step=new RunningStepFactory(Step_CombineHyperStacks.class).create();
 		
-		step.setInputSettingValue("Data path baseline", "C:/tempDat/TLRC/Anita--FLIPR/Example_MD_data_20170301/FLIPR-Test-Nunc-plate-baseline");
-		step.setInputSettingValue("Data path NFA", "C:/tempDat/TLRC/Anita--FLIPR/Example_MD_data_20170301/FLIPR-Test-Nunc-plate-NFA");
+		step.setInputSettingValue("Data path baseline", "D:/tempDat/TLRC/Anita--FLIPR/Example_MD_data_20170301/FLIPR-Test-Nunc-plate-baseline");
+		step.setInputSettingValue("Data path NFA", "D:/tempDat/TLRC/Anita--FLIPR/Example_MD_data_20170301/FLIPR-Test-Nunc-plate-NFA"); // 
 		step.setInputSettingValue("Well column tag", "Well");
 		
 		step.setInputSettingValue("Number of positions", 2);
@@ -51,6 +51,7 @@ public class FLIPRPipeline_MD implements PredefinedPipelineSteps {
         step.setInputSettingValue("Minimal nucleus size", 100.0);
         step.setInputSettingValue("Filter Size Nucleus", 3.0);
         step.setInputSettingValue("Nucleus Threshold", 580.0);
+        step.setInputSettingValue("Slices to Project", 0);
         
         stepList.add(step);
 
@@ -65,6 +66,7 @@ public class FLIPRPipeline_MD implements PredefinedPipelineSteps {
         step.setInputSettingValue("Minimal cell size", 500.0);
         //step.setInputSettingValue("Filter Size Cells", 5.0);
         step.setInputSettingValue("Cells Threshold", 1600.0);
+        step.setInputSettingValue("Slices to Project", 2);
         
         stepList.add(step);
 

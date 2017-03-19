@@ -17,13 +17,13 @@ public abstract class RunFLIPRPipeline_MD {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/TLRC/Anita--FLIPR/Analysis_MD_data_20170301";
-		protocolInput.subPathAnalysis ="Analysis_1";
+		protocolInput.dataPath="D:/tempDat/TLRC/Anita--FLIPR/Analysis_MD_data_20170301";
+		protocolInput.subPathAnalysis ="Analysis_tt";
 		protocolInput.globalExperimentTableName="Experiment_config.txt";
-		protocolInput.startStep=2;
-		protocolInput.endStep=5;
+		protocolInput.startStep=-1;
+		protocolInput.endStep=-1;
 		protocolInput.startDataset=0;
-		protocolInput.endDataset=0;
+		protocolInput.endDataset=1;
 		
 		return protocolInput;
 	}

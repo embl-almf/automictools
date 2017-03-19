@@ -35,6 +35,7 @@ public class Step_SegmentDapi_Time_immob implements StepFunctions {
 	double nucThresh=10000;
 	double watershedTolerance=500;
 	//int radiusOtsu=10;
+	int    nProjectSlices=0;
 	String nucIdentTag="Nuclei.Found";
 	
 	Duplicator duplicator;
@@ -62,6 +63,7 @@ public class Step_SegmentDapi_Time_immob implements StepFunctions {
 		newParameterCollection.addParameter("Filter Size Nucleus",		null, nucFilterSize,		ParameterType.DOUBLE_PARAMETER);
 		newParameterCollection.addParameter("Nucleus Threshold",		null, nucThresh,			ParameterType.DOUBLE_PARAMETER);
 		newParameterCollection.addParameter("Watershed Tolerance",		null, watershedTolerance,	ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Slices to Project",		null, nProjectSlices,		ParameterType.INT_PARAMETER);
 		newParameterCollection.addParameter("Nuclei Identified Tag",	null, nucIdentTag,			ParameterType.STRING_PARAMETER);
 		
 		return newParameterCollection;
@@ -79,6 +81,7 @@ public class Step_SegmentDapi_Time_immob implements StepFunctions {
 		nucFilterSize=		(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
 		nucThresh=			(Double)_stepParameterCollection.getParameterValue("Nucleus Threshold");
 		watershedTolerance=	(Double)_stepParameterCollection.getParameterValue("Watershed Tolerance");
+		nProjectSlices=		(Integer)_stepParameterCollection.getParameterValue("Slices to Project");
 		nucIdentTag=		(String)_stepParameterCollection.getParameterValue("Nuclei Identified Tag");
 	}
 	
@@ -136,6 +139,8 @@ public class Step_SegmentDapi_Time_immob implements StepFunctions {
 		_data.showDebugImage(_rawDapiImage, "Filtered nuclei image", true);
 		
 		medianProjector.setImage(_rawDapiImage);
+		medianProjector.setStartSlice(1);
+		medianProjector.setStopSlice((nProjectSlices==0)?_rawDapiImage.getStackSize():nProjectSlices);
 		medianProjector.doProjection();
 		ImagePlus projectedNucleiImage=medianProjector.getProjection();
 		
