@@ -68,10 +68,6 @@
 			<artifactId>bioformats_package</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>sc.fiji</groupId>
-			<artifactId>TrackMate_</artifactId>
-		</dependency>
-		<dependency>
 			<groupId>org.reflections</groupId>
 			<artifactId>reflections</artifactId>
 		</dependency>
@@ -82,6 +78,14 @@
 		<dependency>
 			<groupId>com.github.cmci</groupId>
 			<artifactId>MultiStackRegistration</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>sc.fiji</groupId>
+			<artifactId>TrackMate_</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>net.imglib2</groupId>
+			<artifactId>imglib2-meta</artifactId>
 		</dependency>
 	</dependencies>
 
@@ -283,11 +287,6 @@
 				<version>5.1.8</version>
 			</dependency>
 			<dependency>
-				<groupId>sc.fiji</groupId>
-				<artifactId>TrackMate_</artifactId>
-				<version>3.2.1</version>
-			</dependency>
-			<dependency>
 				<groupId>org.reflections</groupId>
 				<artifactId>reflections</artifactId>
 				<version>0.9.10</version>
@@ -306,6 +305,16 @@
 				<groupId>com.github.cmci</groupId>
 				<artifactId>MultiStackRegistration</artifactId>
 				<version>v1.46.2</version>
+			</dependency>
+			<dependency>
+				<groupId>sc.fiji</groupId>
+				<artifactId>TrackMate_</artifactId>
+				<version>3.4.2</version>
+			</dependency>
+			<dependency>
+				<groupId>net.imglib2</groupId>
+				<artifactId>imglib2-meta</artifactId>
+				<version>2.0.0-SNAPSHOT</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

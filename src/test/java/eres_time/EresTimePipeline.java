@@ -25,6 +25,13 @@ public class EresTimePipeline implements PredefinedPipelineSteps {
         
         stepList.add(step);
 
+
+		//Segment track quantify ERES
+        step=new RunningStepFactory(Step_SegmentTrackQuantifyEres.class).create();
+        step.setInputSettingValue("Input Image Tag", "Time");
+        
+        stepList.add(step);
+
         
 		return stepList;
 	}

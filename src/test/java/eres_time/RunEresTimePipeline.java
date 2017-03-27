@@ -17,13 +17,13 @@ public abstract class RunEresTimePipeline {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Sec23-YFP--live imaging--drug/20170221--Sec23-YFP--live imaging--drug";
+		protocolInput.dataPath="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Sec23-YFP--live imaging--drug/20170307--Sec23-YFP--live imaging--drug";
 		protocolInput.subPathAnalysis ="Analysis_01";
 		protocolInput.globalExperimentTableName="summary_manual.txt";
-		protocolInput.startStep=-1;
-		protocolInput.endStep=-1;
-		protocolInput.startDataset=-1;
-		protocolInput.endDataset=-1;
+		protocolInput.startStep=1;
+		protocolInput.endStep=1;
+		protocolInput.startDataset=0;
+		protocolInput.endDataset=1;
 		
 		return protocolInput;
 	}
@@ -59,7 +59,7 @@ public abstract class RunEresTimePipeline {
 		
 		//visualise results
 		try{
-			ManualControlFrame frame=new ManualControlFrame(new TableModel(pipelineRunner.getLastOutputTableFile()));
+			ManualControlFrame frame=new ManualControlFrame(new TableModel(pipelineRunner.getLastOutputTableFile()),false);
 			frame.setVisible(true);
 		}catch(Exception ex){
 			logger.sendExceptionMessage("Result visualisation crashed", ex);
