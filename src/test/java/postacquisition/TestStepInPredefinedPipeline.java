@@ -14,19 +14,20 @@ import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
-import flip_anita.FLIPRPipeline_MD;
+import eres_time.EresTimePipeline;
+//import flip_anita.FLIPRPipeline_MD;
 //import flip_anita.FLIPRPipeline;
 import ij.IJ;
 import ij.ImageJ;
 
 public abstract class TestStepInPredefinedPipeline {
-	static final String testDataPath			="D:/tempDat/TLRC/Anita--FLIPR/Analysis_MD_data_20170301";
-	static final String testSubPathAnalysis 	="Analysis_tt";
-	static final String testExperimentTableName	="Experiment_config.txt";
-	static final int	testStepIndex			=3;
-	static final int	testDatasetStart		=0;
-	static final int	testDatasetEnd			=1;
-	static final Class<?> testPipelineClass		=FLIPRPipeline_MD.class;
+	static final String testDataPath			="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Sec23-YFP--live imaging--drug/20170307--Sec23-YFP--live imaging--drug";
+	static final String testSubPathAnalysis 	="Analysis_01";
+	static final String testExperimentTableName	="summary_manual.txt";
+	static final int	testStepIndex			=1;
+	static final int	testDatasetStart		=2;
+	static final int	testDatasetEnd			=2;
+	static final Class<?> testPipelineClass		=EresTimePipeline.class;
 	
 	
 	public static void printPipelineSteps(PipelineInterface _pipeline){

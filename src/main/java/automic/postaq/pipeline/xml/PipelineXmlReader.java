@@ -120,9 +120,8 @@ public class PipelineXmlReader{
 				String settingKey 	= settingElement.getAttribute(PipelineXMLTags.StepSettingKeyAttributeName);
 				String settingValue = settingElement.getAttribute(PipelineXMLTags.StepSettingValueAttributeName);
 				if(settingValue.isEmpty())
-					logger.sendWarningMessage(String.format("Underfined value for the parameter \"%s\" of the \"%s\"", settingKey,step.getStepName()));
-				else
-					stepParameters.setParameterValueFromString(settingKey, settingValue);
+					logger.sendWarningMessage(String.format("Empty value for the parameter \"%s\" of the step \"%s\"", settingKey,step.getStepName()));
+				stepParameters.setParameterValueFromString(settingKey, settingValue);
 			}
 			
 			steps.add(step);
