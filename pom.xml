@@ -12,7 +12,7 @@
 		<relativePath />
 	</parent>
 	-->
-	<groupId>ah.frap</groupId>
+	<groupId>embl.almf</groupId>
 	<version>1.1.1-SNAPSHOT</version>
 
 	<name>plugins/AutoMicTools_.jar</name>
@@ -121,6 +121,7 @@
 					<mainClass>console.ConsoleApplication</mainClass>
 				</configuration>
 			</plugin>	
+			<!--
 			<plugin>
 			    <groupId>org.apache.maven.plugins</groupId>
 			    <artifactId>maven-dependency-plugin</artifactId>
@@ -132,7 +133,7 @@
 			                <goal>copy-dependencies</goal>
 			            </goals>
 			            <configuration>
-			                <!-- <outputDirectory>${project.build.directory}/automic-dependencies</outputDirectory> -->
+			                <outputDirectory>${project.build.directory}/automic-dependencies</outputDirectory>
 			                <outputDirectory>C:\automic-dependencies</outputDirectory>
 			                <overWriteReleases>false</overWriteReleases>
 			                <overWriteSnapshots>false</overWriteSnapshots>
@@ -141,7 +142,7 @@
 			        </execution>
 			    </executions>
 			</plugin>		
-			
+			-->
 			<!--
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
