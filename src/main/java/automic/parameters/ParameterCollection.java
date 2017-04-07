@@ -45,7 +45,7 @@ public class ParameterCollection{
 		return parameters.containsKey(_testKey);
 	}
 	
-	public void setUnderFinedValuesFromDefaults(){
+	public void setUndefinedValuesFromDefaults(){
 		for (Parameter p:parameters.values())
 			p.setUnderfinedValueFromDefault();
 	}
