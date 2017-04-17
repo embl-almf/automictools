@@ -14,18 +14,18 @@ import automic.utils.logger.TextWindowLogger;
 import ij.ImageJ;
 
 public class ReadAndRunPipelineXml {
-	static String pipelinePath="C:/tempDat/TLRC/Anita--FLIPR/FLIPR-MD pipeline-test-20170327";//"C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/10082016--HelaKyoto--drugs--stacks--fixed/Analysis_Pipelines";//"C:/tempDat/testPipelineXML";//"C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines";
-	static String pipelineFileName="Pipeline_MD_20170319_1.xml";//"Extract_Projections_and_Slices-17082016.xml";//"YFP_stacks.xml";
+	static String pipelinePath="C:/tempDat/STC1_project_(FV)/Analysis_Pipelines";//"C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Drug--HeLaKyoto/10082016--HelaKyoto--drugs--stacks--fixed/Analysis_Pipelines";//"C:/tempDat/testPipelineXML";//"C:/Halavatyi_Work/Fiji_prog/AutoFRAP_JavaTools/pipelines";
+	static String pipelineFileName="Quantify_Eres-2chan-19112016-Kyoto.xml";//"Extract_Projections_and_Slices-17082016.xml";//"YFP_stacks.xml";
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/TLRC/Anita--FLIPR/FLIPR-MD pipeline-test-20170327";
-		protocolInput.subPathAnalysis ="Analysis-test";
-		protocolInput.globalExperimentTableName="Experiment_config.txt";
-		protocolInput.startStep=0;
-		protocolInput.endStep=0;
-		protocolInput.startDataset=0;
-		protocolInput.endDataset=1;
+		protocolInput.dataPath="C:/tempDat/STC1_project_(FV)/siRNA--HelaKyoto/20170412--HelaKyoto--Sec31-A568--Sec24B-A488--fixed--siRNA--49h";
+		protocolInput.subPathAnalysis ="Analysis-20170417";
+		protocolInput.globalExperimentTableName="summary_global_manual.txt";
+		protocolInput.startStep=-1;
+		protocolInput.endStep=-1;
+		protocolInput.startDataset=-1;
+		protocolInput.endDataset=-1;
 		
 		return protocolInput;
 	}
