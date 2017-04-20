@@ -19,8 +19,8 @@ public class ReadAndRunPipelineXml {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/STC1_project_(FV)/siRNA--HelaKyoto/20170412--HelaKyoto--Sec31-A568--Sec24B-A488--fixed--siRNA--49h";
-		protocolInput.subPathAnalysis ="Analysis-20170417";
+		protocolInput.dataPath="C:/tempDat/STC1_project_(FV)/siRNA--HelaKyoto/20170407--HelaKyoto--Sec31-A568--Sec24B-A488--fixed--siRNA--49h";
+		protocolInput.subPathAnalysis ="Analysis-20170418";
 		protocolInput.globalExperimentTableName="summary_global_manual.txt";
 		protocolInput.startStep=-1;
 		protocolInput.endStep=-1;
