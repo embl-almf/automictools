@@ -13,8 +13,8 @@
 	</parent>
 	-->
 	<groupId>embl.almf</groupId>
-	<version>1.1.1-SNAPSHOT</version>
-
+	<artifactId>AutoMicTools_</artifactId>
+	<version>1.1.2-SNAPSHOT</version>
 	<name>plugins/AutoMicTools_.jar</name>
 	<description>Collection of tools for automated (feedback) microscopy data acquisition and analysis</description>
 
@@ -174,17 +174,22 @@
 
 	<developers>
 		<developer>
-			<id>dscho</id>
-			<name>Johannes Schindelin</name>
-			<email>johannes.schindelin@gmx.de</email>
-			<url>http://loci.wisc.edu/people/johannes-schindelin</url>
-			<organization>UW-Madison LOCI</organization>
-			<organizationUrl>http://loci.wisc.edu/</organizationUrl>
+			<id>halavaty</id>
+			<name>Aliaksandr Halavatyi</name>
+			<email>aliaksandr.halavatyi@embl.de</email>
+			<url>None</url>
+			<organization>EMBL</organization>
+			<organizationUrl>https://www.embl.de/</organizationUrl>
 			<roles>
 				<role>architect</role>
 				<role>developer</role>
+				<role>lead</role>
+				<role>debugger</role>
+				<role>reviewer</role>
+				<role>support</role>
+				<role>maintainer</role>
 			</roles>
-			<timezone>-6</timezone>
+			<timezone>+1</timezone>
 		</developer>
 	</developers>
 	
@@ -209,7 +214,7 @@
 	</repositories>
 
 
-	<artifactId>AutoMicTools_</artifactId>
+	
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
@@ -319,4 +324,8 @@
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
+	<organization>
+		<url>https://www.embl.de/</url>
+		<name>EMBL</name>
+	</organization>
 </project>
