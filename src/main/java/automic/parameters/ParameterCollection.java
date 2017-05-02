@@ -14,7 +14,13 @@ public class ParameterCollection{
 	public void addParameter(String _addKey,Object _addValue,Object _addDefaultValue, String _addType){
 		if(hasParameterKey(_addKey))
 			throw new RuntimeException(String.format("Can not add parameter with the key %s because it already exists",_addKey));
-		parameters.put(_addKey, new Parameter(_addValue,_addDefaultValue,_addType));
+		parameters.put(_addKey, new Parameter(_addValue, _addDefaultValue, _addType));
+	}
+	
+	public void addSelectionParameter(String _addKey,Object _addValue,Object _addDefaultValue, String _addType, Object[] _addOptions){
+		if(hasParameterKey(_addKey))
+			throw new RuntimeException(String.format("Can not add parameter with the key %s because it already exists",_addKey));
+		parameters.put(_addKey, new SelectionParameter(_addValue, _addDefaultValue, _addType, _addOptions));
 	}
 	
 	/**
@@ -50,7 +56,7 @@ public class ParameterCollection{
 			p.setUnderfinedValueFromDefault();
 	}
 	
-	public int getnumberOfParameters(){
+	public int getNumberOfParameters(){
 		return parameters.size();
 	}
 	

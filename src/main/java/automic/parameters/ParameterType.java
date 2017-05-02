@@ -1,11 +1,12 @@
 package automic.parameters;
 
-import java.util.Arrays;
-import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 
- * Abstract class that defines types of possible parameters in two representations: strings and integers
+ * Abstract class that defines types of possible parameters in two representations: strings and objects
  * It specifies conversions between these two types and and corresponding conversions of the values. 
  *
  */
@@ -15,8 +16,25 @@ public abstract class ParameterType{
 	public static final String INT_PARAMETER		="INT";
 	public static final String DOUBLE_PARAMETER		="DOUBLE";
 	public static final String BOOL_PARAMETER		="BOOL";
+	public static final String FOLDERPATH_PARAMETER	="FOLDER_PATH";
+	public static final String FILEPATH_PARAMETER	="FILE_PATH";
 
-	public static final Collection<String> PARAMETER_IDENTIFIERS=Arrays.asList(STRING_PARAMETER,INT_PARAMETER,DOUBLE_PARAMETER,BOOL_PARAMETER);
+	static Map<String,Class<?>> PARAMETER_VALUE_TYPES;
+
+	static{
+
+		HashMap<String,Class<?>> tmp = new HashMap<String,Class<?>>();
+        tmp.put(STRING_PARAMETER,		String.class);
+        tmp.put(INT_PARAMETER,			Integer.class);
+        tmp.put(DOUBLE_PARAMETER,		Double.class);
+        tmp.put(BOOL_PARAMETER,			Boolean.class);
+        tmp.put(FOLDERPATH_PARAMETER,	String.class);
+        tmp.put(FILEPATH_PARAMETER,		String.class);
+
+        
+        PARAMETER_VALUE_TYPES = Collections.unmodifiableMap(tmp);
+    }
+
 	
 	
 	public static String convertToString(Object _value,String _type){
@@ -27,10 +45,12 @@ public abstract class ParameterType{
 	public static Object parseToObject(String _stringValue,String _type){
 		if(_stringValue==null) return null;
 		switch(_type){
-			case STRING_PARAMETER:	return _stringValue;
-			case INT_PARAMETER:		return Integer.valueOf(_stringValue);
-			case DOUBLE_PARAMETER:	return Double.valueOf(_stringValue);
-			case BOOL_PARAMETER:	return Boolean.valueOf(_stringValue);
+			case STRING_PARAMETER:		return _stringValue;
+			case INT_PARAMETER:			return Integer.valueOf(_stringValue);
+			case DOUBLE_PARAMETER:		return Double.valueOf(_stringValue);
+			case BOOL_PARAMETER:		return Boolean.valueOf(_stringValue);
+			case FOLDERPATH_PARAMETER:	return _stringValue;
+			case FILEPATH_PARAMETER:	return _stringValue;
 		}
 		
 		return null;
@@ -38,26 +58,15 @@ public abstract class ParameterType{
 	
 	public static boolean isTypeMatching(Object _value,String _type){
 		if(_value==null) return false;
-		switch(_type){
-			case STRING_PARAMETER:	return _value instanceof String;
-			case INT_PARAMETER:		return _value instanceof Integer;
-			case DOUBLE_PARAMETER:	return _value instanceof Double;
-			case BOOL_PARAMETER:	return _value instanceof Boolean;
-		}
-		return false;
+		Class<?> parameterClass=getValueClass(_type);
+		return (parameterClass==null)?null: parameterClass.isInstance(_value);
 	}
 	
 	public static boolean isClassifiedType(String _type){
-		return PARAMETER_IDENTIFIERS.contains(_type);
+		return PARAMETER_VALUE_TYPES.containsKey(_type);//PARAMETER_IDENTIFIERS.contains(_type);
 	}
 	
-	public String getTypeByValue(Object _value){
-		if 		(_value==null)				return null;
-		else if	(_value instanceof String)	return STRING_PARAMETER;
-		else if	(_value instanceof Integer)	return INT_PARAMETER;
-		else if	(_value instanceof Double)	return DOUBLE_PARAMETER;
-		else if	(_value instanceof Boolean)	return BOOL_PARAMETER;
-		else 								return "";
-			
+	public static Class<?> getValueClass(String _type){
+		return PARAMETER_VALUE_TYPES.get(_type);
 	}
 }

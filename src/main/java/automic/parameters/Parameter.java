@@ -3,7 +3,6 @@ package automic.parameters;
 
 /**
  * Class representing values of the parameters and their types
- * Currently supposed 
  * @author Aliaksandr Halavatyi
  *
  */
@@ -21,7 +20,7 @@ public class Parameter {
 	 */
 	public Parameter (Object _value, Object _defaultValue, String _type){
 		if(!ParameterType.isClassifiedType(_type))
-			throw new ClassCastException("Can not instantiate parameter boject because underfined type identificator is provided");
+			throw new ClassCastException("Can not instantiate parameter object because underfined type identificator is not provided");
 		type=_type;
 		
 		checkNotNullValueForType(_value,null);
@@ -55,7 +54,7 @@ public class Parameter {
 		Object convertedValue=ParameterType.parseToObject(_newValue, type);
 		if(convertedValue==null)
 			throw new IllegalArgumentException("Can not cast Provided string to the meaningful parameter value");
-		value=convertedValue;
+		value= convertedValue;
 	}
 
 	
