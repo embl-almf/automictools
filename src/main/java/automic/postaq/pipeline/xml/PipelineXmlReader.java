@@ -19,6 +19,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import automic.parameters.ParameterCollection;
+import automic.parameters.xml.Converter;
 import automic.postaq.pipeline.PipelineFactory;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.step.RunningStep;
@@ -106,23 +107,7 @@ public class PipelineXmlReader{
 			RunningStep step = createRunningStepByName(stepName);//stepFactoriesByName.get(stepName).create();
 			ParameterCollection stepParameters=step.getParameterCollection();
 			
-			NodeList settingsNodes = stepElement.getElementsByTagName(PipelineXMLTags.StepSettingTagName);
-			
-			for (int j = 0; j < settingsNodes.getLength(); j++) {
-				Node settingNode = settingsNodes.item(j);
-				//if (settingNode.getNodeType()!=Node.ELEMENT_NODE) {
-				//	throw new RuntimeException("Wrond setting node type");
-				//}
-				Element settingElement=(Element)settingNode;
-				
-				//NamedNodeMap settingAttributes = settingNode.getAttributes();
-				
-				String settingKey 	= settingElement.getAttribute(PipelineXMLTags.StepSettingKeyAttributeName);
-				String settingValue = settingElement.getAttribute(PipelineXMLTags.StepSettingValueAttributeName);
-				if(settingValue.isEmpty())
-					logger.sendWarningMessage(String.format("Empty value for the parameter \"%s\" of the step \"%s\"", settingKey,step.getStepName()));
-				stepParameters.setParameterValueFromString(settingKey, settingValue);
-			}
+			Converter.fillParameterCollectionFromXmlElement(stepElement,stepParameters);
 			
 			steps.add(step);
 		}

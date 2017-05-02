@@ -1,7 +1,6 @@
 package automic.postaq.pipeline.xml;
 
 import java.io.File;
-import java.util.Set;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -17,6 +16,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import automic.parameters.ParameterCollection;
+import automic.parameters.xml.Converter;
 import automic.postaq.pipeline.PipelineInterface;
 import automic.postaq.step.RunningStep;
 import automic.utils.FileUtils;
@@ -67,13 +67,10 @@ public class PipelineXMLWriter {
 		RunningStep[] steps=pipeline.getStepsArray();
 		
 		Element stepElement;
-		Element settingElement;
 		Attr stepTypeAttribute;
-		Attr settingKeyAttribute;
-		Attr settingValueAttribute;
 		String stepTypeName, stepName;
 		ParameterCollection stepParameterCollection;
-		Set<String> stepKeys;
+		
 		for (RunningStep step:steps){
 			stepTypeName=step.getStepName();
 			if (!stepTypeName.startsWith(PipelineXMLTags.StepPrefix))
@@ -87,20 +84,7 @@ public class PipelineXMLWriter {
 			stepElement.setAttributeNode(stepTypeAttribute);
 			
 			stepParameterCollection=step.getParameterCollection();
-			stepKeys=stepParameterCollection.getParametersIndetifiers();
-			for (String stepKey:stepKeys){
-				settingElement=document.createElement(PipelineXMLTags.StepSettingTagName);
-				
-				settingKeyAttribute=document.createAttribute(PipelineXMLTags.StepSettingKeyAttributeName);
-				settingKeyAttribute.setValue(stepKey);
-				settingElement.setAttributeNode(settingKeyAttribute);
-				
-				settingValueAttribute=document.createAttribute(PipelineXMLTags.StepSettingValueAttributeName);
-				settingValueAttribute.setValue(stepParameterCollection.getParameterStringValue(stepKey));
-				settingElement.setAttributeNode(settingValueAttribute);
-				
-				stepElement.appendChild(settingElement);
-			}
+			Converter.fillXmlElementFromParameterCollection(stepParameterCollection,document,stepElement);
 			
 			stepsElement.appendChild(stepElement);
 		}

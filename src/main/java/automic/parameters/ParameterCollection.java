@@ -42,10 +42,10 @@ public class ParameterCollection{
 	 * @param _key identifier of the parameter. Assumed to exist
 	 * @param _newStringValue 
 	 */
-	public void setParameterValueFromString(String _key, String _newStringValue)throws Exception{
+	public void setParameterValueFromString(String _key, String _newStringValue){
 		Parameter targetParameter=parameters.get(_key);
 		if(targetParameter==null)
-			throw new Exception(String.format("No parameter with key %s",_key));
+			throw new IllegalArgumentException(String.format("No parameter with key %s",_key));
 		targetParameter.setValueFromString(_newStringValue);
 	}
 
