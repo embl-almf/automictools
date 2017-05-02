@@ -3,6 +3,8 @@ package automic.parameters;
 import java.util.LinkedHashMap;
 import java.util.Set;
 
+import automic.utils.logger.Logger;
+
 public class ParameterCollection{
 
 	LinkedHashMap<String, Parameter> parameters;		//here parameters are stored, and accessed by the key
@@ -74,5 +76,11 @@ public class ParameterCollection{
 	
 	public Parameter getParameterObject(String _parameterKey){
 		return parameters.get(_parameterKey);
+	}
+	
+	public void printParametersToLogger(Logger _logger){
+		Set<String> parameterKeys=getParametersIndetifiers();
+		for (String key:parameterKeys)
+			_logger.sendMessage(key+": "+getParameterStringValue(key));
 	}
 }

@@ -1,33 +1,23 @@
 package automic.parameters;
 
+import java.util.Arrays;
+import java.util.List;
+
 public class SelectionParameter extends Parameter{
 	
-	Object[] options;
+	private final List<Object> options;
 	int selectedIndex;
 	
 	public SelectionParameter(Object _value, Object _defaultValue, String _type, Object[] _options){
-		super(_value,_defaultValue,_type);
-		options=_options;
-		selectedIndex=-1;
+		super(_type);
+		options=Arrays.asList(_options);
+		initialiseValues(_value, _defaultValue);
 	}
 	
-	public Object getSelectedElement(){
-		return options[selectedIndex];
-	}
-	
-	public void setSelectedElementIndex(int _newIndex){
-		if ((_newIndex>=options.length)||(_newIndex<0))
-			throw new IndexOutOfBoundsException("New selection index has wrong value");
-		selectedIndex=_newIndex;
-	}
-	
-	public void setSelectedElement(Object _selectedElement){
-		for (int i=0;i<options.length;i++)
-			if (_selectedElement.equals(options[i])){
-				setSelectedElementIndex(i);
-				return;
-			}
-		throw new IllegalArgumentException("Specified option is not in the permitted list");
-		
+	@Override
+	protected void checkValue(Object _value,String _errorMessage){
+		super.checkValue(_value, _errorMessage);
+		if (options.indexOf(_value)<0)
+			throw new IllegalArgumentException("Specified value is not in the permitted list");
 	}
 }

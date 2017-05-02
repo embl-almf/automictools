@@ -12,6 +12,12 @@ public class Parameter {
 	Object defaultValue=null;
 	String type="";
 	
+	public Parameter (String _type){
+		if(!ParameterType.isClassifiedType(_type))
+			throw new ClassCastException("Can not instantiate parameter object because underfined type identificator is not provided");
+		type=_type;
+	}
+	
 	/**
 	 * create parameter by setting both actual and default values, both can be null 
 	 * @param _value
@@ -19,13 +25,15 @@ public class Parameter {
 	 * @param _type
 	 */
 	public Parameter (Object _value, Object _defaultValue, String _type){
-		if(!ParameterType.isClassifiedType(_type))
-			throw new ClassCastException("Can not instantiate parameter object because underfined type identificator is not provided");
-		type=_type;
+		this (_type);
 		
-		checkNotNullValueForType(_value,null);
+		initialiseValues(_value, _defaultValue);
+	}
+	
+	protected void initialiseValues(Object _value, Object _defaultValue){
+		checkNotNullValue(_value,null);
 		value=_value;
-		checkNotNullValueForType(_defaultValue,null);
+		checkNotNullValue(_defaultValue,null);
 		defaultValue=_defaultValue;
 	}
 	
@@ -42,10 +50,10 @@ public class Parameter {
 	}
 	
 	public void setValue(Object _newValue){
-		checkValueForType(_newValue,null);
+		checkValue(_newValue,null);
 		value=_newValue;
 	}
-
+	
 	/**
 	 * set parameter value. null or type-incompatible argument will produce runtime error
 	 * @param _newValue
@@ -54,7 +62,7 @@ public class Parameter {
 		Object convertedValue=ParameterType.parseToObject(_newValue, type);
 		if(convertedValue==null)
 			throw new IllegalArgumentException("Can not cast Provided string to the meaningful parameter value");
-		value= convertedValue;
+		setValue(convertedValue);
 	}
 
 	
@@ -71,16 +79,14 @@ public class Parameter {
 			value=defaultValue;
 	}
 	
-	private void checkValueForType(Object _value,String _errorMessage){
+	protected void checkValue(Object _value,String _errorMessage){
 		if (!ParameterType.isTypeMatching(_value, type))
 			throw new ClassCastException((_errorMessage==null)?"Can not store partameter value because provided object does not match specified type":_errorMessage);
 	}
 
 	
-	private void checkNotNullValueForType(Object _value,String _errorMessage){
+	protected void checkNotNullValue(Object _value,String _errorMessage){
 		if(_value!=null)
-			checkValueForType(_value,_errorMessage);
+			checkValue(_value,_errorMessage);
 	}
-
-
 }
