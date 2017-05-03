@@ -31,9 +31,19 @@ public abstract class ExampleParameterCreator {
 		Integer[] squares=new Integer[]{1,4,9,16,25};//for primitive types (e.g. number) have to use Object wrapper classes to define arrays of possible values
 		newCollection.addSelectionParameter("My Square", 9, 16, 							ParameterType.INT_PARAMETER,	squares);
 				
-		//choice from integers
+		//choice from doubles
 		Double[] numbers=new Double[]{3.0,3.01,3.02};//for primitive types (e.g. number) have to use Object wrapper classes to define arrays of possible values
 		newCollection.addSelectionParameter("My Double", 3.010, 3.00,							ParameterType.DOUBLE_PARAMETER,	numbers);
+		
+		//Array of Strings
+		String [] thresholdingMethods=new String[]{"Otsu","Mean","Entropy"};
+		newCollection.addArrayParameter("Thresholding methods", thresholdingMethods, null, ParameterType.STRING_PARAMETER);
+		//Array of integers
+		Integer [] quantificationChannels=new Integer[]{2,4,3};
+		newCollection.addArrayParameter("Qautification channels", null, quantificationChannels, ParameterType.INT_PARAMETER);
+		//Array of doubles
+		Double [] roots=new Double[]{1.41,2.0,1.73};
+		newCollection.addArrayParameter("Roots", roots, null, ParameterType.DOUBLE_PARAMETER);
 		
 		return newCollection;
 	}

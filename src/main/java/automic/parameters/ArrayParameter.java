@@ -9,7 +9,7 @@ public class ArrayParameter extends Parameter{
 	Object[] arrayValue;
 	
 	public ArrayParameter(Object _value, Object _defaultValue, String _type){
-		super(_type,_defaultValue,_type);
+		super(_value,_defaultValue,_type);
 		arrayValue=(Object[])value;
 	}
 	
@@ -21,6 +21,8 @@ public class ArrayParameter extends Parameter{
 	}
 	@Override
 	public String getStringValue(){
+		if (value==null)
+			return null;
 		if (arrayValue.length<1)
 			return null;
 		String outputString=ParameterType.convertToString(arrayValue[0], type);
@@ -32,7 +34,7 @@ public class ArrayParameter extends Parameter{
 	@Override
 	public void setValueFromString(String _newValue){
 		if (_newValue==null)
-			throw new IllegalArgumentException("Array String can not be null");
+			throw new NullPointerException("Array String can not be null");
 		String[] stringElements=_newValue.split(ARRRAY_SEPARATOR);
 		int nValues=stringElements.length;
 		Object[] newArray=(Object[])Array.newInstance(ParameterType.getValueClass(type), nValues);
@@ -45,7 +47,7 @@ public class ArrayParameter extends Parameter{
 	protected void checkValue(Object _value,String _errorMessage){
 		Class<?> arrayClass=_value.getClass();
 		if (!arrayClass.isArray())
-			throw new ClassCastException((_errorMessage==null)?"Can not set value of array parameter with non-array type":_errorMessage);
+			throw new ClassCastException((_errorMessage==null)?"Can not set array parameter with non-array value":_errorMessage);
 		if(!ParameterType.isTypeMatching(arrayClass.getComponentType(), type))
 			throw new ClassCastException((_errorMessage==null)?"Type of array element does not match specified parameter type":_errorMessage);
 	}

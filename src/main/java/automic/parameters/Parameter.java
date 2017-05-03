@@ -77,7 +77,7 @@ public class Parameter {
 	
 	public void setUnderfinedValueFromDefault(){
 		if((!isDefined())&&(hasDefault()))
-			value=defaultValue;
+			setValue(defaultValue);
 	}
 	
 	public void setGuiVisibility(boolean _showInGui){

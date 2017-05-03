@@ -49,6 +49,8 @@ public abstract class Test1_CreateModifyAndPrintParameterCollection {
 		//defining local function to implement the logics
 		logger.sendInfoMessage("test Parameter modifications");
 		
+		
+		//_collection.setParameterValue(_parameterKey, _newValue);
 		changeParameterAndCatchException(newCollection, "Slice Index", 3, logger);//ERROR: no parameter with such key is defined
 		
 		changeParameterAndCatchException(newCollection, "Channel Index", 3, logger);//CORRECT
@@ -63,6 +65,13 @@ public abstract class Test1_CreateModifyAndPrintParameterCollection {
 		changeParameterAndCatchException(newCollection, "My Double", 3.02, logger);//CORRECT
 		changeParameterAndCatchException(newCollection, "My Double", 3.03, logger);//ERROR: new value is not in the list of possible values
 		
+		
+		changeParameterAndCatchException(newCollection, "Thresholding methods", new String[]{"Method 1","Method 2"}, logger);//CORRECT
+		changeParameterAndCatchException(newCollection, "Thresholding methods", new Integer[]{1,2}, logger);//ERROR: type of array element does not match
+		
+		changeParameterAndCatchException(newCollection, "Qautification channels", new String[]{"1","2"}, logger);//ERROR: type of array element does not match
+		changeParameterAndCatchException(newCollection, "Qautification channels", new Integer[]{1,2}, logger);//CORRECT
+		changeParameterAndCatchException(newCollection, "Qautification channels", 1, logger);//ERROR: new Value is not an array
 	}
 	
 	private static void changeParameterAndCatchException(ParameterCollection _collection, String _parameterKey, Object _newValue, Logger _logger){
@@ -70,7 +79,7 @@ public abstract class Test1_CreateModifyAndPrintParameterCollection {
 			_collection.setParameterValue(_parameterKey, _newValue);
 			_logger.sendMessage(String.format("Value of parameter %s is changed to %s", _parameterKey,_collection.getParameterStringValue(_parameterKey)));
 		}catch (RuntimeException _ex){
-			_logger.sendErrorMessage(String.format("Value of parameter %s can not be chenged to to %s. Problem is: %s", _parameterKey,_newValue, _ex.getMessage()));
+			_logger.sendErrorMessage(String.format("Value of parameter %s can not be changed to to %s. Problem is: %s", _parameterKey,_newValue.toString(), _ex.getMessage()));
 		}
 	}
 	
