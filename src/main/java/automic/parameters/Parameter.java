@@ -11,11 +11,13 @@ public class Parameter {
 	Object value=null;
 	Object defaultValue=null;
 	String type="";
+	boolean showInGui;
 	
 	public Parameter (String _type){
 		if(!ParameterType.isClassifiedType(_type))
 			throw new ClassCastException("Can not instantiate parameter object because underfined type identificator is not provided");
 		type=_type;
+		showInGui=true;
 	}
 	
 	/**
@@ -77,6 +79,14 @@ public class Parameter {
 	public void setUnderfinedValueFromDefault(){
 		if((!isDefined())&&(hasDefault()))
 			value=defaultValue;
+	}
+	
+	public void setGuiVisibility(boolean _showInGui){
+		showInGui=_showInGui;
+	}
+	
+	public boolean getGuiVisibility(){
+		return showInGui;
 	}
 	
 	protected void checkValue(Object _value,String _errorMessage){

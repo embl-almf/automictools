@@ -31,9 +31,7 @@ public class ParameterCollection{
 	 * @param _newValue supposed to be of the right type. Type matching will be checked upon assignment.
 	 */
 	public void setParameterValue(String _key, Object _newValue){
-		Parameter targetParameter=parameters.get(_key);
-		if(targetParameter==null)
-			throw new RuntimeException(String.format("No parameter with key %s",_key));
+		Parameter targetParameter=getParameterObject(_key);
 		targetParameter.setValue(_newValue);
 	}
 	
@@ -43,9 +41,7 @@ public class ParameterCollection{
 	 * @param _newStringValue 
 	 */
 	public void setParameterValueFromString(String _key, String _newStringValue){
-		Parameter targetParameter=parameters.get(_key);
-		if(targetParameter==null)
-			throw new IllegalArgumentException(String.format("No parameter with key %s",_key));
+		Parameter targetParameter=getParameterObject(_key);
 		targetParameter.setValueFromString(_newStringValue);
 	}
 
@@ -67,15 +63,26 @@ public class ParameterCollection{
 	}
 	
 	public Object getParameterValue(String _parameterKey){
-		return parameters.get(_parameterKey).getValue();
+		return getParameterObject(_parameterKey).getValue();
 	}
 	
 	public String getParameterStringValue(String _parameterKey){
-		return parameters.get(_parameterKey).getStringValue();
+		return getParameterObject(_parameterKey).getStringValue();
 	}
 	
 	public Parameter getParameterObject(String _parameterKey){
-		return parameters.get(_parameterKey);
+		Parameter parameterObject=parameters.get(_parameterKey);
+		if (parameterObject==null)
+			throw new IllegalArgumentException(String.format("No parameter with key %s",_parameterKey));
+		return parameterObject;
+	}
+	
+	public void setGuiVisibility(String _parameterKey,boolean _showInGui){
+		getParameterObject(_parameterKey).setGuiVisibility(_showInGui);
+	}
+	
+	public boolean getGuiVisibility(String _parameterKey){
+		return getParameterObject(_parameterKey).getGuiVisibility();
 	}
 	
 	public void printParametersToLogger(Logger _logger){
