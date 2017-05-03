@@ -18,7 +18,7 @@ import automic.parameters.ParameterCollection;
 import automic.parameters.xml.Converter;
 import automic.utils.FileUtils;
 
-public class ParameterXMLWriter {
+public class ParameterXmlWriter {
 	public ParameterCollection parameterCollection;
 	public File targetFile;
 	
@@ -33,7 +33,7 @@ public class ParameterXMLWriter {
 		}	
 	}
 	
-	public ParameterXMLWriter(){}
+	public ParameterXmlWriter(){}
 	
 	private void setParameterCollection(ParameterCollection _collection){
 		parameterCollection=_collection;
@@ -57,28 +57,40 @@ public class ParameterXMLWriter {
 		return document;
 	}
 	
-	private void writeDocumentToFile(Document _document)throws Exception{
+	private void writeDocumentToFile(Document _document){
 		TransformerFactory transformerFactory = TransformerFactory.newInstance();
-		Transformer transformer = transformerFactory.newTransformer();
-
-		transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-		transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
 		
 		DOMSource source = new DOMSource(_document);
         
 		StreamResult result = new StreamResult(targetFile);
-		transformer.transform(source, result);
+		
+		try{
+
+			Transformer transformer = transformerFactory.newTransformer();
+			transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+			transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+			
+			transformer.transform(source, result);
+
+		}catch (Exception _ex){
+			throw new RuntimeException("Can not wite ParameterCollection to XML file");
+		}
+
 		// Output to console for testing
-        StreamResult consoleResult =	new StreamResult(System.out);
-        transformer.transform(source, consoleResult);
+        //StreamResult consoleResult =	new StreamResult(System.out);
+        //transformer.transform(source, consoleResult);
 		
 	}
 	
-	public void writeParametersToFile(ParameterCollection _parameterCollection, File _file)throws Exception{
+	public void writeParametersToFile(ParameterCollection _parameterCollection, File _file){
 		this.setParameterCollection(_parameterCollection);
 		this.setFileToStore(_file);
 		
-		Document domDocument=createDocument();
-		writeDocumentToFile(domDocument);
+		try{
+			Document domDocument=createDocument();
+			writeDocumentToFile(domDocument);
+		}catch (Exception _ex){
+			throw new RuntimeException("Can not wite ParameterCollection to XML file");
+		}	
 	}
 }

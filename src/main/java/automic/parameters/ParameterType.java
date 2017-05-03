@@ -44,6 +44,8 @@ public abstract class ParameterType{
 	
 	public static Object parseToObject(String _stringValue,String _type){
 		if(_stringValue==null) return null;
+		if (_stringValue.equals(""))
+			return (_type==STRING_PARAMETER)?_stringValue:null;
 		switch(_type){
 			case STRING_PARAMETER:		return _stringValue;
 			case INT_PARAMETER:			return Integer.valueOf(_stringValue);
