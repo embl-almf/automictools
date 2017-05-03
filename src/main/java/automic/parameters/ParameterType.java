@@ -61,8 +61,15 @@ public abstract class ParameterType{
 	public static boolean isTypeMatching(Object _value,String _type){
 		if(_value==null) return false;
 		Class<?> parameterClass=getValueClass(_type);
-		return (parameterClass==null)?null: parameterClass.isInstance(_value);
+		return (parameterClass==null)?false: parameterClass.isInstance(_value);
 	}
+
+	public static boolean isTypeMatching(Class<?> _valueClass,String _type){
+		if(_valueClass==null) return false;
+		Class<?> parameterClass=getValueClass(_type);
+		return (parameterClass==null)?false: parameterClass.isAssignableFrom(_valueClass);
+	}
+
 	
 	public static boolean isClassifiedType(String _type){
 		return PARAMETER_VALUE_TYPES.containsKey(_type);//PARAMETER_IDENTIFIERS.contains(_type);

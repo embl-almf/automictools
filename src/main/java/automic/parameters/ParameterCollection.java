@@ -8,7 +8,7 @@ import automic.utils.logger.Logger;
 public class ParameterCollection{
 
 	LinkedHashMap<String, Parameter> parameters;		//here parameters are stored, and accessed by the key
-											//?is it better to store parameterID inside structure
+														//?is it better to store parameterID inside structure
 	public ParameterCollection(){
 		parameters=new LinkedHashMap<String,Parameter>();
 	}
@@ -24,6 +24,13 @@ public class ParameterCollection{
 			throw new RuntimeException(String.format("Can not add parameter with the key %s because it already exists",_addKey));
 		parameters.put(_addKey, new SelectionParameter(_addValue, _addDefaultValue, _addType, _addOptions));
 	}
+
+	public void addArrayParameter(String _addKey,Object _addValue,Object _addDefaultValue, String _addType){
+		if(hasParameterKey(_addKey))
+			throw new RuntimeException(String.format("Can not add parameter with the key %s because it already exists",_addKey));
+		parameters.put(_addKey, new ArrayParameter(_addValue, _addDefaultValue, _addType));
+	}
+
 	
 	/**
 	 * sets new value for the parameter. Assumes that parameter with such key exists

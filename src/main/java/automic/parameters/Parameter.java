@@ -28,7 +28,6 @@ public class Parameter {
 	 */
 	public Parameter (Object _value, Object _defaultValue, String _type){
 		this (_type);
-		
 		initialiseValues(_value, _defaultValue);
 	}
 	
@@ -62,8 +61,8 @@ public class Parameter {
 	 */
 	public void setValueFromString(String _newValue){
 		Object convertedValue=ParameterType.parseToObject(_newValue, type);
-		if(convertedValue==null)
-			throw new IllegalArgumentException("Can not cast Provided string to the meaningful parameter value");
+		//if(convertedValue==null)
+		//	throw new IllegalArgumentException("Can not cast Provided string to the meaningful parameter value");
 		setValue(convertedValue);
 	}
 
