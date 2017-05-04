@@ -24,7 +24,7 @@ import fiji.plugin.trackmate.SpotCollection;
 import fiji.plugin.trackmate.TrackMate;
 import fiji.plugin.trackmate.detection.DogDetectorFactory;
 import fiji.plugin.trackmate.features.FeatureFilter;
-import fiji.plugin.trackmate.features.spot.SpotAnalyzer;
+//import fiji.plugin.trackmate.features.spot.SpotAnalyzer;
 import fiji.plugin.trackmate.features.spot.SpotIntensityAnalyzerFactory;
 import fiji.plugin.trackmate.tracking.LAPUtils;
 import fiji.plugin.trackmate.tracking.sparselap.SparseLAPTrackerFactory;
@@ -169,66 +169,10 @@ public class Step_SegmentTrackQuantifyEres implements StepFunctions {
 			throw new Exception("Tracking Exception");
 		}
 		
-		_tableProcessor.saveRoisToTable(_rowIndex, mateTracker.getSpotRois(), eresSpotsRoiTag, outputName);
+		//_tableProcessor.saveRoisToTable(_rowIndex, mateTracker.getSpotRois(), eresSpotsRoiTag, outputName);
 		
 		_tableProcessor.saveTableToTable(_rowIndex, mateTracker.getSpotResultsTable(), quantSpotsTableTag, outputName);
-		//ResultsTable spotsTable=mateTracker.getSpotResultsTable();
-		//File spotsFile=new File(tableFolder,outputName+".txt");
-		//_data.getWorkingTable().setFileAbsolutePath(spotsFile, _rowIndex, quantSpotsTableTag, "TXT");
-		//spotsTable.save(spotsFile.getAbsolutePath());
-		
-//		frap_intens=mateTracker.getFRAPIntensityArray();
-//		ref_intens=mateTracker.getReferenceIntensityArray();
-//		
-//		if(ref_intens!=null){
-//			try {
-//				_tableProcessor.saveRoisToTable(_rowIndex, mateTracker.getRefRoiArray(),  refTrackRoiTag, _name);
-//				TableModel outTable=new TableModel(_tableProcessor.getFolderAbsolutePath(quantRefTableTag, "TXT"));
-//				outTable.addValueColumn("Time.s", "NUM");
-//				outTable.addValueColumn("Ref", "NUM");
-//				for (int i=0;i<npoints;i++){
-//					outTable.addRow();
-//					outTable.setNumericValue(time[i], i, "Time.s");
-//					if(ref_intens[i]!=null)
-//						outTable.setNumericValue(ref_intens[i], i, "Ref");
-//				}
-//				if(_data.getDebugFlag()){
-//					Plot plot=new Plot("Quantified reference plot", "Time", "Signal",outTable.getNumericColumn("Time.s"),outTable.getNumericColumn("Ref"));
-//					plot.show();
-//				}
-//				_tableProcessor.saveTableToTable(_rowIndex, outTable, quantRefTableTag, _name);
-//			} catch (Exception e) {}
-//		}
-//		
-//		
-//		if (frap_intens==null){
-//			init.changes=false;
-//			init.close();
-//			return NO_BL_PARTICLE_CODE;
-//		}
-//		
-//		_tableProcessor.saveRoisToTable(_rowIndex, mateTracker.getFRAPRoiArray(), eresTrackRoiTag, _name);
-//		
-//		
-//		//
-//		try {
-//			TableModel outTable=new TableModel(_tableProcessor.getFolderAbsolutePath(quantFrapTableTag, "TXT"));
-//			outTable.addValueColumn("Time.s", "NUM");
-//			outTable.addValueColumn("FRAP", "NUM");
-//			for (int i=0;i<npoints;i++){
-//				outTable.addRow();
-//				outTable.setNumericValue(time[i], i, "Time.s");
-//				if(frap_intens[i]!=null)
-//					outTable.setNumericValue(frap_intens[i], i, "FRAP");
-//			}
-//			if(_data.getDebugFlag()){
-//				Plot plot=new Plot("Quantified FRAP plot", "Time", "Signal",outTable.getNumericColumn("Time.s"),outTable.getNumericColumn("FRAP"));
-//				plot.show();
-//			}
-//			_tableProcessor.saveTableToTable(_rowIndex, outTable, quantFrapTableTag, _name);
-//		} catch (Exception e) {
-//			return WRITE_ERR_CODE;
-//		}
+
 
 		rMan.runCommand("Reset");		
 		
@@ -263,7 +207,7 @@ public class Step_SegmentTrackQuantifyEres implements StepFunctions {
 			//setup settings
 			trackMateSettings=new Settings();
 			trackMateSettings.setFrom(_originalImage);
-			trackMateSettings.detectorFactory=new DogDetectorFactory();
+			trackMateSettings.detectorFactory=new DogDetectorFactory<>();
 			//put settings
 			trackMateSettings.detectorSettings.put("DO_SUBPIXEL_LOCALIZATION", true);
 			trackMateSettings.detectorSettings.put("RADIUS", trackParticleRadius);
@@ -292,7 +236,7 @@ public class Step_SegmentTrackQuantifyEres implements StepFunctions {
 			if(_data.getDebugFlag())
 				System.out.println(trackMateSettings);
 			
-			trackMateSettings.addSpotAnalyzerFactory(new SpotIntensityAnalyzerFactory());
+			trackMateSettings.addSpotAnalyzerFactory(new SpotIntensityAnalyzerFactory<>());
 			
 			//analyse spots
 			//SpotIntensityAnalyzer<RealType<T>>
@@ -321,7 +265,7 @@ public class Step_SegmentTrackQuantifyEres implements StepFunctions {
 				throw new Exception("TrackMate processing error");
 			
 			
-			spotsTable=generateSpotsTable(trackMateModel);
+			generateSpotsTable(trackMateModel);
 			
 //			debugTrackOutput(trackMateModel,_data);
 
@@ -337,7 +281,7 @@ public class Step_SegmentTrackQuantifyEres implements StepFunctions {
 			return null;
 		}
 		
-		private TableModel generateSpotsTable(Model _trackMateModel){
+		private void generateSpotsTable(Model _trackMateModel)throws Exception{
 			TableModel resultsTable=new TableModel(tableFolder.getAbsolutePath());
 			resultsTable.addValueColumn("Time", "NUM");
 			resultsTable.addValueColumn("Frame", "NUM");
@@ -348,19 +292,17 @@ public class Step_SegmentTrackQuantifyEres implements StepFunctions {
 			for (Spot spot : spotCollection.iterable(false)) {
 				int tableRowIndex=resultsTable.getRowCount();
 				resultsTable.addRow();
-				//resultsTable.setNumericValue(spot.getFeature(feature), tableRowIndex, "Time");
-				System.out.println(spot.getFeatures());
+				resultsTable.setNumericValue(spot.getFeature(SpotIntensityAnalyzerFactory.TOTAL_INTENSITY), tableRowIndex, "Total.Intensity");
+				resultsTable.setNumericValue(spot.getFeature(Spot.FRAME), tableRowIndex, "Frame");
+//				System.out.println(spot.getFeatures());
 //				spotIDlist.add(spot.ID());
 //				xList.add(spot.getDoublePosition(0));
 //				yList.add(spot.getDoublePosition(1));
 //				zList.add(spot.getDoublePosition(2));
 //				qList.add(spot.getFeature(Spot.QUALITY));
 			}
-			
-			return null;
+			spotsTable=resultsTable;
 		}
-
-	
 	}
 
 }

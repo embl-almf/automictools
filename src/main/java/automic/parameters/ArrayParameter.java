@@ -13,12 +13,12 @@ public class ArrayParameter extends Parameter{
 		arrayValue=(Object[])value;
 	}
 	
-
 	@Override
 	public void setValue(Object _newValue){
 		super.setValue(_newValue);
 		arrayValue=(Object[])value;
 	}
+	
 	@Override
 	public String getStringValue(){
 		if (value==null)
