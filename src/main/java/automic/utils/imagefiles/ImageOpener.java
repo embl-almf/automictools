@@ -2,6 +2,7 @@ package automic.utils.imagefiles;
 
 import java.io.File;
 
+import automic.table.TableModel;
 import automic.utils.FileUtils;
 import automic.utils.Utils;
 import ij.IJ;
@@ -38,8 +39,18 @@ public class ImageOpener implements ImageOpenerInterface{
 		return this.openImage(_file,_file.getAbsolutePath());
 	}
 	
+	
+	
 	//public ImagePlus openImageSeries(String _absolutePath);
 	
 	//public ImagePlus openImageSeries(File _file);
 	
+	public ImagePlus openImage(TableModel _table, int _rowIndex,String _imageFileTag, String _imageFileType)throws Exception{
+		switch (_imageFileType){
+		
+		}
+		
+		return null;
+	}
+
 }
