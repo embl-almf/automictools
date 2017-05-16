@@ -14,7 +14,7 @@ import automic.postaq.pipeline.predefined.PredefinedPipelineSteps;
 import automic.utils.logger.ApplicationLogger;
 import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
-import eres_time.EresTimePipeline;
+//import eres_time.EresTimePipeline;
 //import flip_anita.FLIPRPipeline_MD;
 //import flip_anita.FLIPRPipeline;
 import ij.IJ;
@@ -27,7 +27,7 @@ public abstract class TestStepInPredefinedPipeline {
 	static final int	testStepIndex			=1;
 	static final int	testDatasetStart		=2;
 	static final int	testDatasetEnd			=2;
-	static final Class<?> testPipelineClass		=EresTimePipeline.class;
+	static final Class<?> testPipelineClass		=null;//EresTimePipeline.class;
 	
 	
 	public static void printPipelineSteps(PipelineInterface _pipeline){
