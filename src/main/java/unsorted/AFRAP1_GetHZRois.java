@@ -5,7 +5,6 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.plugin.PlugIn;
-import ij.plugin.frame.RoiManager;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
 
@@ -53,7 +52,6 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 		double zoomPosX,zoomPosY;
 		Point2D.Double eresLPos;
 		double pixRatio;
-		RoiManager rm;
 		Roi blRoi,eLZoomRoi, zoomRoi;
 		
 		
@@ -78,9 +76,8 @@ public class AFRAP1_GetHZRois extends AFRAP_AbstractPlugin implements PlugIn {
 		
 		if (!tbl.getBooleanValue(_ind, "Success")) return;
 
-		rm=ROIManipulator2D.getEmptyRm();
-		hZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, frapEexpTag, "IMG"), true, false);
-		blRoi=rm.getRoi(1);
+		hZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, frapEexpTag, "IMG"), false);
+		blRoi=ImageOpenerWithBioformats.getImageRois(tbl.getFileAbsolutePathString(_ind, frapEexpTag, "IMG"))[0];
 		
 		if (blRoi==null)
 			throw new Exception("AFRAP_ExtractZoomRois.getCellRoi: bleach ROI not identidied");

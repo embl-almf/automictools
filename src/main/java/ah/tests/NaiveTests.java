@@ -459,7 +459,7 @@ public class NaiveTests {
 
 	public static void openWithBioformatsTest()throws Exception{
 		String inputImageAbsolutePath="C:/tempDat/Muzamil/Stitch test/Day1Cntrl_FBSHG_AF_Draq5_01.czi";
-		ImagePlus[] imageTiles=ImageOpenerWithBioformats.openImageSeries(inputImageAbsolutePath);
+		ImagePlus[] imageTiles=ImageOpenerWithBioformats.openAllSeries(inputImageAbsolutePath);
 		System.out.println(imageTiles);
 		System.out.println(imageTiles.length);
 	}
@@ -480,7 +480,7 @@ public class NaiveTests {
 	public static void openImageSeriesTest()throws Exception{
 		System.out.println(String.format("Memory before: %d", IJ.currentMemory()));
 		
-		String path="D:/tempDat/Muzamil/test position analysis/test position tile z stack01.czi";
+		String path="C:/tempDat/STC1_project_(FV)/STC1_overexpression--live_imaging--drug/20170509--Live-cell imaging/deconvolved_data/time2_Out.czi";
 		
 		ImagePlus[] imgs=null;
 		
@@ -488,23 +488,26 @@ public class NaiveTests {
 		System.out.println(String.format("Memory before: %d", IJ.currentMemory()));
 		
 		options.setId(path);
-		options.setOpenAllSeries(true);
-		options.setSeriesOn(1, false);
+		options.setOpenAllSeries(false);
+		options.setSeriesOn(1, true);
 		System.out.println(String.format("Is open all series: %s",options.openAllSeries()));
 		System.out.println(String.format("Is 0: %s", options.isSeriesOn(0)));
 		System.out.println(String.format("Is 1: %s", options.isSeriesOn(1)));
 		System.out.println(String.format("Is 2: %s", options.isSeriesOn(2)));
+		System.out.println(String.format("Is Virtual 1: %s", options.isVirtual()));
+		options.setVirtual(true);
+		System.out.println(String.format("Is Virtual 2: %s", options.isVirtual()));
 
 		
 		imgs=BF.openImagePlus(options);
 		
 		System.out.println(imgs.length);
 		System.out.println(imgs);
-		//System.out.println(imgs[0]);
+		System.out.println(imgs[0]);
 		//System.out.println(imgs[1]);
 		//System.out.println(imgs[2]);
 		System.out.println(String.format("Memory after: %d", IJ.currentMemory()));
-		
+		imgs[0].show();
 		
 	}
 	
@@ -597,8 +600,8 @@ public class NaiveTests {
 			//classNameTest();
 			//openWithBioformatsTest();
 			//charTest();
-			//openImageSeriesTest();
-			readTimeTagsBioFormats();
+			openImageSeriesTest();
+			//readTimeTagsBioFormats();
 			//intLongTest();
 			
 		}catch(Exception ex){

@@ -432,7 +432,7 @@ public class Job_ERESSegm implements PlugIn {
 		String in_fnm="gr1_TR1_1_W0001_P0022_T0001.lsm";
 		ImagePlus img=null;
 		try{
-			img=ImageOpenerWithBioformats.openImage(new File(in_pth,in_fnm),true,false);
+			img=ImageOpenerWithBioformats.openImage(new File(in_pth,in_fnm),false);
 		}catch (Exception ex){
 			IJ.error("Can not open test image");
 			return;

@@ -415,7 +415,7 @@ public class Job_ERESSegm_new implements PlugIn {
 	public static void testFile(File _Fl){
 		ImagePlus img=null;
 		try{
-			img=ImageOpenerWithBioformats.openImage(_Fl,true,false);
+			img=ImageOpenerWithBioformats.openImage(_Fl,false);
 		}catch (Exception ex){
 			IJ.error("Can not open test image");
 			return;

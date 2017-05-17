@@ -5,7 +5,6 @@ import ij.ImageJ;
 import ij.ImagePlus;
 import ij.plugin.PlugIn;
 import ij.plugin.ZProjector;
-import ij.plugin.frame.RoiManager;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
 
@@ -66,16 +65,14 @@ public class AFRAP1_GetZoomRois_CHX extends AFRAP_AbstractPlugin implements Plug
 //		double eLZoom_X,eLZoom_Y;
 		Point2D.Double eresLPos;
 		double pixRatio;
-		RoiManager rm;
 		Roi blRoi,eLZoomRoi, zoomRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=ROIManipulator2D.getEmptyRm();
 		
 		lZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "YFPz1", "IMG"));
-		hZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "FRAP", "IMG"), true, false);
-		blRoi=rm.getRoi(1);
-		
+		hZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "FRAP", "IMG"), false);
+		blRoi=ImageOpenerWithBioformats.getImageRois(tbl.getFileAbsolutePathString(_ind, "FRAP", "IMG"))[0];
+	
 		if (blRoi==null)
 			throw new Exception("AFRAP_ExtractZoomRois.getCellRoi: bleach ROI not identidied");
 		

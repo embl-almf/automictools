@@ -330,7 +330,7 @@ public class AH_Quantify_ERES_FRAP_012015_ implements PlugIn {
 		rMan.runCommand("Reset");
 		ImagePlus init=null;
 		try{
-			init=ImageOpenerWithBioformats.openImage(_in_file, true,false);
+			init=ImageOpenerWithBioformats.openImage(_in_file,false);
 		}catch (Exception e){
 			return AnalysisRecord.NO_EXP_FILE_CODE;
 		}
@@ -378,7 +378,7 @@ public class AH_Quantify_ERES_FRAP_012015_ implements PlugIn {
 		}
 		
 		//find upper left corner of the region to cut and position of the bleached ROI inside this region
-		Roi bl_roi=rMan.getRoisAsArray()[0];
+		Roi bl_roi=ImageOpenerWithBioformats.getImageRois(_in_file)[0];
 		rMan.runCommand("Reset");
 		ImagePlus iseg=null;
 		try{

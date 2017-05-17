@@ -4,7 +4,6 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.plugin.PlugIn;
-import ij.plugin.frame.RoiManager;
 import ij.gui.Plot;
 import ij.gui.Roi;
 import ij.gui.TextRoi;
@@ -16,7 +15,6 @@ import java.lang.Exception;
 
 import automic.utils.Utils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.roi.ROIManipulator2D;
 
 import java.io.File;
 
@@ -55,14 +53,13 @@ public class OpenAndPlotFRAP implements PlugIn {
 	}
 	
 	private static void visualise(File _imFl) throws Exception{//expects that all initialisations are done
-		RoiManager rm=ROIManipulator2D.getEmptyRm();
 		ParticleQuantifier Pq=new ParticleQuantifier();
 		
 		if (!_imFl.isFile())throw new Exception("Input file does not exists");
 		
-		ImagePlus img=ImageOpenerWithBioformats.openImage(_imFl, true, false);
+		ImagePlus img=ImageOpenerWithBioformats.openImage(_imFl, false);
 		img.show();
-		Roi bRoi=rm.getRoi(0);
+		Roi bRoi=ImageOpenerWithBioformats.getImageRois(_imFl.getAbsolutePath())[0];
 		
 		int n_fr=img.getNFrames();
 		double [] time=new double[n_fr];

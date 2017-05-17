@@ -4,13 +4,12 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.plugin.PlugIn;
-import ij.plugin.frame.RoiManager;
+
 import ij.gui.Roi;
 
 import java.lang.Exception;
 
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import automic.utils.roi.ROIManipulator2D;
 
 public class AFRAP1_GetBlRois extends AFRAP_AbstractPlugin implements PlugIn {
 
@@ -38,15 +37,13 @@ public class AFRAP1_GetBlRois extends AFRAP_AbstractPlugin implements PlugIn {
 	private void getBlRoi(int _ind,String frImgTag)throws Exception{
 		if (!tbl.getBooleanValue(_ind, "Success")) return;
 		
-		RoiManager rm;
 		Roi blRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=ROIManipulator2D.getEmptyRm();
 		
-		ImagePlus frImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, frImgTag, "IMG"), true, false);
+		ImagePlus frImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, frImgTag, "IMG"), false);
 		frImg.close();
-		blRoi=rm.getRoi(0);
+		blRoi=ImageOpenerWithBioformats.getImageRois(tbl.getFileAbsolutePathString(_ind, frImgTag, "IMG"))[0];
 		
 		if (blRoi==null)
 			throw new Exception("AFRAP1_GetBlRois.getBlRoi: bleach ROI not identidied");

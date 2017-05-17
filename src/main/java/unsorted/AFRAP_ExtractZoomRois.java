@@ -4,15 +4,12 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.plugin.PlugIn;
-import ij.plugin.frame.RoiManager;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
 
 import java.awt.Color;
 import java.awt.Rectangle;
 import java.lang.Exception;
-//import java.util.ArrayList;
-//import java.util.List;
 
 import automic.table.TableModel;
 import automic.utils.Utils;
@@ -120,15 +117,12 @@ public class AFRAP_ExtractZoomRois implements PlugIn {
 		double zoomPosX,zoomPosY;
 		double eLZoom_X,eLZoom_Y;
 		double pixRatio;
-		RoiManager rm;
 		Roi blRoi,eLZoomRoi, zoomRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=ROIManipulator2D.getEmptyRm();
-		
 		lZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "AL", "IMG"));
-		hZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "TR2", "IMG"), true, false);
-		blRoi=rm.getRoi(1);
+		hZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "TR2", "IMG"), false);
+		blRoi=ImageOpenerWithBioformats.getImageRois(tbl.getFileAbsolutePathString(_ind, "TR2", "IMG"))[0];
 		
 		if (blRoi==null)
 			throw new Exception("AFRAP_ExtractZoomRois.getCellRoi: bleach ROI not identidied");

@@ -18,7 +18,7 @@ public abstract class OpenFromTable {
 	static String tablePath="C:/tempDat/STC1_project_(FV)/STC1_overexpression--live_imaging--drug/20170509--Live-cell imaging";
 	static String tableName="summary_manual.txt";
 	
-	static int rowIndex=0;
+	static int rowIndex=3;
 	static String imageTag="Part1";
 	static String imageType="IMGS";
 	

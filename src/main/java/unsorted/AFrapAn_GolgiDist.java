@@ -6,7 +6,6 @@ import ij.gui.Roi;
 import ij.io.OpenDialog;
 import ij.plugin.PlugIn;
 import ij.plugin.filter.EDM;
-import ij.plugin.frame.RoiManager;
 import ij.process.ByteProcessor;
 import ij.process.ImageProcessor;
 import ij.process.ImageStatistics;
@@ -233,14 +232,13 @@ public class AFrapAn_GolgiDist implements PlugIn {
 	}
 	
 	private Point2D.Double calcERESPos(double _xZoom,double _yZoom,ImagePlus _lZoomImg, File _frapFile)throws Exception{
-		RoiManager rm=ROIManipulator2D.getEmptyRm();
-		ImagePlus frapImg=ImageOpenerWithBioformats.openImage(_frapFile, true, false);
+		ImagePlus frapImg=ImageOpenerWithBioformats.openImage(_frapFile, false);
 		
 		double pixRatio=_lZoomImg.getCalibration().pixelWidth/frapImg.getCalibration().pixelWidth;
 		double ZWidth=_lZoomImg.getWidth()/pixRatio;
 		double ZHeight=frapImg.getWidth()/pixRatio;
 
-		return ROIManipulator2D.calcERESPos(_xZoom, _yZoom, rm.getRoi(1), ZWidth, ZHeight, pixRatio);
+		return ROIManipulator2D.calcERESPos(_xZoom, _yZoom, ImageOpenerWithBioformats.getImageRois(_frapFile.getAbsolutePath())[0], ZWidth, ZHeight, pixRatio);
 	}
 	
 

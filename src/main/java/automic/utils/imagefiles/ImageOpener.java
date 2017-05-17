@@ -46,11 +46,19 @@ public class ImageOpener implements ImageOpenerInterface{
 	//public ImagePlus openImageSeries(File _file);
 	
 	public ImagePlus openImage(TableModel _table, int _rowIndex,String _imageFileTag, String _imageFileType)throws Exception{
+		File imageFile=_table.getFile(_rowIndex, _imageFileTag, _imageFileType);
 		switch (_imageFileType){
-		
+			case "IMG":{
+				return openImage(imageFile);
+			}
+			case "IMGS":{
+				File folderFile=imageFile.getParentFile();
+				String[] nameElements=imageFile.getName().split(" #");
+				
+				return ImageOpenerWithBioformats.openSingleSeries(new File(folderFile,nameElements[0]), Integer.parseInt(nameElements[1])-1);
+			}
+			default: throw new IllegalArgumentException("Unknown image type");
 		}
-		
-		return null;
 	}
 
 }

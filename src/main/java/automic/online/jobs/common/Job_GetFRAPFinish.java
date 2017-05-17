@@ -6,7 +6,6 @@ import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import ij.ImagePlus;
 import ij.gui.ImageWindow;
 import ij.gui.Roi;
-import ij.plugin.frame.RoiManager;
 
 public class Job_GetFRAPFinish  extends Job_Default{
 	
@@ -14,10 +13,10 @@ public class Job_GetFRAPFinish  extends Job_Default{
 	public void visualise(int _xvis, int _yvis){
 		ImagePlus img=null;
 		try{	
-			img=ImageOpenerWithBioformats.openImage(newImgFile, true, false);
+			img=ImageOpenerWithBioformats.openImage(newImgFile, false);
 			ImageWindow.setNextLocation(_xvis, _yvis);
 			img.show();
-			Roi bRoi=RoiManager.getInstance().getRoi(0);
+			Roi bRoi=ImageOpenerWithBioformats.getImageRois(newImgFile.getAbsolutePath())[0];
 			bRoi.setPosition(0);
 			bRoi.setPosition( 0, 0, 0);
 		}catch(Exception ex){

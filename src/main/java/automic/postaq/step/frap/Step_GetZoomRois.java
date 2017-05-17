@@ -129,8 +129,8 @@ public class Step_GetZoomRois implements StepFunctions {
 		roiManager=ROIManipulator2D.getEmptyRm();
 		frapImageFile=workingProcessor.getFile(_rowIndex, frapImageTag, "IMG");
 		if (frapImageFile==null) return;
-		ImageOpenerWithBioformats.openImage(frapImageFile,true, false);
-		bleachRoi=roiManager.getRoisAsArray()[0];//.getRoi(1);
+		ImageOpenerWithBioformats.openImage(frapImageFile, false);
+		bleachRoi=ImageOpenerWithBioformats.getImageRois(frapImageFile.getAbsolutePath())[0];//.getRoi(1);
 		ROIManipulator2D.removeSliceInfo(bleachRoi);
 		bleachRoi.setPosition(0);
 		workingProcessor.saveRoiToTable(_rowIndex, bleachRoi, bleachRoiTag, fileName);

@@ -184,7 +184,7 @@ public class Step_SegmentTrackQuantifyFrap_upd implements StepFunctions {
 		rMan.reset();
 		ImagePlus init=null;
 		try{
-			init=ImageOpenerWithBioformats.openImage(_in_file, true,false);
+			init=ImageOpenerWithBioformats.openImage(_in_file,false);
 		}catch (Exception e){
 			return NO_EXP_FILE_CODE;
 		}

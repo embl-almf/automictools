@@ -6,7 +6,6 @@ import ij.ImagePlus;
 import ij.plugin.Concatenator;
 import ij.plugin.HyperStackConverter;
 import ij.plugin.PlugIn;
-import ij.plugin.frame.RoiManager;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
 
@@ -68,18 +67,17 @@ public class AFRAP1_GetZoomRois_Cargo extends AFRAP_AbstractPlugin implements Pl
 //		double eLZoom_X,eLZoom_Y;
 		Point2D.Double eresLPos;
 		double pixRatio;
-		RoiManager rm;
 		Roi blRoi,eLZoomRoi, zoomRoi;
 		final String frapNm="FRAP"+(_ind+1);
 
-		rm=ROIManipulator2D.getEmptyRm();
 		
 		lZImg=ImageOpenerWithBioformats.openImage(tbl.getFile(_ind, "Z1.YFP", "IMG"));
 		File hZImgFl=tbl.getFile(_ind, "FRAP.YFP", "IMG");
 		if(hZImgFl==null)
 			return;
-		hZImg=ImageOpenerWithBioformats.openImage(hZImgFl, true, false);
-		blRoi=rm.getRoi(1);
+		hZImg=ImageOpenerWithBioformats.openImage(hZImgFl, false);
+		blRoi=ImageOpenerWithBioformats.getImageRois(tbl.getFileAbsolutePathString(_ind, "FRAP.YFP", "IMG"))[0];
+
 		
 		
 		
