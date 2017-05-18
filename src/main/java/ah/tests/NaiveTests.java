@@ -536,7 +536,7 @@ public class NaiveTests {
 		System.out.println(String.format("Number of time points: %d", n_tpoints));
 		System.out.println(String.format("Number of channels: %d", omeMeta.getPixelsSizeC(0).getValue()));
 		System.out.println(String.format("Number of slices: %d", n_planes));
-		Object acquisitionDate= omeMeta.getImageAcquisitionDate(0);
+		//Object acquisitionDate= omeMeta.getImageAcquisitionDate(0);
 		//System.out.println(String.format("Image acquisition date: %s", omeMeta.getImageAcquisitionDate(0).getValue()));
 		
 		double[] deltaTValues=new double[n_tpoints*n_planes];
@@ -600,8 +600,8 @@ public class NaiveTests {
 			//classNameTest();
 			//openWithBioformatsTest();
 			//charTest();
-			openImageSeriesTest();
-			//readTimeTagsBioFormats();
+			//openImageSeriesTest();
+			readTimeTagsBioFormats();
 			//intLongTest();
 			
 		}catch(Exception ex){

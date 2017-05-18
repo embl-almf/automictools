@@ -47,6 +47,7 @@ public class ImageOpener implements ImageOpenerInterface{
 	
 	public ImagePlus openImage(TableModel _table, int _rowIndex,String _imageFileTag, String _imageFileType)throws Exception{
 		File imageFile=_table.getFile(_rowIndex, _imageFileTag, _imageFileType);
+		if (imageFile==null) return null;
 		switch (_imageFileType){
 			case "IMG":{
 				return openImage(imageFile);
