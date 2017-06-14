@@ -1,5 +1,6 @@
 package automic.postaq.step.table;
 
+
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.postaq.step.StepData;
@@ -99,4 +100,5 @@ public class Step_ExpandSingleRoiObjects implements StepFunctions {
 	public DebugVisualiserSettings getDebugVisualiserSettings(){
 		return new DebugVisualiserSettings(-2,10,10,2);
 	}
+
 }
