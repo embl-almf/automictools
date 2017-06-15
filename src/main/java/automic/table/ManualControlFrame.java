@@ -1058,7 +1058,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//new WaitForUserDialog("test Maven project").show();
 		
 		//IJ.runPlugIn(clazz.getName(),"");
-		IJ.runPlugIn(clazz.getName(),"C:/tempDat/AFRAP CHX/26012016-AutoFRAP-Sec23-CHX/Analysis-20062016/analysisSummary_Segment track quantify FRAP_step2.txt");
+		IJ.runPlugIn(clazz.getName(),"C:/tempDat/STC1_project_(FV)/siRNA--HelaKyoto/20170412--HelaKyoto--Sec31-A568--Sec24B-A488--fixed--siRNA--49h/Analysis-20170417--selected-cells-20170607--back3/analysisSummary_Step_QuatifyCellAndEresDistrib_step12_final.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");
