@@ -63,6 +63,7 @@ public class ParticleFilterer{
 			_ipr.setRoi(RawROIs[i]);
 			RStats[i]=ImageStatistics.getStatistics(_ipr, stat_options, defaultCalibration);
 		}
+		_ipr.resetRoi();
 	}
 	
 	public void setProcessor(ImageProcessor _ipr) throws Exception{
@@ -70,8 +71,14 @@ public class ParticleFilterer{
 			throw new Exception ("ParticleFilterer: image is not defined");
 		
 		for (int roiIndex=0; roiIndex<nraw;roiIndex++){
-			RStats[roiIndex]=(Passed[roiIndex])?ImageStatistics.getStatistics(_ipr, stat_options, defaultCalibration):null;
+			if (Passed[roiIndex]){
+				_ipr.setRoi(RawROIs[roiIndex]);
+				RStats[roiIndex]=ImageStatistics.getStatistics(_ipr, stat_options, defaultCalibration);
+			}else{
+				RStats[roiIndex]=null;
+			}
 		}
+		_ipr.resetRoi();
 	}
 	
 	public void filterInRoi(Roi _bRoi, double _xZm, double _yZm, double _pixRatio)throws Exception{
