@@ -28,7 +28,7 @@ public class Job_GetLowZoomNuclei  extends Job_Default{
 	//non-passed parameters
 	double nucMinSize=650;
 	double nucFilterSize=2;
-	double nucThresh=10000;
+	double nucThresh=3000;
 	
 	public static String DapiTag="DAPI.LZ";
 	
@@ -79,7 +79,8 @@ public class Job_GetLowZoomNuclei  extends Job_Default{
 	private Roi[] segmentNuclei(ImagePlus _inputImage, int _channelIndex)throws Exception{
 		if(_inputImage.getNDimensions()>3)
 			_inputImage=new Duplicator().run(_inputImage, _channelIndex, _channelIndex, 1, _inputImage.getNSlices(), 1,1);
-		
+
+		IJ.run(_inputImage, "Median...", "radius="+nucFilterSize+" stack");
 		
 		ZProjector maxProjector=new ZProjector();
 		maxProjector.setMethod(ZProjector.MAX_METHOD);
@@ -90,7 +91,6 @@ public class Job_GetLowZoomNuclei  extends Job_Default{
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
 		
 		//IJ.run(_rawDapiMaxImage, "Subtract...", "value="+back_DAPIMax);
-		IJ.run(maxImage, "Median...", "radius="+nucFilterSize);
 		
 		ParticleSegmentor nucSegm=new ParticleSegmentor((int)nucMinSize);
 		/*ImagePlus nucMaskImg=*/nucSegm.SegSliceThreshold(maxImage, ParticleAnalyzer.SHOW_MASKS, true, nucThresh);
