@@ -74,6 +74,17 @@ public class RoiFilter3D {
 		return ArrIndUtils.getNTrue(Passed);
 	}
 	
+	public Objects3DPopulation getPassedPopulation(){
+		Objects3DPopulation outputPopulation=new Objects3DPopulation();
+		
+		for (int objectIndex=0; objectIndex<nObj;objectIndex++){
+			if (Passed[objectIndex])
+				outputPopulation.addObject(objects.getObject(objectIndex));
+		}
+		
+		return outputPopulation;
+	}
+	
 	public void setPassedFlags(boolean[] _flags)throws Exception{
 		if (_flags.length!=nObj)
 			throw new Exception ("Wrong array dimension");
