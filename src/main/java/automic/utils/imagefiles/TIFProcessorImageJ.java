@@ -50,7 +50,7 @@ public abstract class TIFProcessorImageJ extends OpenerWithImageJ{
 		saveTIFImage(_image,_fileToSave,_fileToSave.getAbsolutePath(),false);
 	}
 	
-	public static void SaveTIF(ImagePlus _image,String _absolutePath)throws Exception{
+	public static void saveTIFImage(ImagePlus _image,String _absolutePath)throws Exception{
 		saveTIFImage(_image,new File(_absolutePath),_absolutePath,false);
 	}
 
