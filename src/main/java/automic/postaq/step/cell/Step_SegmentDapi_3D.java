@@ -38,7 +38,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 	//non-passed parameters
 	double minimalNucleusSize=3000;
 	//double nucFilterSize=10;
-	double nucThresh=900;
+	double nucThresh=0;
 	
 	// local-only parameters
 	int dapiChannelIndex=1;
@@ -85,7 +85,9 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		
 		newParameterCollection.addParameter("Minimal nucleus size", 	null, minimalNucleusSize, 	ParameterType.DOUBLE_PARAMETER);
 		//newParameterCollection.addParameter("Filter Size Nucleus",		null, nucFilterSize,ParameterType.DOUBLE_PARAMETER);
-		newParameterCollection.addParameter("Nucleus Threshold",		null, nucThresh,	ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Nucleus Threshold",		null, nucThresh,			ParameterType.DOUBLE_PARAMETER);
+		newParameterCollection.addParameter("Radius Otsu",				null, radiusOtsu,			ParameterType.INT_PARAMETER);
+
 		
 		return newParameterCollection;
 	}
@@ -96,9 +98,10 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		segmentedNucleiTag=	(String)_stepParameterCollection.getParameterValue("Segmented Nuclei Roi Tag");
 		dapiImageTag=		(String)_stepParameterCollection.getParameterValue("DAPI Image Tag");
 			
-		minimalNucleusSize=			(Double)_stepParameterCollection.getParameterValue("Minimal nucleus size");
-		//nucFilterSize=		(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
+		minimalNucleusSize=	(Double)_stepParameterCollection.getParameterValue("Minimal nucleus size");
+		//nucFilterSize=	(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
 		nucThresh=			(Double)_stepParameterCollection.getParameterValue("Nucleus Threshold");
+		radiusOtsu=			(Integer)_stepParameterCollection.getParameterValue("Radius Otsu");
 	}
 	
 	@Override
@@ -183,13 +186,21 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		ImageProcessor maskProcessor=maskImage.getProcessor();
 		double maxValue=maskProcessor.getMax();
 		_data.showDebugMessage("maxValue of projected image is "+maxValue);
+		_data.showDebugMessage("nucleus threshold is "+nucThresh);
 		if(maxValue<minMaximumProjectedImage)
-			maskProcessor.setMinAndMax(0,minMaximumProjectedImage);
+			maskProcessor.setMinAndMax(nucThresh,minMaximumProjectedImage);
+		else
+			maskProcessor.setMinAndMax(nucThresh,maxValue);
 		
 		IJ.run(maskImage, "8-bit", "");
+
+		
+		_data.showDebugImage(maskImage, "Projecting result 8-bit", true);
+
+		
 		//IJ.run(maskImage, "Auto Local Threshold", String.format("method=Otsu radius=%d parameter_1=0 parameter_2=0 white",radiusOtsu));
 		
-		
+		_data.showDebugMessage("Otsu radius "+radiusOtsu);
 		localThresholder.exec(maskImage, "Otsu", radiusOtsu, 0, 0, true);
 		_data.showDebugImage(maskImage, "Local Otsu mask", true);
 		
