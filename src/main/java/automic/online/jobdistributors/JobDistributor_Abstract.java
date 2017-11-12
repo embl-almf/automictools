@@ -23,7 +23,7 @@ import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 
 public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn {
-
+	private String fileExtension="lsm";
 //	private static final String roi_wd="exp_rois";
 	public static int xvis=Toolkit.getDefaultToolkit().getScreenSize().width-600;
 	public static int yvis=120;
@@ -119,6 +119,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		GenericDialog gd_start=new GenericDialog("Monitoring startup");
 		gd_start.addCheckbox("Analyse changed files", Prefs.getBoolean("automic.JobDistributor_analChange", analChange));
 		gd_start.addCheckbox("Show demo", Prefs.getBoolean("automic.JobDistributor_showDemo", showDemo));
+		gd_start.addStringField("File Extension", Prefs.get("automic.JobDistributor_fileExtension", fileExtension));
 		this.putProtocolPreferencesToDialog(gd_start);
 		
 		gd_start.showDialog();
@@ -126,6 +127,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
       		return false;
       	analChange=gd_start.getNextBoolean();
       	showDemo=gd_start.getNextBoolean();
+      	fileExtension=gd_start.getNextString();
       	getProtocolPreferencesFromDialog(gd_start);
       	
 		DirectoryChooser.setDefaultDirectory(Prefs.getString("automic.JobDistributor_pth",exrerimentFolderPath));
@@ -145,6 +147,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		Prefs.set("automic.JobDistributor_analChange", analChange);
 		Prefs.set("automic.JobDistributor_showDemo", showDemo);
 		Prefs.set("automic.JobDistributor_pth", exrerimentFolderPath);
+		Prefs.set("automic.JobDistributor_fileExtension", fileExtension);
 		
 		return true;
 	}
@@ -207,7 +210,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		try{ //In case something goes wrong monitor does not have to crash. Current acquisition will not be recorded in summary file
 			String fpth = file.getCanonicalPath();
 			IJ.log("New file: " + fpth);
-			if (file.isFile() && fpth.substring(fpth.lastIndexOf(".")).equals(".lsm")){
+			if (file.isFile() && fpth.substring(fpth.lastIndexOf(".")+1).equals(fileExtension)){
 				imgFile=file;
 				runDistributor();
 			}
