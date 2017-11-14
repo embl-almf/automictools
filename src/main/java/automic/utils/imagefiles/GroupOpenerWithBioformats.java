@@ -13,6 +13,7 @@ public class GroupOpenerWithBioformats {
 	public GroupOpenerWithBioformats(){}
 	
 	private static ImagePlus openImage(String _fpth,File _fl,boolean _autoscale)throws Exception{
+
 		if (!_fl.isFile())
 			throw new Exception("GroupOpenerWithBioformats.openImage: file is not found");
 

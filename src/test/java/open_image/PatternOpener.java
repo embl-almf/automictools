@@ -1,0 +1,34 @@
+package open_image;
+
+import ij.ImagePlus;
+import loci.plugins.BF;
+import loci.plugins.in.ImporterOptions;
+import automic.utils.imagefiles.PatternOpenerWithBioformats;
+import ij.ImageJ;
+
+public abstract class PatternOpener {
+	
+	
+	
+	static String pathRegExp="C:\\tempDat\\STC1_project_(FV)\\emt--test--subset--fv\\raw_data\\Medium_119_3d_1dmedium_Ecad1568_Ncad488--W00015--P00001--Z0000<0-4>--T00000--A568.tif";
+	
+	
+	public static void main(String[] args)throws Exception{
+		
+		new ImageJ();
+		
+//		ImporterOptions options = new ImporterOptions();
+//		System.out.println("Group Files Info:");
+//		System.out.println(options.getGroupFilesInfo());
+//		System.out.println("Id Info:");
+//		System.out.println(options.getIdInfo());
+//		options.setGroupFiles(true);
+//		
+//		options.setId(pathRegExp);
+//		ImagePlus img=BF.openImagePlus(options)[0];
+		
+		ImagePlus img=PatternOpenerWithBioformats.openImage(pathRegExp, false);
+		
+		img.show();
+	}
+}

@@ -14,11 +14,6 @@ public class PipelineInputNew {
 	public static final String StartDatasetKey				="Start Dataset";
 	public static final String EndDatasetKey				="End Dataset";
 	
-	//public int startStep=-1;
-	//public int endStep=-1;
-	//public int startDataset=-1;
-	//public int endDataset=-1;
-	
 	public PipelineInputNew(){
 		parameterCollection=new ParameterCollection();
 		parameterCollection.addParameter(DataPathKey, 				null, null, ParameterType.STRING_PARAMETER);
