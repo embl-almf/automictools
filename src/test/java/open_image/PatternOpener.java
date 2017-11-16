@@ -2,6 +2,7 @@ package open_image;
 
 import ij.ImagePlus;
 import loci.plugins.BF;
+import loci.plugins.in.ImportProcess;
 import loci.plugins.in.ImporterOptions;
 import automic.utils.imagefiles.PatternOpenerWithBioformats;
 import ij.ImageJ;
@@ -17,18 +18,21 @@ public abstract class PatternOpener {
 		
 		new ImageJ();
 		
-//		ImporterOptions options = new ImporterOptions();
-//		System.out.println("Group Files Info:");
-//		System.out.println(options.getGroupFilesInfo());
-//		System.out.println("Id Info:");
-//		System.out.println(options.getIdInfo());
-//		options.setGroupFiles(true);
-//		
-//		options.setId(pathRegExp);
-//		ImagePlus img=BF.openImagePlus(options)[0];
+		ImporterOptions options = new ImporterOptions();
+		//System.out.println("Group Files Info:");
+		//System.out.println(options.getGroupFilesInfo());
+		//System.out.println("Id Info:");
+		//System.out.println(options.getIdInfo());
+		options.setGroupFiles(true);
+		System.out.println(options.isViewStandard());
 		
-		ImagePlus img=PatternOpenerWithBioformats.openImage(pathRegExp, false);
+		options.setId(pathRegExp);
+		ImportProcess process = new ImportProcess(options);
+		System.out.println(process.execute());
+		//ImagePlus img=BF.openImagePlus(options)[0];
+		//System.out.println(img);
+		//ImagePlus img=PatternOpenerWithBioformats.openImage(pathRegExp, false);
 		
-		img.show();
+		//img.show();
 	}
 }
