@@ -23,7 +23,7 @@ import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
 
 public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn {
-	private String fileExtension="lsm";
+	protected String fileExtension="lsm";
 //	private static final String roi_wd="exp_rois";
 	public static int xvis=Toolkit.getDefaultToolkit().getScreenSize().width-600;
 	public static int yvis=120;
