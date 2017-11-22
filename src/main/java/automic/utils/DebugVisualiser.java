@@ -72,6 +72,10 @@ public class DebugVisualiser{
 	
 	
 	private void placeAndAddWindow(ImageWindow _wind){
+		int wnum=Winds.size();
+		if(wnum==0)
+			_wind.setLocation(inX,inY);
+		
 		if(zoomIter>0){
 			for(int i=0;i<zoomIter;i++)
 				IJ.run(_wind.getImagePlus(),"In [+]", "");
@@ -80,13 +84,12 @@ public class DebugVisualiser{
 				IJ.run(_wind.getImagePlus(),"Out [-]", "");
 		}
 		
-		
-		int wnum=Winds.size();
 		if(wnum==0){
 			wd=_wind.getWidth();
 			ht=_wind.getHeight();
 		}
-		_wind.setLocation(inX+(wnum / windPerCol)*wd,inY+(wnum % windPerCol)*ht);
+		if(wnum>0)
+			_wind.setLocation(inX+(wnum / windPerCol)*wd,inY+(wnum % windPerCol)*ht);
 		Winds.add(_wind);
 	}
 	
