@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.Map;
 
 import automic.online.jobdistributors.ZeissKeys;
+import automic.parameters.ParameterCollection;
 import automic.table.TableModel;
 import automic.table.TableSettings;
 import automic.utils.DebugVisualiser;
@@ -27,6 +28,10 @@ import ij.gui.Roi;
  *
  */
 public class Job_Default {
+	
+	
+	
+	
 	
 	protected File newImgFile;
 	
@@ -98,6 +103,14 @@ public class Job_Default {
 	
 	protected void clearSharedData(){
 		sharData.clear();
+	}
+	
+	public static ParameterCollection createJobParameters(){
+		return new ParameterCollection();
+	}
+
+	public void parseInputParameterValues(ParameterCollection _jobParameterCollection){
+		
 	}
 	
 	/**
@@ -257,16 +270,29 @@ public class Job_Default {
 	}
 	
 	public void testJobMicTable(int _dind, String _tblPth, String _tblFnm)throws Exception{
+		ParameterCollection defaultCollection=this.createJobParameters();
+		defaultCollection.setUndefinedValuesFromDefaults();
+		this.parseInputParameterValues(defaultCollection);
+		
 		TableModel tbl=new TableModel(new File(_tblPth,_tblFnm));
 		this.testJobMicTable(_dind, tbl);
 	}
 
 	public void testJobMicTable(String _imgNm, String _imgTag, TableModel _tbl)throws Exception{
+		ParameterCollection defaultCollection=this.createJobParameters();
+		defaultCollection.setUndefinedValuesFromDefaults();
+		this.parseInputParameterValues(defaultCollection);
+		
 		final int dind=_tbl.getRowIndexByFileName(_imgNm, _imgTag, "IMG");
 		this.testJobMicTable(dind, _tbl);
 	}
 	
 	public void testJobMicTable(String _imgNm, String _imgTag, File _tblFl)throws Exception{
+		ParameterCollection defaultCollection=this.createJobParameters();
+		defaultCollection.setUndefinedValuesFromDefaults();
+		this.parseInputParameterValues(defaultCollection);
+
+		
 		TableModel tbl=new TableModel(_tblFl);
 		final int dind=tbl.getRowIndexByFileName(_imgNm, _imgTag, "IMG");
 		this.testJobMicTable(dind, tbl);
