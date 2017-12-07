@@ -23,6 +23,7 @@ public class ParticleFilterer{
 	public static final int AREA=1;
 	public static final int INTEGRATED=2;
 	public static final int MAX=4;
+	public static final int MIN=5;
 	public static final int BORDER=8;
 	public static final int RANGE=16;
 	public static final int MEAN=32;
@@ -136,6 +137,9 @@ public class ParticleFilterer{
 			case MAX:
 				this.filterThrMax(_min,_max);
 				break;
+			case MIN:
+				this.filterThrMin(_min,_max);
+				break;
 			case BORDER:
 				this.filterThrBorder(_min);//only minimal distance to the border is interesting
 				break;
@@ -193,6 +197,17 @@ public class ParticleFilterer{
 		}
 	}
 
+	private void filterThrMin(double _min,double _max){
+		double v_min;
+		for (int i=0;i<nraw;i++){
+			if (Passed[i]){//check only those ROIs which were not filtered out before
+				v_min=RStats[i].min;
+				Passed[i]=(v_min>=_min)&&(v_min<=_max);
+			}
+		}
+	}
+
+	
 	private void filterThrBorder(double _mind){
 		double v_x,v_y;
 		for (int i=0;i<nraw;i++){
