@@ -105,7 +105,7 @@ public class Job_Default {
 		sharData.clear();
 	}
 	
-	public static ParameterCollection createJobParameters(){
+	public ParameterCollection createJobParameters(){
 		return new ParameterCollection();
 	}
 
