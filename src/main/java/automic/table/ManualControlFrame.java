@@ -846,7 +846,9 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     			try{
     				postOvl=ROIManipulator.flsToOverlay(tbModel.getFile(cur_ind, PostRoiTags[i], "ROI"));
     				ROIManipulator2D.addOvlToOvl(imOvl,postOvl);
-    			}catch(Exception ex){}
+    			}catch(Exception ex){
+    				IJ.log("Exception generated when handling overlays");
+    			}
     	if (VisRoi[_imgInd][nPostRoi]){
     		experOvl=this.getExpOverlay(_imgInd);
     		if (experOvl!=null)
@@ -1048,17 +1050,20 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	public static void main(String[] args)throws Exception{
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
 		Class<?> clazz =ManualControlFrame.class;
-		String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
-		String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
-		System.setProperty("plugins.dir", pluginsDir);
+		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
+		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
+		//System.setProperty("plugins.dir", pluginsDir);
 
+		System.getProperties().setProperty("plugins.dir", "C:/Halavatyi_Work/running soft/Fiji.app_new/plugins");
+		
 		// start ImageJ
 		new ImageJ();
 		//Debug.run(plugin, parameters);
 		//new WaitForUserDialog("test Maven project").show();
 		
 		//IJ.runPlugIn(clazz.getName(),"");
-		IJ.runPlugIn(clazz.getName(),"C:/tempDat/STC1_project_(FV)/siRNA--HelaKyoto/20170412--HelaKyoto--Sec31-A568--Sec24B-A488--fixed--siRNA--49h/Analysis-20170417--selected-cells-20170607--back3/analysisSummary_Step_QuatifyCellAndEresDistrib_step12_final.txt");
+		IJ.runPlugIn(clazz.getName(),"C:/tempDat/Petra/test--data--fiji/analysis_results.txt");
+		//IJ.runPlugIn(clazz.getName(),"C:/tempDat/STC1_project_(FV)/siRNA--HelaKyoto/20170412--HelaKyoto--Sec31-A568--Sec24B-A488--fixed--siRNA--49h/Analysis-20170417--selected-cells-20170607--back3/analysisSummary_Step_QuatifyCellAndEresDistrib_step12_final.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\AFRAP CHX\\20112015--AutoFRAP--+-CHX\\Analysis November 2015\\summary_gr1_Form3_PostRois_FRAPQ.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\Halavatyi_Work\\temp_data\\Afrap\\summary_gr1_.txt");
 		//IJ.runPlugIn(clazz.getName(),"C:\\tempDat\\2colExp\\02122015-AutoFRAP-2col-control\\Analysis Dec2015\\summary_1p1_mov_LZ_proj.txt");

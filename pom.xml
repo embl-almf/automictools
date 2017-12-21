@@ -202,7 +202,7 @@
 			<dependency>
 				<groupId>com.github.mcib3d</groupId>
 				<artifactId>mcib3d-core</artifactId>
-				<version>3.74</version>
+				<version>3.9</version>
 			</dependency>
 			<dependency>
 				<groupId>com.github.ssgpers</groupId>
@@ -252,7 +252,7 @@
 			<dependency>
 				<groupId>ome</groupId>
 				<artifactId>bioformats_package</artifactId>
-				<version>5.7.1</version>
+				<version>5.7.2</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
