@@ -122,7 +122,7 @@ public class ImageOpenerWithBioformats {
 		reader.setMetadataStore(omeMeta);
 		reader.setId( _fullImagePath);
 
-		ROIHandler.openROIs(omeMeta, null);
+		ROIHandler.openROIs(omeMeta, BF.openImagePlus(_fullImagePath)/*null*/);
 		reader.close();
 
 	}
