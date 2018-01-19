@@ -200,11 +200,6 @@
 				<version>1.6.0-scijava-2</version>
 			</dependency>
 			<dependency>
-				<groupId>com.github.mcib3d</groupId>
-				<artifactId>mcib3d-core</artifactId>
-				<version>3.74</version>
-			</dependency>
-			<dependency>
 				<groupId>com.github.ssgpers</groupId>
 				<artifactId>CommMicroscope</artifactId>
 				<version>master-SNAPSHOT</version>
@@ -253,6 +248,11 @@
 				<groupId>ome</groupId>
 				<artifactId>bioformats_package</artifactId>
 				<version>5.7.1</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.mcib3d</groupId>
+				<artifactId>mcib3d-core</artifactId>
+				<version>3.9</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
