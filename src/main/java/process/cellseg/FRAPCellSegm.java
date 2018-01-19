@@ -391,6 +391,107 @@ public class FRAPCellSegm implements PlugIn{
 		return cell_rois;
 	}
 	
+	public static Roi [] SegmCellsYfp_Stack(ImagePlus _img, int _chan) throws Exception{
+		AvProj.setMethod(ZProjector.AVG_METHOD);
+		
+		// to do: add steps that can be called by interactive tester
+		if (_img==null)
+			throw new Exception("SegmCellsRed: image is not specified");
+		int nsl=_img.getNSlices();
+		if ((_img.getType()!=ImagePlus.GRAY8)||(_img.getNChannels()<_chan)||(_img.getNFrames()!=1))
+			throw new Exception("SegmCellsRed: wrong image format or channel specification");
+
+		IJ.setForegroundColor(255, 255, 255);
+		IJ.setBackgroundColor(0, 0, 0);
+		
+		ImagePlus r_im=Dupl.run(_img, _chan, _chan, 1, nsl, 1, 1);
+		IJ.run(r_im, "Set Scale...", "distance=0 known=0 pixel=1 unit=pixel"); //replace later with proper API function for calibration
+		ImagePlus smoothImage=AutoSteps.SmoothMedian(r_im, sm_width);
+		//IJ.run(smoothImage, "Invert", "stack");
+		if (Debug)
+			smoothImage.show();
+		
+		AvProj.setImage(smoothImage);
+		AvProj.setStartSlice(nsl-1);
+		AvProj.setStopSlice(nsl);
+		AvProj.doProjection();
+		slice_im=AvProj.getProjection();
+		if (Debug)
+			slice_im.show();
+		double f_lev=AutoSteps.getFractCount(slice_im, fr_subtr_up);
+		IJ.run(slice_im, "Subtract...", "value="+f_lev);
+
+		if (slice_im.getStatistics().max<min_range_up){
+			CloseImages();
+			return null;
+		}
+
+		
+		AutoSteps.SetFractThresh (slice_im,0.05 /*fr_thresh_up*/);
+		msk_slice=AutoSteps.WaterSegm(slice_im,/*tolerance_up*/15);
+		if (Debug)
+			msk_slice.show();
+		AutoSteps.SetLowThresh(msk_slice, 125);//find out why it is required. why binary images considered to be inverted
+		Roi [] bas_rois=AutoSteps.AnalysePart(_img=msk_slice,min_sz_up,true,false,0,1);
+		
+		slice_im.changes=false;slice_im.close();
+		msk_slice.changes=false;msk_slice.close();
+		
+		if ((bas_rois==null)||(bas_rois.length==0)){
+			sm_red.changes=false;sm_red.close();
+			return null;
+		}
+		int n_bas_rois=bas_rois.length;
+		
+		AvProj.setImage(smoothImage);
+		AvProj.setStartSlice(1);
+		AvProj.setStopSlice(nsl);
+		AvProj.doProjection();
+		slice_im=AvProj.getProjection();
+		
+		if (Debug)
+			slice_im.show();
+		
+		double min_lev=AutoSteps.getFractCount(slice_im, fr_subtr_down); //low_im.getStatistics().min;
+		IJ.run(slice_im, "Subtract...", "value="+min_lev);
+		if (slice_im.getStatistics().max<min_range_down){
+			CloseImages();
+			return null;
+
+		}
+		
+		AutoSteps.SetFractThresh(slice_im,/*fr_thresh_down*/0.05);
+		
+		ImageProcessor low_pr=slice_im.getProcessor();
+		low_pr.setColor(255);
+		for(int i=0;i<n_bas_rois;i++)
+			low_pr.fill(bas_rois[i]);
+		AutoSteps.DrawFrame(slice_im,1,255);
+		if (Debug)	
+			slice_im.updateAndRepaintWindow();
+
+		//AutoSteps.SetFractThresh(low_im,fr_thresh_down);
+		msk_slice=AutoSteps.WaterSegm(slice_im,tolerance_down);
+		if (Debug)	
+			msk_slice.show();	
+		AutoSteps.SetLowThresh(msk_slice, 125);//find out why it is required. why binary images considered to be inverted
+		Roi[] cell_rois=AutoSteps.AnalysePart(msk_slice,min_sz_down,false,true,0,1);
+		
+		slice_im.changes=false;slice_im.close();
+		msk_slice.changes=false;msk_slice.close();
+		smoothImage.changes=false;smoothImage.close();
+		
+		if (cell_rois==null) return null;
+		
+		for (int i=0;i<cell_rois.length;i++){
+			cell_rois[i]=RoiEnlarger.enlarge(cell_rois[i], 5);
+			cell_rois[i]=RoiEnlarger.enlarge(cell_rois[i], -5);
+		}
+			
+		
+		return cell_rois;
+	}
+
 	
 	private static void CloseImages(){
 		if (slice_im!=null){

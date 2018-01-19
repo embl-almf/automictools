@@ -22,7 +22,11 @@ public abstract class PatternOpener2 {
 	
 	public static void main(String[] args)throws Exception{
 		
+		//http://imagej.net/docs/menus/plugins.html#dir
+		
 		new ImageJ();
+		
+		System.getProperties().setProperty("plugins.dir", "C:/Halavatyi_Work/running soft/Fiji.app_new/plugins");
 		
 //		ImporterOptions options = new ImporterOptions();
 //		//System.out.println("Group Files Info:");
@@ -51,6 +55,7 @@ public abstract class PatternOpener2 {
 //		reader.setGroupFiles(true);
 		//reader
 		
-		IJ.run("Image Sequence...", "open=Z:\\halavaty\\STC1_project_(FV)\\emt--test--subset--fv\\raw_data2\\Medium_1dmedium_Ecad1568_Ncad488--W00014--P00002--Z00000--T00000--d_hoechst.tif file=(Medium_1dmedium_Ecad1568_Ncad488--W00014--P00002--Z0000.*--T00000--d_hoechst) sort");
+		//IJ.run("Image Sequence...", "open=Z:\\halavaty\\STC1_project_(FV)\\emt--test--subset--fv\\raw_data2\\Medium_1dmedium_Ecad1568_Ncad488--W00014--P00002--Z00000--T00000--d_hoechst.tif file=(Medium_1dmedium_Ecad1568_Ncad488--W00014--P00002--Z0000.*--T00000--d_hoechst) sort");
+		IJ.run("Bio-Formats", "open=C:\\tempDat\\STC1_project_(FV)\\emt--test--subset--fv\\raw_data\\Medium_119_3d_1dmedium_Ecad1568_Ncad488--W00015--P00003--Z00002--T00000--GFP.tif autoscale color_mode=Default group_files rois_import=[ROI manager] view=Hyperstack stack_order=XYCZT axis_1_number_of_images=3 axis_1_axis_first_image=1 axis_1_axis_increment=1 axis_2_number_of_images=5 axis_2_axis_first_image=0 axis_2_axis_increment=1 contains=[] name=C:\\tempDat\\STC1_project_(FV)\\emt--test--subset--fv\\raw_data\\Medium_119_3d_1dmedium_Ecad1568_Ncad488--W00015--P00002--Z0000<0-4>--T00000--GFP.tif");
 	}
 }
