@@ -8,11 +8,14 @@ import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobs.Job_Default;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
+import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.Overlay;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
+import ij.gui.ShapeRoi;
+import ij.plugin.Duplicator;
 import process.cellseg.CellFlFilt;
 import process.cellseg.FRAPCellSegm;
 
@@ -63,7 +66,14 @@ public class Job_GetCell_EresYfp  extends Job_Default{
 		if ((cellRois==null)||(cellRois.length<1)) return false;
 		selCell=ROIManipulator2D.getRandRoi(cellRois);
 
-		zoomPts=(selCell!=null)?ROIManipulator2D.genRandPoints(selCell, numberOfFocusPoints):null;
+		ImagePlus sliceImage=new Duplicator().run(yfpImg, 1, 1, 2, 2, 1, 1);
+		IJ.run(sliceImage,"Gaussian Blur...", "sigma="+5);
+		IJ.setThreshold(sliceImage,15, 255);
+		IJ.run(sliceImage, "Create Selection", "");
+		ShapeRoi posSelection=new ShapeRoi(sliceImage.getRoi());
+		posSelection=posSelection.and(new ShapeRoi(selCell));
+		
+		zoomPts=(selCell!=null)?ROIManipulator2D.genRandPoints(posSelection, numberOfFocusPoints):null;
 		
 		//prepare for visualisation
 		ROIManipulator2D.removeSliceInfo(cellRois);
@@ -133,10 +143,10 @@ public class Job_GetCell_EresYfp  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		String tblPth="C:/tempDat/2colExp/22122015-AutoFRAP-2col-siRNA";
-		String tblFnm="summary_gr1_.txt";
+		String tblPth="C:/tempDat/temp_to_delete/20180124__AutoFRAP__Sec31__test";
+		String tblFnm="summary_gr2_.txt";
 		Job_GetCell_EresYfp testJob=new Job_GetCell_EresYfp();
 		testJob.initialise(null, YFPTag, false);
-		testJob.testJobMicTable(7, tblPth, tblFnm);
+		testJob.testJobMicTable(3, tblPth, tblFnm);
 	}
 }

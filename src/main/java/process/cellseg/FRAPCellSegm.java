@@ -540,14 +540,14 @@ public class FRAPCellSegm implements PlugIn{
 		//	ImageWindow.setNextLocation((int)Toolkit.getDefaultToolkit().getScreenSize().getWidth()-600,120);
 
 		// path to the test image
-		String root_pth="C:\\tempDat\\2colExp\\01122015-AutoFRAP-2col-control";
-		String exp_name="gr1";
+		String root_pth="C:/tempDat/temp_to_delete/20180124__AutoFRAP__Sec31__test";
+		String exp_name="gr2";
 		int wnum=1;
-		int pnum=8;
+		int pnum=3;
 
 		String tag1="_W"+String.format("%04d", wnum);
 		String tag2=tag1+"_P"+String.format("%04d", pnum);
-		String in_pth=root_pth+"\\"+exp_name+"_DE"+tag1+"\\"+exp_name+"_DE"+tag2;
+		String in_pth=root_pth+"\\"+/*exp_name+"_DE"+tag1+"\\"+*/exp_name+"_DE"+tag2;
 		String in_fnm=exp_name+"_DE_2"+tag2+"_T0001.lsm";
 		ImagePlus img=null;
 		try{
