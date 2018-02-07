@@ -79,6 +79,7 @@
 			<groupId>com.github.ssgpers</groupId>
 			<artifactId>CommMicroscope</artifactId>
 		</dependency>
+		
 		<dependency>
 			<groupId>com.github.ssgpers</groupId>
 			<artifactId>java-utils--embl-cba</artifactId>
@@ -213,6 +214,7 @@
 				<artifactId>java-utils--embl-cba</artifactId>
 				<version>master-SNAPSHOT</version>
 			</dependency>
+
 			<dependency>
 				<groupId>org.apache.directory.studio</groupId>
 				<artifactId>org.apache.commons.lang</artifactId>
