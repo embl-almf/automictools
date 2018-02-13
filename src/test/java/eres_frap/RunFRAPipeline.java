@@ -18,8 +18,8 @@ public abstract class RunFRAPipeline {
 	
 	public static PipelineInput getDefaultInput(){
 		PipelineInput protocolInput=new PipelineInput();
-		protocolInput.dataPath="C:/tempDat/STC1_project_(FV)/FRAP/20171218__AutoFRAP__Sec31__siRNA";
-		protocolInput.subPathAnalysis ="Analysis-20180109";
+		protocolInput.dataPath="C:/tempDat/STC1_project_(FV)/FRAP/20180130__AutoFRAP__Sec31__siRNA";
+		protocolInput.subPathAnalysis ="Analysis-20180213";
 		protocolInput.globalExperimentTableName="summary_global_manual1.txt";
 		protocolInput.startStep=-1;
 		protocolInput.endStep=-1;
