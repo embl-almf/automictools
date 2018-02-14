@@ -1,5 +1,7 @@
 package automic.utils;
 
+import java.util.Random;
+
 public abstract class ArrIndUtils{
 	public static int[] getTrueInd(boolean[] _flags){
 		int size=0;
@@ -85,4 +87,28 @@ public abstract class ArrIndUtils{
 		return minv;
 	}
 
+	
+	public static int[] getRandomIndexes(int _maxInd, int _nItemsToSelect){
+		Random rnd=new Random();
+		
+		boolean[] flags=new boolean[_maxInd];
+		
+		for (int iFlag=0;iFlag<_maxInd;iFlag++)
+			flags[iFlag]=false;
+		
+		for (int i=0;i<_nItemsToSelect;i++){
+			int testInd=rnd.nextInt(_maxInd);
+
+			while(flags[testInd])
+				testInd=rnd.nextInt(_maxInd);
+			
+			flags[testInd]=true;
+		}
+
+		
+		
+		return getTrueInd(flags);
+		
+	}
+	
 }
