@@ -71,8 +71,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		pixRatio=(Double)getSharedValue("Low zoom pixel size")/inImg.getCalibration().pixelWidth;
 		//TO DO: put zoom coordinates to the table
 		Point2D.Double[] zoompts=(Point2D.Double[])this.getSharedValue("Zoom Points");
-		curTbl.setNumericValue(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
-		curTbl.setNumericValue(zoompts[zoomIndex].getY(), curDInd, "Zoom.Y");
+		currentTable.setNumericValue(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
+		currentTable.setNumericValue(zoompts[zoomIndex].getY(), curDInd, "Zoom.Y");
 		
 		super.preProcessOnline();
 		
@@ -80,7 +80,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		inImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
+		inImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
 	}
 
 	
@@ -204,11 +204,11 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	}
 	
 	private void cleanHZRecord()throws Exception{
-		curTbl.cleanFileRecord(0, INPUT_IMG_TAG, "IMG");
-		curTbl.cleanFileRecord(0, FRAP_IMG_TAG, "IMG");
-		curTbl.cleanRecordField(0, "Zoom.X_NUM");
-		curTbl.cleanRecordField(0, "Zoom.Y_NUM");
-		curTbl.cleanRecordField(0, "Success_BOOL");
+		currentTable.cleanFileRecord(0, INPUT_IMG_TAG, "IMG");
+		currentTable.cleanFileRecord(0, FRAP_IMG_TAG, "IMG");
+		currentTable.cleanRecordField(0, "Zoom.X_NUM");
+		currentTable.cleanRecordField(0, "Zoom.Y_NUM");
+		currentTable.cleanRecordField(0, "Success_BOOL");
 	}
 	
 	

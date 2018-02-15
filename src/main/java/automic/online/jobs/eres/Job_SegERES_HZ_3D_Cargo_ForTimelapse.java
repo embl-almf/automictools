@@ -102,8 +102,8 @@ public class Job_SegERES_HZ_3D_Cargo_ForTimelapse extends Job_Default{
 		pixRatio=(Double)getSharedValue("Low zoom pixel size")/inputImage.getCalibration().pixelWidth;
 		//TO DO: put zoom coordinates to the table
 		Point2D.Double[] zoompts=(Point2D.Double[])this.getSharedValue("Zoom Points");
-		curTbl.setNumericValue(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
-		curTbl.setNumericValue(zoompts[zoomIndex].getY(), curDInd, "Zoom.Y");
+		currentTable.setNumericValue(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
+		currentTable.setNumericValue(zoompts[zoomIndex].getY(), curDInd, "Zoom.Y");
 		
 		super.preProcessOnline();
 		
@@ -112,7 +112,7 @@ public class Job_SegERES_HZ_3D_Cargo_ForTimelapse extends Job_Default{
 	@Override
 	protected void preProcessOffline()throws Exception{
 		if(newImgFile==null){
-			inputImage=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
+			inputImage=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
 		}else{
 			inputImage=ImageOpenerWithBioformats.openImage(newImgFile);
 		}
@@ -290,11 +290,11 @@ public class Job_SegERES_HZ_3D_Cargo_ForTimelapse extends Job_Default{
 //	
 	
 	private void cleanHZRecord()throws Exception{
-		curTbl.cleanFileRecord(0, INPUT_IMG_TAG, "IMG");
-		curTbl.cleanFileRecord(0, TIME_IMG_TAG, "IMG");
-		curTbl.cleanRecordField(0, "Zoom.X_NUM");
-		curTbl.cleanRecordField(0, "Zoom.Y_NUM");
-		curTbl.cleanRecordField(0, "Success_BOOL");
+		currentTable.cleanFileRecord(0, INPUT_IMG_TAG, "IMG");
+		currentTable.cleanFileRecord(0, TIME_IMG_TAG, "IMG");
+		currentTable.cleanRecordField(0, "Zoom.X_NUM");
+		currentTable.cleanRecordField(0, "Zoom.Y_NUM");
+		currentTable.cleanRecordField(0, "Success_BOOL");
 	}
 
 	

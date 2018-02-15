@@ -57,15 +57,15 @@ public class Job_GetCell_EresYfp_VsvgCfp  extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
 		cfpyfpImg=ImageOpenerWithBioformats.openImage(newImgFile);
-		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		negImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
 		
 		this.setSharedValue("Low zoom pixel size", cfpyfpImg.getCalibration().pixelWidth);
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		cfpyfpImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, CFPYFPImageTag, "IMG"));
-		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		cfpyfpImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, CFPYFPImageTag, "IMG"));
+		negImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
 	}
 
 	@Override

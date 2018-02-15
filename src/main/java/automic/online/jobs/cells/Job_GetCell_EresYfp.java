@@ -47,15 +47,15 @@ public class Job_GetCell_EresYfp  extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
 		yfpImg=ImageOpenerWithBioformats.openImage(newImgFile);
-		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		negImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
 		//pnum=(Integer)this.getSharedValue("Number of zoom points");
 		this.setSharedValue("Low zoom pixel size", yfpImg.getCalibration().pixelWidth);
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		yfpImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, YFPTag, "IMG"));
-		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		yfpImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, YFPTag, "IMG"));
+		negImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
 	}
 
 	@Override
@@ -143,8 +143,8 @@ public class Job_GetCell_EresYfp  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		String tblPth="C:/tempDat/temp_to_delete/20180124__AutoFRAP__Sec31__test";
-		String tblFnm="summary_gr2_.txt";
+		String tblPth="C:/tempDat/STC1_project_(FV)/FRAP/20180130__AutoFRAP__Sec31__siRNA";
+		String tblFnm="summary_gr3_.txt";
 		Job_GetCell_EresYfp testJob=new Job_GetCell_EresYfp();
 		testJob.initialise(null, YFPTag, false);
 		testJob.testJobMicTable(3, tblPth, tblFnm);

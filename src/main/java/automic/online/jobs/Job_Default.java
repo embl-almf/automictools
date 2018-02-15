@@ -6,6 +6,7 @@ import java.util.Map;
 import automic.online.jobdistributors.ZeissKeys;
 import automic.parameters.ParameterCollection;
 import automic.table.TableModel;
+import automic.table.TableProcessor;
 import automic.table.TableSettings;
 import automic.utils.DebugVisualiser;
 import automic.utils.DebugVisualiserSettings;
@@ -41,7 +42,8 @@ public class Job_Default {
 	private boolean processingSuccess;	//flag that determines whether last processing round was successful
 	
 	protected boolean Debug;
-	protected TableModel curTbl;
+	protected TableModel currentTable;
+	protected TableProcessor currentTableProcessor;
 	protected int curDInd;
 	
 	protected Overlay ovl;
@@ -116,12 +118,13 @@ public class Job_Default {
 	/**
 	 * runs image processing
 	 */
-	public void doJob(int _dind, TableModel _tbl, File _newImgFile,/* Map<String,Object> _shapedDt,*/ boolean _svOutput)throws Exception{
+	public void doJob(int _dind, TableModel _tbl,TableProcessor _tProcessor, File _newImgFile,/* Map<String,Object> _shapedDt,*/ boolean _svOutput)throws Exception{
 		if(Debug)
 			DebugVis=new DebugVisualiser(this.getDebugVisualiserSettings());
 		
 		this.cleanIterOutput();
-		curTbl=_tbl;
+		currentTable=_tbl;
+		currentTableProcessor=_tProcessor;
 		curDInd=_dind;
 		//newImgTag=_newImgTag;
 		if(_newImgFile==null)//get file from table
@@ -234,7 +237,7 @@ public class Job_Default {
 		boolean tempDebug=Debug;
 		Debug=true;
 		
-		this.doJob(-1, null, _newImageFile, false);
+		this.doJob(-1, null,null, _newImageFile, false);
 		
 		Debug=tempDebug;
 	}
@@ -251,7 +254,7 @@ public class Job_Default {
 
 		//in test case do not clean table and do not write output
 		
-		this.doJob(_dind, _tbl, null, false);
+		this.doJob(_dind, _tbl,new TableProcessor(_tbl), null, false);
 		
 		Debug=tempDebug;
 	}
@@ -262,7 +265,7 @@ public class Job_Default {
 	 * By default does nothing. Override only when required
 	 */
 	protected void preProcessOnline()throws Exception{
-		curTbl.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
+		currentTable.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 	}
 	
 	protected void preProcessOffline()throws Exception{
@@ -343,11 +346,11 @@ public class Job_Default {
 	
 	protected void recordSummaryDataset(boolean _succ)throws Exception{
 		String Exper_nm=(String)getSharedValue("Experiment Name");// newImgFile.getName();
-		curTbl.setStringValue(TableSettings.dateTimeFormat.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
+		currentTable.setStringValue(TableSettings.dateTimeFormat.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
 		//outTbl.setStringValue(new Date().toString(), "Date.Time", 0);
 		
-		curTbl.setBooleanValue(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
-		curTbl.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
+		currentTable.setBooleanValue(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
+		currentTable.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
 }
 
