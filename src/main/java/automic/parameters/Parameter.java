@@ -50,6 +50,10 @@ public class Parameter {
 		return ParameterType.convertToString(value, type);
 	}
 	
+	public String getType(){
+		return type;
+	}
+	
 	public void setValue(Object _newValue){
 		checkValue(_newValue,null);
 		value=_newValue;
