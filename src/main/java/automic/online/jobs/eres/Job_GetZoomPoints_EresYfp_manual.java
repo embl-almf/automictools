@@ -73,15 +73,15 @@ public class Job_GetZoomPoints_EresYfp_manual  extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
 		yfpImg=ImageOpenerWithBioformats.openImage(newImgFile);
-		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		//negImg=LSMprocessor.OpenLSM(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
 		
 		this.setSharedValue("Low zoom pixel size", yfpImg.getCalibration().pixelWidth);
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		yfpImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, YFPImageTag, "IMG"));
-		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		yfpImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, YFPImageTag, "IMG"));
+		//negImg=LSMprocessor.OpenLSM(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
 	}
 
 	@Override

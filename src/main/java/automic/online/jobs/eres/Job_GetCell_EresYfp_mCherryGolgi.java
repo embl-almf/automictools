@@ -68,8 +68,8 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
 		yfpImg=ImageOpenerWithBioformats.openImage(newImgFile);
-		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
-		gldImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, GolgiImageTag, "IMG"));
+		negImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
+		gldImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, GolgiImageTag, "IMG"));
 
 		
 		this.setSharedValue("Low zoom pixel size", yfpImg.getCalibration().pixelWidth);
@@ -77,9 +77,9 @@ public class Job_GetCell_EresYfp_mCherryGolgi  extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		yfpImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, YFPTag, "IMG"));
-		negImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
-		gldImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, GolgiImageTag, "IMG"));
+		yfpImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, YFPTag, "IMG"));
+		negImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
+		gldImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, GolgiImageTag, "IMG"));
 	}
 
 	@Override

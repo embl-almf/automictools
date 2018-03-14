@@ -126,7 +126,7 @@ public class CellFlFilt implements PlugIn{
 		ImagePlus max_img=MaxPr.getProjection();
 		ParticleFilterer pf=new ParticleFilterer(max_img.getProcessor(),_RawRois);
 		pf.filterThr(ParticleFilterer.RANGE, _min_fl_range, 255);
-		pf.filterThr(ParticleFilterer.MAX, _min_fl_range, 254);
+		pf.filterThr(ParticleFilterer.MAX, _min_fl_range, 255);
 		return pf.getPassedRois();
 	}
 	

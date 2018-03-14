@@ -23,8 +23,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	public static final String INPUT_IMG_TAG="HZ.YFP";
 	public static String FRAP_IMG_TAG="FRAP.YFP";
 	
-	double integrIntensMin=1000;
-	double integrIntensMax=15000;
+	double integrIntensMin=0;
+	double integrIntensMax=50000000;
 	double peakIntensMin=50;
 	int minBorderXY=15;
 	int minEresDist=5;
@@ -48,9 +48,6 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	 */
 	public	Job_SegERES_HZ_3D(){
 		super();
-		Segm=new ERESSegm_3D();
-		Segm.setFiltParams(1,1,10.0,4.0,3.0,2.0);
-		Segm.setSegLocalGauss();
 	}
 	
 	@Override
@@ -71,8 +68,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		pixRatio=(Double)getSharedValue("Low zoom pixel size")/inImg.getCalibration().pixelWidth;
 		//TO DO: put zoom coordinates to the table
 		Point2D.Double[] zoompts=(Point2D.Double[])this.getSharedValue("Zoom Points");
-		curTbl.setNumericValue(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
-		curTbl.setNumericValue(zoompts[zoomIndex].getY(), curDInd, "Zoom.Y");
+		currentTable.setNumericValue(zoompts[zoomIndex].getX(), curDInd, "Zoom.X");
+		currentTable.setNumericValue(zoompts[zoomIndex].getY(), curDInd, "Zoom.Y");
 		
 		super.preProcessOnline();
 		
@@ -80,7 +77,7 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		inImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
+		inImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
 	}
 
 	
@@ -89,6 +86,11 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	 */
 	@Override
 	protected boolean runProcessing()throws Exception{
+		Segm=new ERESSegm_3D();
+		Segm.setFiltParams(1,1,10.0,4.0,3.0,2.0);
+		Segm.setSegLocalGauss();
+
+		
 		ImageHandler cleanHand=null;
 		
 		//segment ERES 3D
@@ -113,8 +115,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		
 		//filter  ERES 3D by integr intensity
 		//PSelector.setImageHandler(cleanHand);
-		PSelector.filterThr(RoiSelector3D.INTEGRATED, integrIntensMin, integrIntensMax, true);
-		showDebug(inImg, "Integrated intensity filter",true,PSelector);
+		//PSelector.filterThr(RoiSelector3D.INTEGRATED, integrIntensMin, integrIntensMax, true);
+		//showDebug(inImg, "Integrated intensity filter",true,PSelector);
 
 		
 		//filter ERES 3D by position relative to XY borders
@@ -204,11 +206,11 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 	}
 	
 	private void cleanHZRecord()throws Exception{
-		curTbl.cleanFileRecord(0, INPUT_IMG_TAG, "IMG");
-		curTbl.cleanFileRecord(0, FRAP_IMG_TAG, "IMG");
-		curTbl.cleanRecordField(0, "Zoom.X_NUM");
-		curTbl.cleanRecordField(0, "Zoom.Y_NUM");
-		curTbl.cleanRecordField(0, "Success_BOOL");
+		currentTable.cleanFileRecord(0, INPUT_IMG_TAG, "IMG");
+		currentTable.cleanFileRecord(0, FRAP_IMG_TAG, "IMG");
+		currentTable.cleanRecordField(0, "Zoom.X_NUM");
+		currentTable.cleanRecordField(0, "Zoom.Y_NUM");
+		currentTable.cleanRecordField(0, "Success_BOOL");
 	}
 	
 	
@@ -221,8 +223,8 @@ public class Job_SegERES_HZ_3D extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="C:/tempDat/2colExp/Jan-Feb2016/30032016-AutoFRAP-2col-newProtocolTest/summary_gr1_.txt";
-		final String imgFnm="gr1_TR1_1_W0001_P0009_T0001.lsm";
+		final String tblAPth="Z:/halavaty/STC1_project_(FV)/FRAP/20180301__AutoFRAP__Sar1__siRNA/summary_gr1_.txt";
+		final String imgFnm="gr1_TR1_1_W0001_P0578_T0001.lsm";
 		Job_SegERES_HZ_3D testJob=new Job_SegERES_HZ_3D();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));

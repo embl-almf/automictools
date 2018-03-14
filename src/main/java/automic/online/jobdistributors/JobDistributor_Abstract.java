@@ -18,6 +18,7 @@ import java.util.Map;
 
 import automic.online.jobs.Job_Default;
 import automic.table.TableModel;
+import automic.table.TableProcessor;
 import automic.utils.Utils;
 import embl.almf.RunJythonOnMonitoredFiles;
 import embl.almf.Close_all_forced;
@@ -33,7 +34,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	protected boolean showDemo=true;
 	private boolean analChange=false;
 	
-	private TableModel outTbl=null;
+	private TableModel outputTable=null;
+	private TableProcessor outputTableProcessor=null;
 	private int except_cnt=0;
 	private ExceptionWriter ewr=null;
 
@@ -68,7 +70,11 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	protected abstract void 	setDebugConfiguration();
 	protected abstract boolean 	showDialogInDebugRun();
 	
-
+	
+	protected TableProcessor configureTableProcessor(TableModel _tModel)throws Exception{
+		return new TableProcessor(_tModel);
+	}
+	
 	public void setGeneralOptions(String _rootPath,boolean _showDemo, boolean _analyseChangedFiles){
 		this.exrerimentFolderPath=_rootPath;
 		this.analChange=_analyseChangedFiles;
@@ -94,7 +100,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			this.setWatchpath(exrerimentFolderPath);
 			
 			this.fillJobList();
-			outTbl=this.constructTabModel(exrerimentFolderPath);
+			outputTable=this.constructTabModel(exrerimentFolderPath);
+			outputTableProcessor=this.configureTableProcessor(outputTable);
 			//outTbl.setRootPath(pth);
 			try{
 				this.startMonitoring();
@@ -198,7 +205,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		}
 
 		curImgJob.setSharedData(SharedData);
-		curImgJob.doJob(0,outTbl,imgFile,true);
+		curImgJob.doJob(0,outputTable,outputTableProcessor,imgFile,true);
 		SharedData=curImgJob.getSharedData();
 		
 		if (showDemo&&curImgJob.getVisFlag())

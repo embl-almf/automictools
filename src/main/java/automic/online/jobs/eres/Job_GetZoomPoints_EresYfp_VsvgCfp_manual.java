@@ -73,15 +73,15 @@ public class Job_GetZoomPoints_EresYfp_VsvgCfp_manual  extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
 		cfpyfpImg=ImageOpenerWithBioformats.openImage(newImgFile);
-		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		//negImg=LSMprocessor.OpenLSM(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
 		
 		this.setSharedValue("Low zoom pixel size", cfpyfpImg.getCalibration().pixelWidth);
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		cfpyfpImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, CFPYFPImageTag, "IMG"));
-		//negImg=LSMprocessor.OpenLSM(curTbl.getFile(curDInd, NegMaskTag, "IMG"));
+		cfpyfpImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, CFPYFPImageTag, "IMG"));
+		//negImg=LSMprocessor.OpenLSM(currentTable.getFile(curDInd, NegMaskTag, "IMG"));
 	}
 
 	@Override

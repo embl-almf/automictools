@@ -48,7 +48,7 @@ public class Job_GetCell_EresYfp_NoRed  extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		yfpImg=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, YFPTag, "IMG"));
+		yfpImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, YFPTag, "IMG"));
 	}
 
 	@Override

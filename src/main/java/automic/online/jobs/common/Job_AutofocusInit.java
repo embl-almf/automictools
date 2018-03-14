@@ -27,8 +27,8 @@ public class Job_AutofocusInit  extends Job_Default{
 	@Override
 	protected void preProcessOnline()throws Exception{
 		super.clearSharedData();
-		curTbl.cleanRecord(curDInd);
-		curTbl.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
+		currentTable.cleanRecord(curDInd);
+		currentTable.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 		
 		String Exper_nm=newImgFile.getName();
 		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
@@ -40,7 +40,7 @@ public class Job_AutofocusInit  extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		img=ImageOpenerWithBioformats.openImage(curTbl.getFile(curDInd, imgColumnNm, "IMG"));
+		img=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, imgColumnNm, "IMG"));
 	}
 	
 	

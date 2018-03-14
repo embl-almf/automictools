@@ -27,14 +27,14 @@ public class Job_FocusMaxPoint  extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
-		curTbl.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
+		currentTable.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 		image=IJ.openImage(newImgFile.getAbsolutePath());
 		
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
-		image=IJ.openImage(curTbl.getFile(curDInd, imgColumnNm, "IMG").getAbsolutePath());
+		image=IJ.openImage(currentTable.getFile(curDInd, imgColumnNm, "IMG").getAbsolutePath());
 	}
 	
 	
