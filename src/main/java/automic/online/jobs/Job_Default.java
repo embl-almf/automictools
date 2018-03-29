@@ -352,6 +352,10 @@ public class Job_Default {
 		currentTable.setBooleanValue(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
 		currentTable.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
+	
+	public String getJobName(){
+		return this.getClass().getSimpleName();
+	}
 }
 
 

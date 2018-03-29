@@ -9,4 +9,5 @@ public abstract class PipelineXMLTags {
 	public static final String StepTypeAttributeName = 		"type";
 	
 	public static final String StepPrefix = "Step_";
+
 }
