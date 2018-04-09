@@ -17,6 +17,7 @@ public class ImageOpener implements ImageOpenerInterface{
 		switch (extension){
 			case "lsm": 	return ImageOpenerWithBioformats.openImage(_file);
 			case "czi": 	return ImageOpenerWithBioformats.openImage(_file);
+			case "nd2": 	return ImageOpenerWithBioformats.openImage(_file);
 			case "mha": 	return MhaOpenerWithClosingWindows.openImage(_file);		
 			case "tif":		return IJ.openImage(_absolutePath);
 			case "tiff": 	return IJ.openImage(_absolutePath);
