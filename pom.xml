@@ -263,7 +263,7 @@
 			<dependency>
 				<groupId>com.github.mcib3d</groupId>
 				<artifactId>mcib3d-core</artifactId>
-				<version>3.9</version>
+				<version>master-SNAPSHOT</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
