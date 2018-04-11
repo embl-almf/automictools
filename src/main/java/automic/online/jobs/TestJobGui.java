@@ -38,7 +38,7 @@ public class TestJobGui {
 
 	public void initialiseGui()throws Exception{
 		GenericDialogPlus gd_start=new GenericDialogPlus("Select dataset for testing job: "+jobClass.getSimpleName());
-		gd_start.addFileField("Pipeline path", Prefs.get(inputPrefsTag, ""), 30);
+		gd_start.addFileField("Experiment summary path", Prefs.get(inputPrefsTag, ""), 30);
 		gd_start.addNumericField("Dataset index", Prefs.getInt(datasetPrefsTag, 0)+1, 0);
 		
 		gd_start.showDialog();
