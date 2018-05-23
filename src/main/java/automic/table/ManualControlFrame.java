@@ -639,7 +639,6 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     }
 
     class PlotIdListener implements ActionListener {
-        int ind;
     	public void actionPerformed(ActionEvent e) {
     		//identify point
     		/*reimplement Identifying point with JFreeChart */
