@@ -16,7 +16,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.scijava.java3d.loaders.IncorrectFormatException;
+
 import automic.online.jobs.Job_Default;
+import automic.parameters.ParameterCollection;
+import automic.parameters.gui.ParameterGuiManager;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.Utils;
@@ -166,12 +170,30 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 	
 	public void addImageJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
+		
+		
 		Job_Default job;
 		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
 			Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
 		else{
 			try{
 				job=(Job_Default)_JobClass.newInstance();    //  ();
+
+				//
+				ParameterCollection jobParameters=job.createJobParameters();
+				jobParameters.setUndefinedValuesFromDefaults();
+				ParameterGuiManager pgManager=new ParameterGuiManager(jobParameters);
+				try{
+					pgManager.refineParametersViaDialog("Parameters for"+_JobClass.getName());
+				}catch(Exception _ex){
+					new WaitForUserDialog("error in parameter values");
+					throw new IncorrectFormatException();
+				}
+				
+				job.parseInputParameterValues(pgManager.getParameterCollection());
+
+				//
+				
 				job.initialise(_fileTag, _colTag, _visual);
 				JobList.add(job);
 			}catch (Exception ex){
