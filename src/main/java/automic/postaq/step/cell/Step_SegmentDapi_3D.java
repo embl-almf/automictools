@@ -83,6 +83,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		
 		//parameters with default values
 		
+		newParameterCollection.addParameter("Dapi channel index", 		null, dapiChannelIndex, 	ParameterType.INT_PARAMETER);
 		newParameterCollection.addParameter("Minimal nucleus size", 	null, minimalNucleusSize, 	ParameterType.DOUBLE_PARAMETER);
 		//newParameterCollection.addParameter("Filter Size Nucleus",		null, nucFilterSize,ParameterType.DOUBLE_PARAMETER);
 		newParameterCollection.addParameter("Nucleus Threshold",		null, nucThresh,			ParameterType.DOUBLE_PARAMETER);
@@ -98,6 +99,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		segmentedNucleiTag=	(String)_stepParameterCollection.getParameterValue("Segmented Nuclei Roi Tag");
 		dapiImageTag=		(String)_stepParameterCollection.getParameterValue("DAPI Image Tag");
 			
+		dapiChannelIndex=	(Integer)_stepParameterCollection.getParameterValue("Dapi channel index");
 		minimalNucleusSize=	(Double)_stepParameterCollection.getParameterValue("Minimal nucleus size");
 		//nucFilterSize=	(Double)_stepParameterCollection.getParameterValue("Filter Size Nucleus");
 		nucThresh=			(Double)_stepParameterCollection.getParameterValue("Nucleus Threshold");
