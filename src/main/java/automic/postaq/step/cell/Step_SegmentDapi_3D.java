@@ -49,7 +49,7 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 	int median_radius_z=1;
 	
 	int radiusOtsu=40;
-	double minMaximumProjectedImage=10000;
+	double minMaximumProjectedImage=20000;
 
 	double minimalNucleusCircularity=0.15;
 	

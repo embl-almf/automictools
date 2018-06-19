@@ -54,6 +54,7 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 	int variance_Radius_z=1;
 	double brightfieldThreshold=150;
 	int backgroundDilationPixels=3;
+	int cellClosingRadius=10;
 	
 	//double varianceImageCutOffIntensity=20000;
 
@@ -74,6 +75,8 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 		newParameterCollection.addParameter("Bright Field Channel Index",	null, null, ParameterType.INT_PARAMETER);
 		
 		//parameters with default values
+		newParameterCollection.addParameter("Brightfield Threshold", 	null, brightfieldThreshold, 	ParameterType.DOUBLE_PARAMETER);
+
 		
 		return newParameterCollection;
 	}
@@ -85,6 +88,8 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 		backgroundRoiTag=		(String)_stepParameterCollection.getParameterValue("Background Roi Tag");
 		brightFieldImageTag=	(String)_stepParameterCollection.getParameterValue("Bright Field Image Tag");
 		brightFieldChannelIndex=(int)	_stepParameterCollection.getParameterValue("Bright Field Channel Index");
+		
+		brightfieldThreshold=(Double)	_stepParameterCollection.getParameterValue("Brightfield Threshold");
 	}
 	
 	@Override
@@ -184,8 +189,11 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 		int nCells=(cellRois==null)?0:cellRois.length;
 		
 		if(nCells>0){
-			for (Roi r:cellRois)
-				r.setStrokeColor(Color.GREEN);;
+			for (int iCell=0; iCell<nCells; iCell++){
+				cellRois[iCell]=RoiEnlarger.enlarge(cellRois[iCell], cellClosingRadius);
+				cellRois[iCell]=RoiEnlarger.enlarge(cellRois[iCell], -cellClosingRadius);
+				cellRois[iCell].setStrokeColor(Color.GREEN);;
+			}
 			workingProcessor.saveRoisToTable(_rowIndex, cellRois, cellsRoiTag, outputFileName);
 			workingTable.setBooleanValue(true, _rowIndex, "Success");
 		}else
@@ -308,6 +316,6 @@ public class Step_SegmentCellsBrightFieldStack implements StepFunctions {
 	
 	@Override
 	public DebugVisualiserSettings getDebugVisualiserSettings(){
-		return new DebugVisualiserSettings(-2,10,10,2);
+		return new DebugVisualiserSettings(-3,10,10,2);
 	}
 }
