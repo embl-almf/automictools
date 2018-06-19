@@ -8,6 +8,9 @@ import java.io.File;
 
 import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobs.Job_Default;
+import automic.parameters.ParameterCollection;
+import automic.parameters.ParameterType;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
@@ -25,10 +28,18 @@ import process.segment.ParticleSegmentor;
 
 public class Job_GetLowZoomNuclei  extends Job_Default{
 
-	//non-passed parameters
-	double nucMinSize=650;
-	double nucFilterSize=2;
-	double nucThresh=3000;
+	public static final String KEY_NUCLEI_CHANNEL_INDEX="Nuclei channel index";
+	public static final String KEY_NUCLEI_THRESHOLD="Nuclei threshold";
+	public static final String KEY_NUCLEI_FILTER_RADIUS="Nuclei filter radius";
+	public static final String KEY_NUCLEI_MINIMAL_AREA="Nuclei minimal area";
+
+	
+	
+	//parameters
+	int nucChannel;
+	double nucMinSize;
+	double nucFilterSize;
+	double nucThresh;
 	
 	public static String DapiTag="DAPI.LZ";
 	
@@ -61,7 +72,7 @@ public class Job_GetLowZoomNuclei  extends Job_Default{
 	@Override
 	protected boolean runProcessing()throws Exception{
 		zoomPoint=null;
-		nucRois=segmentNuclei(dapiImage, 1);
+		nucRois=segmentNuclei(dapiImage, nucChannel);
 		if (nucRois==null) return false;
 		selNucleus=ROIManipulator2D.getRandRoi(nucRois);
 		Rectangle rectangle=selNucleus.getBounds();
@@ -77,7 +88,7 @@ public class Job_GetLowZoomNuclei  extends Job_Default{
 	}
 	
 	private Roi[] segmentNuclei(ImagePlus _inputImage, int _channelIndex)throws Exception{
-		if(_inputImage.getNDimensions()>3)
+		if(_inputImage.getNChannels()>1)
 			_inputImage=new Duplicator().run(_inputImage, _channelIndex, _channelIndex, 1, _inputImage.getNSlices(), 1,1);
 
 		IJ.run(_inputImage, "Median...", "radius="+nucFilterSize+" stack");
@@ -129,6 +140,36 @@ public class Job_GetLowZoomNuclei  extends Job_Default{
 		//make 2 images syncronised?
 	}
 	
+	@Override
+	public ParameterCollection createJobParameters(){
+		ParameterCollection jobCollection=new ParameterCollection();
+		
+		jobCollection.addParameter(KEY_NUCLEI_CHANNEL_INDEX, null, 1, ParameterType.INT_PARAMETER);
+		jobCollection.addParameter(KEY_NUCLEI_FILTER_RADIUS, null, 2.0, ParameterType.DOUBLE_PARAMETER);
+		jobCollection.addParameter(KEY_NUCLEI_THRESHOLD, null, 25.0, ParameterType.DOUBLE_PARAMETER);
+		jobCollection.addParameter(KEY_NUCLEI_MINIMAL_AREA, null, 200.0, ParameterType.DOUBLE_PARAMETER);
+
+
+		
+		return jobCollection;
+	}
+
+	@Override
+	public void parseInputParameterValues(ParameterCollection _jobParameterCollection){
+
+		this.nucChannel=(Integer)_jobParameterCollection.getParameterValue(KEY_NUCLEI_CHANNEL_INDEX);
+		this.nucFilterSize=(Double)_jobParameterCollection.getParameterValue(KEY_NUCLEI_FILTER_RADIUS);
+		this.nucThresh=(Double)_jobParameterCollection.getParameterValue(KEY_NUCLEI_THRESHOLD);
+		this.nucMinSize=(Double)_jobParameterCollection.getParameterValue(KEY_NUCLEI_MINIMAL_AREA);
+
+	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		 return new DebugVisualiserSettings(-2, 10,10,2);
+	}
+
+	
 	/**
 	 * offline debugging
 	 * @param args unsused
@@ -137,8 +178,8 @@ public class Job_GetLowZoomNuclei  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		String imagePth="C:/tempDat/Cell_stacks_drug_Fatima_Summer2016/Find niclei auto test/reuse--finding cells";
-		String imageFnm="02-DAPIz0.6.lsm";
+		String imagePth="E:/test-20180524/test5_DE_W0001_P0001";
+		String imageFnm="test5_DE_2_W0001_P0001_T0001.lsm";
 		Job_GetLowZoomNuclei testJob=new Job_GetLowZoomNuclei();
 		testJob.initialise(null, DapiTag, false);
 		testJob.testImageFile(new File(imagePth,imageFnm));
