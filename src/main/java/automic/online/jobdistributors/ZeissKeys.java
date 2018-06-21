@@ -10,6 +10,7 @@ public final class ZeissKeys {
 	    static final String subkey_xpos = "X";
 	    static final String subkey_ypos = "Y";
 	    static final String subkey_zpos = "Z";
+	    static final String subkey_rotpos = "rotation";
 	    static final String subkey_fcsx = "fcsX";
 	    static final String subkey_fcsy = "fcsY";
 	    static final String subkey_fcsz = "fcsZ";
@@ -33,4 +34,21 @@ public final class ZeissKeys {
 			if(_errMsg!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_errormsg, _errMsg);
 			if(_codeM!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_codemic, _codeM);
 		}
+		
+		public static void submitCommandsToMicroscope(String _codeM, String _X,String _Y,String _Z,String _rotation,String _roiT,String _roiA,String _roiX,String _roiY,String _errMsg){	
+			if(_X!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_xpos, _X );
+			if(_Y!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_ypos, _Y);
+			if(_Z!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_zpos, _Z);
+			if(_Z!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_rotpos, _rotation);
+
+			if(_roiT!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_roitype,_roiT);
+			if(_roiA!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_roiaim,_roiA);
+
+			if(_roiX!=null)	WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_roix,_roiX);
+			if(_roiY!=null)	WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_roiy,_roiY);
+
+			if(_errMsg!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_errormsg, _errMsg);
+			if(_codeM!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_codemic, _codeM);
+		}
+
 }
