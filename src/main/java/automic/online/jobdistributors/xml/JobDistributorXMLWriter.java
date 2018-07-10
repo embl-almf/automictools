@@ -86,8 +86,9 @@ public class JobDistributorXMLWriter {
 			jobTypeAttribute.setValue(jobName);
 			jobElement.setAttributeNode(jobTypeAttribute);
 			
-			//jobParameterCollection=job.getParameterCollection();
-			//Converter.fillXmlElementFromParameterCollection(jobParameterCollection,document,jobElement);
+			jobParameterCollection=job.createJobParameters();
+			jobParameterCollection.setUndefinedValuesFromDefaults();
+			Converter.fillXmlElementFromParameterCollection(jobParameterCollection,document,jobElement);
 			
 			jobsElement.appendChild(jobElement);
 		}

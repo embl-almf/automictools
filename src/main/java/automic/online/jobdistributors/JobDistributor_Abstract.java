@@ -10,14 +10,18 @@ import ij.gui.WaitForUserDialog;
 
 import java.awt.Toolkit;
 import java.lang.Exception;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.scijava.java3d.loaders.IncorrectFormatException;
 
+import automic.online.jobdistributors.xml.JobDistributorXMLWriter;
 import automic.online.jobs.Job_Default;
 import automic.parameters.ParameterCollection;
 import automic.parameters.gui.ParameterGuiManager;
@@ -33,10 +37,11 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	public static int xvis=Toolkit.getDefaultToolkit().getScreenSize().width-600;
 	public static int yvis=120;
 			
-	protected String exrerimentFolderPath="";
+	protected String experimentFolderPath="";
 
 	protected boolean showDemo=true;
 	private boolean analChange=false;
+	private boolean saveParameters=true;
 	
 	private TableModel outputTable=null;
 	private TableProcessor outputTableProcessor=null;
@@ -80,7 +85,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 	
 	public void setGeneralOptions(String _rootPath,boolean _showDemo, boolean _analyseChangedFiles){
-		this.exrerimentFolderPath=_rootPath;
+		this.experimentFolderPath=_rootPath;
 		this.analChange=_analyseChangedFiles;
 		this.showDemo=_showDemo;
 	}
@@ -101,12 +106,20 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			//Start monitoring
 			IJ.log("Start monitoring");
 			
-			this.setWatchpath(exrerimentFolderPath);
+			this.setWatchpath(experimentFolderPath);
 			
 			this.fillJobList();
-			outputTable=this.constructTabModel(exrerimentFolderPath);
+			outputTable=this.constructTabModel(experimentFolderPath);
 			outputTableProcessor=this.configureTableProcessor(outputTable);
 			//outTbl.setRootPath(pth);
+			
+			if(saveParameters) {
+				Date date=new Date();
+				DateFormat dFormat=new SimpleDateFormat("YYYYMMDD-HHmmss");
+				String fileName=String.format("AutoMic_pareameters-%s.xml", dFormat.format(date));//"AutoMic_pareameters.xml";//
+				new JobDistributorXMLWriter().writePipelineToFile(this, new File(experimentFolderPath,fileName));
+			}
+			
 			try{
 				this.startMonitoring();
 			}catch (Exception e){
@@ -130,6 +143,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		GenericDialog gd_start=new GenericDialog("Monitoring startup");
 		gd_start.addCheckbox("Analyse changed files", Prefs.getBoolean("automic.JobDistributor_analChange", analChange));
 		gd_start.addCheckbox("Show demo", Prefs.getBoolean("automic.JobDistributor_showDemo", showDemo));
+		gd_start.addCheckbox("Save parameters", Prefs.getBoolean("automic.JobDistributor_saveParameters", saveParameters));
 		gd_start.addStringField("File Extension", Prefs.get("automic.JobDistributor_fileExtension", fileExtension));
 		this.putProtocolPreferencesToDialog(gd_start);
 		
@@ -138,26 +152,29 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
       		return false;
       	analChange=gd_start.getNextBoolean();
       	showDemo=gd_start.getNextBoolean();
+      	saveParameters=gd_start.getNextBoolean();
       	fileExtension=gd_start.getNextString();
       	getProtocolPreferencesFromDialog(gd_start);
       	
-		DirectoryChooser.setDefaultDirectory(Prefs.getString("automic.JobDistributor_pth",exrerimentFolderPath));
+		DirectoryChooser.setDefaultDirectory(Prefs.getString("automic.JobDistributor_pth",experimentFolderPath));
 		DirectoryChooser dc = new DirectoryChooser ("Set root directory for Online Image Analysis");
-		exrerimentFolderPath = dc.getDirectory();
-		if (exrerimentFolderPath==null)
+		experimentFolderPath = dc.getDirectory();
+		if (experimentFolderPath==null)
 			return false;
-		exrerimentFolderPath=new File(exrerimentFolderPath).getAbsolutePath();//needed to remove last "\\" that sometimes appears in the path
+		experimentFolderPath=new File(experimentFolderPath).getAbsolutePath();//needed to remove last "\\" that sometimes appears in the path
     //
 		IJ.log("Input parameters");
 		IJ.log("Analyse changed files: "+ analChange);
 		IJ.log("Show demo: "+ showDemo);
-		IJ.log("Root directory: "+ exrerimentFolderPath);
+		IJ.log("Save parameters: "+ saveParameters);
+		IJ.log("Root directory: "+ experimentFolderPath);
 		IJ.log("*******");
     //
 		//save prefecences for future use
 		Prefs.set("automic.JobDistributor_analChange", analChange);
 		Prefs.set("automic.JobDistributor_showDemo", showDemo);
-		Prefs.set("automic.JobDistributor_pth", exrerimentFolderPath);
+		Prefs.set("automic.JobDistributor_saveParameters", saveParameters);
+		Prefs.set("automic.JobDistributor_pth", experimentFolderPath);
 		Prefs.set("automic.JobDistributor_fileExtension", fileExtension);
 		
 		return true;
