@@ -507,7 +507,7 @@ public class TableModel extends DefaultTableModel {
 		if((pth==null)||(fnm==null)) return null;
 		return resolveRelativePath(Paths.get(pth,fnm),rootPth).normalize();
 	}
-	
+
 	public File getFile(int _rowIndex, String _tag, String _type)throws Exception{
 		Path path=this.getFileAbsolutePath(_rowIndex, _tag, _type);
 		return (path!=null)? path.toFile():null;
@@ -517,6 +517,18 @@ public class TableModel extends DefaultTableModel {
 		Path path=this.getFileAbsolutePath(_rowIndex, _tag, _type);
 		return (path!=null)?path.toString():null;
 	}
+
+	public Path getFileParentPath(int _rowIndex, String _tag, String _type)throws Exception{
+		String pth=this.getPathNameValue(_rowIndex, _tag, _type);
+		if(pth==null) return null;
+		return resolveRelativePath(Paths.get(pth),rootPth).normalize();
+	}
+	
+	public String getFileParentPathString(int _rowIndex, String _tag, String _type)throws Exception{
+		Path path=this.getFileParentPath(_rowIndex, _tag, _type);
+		return (path!=null)?path.toString():null;
+	}
+
 	
 	public void setFileAbsolutePath(String _absoluteFolderPath,String _fileName,int _rowIndex,String _tag, String _type)throws Exception{
 		this.setFileAbsolutePath(Paths.get(_absoluteFolderPath,_fileName),_rowIndex, _tag, _type);
@@ -544,6 +556,24 @@ public class TableModel extends DefaultTableModel {
 		
 		this.setStringValue(rpth, _rowIndex, colSpec.getPathColumnIndex(_tag, _type));
 		this.setStringValue(fnm, _rowIndex, colSpec.getFileColumnIndex(_tag, _type));
+	}
+	
+	public void setFileParentPath(String _parentPath,int _rowIndex,String _tag, String _type)throws Exception{
+		this.setFileParentPath(Paths.get(_parentPath),_rowIndex, _tag, _type);
+	}
+
+	
+	public void setFileParentPath(Path _parentPath,int _rowIndex,String _tag, String _type)throws Exception{
+
+		String  rpth;
+		if(_parentPath==null){
+			rpth=NullString;
+		}
+		else{
+			rpth=relativizePath(_parentPath, rootPth).toString();
+		}
+		
+		this.setStringValue(rpth, _rowIndex, colSpec.getPathColumnIndex(_tag, _type));
 	}
 	
 	public void refresh(Object[][] objects){
