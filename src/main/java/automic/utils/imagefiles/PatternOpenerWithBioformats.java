@@ -2,6 +2,12 @@ package automic.utils.imagefiles;
 
 import ij.IJ;
 import ij.ImagePlus;
+import loci.plugins.BF;
+import loci.plugins.in.ImporterOptions;
+
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
 
 //import loci.plugins.BF;
 //import loci.plugins.in.ImporterOptions;
@@ -12,7 +18,7 @@ public class PatternOpenerWithBioformats {
 	
 	public PatternOpenerWithBioformats(){}
 	
-	public static ImagePlus openImage(String _filePathPattern,boolean _autoscale)throws Exception{
+	public static ImagePlus openImageMacro(String _filePathPattern,boolean _autoscale)throws Exception{
 		//TODO: check if pattern is valid
 		//if (!_fl.isFile())
 		//	throw new Exception("GroupOpenerWithBioformats.openImage: file is not found");
@@ -31,8 +37,32 @@ public class PatternOpenerWithBioformats {
 		return img;		
 	}
 	
+	public static ImagePlus openImageTempFile(String _filePathPattern,boolean _autoscale)throws Exception{
+		//TODO: check if pattern is valid
+
+		String tempDirectory=IJ.getDirectory("temp"); 
+		
+		File tempFile=new File(tempDirectory,"automic.pattern");
+		
+		BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile));
+        writer.write(_filePathPattern);
+        writer.close();
+		
+		ImporterOptions options = new ImporterOptions();
+		options.setId(tempFile.getAbsolutePath());
+		ImagePlus img=BF.openImagePlus(options)[0];
+		
+		return img;		
+	}
+	
+	
 	
 	public static ImagePlus openImage(String _fpth)throws Exception{
-		return openImage(_fpth,false);
+		return openImageTempFile(_fpth,false);
 	}
+	
+	public static ImagePlus openImage(File _patternFile)throws Exception{
+		return openImageTempFile(_patternFile.getAbsolutePath(),false);
+	}
+
 }

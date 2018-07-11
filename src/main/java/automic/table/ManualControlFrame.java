@@ -35,6 +35,7 @@ import automic.utils.FileUtils;
 import automic.utils.Utils;
 import automic.utils.imagefiles.ImageOpener;
 import automic.utils.imagefiles.ImageOpenerInterface;
+import automic.utils.imagefiles.PatternOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
@@ -246,7 +247,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		chbRoiListener=new ChbShRoiListener();
 		
 		//get tags for images and ROIs
-		ImgTags=tbModel.getFileTags("IMG");
+		ImgTags=tbModel.getImageFileTags();
 		PostRoiTags=tbModel.getFileTags("ROI");
 		nImg=(ImgTags==null)?0:ImgTags.length;
 		nPostRoi=(PostRoiTags==null)?0:PostRoiTags.length;
@@ -952,29 +953,25 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     
 
     private ImagePlus openImageFile(int _ind,String _tag)throws Exception{
-    	File fl=tbModel.getFile(_ind, _tag,"IMG");
-    	if(fl==null)
-    		throw new Exception("ManualControlFrame.openImageFile: file is not specified");
-    	if (!fl.isFile())
-    		throw new Exception("ManualControlFrame.openImageFile: file does not exist");
-    	
     	
     	ImagePlus img=null;
-    	img=imageOpener.openImage(fl);
-//    	//opening with default Fiji function if possible
-//    	img=IJ.openImage(fl.getAbsolutePath());
-//    	if (img!=null)
-//    		return img;
-//    	//
-//    	
-//    	String fnm=fl.getName();
-//    	String ext=fnm.substring(fnm.lastIndexOf("."));
-//    	if(ext.equals(".lsm")){
-//    		img=ImageOpenerWithBioformats.openImage(fl);
-//    	}else if(ext.equals(".tif")){
-//    		img=TIFprocessor.OpenTIF(fl);
-//    	}else
-//    		throw new Exception("Unknown image type");
+
+    	if (tbModel.hasFileTag(_tag, "IMG")) {
+    	
+	    	File fl=tbModel.getFile(_ind, _tag,"IMG");
+	    	if(fl==null)
+	    		throw new Exception("ManualControlFrame.openImageFile: file is not specified");
+	    	if (!fl.isFile())
+	    		throw new Exception("ManualControlFrame.openImageFile: file does not exist");
+	    	
+	    	
+	    	img=imageOpener.openImage(fl);
+    	}else if (tbModel.hasFileTag(_tag, "IMGR")) {
+    		File fl=new File(tbModel.getFileParentPathString(_ind, _tag,"IMGR"),tbModel.getFileName(_ind, _tag,"IMGR"));
+    		img=PatternOpenerWithBioformats.openImage(fl);
+    	}else {
+    		throw new Exception("ManualControlFrame.openImageFile: can not recognise image type");
+    	}
     	
     	return img;
     }

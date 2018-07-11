@@ -1,20 +1,11 @@
 package automic.table;
 
-import ij.IJ;
-import ij.ImagePlus;
-import loci.plugins.BF;
-import loci.plugins.in.ImportProcess;
 import loci.formats.FilePattern;
-import loci.formats.ImageReader;
-import loci.formats.MetadataTools;
-import loci.formats.meta.IMetadata;
-import loci.plugins.in.ImporterOptions;
 
 import java.io.File;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+//import java.nio.file.Path;
+//import java.nio.file.Paths;
 
-import automic.utils.imagefiles.PatternOpenerWithBioformats;
 import ij.ImageJ;
 
 public abstract class TablePattern {
@@ -57,7 +48,7 @@ public abstract class TablePattern {
 		tbl.addRow();
 		
 		//tbl.setFileAbsolutePath(ptrn, 0, "High.Zoom", "IMGR");
-		tbl.setFileAbsolutePath(fileLocation,fileName, 0, "High.Zoom", "IMGR");
+		tbl.setFileAbsolutePath(folderToSet,fileName, 0, "High.Zoom", "IMGR");
 		//tbl.setPathNameValue(folderToSet, 0, "High.Zoom", "IMGR");
 		tbl.setFileName(nameToSet, 0, "High.Zoom", "IMGR");
 		

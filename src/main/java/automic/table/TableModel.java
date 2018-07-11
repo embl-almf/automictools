@@ -643,6 +643,11 @@ public class TableModel extends DefaultTableModel {
     	return colSpec.getFileTags(_type);
     }
     
+    public String [] getImageFileTags(){
+    	return colSpec.getImageFileTags();
+    }
+    
+    
     public String [] getValueTags(String _type){
     	return colSpec.getValueTags(_type);
     }

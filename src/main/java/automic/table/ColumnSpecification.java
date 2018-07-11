@@ -14,7 +14,8 @@ import java.util.regex.Pattern;
  */
 @SuppressWarnings("serial")
 public class ColumnSpecification{
-	public static final List<String> fileTypes=Arrays.asList("IMG","IMGS","IMGR","ROI","TXT");			//identifiable types of files
+	public static final List<String> fileTypes=Arrays.asList("IMG","IMGS","IMGR","ROI","TXT");//identifiable types of files
+	public static final List<String> imageFileTypes=Arrays.asList("IMG","IMGS","IMGR");//identifiable types of files
 	public static final List<String> valueTypes=Arrays.asList("NUM","BOOL","FACT");// = {};	//identifiable types of values
 //	private static final int nFileTypes=fileTypes.size();
 //	private static final int nValTypes= valueTypes.size();
@@ -252,6 +253,20 @@ public class ColumnSpecification{
 		return trgList.toArray(new String[trgList.size()]);
 	}
 
+	public String[] getImageFileTags(){
+		List<String> imageTagList=new ArrayList<String>();
+		
+		List <String> typeList;
+		for (String type:imageFileTypes) {
+			typeList=fileTags.get(type);
+			for (String tag:typeList)
+				imageTagList.add(tag);
+		}
+		
+		return imageTagList.toArray(new String[imageTagList.size()]);
+	}
+
+	
 	public String[] getValueTags(String _type){
 		List <String> trgList=valTags.get(_type);
 		return trgList.toArray(new String[trgList.size()]);
