@@ -2,6 +2,7 @@ package automic.utils.imagefiles;
 
 import ij.IJ;
 import ij.ImagePlus;
+import loci.formats.FilePattern;
 import loci.plugins.BF;
 import loci.plugins.in.ImporterOptions;
 
@@ -31,7 +32,7 @@ public class PatternOpenerWithBioformats {
 //
 //		img=BF.openImagePlus(options)[0];
 		
-		IJ.run("Bio-Formats",String.format("%s color_mode=Default group_files view=Hyperstack stack_order=XYCZT contains=[] name=%s",_autoscale?"autoscale":"",_filePathPattern));
+		IJ.run("Bio-Formats",String.format("open=%s %s color_mode=Default group_files view=Hyperstack stack_order=XYCZT contains=[] name=%s",new FilePattern(_filePathPattern).getFiles()[0],_autoscale?"autoscale":"",_filePathPattern));
 		img=IJ.getImage();
 		
 		return img;		
@@ -40,7 +41,7 @@ public class PatternOpenerWithBioformats {
 	public static ImagePlus openImageTempFile(String _filePathPattern,boolean _autoscale)throws Exception{
 		//TODO: check if pattern is valid
 
-		String tempDirectory=IJ.getDirectory("temp"); 
+		String tempDirectory=IJ.getDirectory("current");//IJ.getDirectory("temp"); 
 		
 		File tempFile=new File(tempDirectory,"automic.pattern");
 		
@@ -55,6 +56,26 @@ public class PatternOpenerWithBioformats {
 		return img;		
 	}
 	
+	public static ImagePlus openImageDirect(String _filePathPattern,boolean _autoscale)throws Exception{
+		//TODO: check if pattern is valid
+
+		//String tempDirectory=IJ.getDirectory("temp"); 
+		
+		//File tempFile=new File(tempDirectory,"automic.pattern");
+		
+		//BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile));
+        //writer.write(_filePathPattern);
+        //writer.close();
+		
+		ImporterOptions options = new ImporterOptions();
+		options.setUsingPatternIds(true);
+		options.setId(_filePathPattern);
+		System.out.println(options.isUsingPatternIds());
+		
+		ImagePlus img=BF.openImagePlus(options)[0];
+		
+		return img;		
+	}
 	
 	
 	public static ImagePlus openImage(String _fpth)throws Exception{

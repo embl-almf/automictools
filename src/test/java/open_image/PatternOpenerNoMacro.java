@@ -1,11 +1,12 @@
 package open_image;
 
 import ij.ImagePlus;
+import ij.IJ;
 
 import automic.utils.imagefiles.PatternOpenerWithBioformats;
 import ij.ImageJ;
 
-public abstract class PatternOpenerTempFile {
+public abstract class PatternOpenerNoMacro {
 	
 	
 	
@@ -15,12 +16,24 @@ public abstract class PatternOpenerTempFile {
 
 	public static void main(String[] args)throws Exception{
 		
+		System.getProperties().setProperty("plugins.dir", "C:/Halavatyi_Work/running soft/Fiji.app_new/plugins");
 		
 		new ImageJ();
 		
-		ImagePlus img=PatternOpenerWithBioformats.openImageTempFile(testPattern, false);
+		long startTime1=System.currentTimeMillis();
+		ImagePlus img=PatternOpenerWithBioformats.openImageMacro(testPattern, false);
+		img.close();
+		IJ.log("Time 1 ="+(System.currentTimeMillis()-startTime1));
 		
-		System.out.println(img);
+		long startTime2=System.currentTimeMillis();
+		ImagePlus img2=PatternOpenerWithBioformats.openImageTempFile(testPattern, false);
+		IJ.log("Time 2 ="+(System.currentTimeMillis()-startTime2));
+		//ImagePlus img=PatternOpenerWithBioformats.openImageDirect(testPattern, false);
+		
+		
+		//System.out.println(img);
 		img.show();
+		img2.show();
+		
 	}
 }

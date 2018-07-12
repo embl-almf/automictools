@@ -415,7 +415,7 @@ public class TableModel extends DefaultTableModel {
 		return this.getStringValue(_rowIndex, colSpec.getFileColumnIndex(_tag, _type));
 	}
 	
-	protected void setFileName(String _fileName,int _rowIndex, String _tag, String _type)throws Exception{
+	public void setFileName(String _fileName,int _rowIndex, String _tag, String _type)throws Exception{
 		this.setStringValue(_fileName, _rowIndex,colSpec.getFileColumnIndex(_tag, _type));
 	}
 
