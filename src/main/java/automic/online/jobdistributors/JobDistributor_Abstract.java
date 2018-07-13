@@ -115,7 +115,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			
 			if(saveParameters) {
 				Date date=new Date();
-				DateFormat dFormat=new SimpleDateFormat("YYYYMMDD-HHmmss");
+				DateFormat dFormat=new SimpleDateFormat("YYYYMMdd-HHmmss");
 				String fileName=String.format("AutoMic_pareameters-%s.xml", dFormat.format(date));//"AutoMic_pareameters.xml";//
 				new JobDistributorXMLWriter().writePipelineToFile(this, new File(experimentFolderPath,fileName));
 			}
