@@ -21,19 +21,12 @@ public class PatternOpenerWithBioformats {
 	
 	public static ImagePlus openImageMacro(String _filePathPattern,boolean _autoscale)throws Exception{
 		//TODO: check if pattern is valid
-		//if (!_fl.isFile())
-		//	throw new Exception("GroupOpenerWithBioformats.openImage: file is not found");
 
 		ImagePlus img=null;
-//		ImporterOptions options = new ImporterOptions();
-//		options.setAutoscale(_autoscale);
-//		options.setId(_filePathPattern);
-//		options.setGroupFiles(true);
-//
-//		img=BF.openImagePlus(options)[0];
 		
 		IJ.run("Bio-Formats",String.format("open=%s %s color_mode=Default group_files view=Hyperstack stack_order=XYCZT contains=[] name=%s",new FilePattern(_filePathPattern).getFiles()[0],_autoscale?"autoscale":"",_filePathPattern));
 		img=IJ.getImage();
+		img.hide();
 		
 		return img;		
 	}
@@ -79,11 +72,11 @@ public class PatternOpenerWithBioformats {
 	
 	
 	public static ImagePlus openImage(String _fpth)throws Exception{
-		return openImageTempFile(_fpth,false);
+		return openImageMacro(_fpth,false);
 	}
 	
 	public static ImagePlus openImage(File _patternFile)throws Exception{
-		return openImageTempFile(_patternFile.getAbsolutePath(),false);
+		return openImageMacro(_patternFile.getAbsolutePath(),false);
 	}
 
 }

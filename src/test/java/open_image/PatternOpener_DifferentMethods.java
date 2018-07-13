@@ -6,7 +6,7 @@ import ij.IJ;
 import automic.utils.imagefiles.PatternOpenerWithBioformats;
 import ij.ImageJ;
 
-public abstract class PatternOpenerNoMacro {
+public abstract class PatternOpener_DifferentMethods {
 	
 	
 	
@@ -22,7 +22,7 @@ public abstract class PatternOpenerNoMacro {
 		
 		long startTime1=System.currentTimeMillis();
 		ImagePlus img=PatternOpenerWithBioformats.openImageMacro(testPattern, false);
-		img.close();
+		//img.hide();
 		IJ.log("Time 1 ="+(System.currentTimeMillis()-startTime1));
 		
 		long startTime2=System.currentTimeMillis();
