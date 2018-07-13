@@ -20,8 +20,6 @@ import automic.online.jobdistributors.JobDistributor_Abstract;
 import automic.online.jobs.Job_Default;
 import automic.parameters.ParameterCollection;
 import automic.parameters.xml.Converter;
-import automic.postaq.pipeline.PipelineInterface;
-import automic.postaq.step.RunningStep;
 import automic.utils.FileUtils;
 
 public class JobDistributorXMLWriter {
