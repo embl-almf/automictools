@@ -15,7 +15,7 @@ import java.awt.Color;
 import java.awt.Toolkit;
 import java.lang.Exception;
 
-import automic.online.jobdistributors.ZeissKeys;
+import automic.online.microscope.ZeissKeys;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 

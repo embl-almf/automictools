@@ -1,8 +1,8 @@
 package automic.online.jobs.common;
 
 
-import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobs.Job_Default;
+import automic.online.microscope.ZeissKeys;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;

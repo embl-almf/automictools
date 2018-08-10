@@ -29,7 +29,7 @@ import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
 import automic.online.jobdistributors.ExceptionWriter;
-import automic.online.jobdistributors.ZeissKeys;
+import automic.online.microscope.ZeissKeys;
 import automic.utils.FileUtils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;

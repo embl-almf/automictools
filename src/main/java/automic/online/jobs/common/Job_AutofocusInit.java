@@ -2,8 +2,8 @@ package automic.online.jobs.common;
 
 import java.awt.Color;
 
-import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobs.Job_Default;
+import automic.online.microscope.ZeissKeys;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import ij.ImageJ;
 import ij.ImagePlus;

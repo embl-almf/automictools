@@ -6,8 +6,8 @@ import java.awt.Rectangle;
 import java.awt.geom.Point2D;
 import java.io.File;
 
-import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobs.Job_Default;
+import automic.online.microscope.ZeissKeys;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.utils.DebugVisualiserSettings;

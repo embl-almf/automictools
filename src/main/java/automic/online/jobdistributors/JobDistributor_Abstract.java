@@ -23,6 +23,8 @@ import org.scijava.java3d.loaders.IncorrectFormatException;
 
 import automic.online.jobdistributors.xml.JobDistributorXMLWriter;
 import automic.online.jobs.Job_Default;
+import automic.online.microscope.MicroscopeCommanderFactory;
+import automic.online.microscope.MicroscopeCommanderInterface;
 import automic.parameters.ParameterCollection;
 import automic.parameters.gui.ParameterGuiManager;
 import automic.table.TableModel;
@@ -55,6 +57,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	private List<Job_Default> JobList=null;
 	protected Map<String,Object> SharedData=null;
+	protected MicroscopeCommanderInterface microscopeCommander=null;
 	
 	public Job_Default getJobByFTag(String _fTag){
 		for (Job_Default job:JobList){
@@ -181,10 +184,20 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 
 	public JobDistributor_Abstract(){
+		this(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
+	}
+	
+	public JobDistributor_Abstract(String _microscopeTag,ParameterCollection _microscopeParameters){
+		this(MicroscopeCommanderFactory.createMicroscopeCommander(_microscopeTag,_microscopeParameters));
+	}	
+
+	public JobDistributor_Abstract(MicroscopeCommanderInterface _microscopeCommander){
 		super();
 		JobList=new ArrayList<Job_Default>();
 		SharedData=new HashMap<String, Object>();
-	}
+		microscopeCommander = _microscopeCommander;
+	}	
+	
 	
 	public void addImageJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
 		
@@ -265,7 +278,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			IJ.log("Exception rased: "+e.getMessage());
 			ewr.addRecord(file.getName(), e.getMessage());
 			except_cnt+=1;
-			ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
+			microscopeCommander.skipJobsInCurrentPosition();
 		}
 	}
 

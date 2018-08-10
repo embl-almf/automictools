@@ -4,8 +4,8 @@ package automic.online.jobs.cells;
 import java.awt.Color;
 import java.awt.geom.Point2D;
 
-import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobs.Job_Default;
+import automic.online.microscope.ZeissKeys;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;

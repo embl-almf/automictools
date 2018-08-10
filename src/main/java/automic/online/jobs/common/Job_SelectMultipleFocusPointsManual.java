@@ -6,8 +6,8 @@ import java.awt.geom.Point2D;
 import java.io.File;
 import java.util.concurrent.TimeUnit;
 
-import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobs.Job_Default;
+import automic.online.microscope.ZeissKeys;
 import automic.parameters.ParameterCollection;
 import ij.IJ;
 import ij.ImageJ;

@@ -1,4 +1,6 @@
-package automic.online.jobdistributors;
+package automic.online.microscope;
+
+import automic.online.jobdistributors.WindowsRegistry;
 
 public final class ZeissKeys {
 	    // Configurable parameters

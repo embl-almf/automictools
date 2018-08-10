@@ -3,8 +3,8 @@ package automic.online.jobs.eres;
 import java.awt.geom.Point2D;
 import java.io.File;
 
-import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobs.Job_Default;
+import automic.online.microscope.ZeissKeys;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator3D;

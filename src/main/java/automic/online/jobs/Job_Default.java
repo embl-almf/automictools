@@ -3,7 +3,7 @@ import java.io.File;
 import java.util.Date;
 import java.util.Map;
 
-import automic.online.jobdistributors.ZeissKeys;
+import automic.online.microscope.ZeissKeys;
 import automic.parameters.ParameterCollection;
 import automic.table.TableModel;
 import automic.table.TableProcessor;

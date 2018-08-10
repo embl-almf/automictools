@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import automic.online.jobdistributors.ZeissKeys;
 import automic.online.jobdistributors.ExceptionWriter;
+import automic.online.microscope.ZeissKeys;
 import automic.table.TableModel;
 import automic.utils.FileUtils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
