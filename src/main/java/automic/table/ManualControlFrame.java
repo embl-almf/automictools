@@ -25,6 +25,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.border.BevelBorder;
@@ -73,7 +74,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	private static final String plotIdString="Get point";
 	private static final String getRoiString="Get post Rois";
 	
-	private final String[] contrastOptions={"No adjustment","Default range","Min_max"}; 
+	private final String[] contrastOptions={"No adjustment","Default range","Min_max","Defined"}; 
 //	private static final String sDefContr="Default contrast";
 //	private static final String sMinMaxContr="Min-Max contrast";
 	
@@ -96,6 +97,9 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	
 	private ImageWindow[] WindImg;
 	private	ImagePlus [] Img;
+	
+	private double [] minDefinedContrast;
+	private double [] maxDefinedContrast;
 	
 	private static final int RMAN_X=1408;
 	private static final int RMAN_Y=200;
@@ -258,6 +262,10 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		WindImg=new ImageWindow[nImg];
 		Img=new ImagePlus[nImg];
 		
+		minDefinedContrast = new double[nImg];
+		maxDefinedContrast = new double[nImg];
+
+		
 		VisRoi=new boolean[nImg][];
 		for(int i=0;i<nImg;i++){
 			Img[i]=null;
@@ -268,6 +276,9 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 			VisRoi[i]=new boolean[nPostRoi+1];		//reserve one for experimental Rois
 			for (int j=0;j<=nPostRoi;j++)
 				VisRoi[i][j]=false;
+			
+			minDefinedContrast[i]=0;
+			maxDefinedContrast[i]=0;
 		}
 		
 		rMan=ROIManipulator2D.getEmptyRm();
@@ -299,6 +310,9 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     	int nPostRois;
     	JCheckBox chbShImg;
     	JCheckBox [] chbsShowRois;
+    	JTextField definedContrastMinField;
+    	JTextField definedContrastMaxField;
+    	JPanel definedContrastPanel;
     	
     	public ImgRoiPanel(String _imgNm, String[] _postRoiNms,boolean _imageVisible){
     		super(new GridLayout(0,1));
@@ -323,7 +337,18 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 			chbsShowRois[nPostRois].setFont(rfont);
 			chbsShowRois[nPostRois].addItemListener(chbRoiListener);
     		this.add(chbsShowRois[nPostRois]);
-
+    		
+    		
+    		definedContrastPanel = new JPanel();
+    		definedContrastPanel.setLayout(new BoxLayout(definedContrastPanel, BoxLayout.X_AXIS));
+    		definedContrastMinField=new JTextField("0");
+    		definedContrastMaxField=new JTextField("255");
+    		
+    		definedContrastPanel.add(definedContrastMinField);
+    		definedContrastPanel.add(new JLabel("-"));
+    		definedContrastPanel.add(definedContrastMaxField);
+    		this.add(definedContrastPanel);
+    		
     	}
     	
     	public JCheckBox getchbImg(){
@@ -868,11 +893,15 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     		case 0://"No adjustment"
     			break; 
     		case 1://"Default range"
-    			this.setDefContr();
+    			this.setDefaultContrast();
     			break;
     		case 2://"Min_max"
-    			this.setMinMaxContr();
+    			this.setMinMaxContrast();
     			break;
+    		case 3://"Defined"
+    			this.setDefinedContrast();
+    			break;
+    		
     		default:
             	Utils.generateErrorMessage("Uknown contrast adjustment method", "Can not process contract preference opotion");
     }
@@ -908,7 +937,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     			Img[i].setOverlay(null);
     }
     
-    private void setDefContr(ImagePlus _img){
+    private void setDefaultContrast(ImagePlus _img){
     	int mxlev;
     	if (_img==null) return;
     	if ((_img.getType()==ImagePlus.GRAY8)||(_img.getType()==ImagePlus.COLOR_RGB))
@@ -922,13 +951,13 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     	IJ.setMinAndMax(_img,0,mxlev);
     }
     
-    private void setDefContr(){
+    private void setDefaultContrast(){
     	for (int i=0;i<nImg;i++)
     		if (VisImg[i])
-    			setDefContr(Img[i]);
+    			setDefaultContrast(Img[i]);
     }
     
-    private void setMinMaxContr(ImagePlus _img){
+    private void setMinMaxContrast(ImagePlus _img){
     	if (_img==null) return;
     	if ((_img.getType()==ImagePlus.GRAY8)||(_img.getType()==ImagePlus.GRAY16)||(_img.getType()==ImagePlus.GRAY32))
     		IJ.run(_img, "Enhance Contrast...", "saturated=0.5");
@@ -938,12 +967,24 @@ public class ManualControlFrame extends JFrame implements PlugIn {
        	}
     }
     
-    private void setMinMaxContr(){
+    private void setMinMaxContrast(){
     	for (int i=0;i<nImg;i++)
     		if (VisImg[i])
-    			setMinMaxContr(Img[i]);
+    			setMinMaxContrast(Img[i]);
 
     }
+ 
+    private void setDefinedContrast(int _imageIndex){
+    	IJ.setMinAndMax(Img[_imageIndex], minDefinedContrast[_imageIndex], maxDefinedContrast[_imageIndex]);
+    }
+
+    
+    private void setDefinedContrast(){
+    	for (int i=0;i<nImg;i++)
+    		if (VisImg[i])
+    			setDefinedContrast(i);
+    }
+    
     
     private void fitImages(){
     	for (int i=0;i<nImg;i++)
