@@ -32,7 +32,7 @@ import loci.common.services.ServiceFactory;
 //import loci.formats.FormatReader;
 import loci.formats.IFormatReader;
 import loci.formats.ImageReader;
-import loci.formats.in.ZeissCZIReader;
+//import loci.formats.in.ZeissCZIReader;
 import loci.formats.meta.IMetadata;
 import loci.formats.services.OMEXMLService;
 

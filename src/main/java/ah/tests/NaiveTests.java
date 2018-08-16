@@ -13,8 +13,8 @@ import ij.process.ImageProcessor;
 import ij.text.TextWindow;
 import loci.common.services.ServiceFactory;
 import loci.formats.IFormatReader;
-import loci.formats.ImageReader;
-import loci.formats.MetadataTools;
+//import loci.formats.ImageReader;
+//import loci.formats.MetadataTools;
 import loci.formats.in.ZeissCZIReader;
 import loci.formats.meta.IMetadata;
 import loci.formats.services.OMEXMLService;
@@ -541,7 +541,7 @@ public class NaiveTests {
 		
 		double[] deltaTValues=new double[n_tpoints*n_planes];
 		int[] tValues=new int[n_tpoints*n_planes];
-		String[] tStartValues=new String[n_tpoints*n_planes];
+		//String[] tStartValues=new String[n_tpoints*n_planes];
 		
 		for (int m=0; m<n_tpoints*n_planes; m++){
 			deltaTValues[m]=omeMeta.getPlaneDeltaT(0,m).value().doubleValue();//-omeMeta.getPlaneDeltaT(0,0).value().doubleValue();//reader.getIndex(0,0,m)
