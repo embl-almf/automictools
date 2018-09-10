@@ -1,4 +1,6 @@
 package automic.utils.roi;
+import java.awt.Polygon;
+
 import automic.utils.ArrIndUtils;
 import ij.IJ;
 import ij.gui.Roi;
@@ -32,6 +34,8 @@ public class ParticleFilterer{
 	public static final int ASPECT_RATIO=64;
 	public static final int LONG_AXIS=65;
 	public static final int SHORT_AXIS=66;
+	public static final int CIRCULARITY=67;
+	public static final int SOLIDITY=68;
 	
 	
 	
@@ -168,6 +172,12 @@ public class ParticleFilterer{
 			case SHORT_AXIS:
 				this.filterThrShortAxis(_min, _max);
 				break;
+			case CIRCULARITY:
+				this.filterThrCircularity(_min, _max);
+				break;
+			case SOLIDITY:
+				this.filterThrSolidity(_min, _max);
+				break;
 
 				
 			default:
@@ -301,8 +311,41 @@ public class ParticleFilterer{
 		}
 	}
 
+	private void filterThrCircularity(double _min,double _max){
+		double perimeter;
+		double val;
+		for (int i=0;i<nraw;i++){
+			if (Passed[i]){//check only those ROIs which were not filtered out before
+				perimeter=RawROIs[i].getLength();
+				val=4.0*Math.PI*RStats[i].area/perimeter/perimeter;
+				Passed[i]=(val>=_min)&&(val<=_max);
+			}
+		}
+	}
 
+	private void filterThrSolidity(double _min,double _max){
 
+		double val;
+		for (int i=0;i<nraw;i++){
+			if (Passed[i]){//check only those ROIs which were not filtered out before
+				val=RStats[i].area/getPolygonArea(RawROIs[i].getConvexHull());
+			
+				Passed[i]=(val>=_min)&&(val<=_max);
+			}
+		}
+	}
+	
+	private double getPolygonArea(Polygon p) {
+		if (p==null) return Double.NaN;
+		int carea = 0;
+		int iminus1;
+		for (int i=0; i<p.npoints; i++) {
+			iminus1 = i-1;
+			if (iminus1<0) iminus1=p.npoints-1;
+			carea += (p.xpoints[i]+p.xpoints[iminus1])*(p.ypoints[i]-p.ypoints[iminus1]);
+		}
+		return (Math.abs(carea/2.0));
+	}
 	
 	public Roi [] getPassedRois(){
 		int i,j;
