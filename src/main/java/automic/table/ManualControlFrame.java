@@ -57,7 +57,7 @@ import ij.io.OpenDialog;
  * <p>
  * WARNING: Java 1.7 or later is required. 
  * <p>
- * Last update: 02/03/2016
+ * Last update: 16/08/2016
  * @author Aliaksandr Halavatyi
  */
 
@@ -146,6 +146,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 	private static String defOutTblNm="UpdatedTable.txt";
     
     class ChbShImgListener implements ItemListener{
+    	@Override
     	public void itemStateChanged(ItemEvent e) {
     		Object source=e.getSource();
     		
@@ -164,6 +165,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     	}
     } 
     class ChbShRoiListener implements ItemListener{
+    	@Override
     	public void itemStateChanged(ItemEvent e) {
     		int imgInd=-1;
     		boolean state=(e.getStateChange()==ItemEvent.SELECTED);
@@ -177,11 +179,32 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     				}
     		visRois(imgInd);
     	}
-    } 
+    }
+    
+    class DefinedContrastListener implements ActionListener{
+    	@Override
+    	public void actionPerformed(ActionEvent _event) {
+    		JTextField sourceField=(JTextField) _event.getSource();
+    		double value=Double.parseDouble(sourceField.getText());
+    		for (int j=0;j<nImg;j++) {
+    			if (sourceField==ImgPanels[j].getContrastMinField()){
+    				minDefinedContrast[j]=value;
+    				visualise(cur_ind);
+    				break;
+    			}
+    			if (sourceField==ImgPanels[j].getContrastMaxField()){
+    				maxDefinedContrast[j]=value;
+    				visualise(cur_ind);
+    				break;
+    			}
+    		}
+    	}
+    }
 
     
     ChbShImgListener chbImgListener;
     ChbShRoiListener chbRoiListener;
+    DefinedContrastListener definedContrastListener;
     //
     
     /**
@@ -249,6 +272,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//create form event listeners
 		chbImgListener=new ChbShImgListener();
 		chbRoiListener=new ChbShRoiListener();
+		definedContrastListener= new DefinedContrastListener();
 		
 		//get tags for images and ROIs
 		ImgTags=tbModel.getImageFileTags();
@@ -278,7 +302,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 				VisRoi[i][j]=false;
 			
 			minDefinedContrast[i]=0;
-			maxDefinedContrast[i]=0;
+			maxDefinedContrast[i]=255;
 		}
 		
 		rMan=ROIManipulator2D.getEmptyRm();
@@ -342,7 +366,9 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     		definedContrastPanel = new JPanel();
     		definedContrastPanel.setLayout(new BoxLayout(definedContrastPanel, BoxLayout.X_AXIS));
     		definedContrastMinField=new JTextField("0");
+    		definedContrastMinField.addActionListener(definedContrastListener);
     		definedContrastMaxField=new JTextField("255");
+    		definedContrastMaxField.addActionListener(definedContrastListener);
     		
     		definedContrastPanel.add(definedContrastMinField);
     		definedContrastPanel.add(new JLabel("-"));
@@ -358,6 +384,15 @@ public class ManualControlFrame extends JFrame implements PlugIn {
     	public JCheckBox getchbRoi(int _rind){
     		return chbsShowRois[_rind];
     	}
+    	
+    	public JTextField getContrastMinField(){
+    		return definedContrastMinField;
+    	}
+
+    	public JTextField getContrastMaxField(){
+    		return definedContrastMaxField;
+    	}
+
     	
     	public void setchbRoiEnabled(boolean _state){
     		for (JCheckBox chb:chbsShowRois)
@@ -443,7 +478,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		contrastBox.add(Box.createHorizontalStrut(3));
 		contrastBox.add(new JLabel("Image contrast"),BorderLayout.WEST);
 		comboContrast=new JComboBox<String>(contrastOptions);
-		comboContrast.addActionListener(contrListener);
+		comboContrast.addActionListener(contrastMethodListener);
 		contrastBox.add(Box.createHorizontalStrut(5));
 		contrastBox.add(comboContrast,BorderLayout.CENTER);
 		contrastBox.add(Box.createHorizontalStrut(20));
@@ -554,12 +589,12 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		public void keyTyped(KeyEvent e) {}
 	}
 	
-	class ContrastListener implements ActionListener {
+	class ContrastMethodListener implements ActionListener {
         public void actionPerformed(ActionEvent e){
         	setContrast();
         }
     }
-	private ContrastListener contrListener=new ContrastListener();
+	private ContrastMethodListener contrastMethodListener=new ContrastMethodListener();
 
 	
 
