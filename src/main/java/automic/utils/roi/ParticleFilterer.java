@@ -27,9 +27,12 @@ public class ParticleFilterer{
 	public static final int BORDER=8;
 	public static final int RANGE=16;
 	public static final int MEAN=32;
+	public static final int MEDIAN=33;
+	
 	public static final int ASPECT_RATIO=64;
 	public static final int LONG_AXIS=65;
 	public static final int SHORT_AXIS=66;
+	
 	
 	
 	private int wt;
@@ -39,7 +42,7 @@ public class ParticleFilterer{
 	private boolean [] Passed=null;
 	private ImageStatistics [] RStats=null;
 	
-	private static final int stat_options=ImageStatistics.AREA|ImageStatistics.CENTER_OF_MASS|ImageStatistics.MIN_MAX|ImageStatistics.MEAN|ImageStatistics.CENTROID|ImageStatistics.ELLIPSE;
+	private static final int stat_options=ImageStatistics.AREA|ImageStatistics.CENTER_OF_MASS|ImageStatistics.MIN_MAX|ImageStatistics.MEAN|ImageStatistics.MEDIAN|ImageStatistics.CENTROID|ImageStatistics.ELLIPSE;
 	private static final Calibration defaultCalibration=new Calibration();
 	
 	/**
@@ -153,6 +156,9 @@ public class ParticleFilterer{
 			case MEAN:
 				this.filterThrMean(_min, _max);
 				break;
+			case MEDIAN:
+				this.filterThrMedian(_min, _max);
+				break;
 			case ASPECT_RATIO:
 				this.filterThrAspectRatio(_min, _max);
 				break;
@@ -244,6 +250,17 @@ public class ParticleFilterer{
 		}
 	}
 
+	private void filterThrMedian(double _min,double _max){
+		double val;
+		for (int i=0;i<nraw;i++){
+			if (Passed[i]){//check only those ROIs which were not filtered out before
+				val=RStats[i].median;
+				Passed[i]=(val>=_min)&&(val<=_max);
+			}
+		}
+	}
+
+	
 	private void filterThrRange(double _min,double _max){
 		double val;
 		for (int i=0;i<nraw;i++){
