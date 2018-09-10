@@ -1,4 +1,4 @@
-package automic.table;
+package automic.table.test;
 
 import loci.formats.FilePattern;
 
@@ -6,6 +6,8 @@ import java.io.File;
 //import java.nio.file.Path;
 //import java.nio.file.Paths;
 
+import automic.table.ManualControlFrame;
+import automic.table.TableModel;
 import ij.ImageJ;
 
 public abstract class TablePattern {
