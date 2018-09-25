@@ -6,6 +6,7 @@ import ij.gui.Overlay;
 import ij.gui.Roi;
 import ij.plugin.filter.ThresholdToSelection;
 import ij.process.ByteProcessor;
+import ij.process.ImageStatistics;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 //import mcib_plugins.tools.RoiManager3D_2;
@@ -188,6 +189,29 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		_r3pop.saveObjects(new File(_pth,_fileNmNoExt+"."+fileExt).getAbsolutePath());
 		
 	}
+	
+	public static Object3D selectBiggestObject(Objects3DPopulation _candidateObjects) {
+		if (_candidateObjects == null)
+			return null;
+		int nCanditateObjects=_candidateObjects.getNbObjects();
+		if (nCanditateObjects == 0)
+			return null;
+
+		Object3D biggestObject = null;
+		double biggestSize = 0;
+		double currentSize;
+		Object3D currentObject = null;
+		for (int i=0; i<nCanditateObjects;i++) {
+			currentObject=_candidateObjects.getObject(i);
+			currentSize = currentObject.getVolumePixels();
+			if (currentSize > biggestSize) {
+				biggestSize = currentSize;
+				biggestObject = currentObject;
+			}
+		}
+		return biggestObject;
+	}
+
 /**	
 	public static void objToRMnan3D(Objects3DPopulation _r3pop){
 		 RoiManager3D_2 roimanager = new RoiManager3D_2();
