@@ -42,7 +42,7 @@ public class StepData {
 			workingTable=new TableModel(inputTableFile);
 		
 		if (inputTableFile.isDirectory())
-			workingTable=new TableModel(inputTableFile.getAbsolutePath());
+			workingTable=new TableModel(outputTableFile.getParent());
 
 		workingProcessor=new TableProcessor(workingTable);
 			
