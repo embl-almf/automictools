@@ -34,8 +34,18 @@ public class StepData {
 		
 		inputTableFile=_inputTableFile;
 		outputTableFile=_outputTableFile;
-		workingTable=new TableModel(inputTableFile);
+		
+		if (!inputTableFile.exists())
+			throw new Exception("Unexpected input for _inputTableFile");
+		
+		if (inputTableFile.isFile()) 
+			workingTable=new TableModel(inputTableFile);
+		
+		if (inputTableFile.isDirectory())
+			workingTable=new TableModel(inputTableFile.getAbsolutePath());
+
 		workingProcessor=new TableProcessor(workingTable);
+			
 	}
 	
 	public void setWorkingTable(TableModel _table){
@@ -53,6 +63,10 @@ public class StepData {
 
 	public String getAnalysisPath(){
 		return (outputTableFile!=null)?outputTableFile.getParent():null;
+	}
+	
+	public File getInputFile() {
+		return inputTableFile;
 	}
 	
 	public void saveTableOutput()throws Exception{
