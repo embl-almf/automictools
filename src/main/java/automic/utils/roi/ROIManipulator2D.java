@@ -536,6 +536,17 @@ public class ROIManipulator2D /* extends ROIManipulator */ {
 		return roiList.toArray(new Roi[roiList.size()]);
 	}
 
+	public static ImagePlus roiToMask(Roi _roi, ImagePlus _referenceImage) {
+
+		ImagePlus maskImage=IJ.createImage("Mask Image", "8-bit black", _referenceImage.getWidth(), _referenceImage.getHeight(), 1);
+		ImageProcessor maskProcessor=maskImage.getProcessor();
+		maskProcessor.setColor(255);
+		maskProcessor.fill(_roi);
+		
+		return maskImage;
+		}
+
+	
 	public static ShapeRoi getFrameRoi(ImagePlus _image, int _width) throws Exception {
 		if (_image == null)
 			throw new Exception("ROIManipulator2D.getFrameRoi: input image can not be null");
