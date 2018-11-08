@@ -212,7 +212,7 @@ public class Job_Default {
 	
 
 	/**
-	 * Post processing activities in case image was successfull, e.g. found objects for further image analysis jobs
+	 * Post processing activities in case image was successful, e.g. found objects for further image analysis jobs
 	 * 
 	 */
 	protected void postProcessSuccess()throws Exception{}
