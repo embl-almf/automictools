@@ -2,6 +2,7 @@ package automic.parameters.gui;
 
 import java.util.Set;
 
+import automic.parameters.ArrayParameter;
 import automic.parameters.Parameter;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
@@ -26,6 +27,12 @@ public class ParameterGuiManager{
 		for (String key:keys){
 		
 			Parameter currentParameter=workCollection.getParameterObject(key);
+			
+			if (currentParameter instanceof ArrayParameter) {
+				gd.addStringField(key, (String)currentParameter.getStringValue());
+				continue;
+			}
+			
 			switch (currentParameter.getType()) {
 				case ParameterType.STRING_PARAMETER:
 					gd.addStringField(key, (String)currentParameter.getValue());
@@ -60,6 +67,12 @@ public class ParameterGuiManager{
 		for (String key:keys){
 		
 			Parameter currentParameter=workCollection.getParameterObject(key);
+			
+			if (currentParameter instanceof ArrayParameter) {
+				currentParameter.setValueFromString(_dialog.getNextString());
+				continue;
+			}
+			
 			switch (currentParameter.getType()) {
 				case ParameterType.STRING_PARAMETER:
 					currentParameter.setValue(_dialog.getNextString());
