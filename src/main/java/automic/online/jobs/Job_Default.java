@@ -84,7 +84,7 @@ public class Job_Default {
 	}
 	
 	public boolean goodForFnm(String _fnm){
-		return _fnm.indexOf(fileTag)>0;
+		return _fnm.indexOf(fileTag)>=0;
 	}
 	
 	public Map<String,Object> getSharedData(){
@@ -227,7 +227,7 @@ public class Job_Default {
 		
 	}
 	
-	protected void postProcessOffline(){
+	protected void postProcessOffline()throws Exception{
 		
 	}
 	

@@ -211,17 +211,19 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 
 				//
 				ParameterCollection jobParameters=job.createJobParameters();
+				int nParameters=jobParameters.getNumberOfParameters();
 				jobParameters.setUndefinedValuesFromDefaults();
-				ParameterGuiManager pgManager=new ParameterGuiManager(jobParameters);
-				try{
-					pgManager.refineParametersViaDialog("Parameters for"+_JobClass.getName());
-				}catch(Exception _ex){
-					new WaitForUserDialog("error in parameter values");
-					throw new IncorrectFormatException();
+				if (nParameters>0) {
+					ParameterGuiManager pgManager=new ParameterGuiManager(jobParameters);
+					try{
+						pgManager.refineParametersViaDialog("Parameters for"+_JobClass.getName());
+					}catch(Exception _ex){
+						new WaitForUserDialog("error in parameter values");
+						throw new IncorrectFormatException();
+					}
+					
+					job.parseInputParameterValues(pgManager.getParameterCollection());
 				}
-				
-				job.parseInputParameterValues(pgManager.getParameterCollection());
-
 				//
 				
 				job.initialise(_fileTag, _colTag, _visual);
