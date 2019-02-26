@@ -4,15 +4,13 @@ package automic.online.jobdistributors;
 import ij.IJ;
 import ij.ImageJ;
 import ij.gui.GenericDialog;
-import ij.gui.WaitForUserDialog;
 import ij.plugin.PlugIn;
 
 import automic.online.jobdistributors.JobDistributor_Abstract;
-import automic.online.jobs.common.Job_AutofocusInitOffset;
 import automic.online.jobs.common.Job_AutofocusInit_800;
+import automic.online.jobs.common.Job_Autofocus_800;
 import automic.online.jobs.common.Job_RecordFinish;
-import automic.parameters.ParameterCollection;
-import automic.parameters.gui.ParameterGuiManager;
+import automic.online.jobs.common.Job_RunKnimeAnalysis;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 
@@ -26,10 +24,10 @@ public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract impl
 		
 		
 		
-		super.addImageJob(Job_AutofocusInit_800.class,	"AF",  "AF",	true);
-		
-		super.addImageJob(Job_RecordFinish.class,	"LowZoom--", "LowZoom",	true);
-				
+		super.addImageJob(Job_AutofocusInit_800.class,	"AF--",  "AF",	true);
+		super.addImageJob(Job_RunKnimeAnalysis.class,	"LowZoom--", "LowZoom",	true);
+		super.addImageJob(Job_Autofocus_800.class,	"AFHighZoom--",  "AFHighZoom",	true);
+		super.addImageJob(Job_RecordFinish.class,	"HighZoom--", "HighZoom",	true);
 	}
 	
 	@Override
@@ -40,6 +38,8 @@ public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract impl
 		
 		outTbl.addFileColumns("AF", "IMG");
 		outTbl.addFileColumns("LowZoom", "IMG");
+		outTbl.addFileColumns("AFHighZoom", "IMG");
+		outTbl.addFileColumns("HighZoom", "IMG");
 
 		outTbl.addValueColumn("Success", "BOOL");
 		

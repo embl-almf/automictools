@@ -2,6 +2,7 @@ package automic.online.jobs.common;
 
 import java.awt.Color;
 import java.io.File;
+import java.util.concurrent.TimeUnit;
 
 import automic.online.jobs.Job_Default;
 import automic.online.microscope.ZeissKeys;
@@ -36,7 +37,7 @@ public class Job_AutofocusInit_800  extends Job_Default{
 		String Exper_nm=newImgFile.getName();
 		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
 		this.setSharedValue("Experiment Name", Exper_nm);
-		
+		TimeUnit.MILLISECONDS.sleep(1000);
 		img=ImageOpenerWithBioformats.openImage(newImgFile);
 		
 	}
