@@ -1,12 +1,16 @@
 package automic.online.jobs.common;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
 import java.io.InputStreamReader;
 import java.util.concurrent.TimeUnit;
 
 import automic.online.jobs.Job_Default;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
+import ij.IJ;
 import ij.ImageJ;
 import ij.gui.Overlay;
 
@@ -33,18 +37,29 @@ public class Job_RunKnimeAnalysis  extends Job_Default{
 	@Override
 	protected boolean runProcessing()throws Exception{
 		
-        String commandString=String.format("knime -consoleLog -noexit -application org.knime.product.KNIME_BATCH_APPLICATION -workflowDir=%s -nosave -workflow.variable=imagepath,%s,String", workflowPath,newImgFile.getAbsolutePath());
-		Process p = Runtime.getRuntime().exec(commandString);
-        //p.waitFor();
-        BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
-        String line=reader.readLine();
+        String commandString=String.format("knime -consoleLog -nosplash -reset -application org.knime.product.KNIME_BATCH_APPLICATION -workflowDir=%s -nosave -workflow.variable=imagepath,%s,String", workflowPath,newImgFile.getAbsolutePath());
+		
+		String tempDirectory=IJ.getDirectory("current");//IJ.getDirectory("temp"); 
+		
+		File tempFile=new File(tempDirectory,"knimeCommand.bat");
+		
+		BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile));
+        writer.write(commandString);
+        writer.close();
 
-        while (line != null) {    
-            System.out.println(line);
-            line = reader.readLine();
-        }
         
-        return (p.exitValue()==0);
+        Process p = Runtime.getRuntime().exec(tempFile.getAbsolutePath());
+        //p.waitFor();
+//        BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
+//        String line=reader.readLine();
+//
+//        while (line != null) {    
+//            System.out.println(line);
+//            line = reader.readLine();
+//        }
+        //tempFile.delete();
+        //return (p.exitValue()==0);
+        return true;
 	}
 	
 	@Override

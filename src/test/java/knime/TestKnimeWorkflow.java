@@ -16,6 +16,7 @@ public abstract class TestKnimeWorkflow {
 
 		try {
 			String myCommand="knime -consoleLog -reset -nosplash -application org.knime.product.KNIME_BATCH_APPLICATION -workflowDir=C:\\Halavatyi_Work\\Development\\KNIME_workspace\\cmd -nosave";
+
 			String myCommands="knime -consoleLog -application org.knime.product.KNIME_BATCH_APPLICATION -consoleLog -nosplash -workflowDir=D:/Development/KNIME2018/cmd -preferences=D:/Development/KNIME2018/preferences.epf";//java.lang.NoClassDefFoundError: org/apache/aries/blueprint/NamespaceHandler
 			String myCommandf="\"C:\\Halavatyi_Work\\running_soft\\FRAPAnalyser(July2014_2).exe\"";
 	        //Process p = Runtime.getRuntime().exec(new String[] { "bash", "-c", myCommand } );
@@ -34,7 +35,7 @@ public abstract class TestKnimeWorkflow {
 	
 	        //ProcessBuilder builder=new ProcessBuilder(myCommands);
 			//ProcessBuilder builder=new ProcessBuilder("knime","-application","org.knime.product.KNIME_BATCH_APPLICATION","-workflowDir=C:\\Halavatyi_Work\\Development\\KNIME_workspace\\cmd");
-			//ProcessBuilder builder=new ProcessBuilder("knime","-nosplash", "-reset", "--launcher.suppressErrors","-consoleLog","-application","org.knime.product.KNIME_BATCH_APPLICATION");
+			//ProcessBuilder builder=new ProcessBuilder("knime","-nosplash", "-reset", "-consoleLog","-application","org.knime.product.KNIME_BATCH_APPLICATION","--launcher.suppressErrors","-workflowDir=C:\\Halavatyi_Work\\Development\\KNIME_workspace\\cmd");//
 			//builder.redirectError(new File("C:/tempDat/AutoMic_test/runtimeerror.txt"));
 			//builder.start();
 
