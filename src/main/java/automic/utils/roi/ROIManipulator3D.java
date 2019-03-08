@@ -65,7 +65,6 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 		
 		for (int i=0;i<nObj;i++){
 			addObjectToOverlay(_r3pop.getObject(i), ovl,_col);
-
 		}
 		return ovl;
 	}
