@@ -1,6 +1,5 @@
 package unsorted;
 
-import fiji.threshold.Auto_Local_Threshold;
 
 
 import ij.IJ;
