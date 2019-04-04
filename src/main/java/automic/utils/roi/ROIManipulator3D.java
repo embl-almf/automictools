@@ -128,7 +128,7 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 			
 			//tempRoi=createRoi(_obj,z);//tempObj.createRoi(z+1);
 			tempRoi.setPosition(0, z+1, 0);
-			tempRoi.setPosition(z+1);
+			//tempRoi.setPosition(z+1);
 			tempRoi.setStrokeColor(_col);
 			_ovl.add(tempRoi);
 		}
