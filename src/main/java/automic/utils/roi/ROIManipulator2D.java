@@ -491,11 +491,18 @@ public class ROIManipulator2D /* extends ROIManipulator */ {
 	 *         position index(es).
 	 */
 	public static Roi[] maskToRois(ImagePlus _maskImage) {
+		return maskToRois(_maskImage,false);
+	}
+	
+	public static Roi[] maskToRois(ImagePlus _maskImage,boolean _excludeOnEdges) {
 
 		List<Roi> roiList = new ArrayList<Roi>();
 
 		RoiManager roiManager = getEmptyRm();
 		int analyzerOptions = ParticleAnalyzer.ADD_TO_MANAGER | ParticleAnalyzer.SHOW_NONE;
+		if(_excludeOnEdges) {
+			analyzerOptions = analyzerOptions | ParticleAnalyzer.EXCLUDE_EDGE_PARTICLES;
+		}
 		boolean hyperStack = _maskImage.isHyperStack();
 		// IJ.setThreshold(_maskImage, 128, 255);
 		ImageStack maskStack = _maskImage.getStack();
