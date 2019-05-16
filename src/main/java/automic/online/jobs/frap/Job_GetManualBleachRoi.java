@@ -21,7 +21,6 @@ import ij.gui.Overlay;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
 import ij.gui.Toolbar;
-import ij.measure.Calibration;
 import mcib3d.geom.Point3D;
 
 public class Job_GetManualBleachRoi extends Job_Default{

@@ -9,7 +9,7 @@ import automic.online.jobs.common.Job_GetFRAPFinish;
 import automic.online.jobs.frap.Job_GetManualBleachRoi;
 import automic.table.TableModel;
 
-public class JobDistributor_FRAP_SemiManual_Click extends JobDistributor_Abstract implements PlugIn {
+public class JobDistributor_FRAP_SemiManual extends JobDistributor_Abstract implements PlugIn {
 	//protocol specific settings
 	//private static int zoomPointNumber;
 	
