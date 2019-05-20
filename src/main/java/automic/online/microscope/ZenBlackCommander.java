@@ -6,4 +6,7 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 	public void skipJobsInCurrentPosition() {
 		ZeissKeys.submitCommandsToMicroscope("nothing", "Exception raised in online image analysis",null,null,null,null,null,null,null);
 	}
+	
+	@Override
+	public void stopCommander() {}
 }
