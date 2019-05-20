@@ -131,6 +131,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			}
 			new WaitForUserDialog("File Monitor","Press OK to Stop Monitor").show();
 			this.stopMonitor();
+			microscopeCommander.stopCommander();
 			IJ.log("Stop monitoring");
 			IJ.log(this.except_cnt+" exceptions were raised");
 		}catch (Exception e){
@@ -184,18 +185,19 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 
 	public JobDistributor_Abstract(){
-		this(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
-	}
-	
-	public JobDistributor_Abstract(String _microscopeTag,ParameterCollection _microscopeParameters){
-		this(MicroscopeCommanderFactory.createMicroscopeCommander(_microscopeTag,_microscopeParameters));
-	}	
-
-	public JobDistributor_Abstract(MicroscopeCommanderInterface _microscopeCommander){
 		super();
 		JobList=new ArrayList<Job_Default>();
 		SharedData=new HashMap<String, Object>();
-		microscopeCommander = _microscopeCommander;
+
+
+	}
+	
+	public JobDistributor_Abstract(String _microscopeTag,ParameterCollection _microscopeParameters){
+		this();
+	}	
+
+	public JobDistributor_Abstract(MicroscopeCommanderInterface _microscopeCommander){
+		
 	}	
 	
 	
@@ -295,6 +297,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	@Override
     public void startMonitoring() throws Exception {
+		microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
+		
 		super.startMonitoring();
 		ewr=new ExceptionWriter(getWatchpath());
 	}

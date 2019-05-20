@@ -15,7 +15,7 @@ public class FV3000Commander implements MicroscopeCommanderInterface {
 			//connect
 			proxy = new XmlRpcClient();
 			XmlRpcClientConfigImpl config = new XmlRpcClientConfigImpl();
-			URL url = new URL("http://10.121.118.129:8080/xmlrpc");
+			URL url = new URL(_url);
 			config.setServerURL(url);
 			proxy.setConfig(config);
 		} catch (MalformedURLException e) {
