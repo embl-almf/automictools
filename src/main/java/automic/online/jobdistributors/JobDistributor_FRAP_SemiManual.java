@@ -2,6 +2,8 @@ package automic.online.jobdistributors;
 
 import java.util.List;
 
+import ij.IJ;
+import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
 import automic.online.jobs.Job_Default;
@@ -17,7 +19,7 @@ public class JobDistributor_FRAP_SemiManual extends JobDistributor_Abstract impl
 	@Override
 	protected void fillJobList(){
 		super.addImageJob(Job_GetManualBleachRoi.class,	"DE_1_","Selection",	true);
-		super.addImageJob(Job_GetFRAPFinish.class,	"TR1_1_", "FRAP.YFP",false);
+		super.addImageJob(Job_GetFRAPFinish.class,	"TR1_1_", "FRAP",false);
 				
 	}
 	
@@ -55,7 +57,7 @@ public class JobDistributor_FRAP_SemiManual extends JobDistributor_Abstract impl
 	
 	@Override
 	protected void setDebugConfiguration(){
-		final String searchPath="C:/tempDat/AutoFRAP_test";
+		final String searchPath="C:/tempDat/AutoMic_test";
 		this.setGeneralOptions(searchPath, true, false);
 		
 		//zoomPointNumber=4;
@@ -70,4 +72,23 @@ public class JobDistributor_FRAP_SemiManual extends JobDistributor_Abstract impl
 //	
 //	super.addImageJob(Job_SegERES_HZ_3D_Cargo.class,"TR1_1_", "HZ.YFP",	true);
 //	super.addImageJob(Job_GetFRAPFinish.class,"TR2_1_", "FRAP.YFP",false);
+	
+	/**
+	 * main method for debugging.
+	 * Sets debug configuration via the method defined for each JobDistributor implementation
+	 * Then executes JobDistributor
+	 * 
+	 */
+	public static void main(String[] args) {
+		// set the plugins.dir property to make the plugin appear in the Plugins menu
+		Class<?> clazz = JobDistributor_FRAP_SemiManual.class;
+
+		// start ImageJ
+		new ImageJ();
+		
+
+		IJ.runPlugIn(clazz.getName(),"Debug run");
+
+	}
+
 }
