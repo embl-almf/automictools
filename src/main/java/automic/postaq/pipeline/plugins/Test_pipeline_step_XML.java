@@ -20,6 +20,7 @@ import fiji.util.gui.GenericDialogPlus;
 public class Test_pipeline_step_XML implements PlugIn {
 	private static final String pipelinePrefsTag="automic.postaq.pipeline.plugins.Run_pipeline_XML.pipelinePath";
 	private static final String inputPrefsTag="automic.postaq.pipeline.plugins.Run_pipeline_XML.inputSummaryPath";
+	private static final String analysisPrefsTag="automic.postaq.pipeline.plugins.Run_pipeline_XML.analysisSubFolder";
 	
 	PipelineInterface processingPipeline=null;
 	
@@ -57,7 +58,7 @@ public class Test_pipeline_step_XML implements PlugIn {
 		gd_in.addFileField("Input summary path", Prefs.get(inputPrefsTag, ""),30);
 		
 		
-		gd_in.addStringField("Analysis folder name: ", analysisFolderName,30);
+		gd_in.addStringField("Analysis folder name: ", Prefs.get(analysisPrefsTag, ""),30);
 			
 		gd_in.addNumericField("Test analysis step ", 	testStep+1, 0);
 		gd_in.addNumericField("Start dataset", 			startDataset+1, 0);
@@ -78,6 +79,7 @@ public class Test_pipeline_step_XML implements PlugIn {
 		
 		Prefs.set(pipelinePrefsTag, pipelinePath);
 		Prefs.set(inputPrefsTag, inputSummaryPath);
+		Prefs.set(analysisPrefsTag, analysisFolderName);
 		Prefs.savePreferences();
 		
 		//load pipeline
