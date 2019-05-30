@@ -129,6 +129,8 @@ public class RunningStep {
 			}
 		}
 		
+		data.closeDebugImages();//close debug images after last dataset was checked
+		
 		functions.doAfterIteratingThroughDatasets(data);
 		
 		data.saveTableOutput();
