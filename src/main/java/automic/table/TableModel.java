@@ -10,6 +10,7 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -282,10 +283,14 @@ public class TableModel extends DefaultTableModel {
 	 * @param _newRootPath path to set. Should correspond to the valid directory
 	 */
 	public void setRootPath(String _newRootPath){
-		rootFl=new File(_newRootPath);
+		try{
+			rootFl=new File(_newRootPath).getCanonicalFile();
+		}catch (IOException ex) {
+			throw new RuntimeException("TableModel: Can not create canonical path for the rootPath");
+		}
 		
 		if (!rootFl.isDirectory())
-			IJ.error("TableModel: specified rootpath does not define existing directory. Unexpected plugin behaviour possible");
+			throw new RuntimeException("TableModel: specified rootpath does not define existing directory. Unexpected plugin behaviour possible");
 			
 		rootPth=rootFl.toPath();
 		rootpath=rootFl.getAbsolutePath();
