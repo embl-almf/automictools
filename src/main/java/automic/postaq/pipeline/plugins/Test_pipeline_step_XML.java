@@ -55,7 +55,7 @@ public class Test_pipeline_step_XML implements PlugIn {
 		GenericDialogPlus gd_in=new GenericDialogPlus("XML pipeline parameters");
 
 		gd_in.addFileField("Pipeline path", Prefs.get(pipelinePrefsTag, ""), 30);
-		gd_in.addFileField("Input summary path", Prefs.get(inputPrefsTag, ""),30);
+		gd_in.addDirectoryOrFileField("Input data path", Prefs.get(inputPrefsTag, ""),30);
 		
 		
 		gd_in.addStringField("Analysis folder name: ", Prefs.get(analysisPrefsTag, ""),30);
