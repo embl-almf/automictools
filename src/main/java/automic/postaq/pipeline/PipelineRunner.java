@@ -116,7 +116,7 @@ public class PipelineRunner {
 	
 	private File getStepInputFile(int _stepIndex){
 		if(_stepIndex==0) {
-			if (pipelineInput.globalExperimentTableName.equals(""))
+			if (pipelineInput.globalExperimentTableName==null)
 				return new File(pipelineInput.dataPath);
 			else
 				return new File(pipelineInput.dataPath,pipelineInput.globalExperimentTableName);

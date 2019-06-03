@@ -96,9 +96,18 @@ public class Run_pipeline_XML implements PlugIn {
 		//setup pipeline input
 		File inputFile=new File(inputSummaryPath);
 		PipelineInput pipelineInput=new PipelineInput();
-		pipelineInput.dataPath=inputFile.getParent();
+		if(inputFile.isFile()) {
+			pipelineInput.dataPath=inputFile.getParent();
+			pipelineInput.globalExperimentTableName=inputFile.getName();
+		}else if (inputFile.isDirectory()) {
+			pipelineInput.dataPath=inputFile.getAbsolutePath();
+			pipelineInput.globalExperimentTableName=null;
+		}else {
+			throw new RuntimeException("Input data specofoed wrongly");
+		}
+		
 		pipelineInput.subPathAnalysis =analysisFolderName;
-		pipelineInput.globalExperimentTableName=inputFile.getName();
+		
 		pipelineInput.startStep=startStep;
 		pipelineInput.endStep=endStep;
 		pipelineInput.startDataset=startDataset;
