@@ -17,6 +17,8 @@ import javax.swing.Timer;
 
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -144,6 +146,14 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 			selectedRegions=new ArrayList<Roi>();
 		}
 		
+		public void removeLasetSelectedRoi() {
+			int nRegionsOld=selectedRegions.size();
+			if (nRegionsOld<1)
+				return;
+			
+			selectedRegions.remove(nRegionsOld-1);
+		}
+		
 		
 		public void updateCommandStrings(){
 			xCommandString="";
@@ -158,13 +168,18 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 				xCommandString+=roiCommand.getXRoiString();
 				yCommandString+=roiCommand.getYRoiString();
 			}
-
+		}
+		
+		public void updateSelectionDisplay() {
+			Overlay o=createOverlay();
+			inImg.setOverlay(o);
+			IJ.log(String.format("%d ROIs are currently selected",selectedRoiManager.selectedRegions.size()));
 		}
 
 	}
 	
 	
-	class SelectionListener implements MouseListener{
+	class MouseSelectionListener implements MouseListener{
 
 		@Override
 		public void mouseClicked(MouseEvent e) {}
@@ -184,10 +199,8 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 				return;
 			
 			selectedRoiManager.selectedRegions.add(selectedRoi);
-			Overlay o=createOverlay();
 			inImg.setRoi((Roi)null);
-			inImg.setOverlay(o);
-			IJ.log(String.format("%d ROIs are currently selected",selectedRoiManager.selectedRegions.size()));
+			selectedRoiManager.updateSelectionDisplay();
 		}
 
 		@Override
@@ -195,6 +208,30 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 
 		@Override
 		public void mouseExited(MouseEvent e) {}
+
+	}
+	
+	class KeyCommandListener implements KeyListener{
+
+		@Override
+		public void  keyPressed(KeyEvent e) {
+			int keyCode=e.getKeyCode();
+			
+			//react only on left arrow Key
+			if(keyCode!=KeyEvent.VK_LEFT)
+				return;
+			
+			//remove last selected region
+			selectedRoiManager.removeLasetSelectedRoi();
+			
+			selectedRoiManager.updateSelectionDisplay();
+		}
+		
+		@Override
+		public void  keyReleased(KeyEvent e) {}
+
+		@Override
+		public void  keyTyped(KeyEvent e) {}
 
 	}
 	
@@ -243,14 +280,17 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		//selecting photomanipulation regions
 		inImg.show();
 		
-		SelectionListener selectionListener=new SelectionListener();
-
+		MouseSelectionListener mouseSelectionListener=new MouseSelectionListener();
+		KeyCommandListener keyCommandListener=new KeyCommandListener();
+		
 		ImageCanvas imgCanvas=inImg.getCanvas();
 
-		imgCanvas.addMouseListener(selectionListener);
+		imgCanvas.addMouseListener(mouseSelectionListener);
+		imgCanvas.addKeyListener(keyCommandListener);
 		selectionMade=getSelectionMadeFromDialog(responceTime*1000);
 		
-		imgCanvas.removeMouseListener(selectionListener);
+		imgCanvas.removeMouseListener(mouseSelectionListener);
+		imgCanvas.removeKeyListener(keyCommandListener);
 		
 		inImg.hide();
 
