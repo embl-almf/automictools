@@ -15,13 +15,10 @@ import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
 
-
-
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
 
 import automic.online.jobs.Job_Default;
 import automic.online.microscope.ZeissKeys;
@@ -69,8 +66,6 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	private String regionType;
 	private int bleachRadius;
 	
-	//double selectedXPosition;
-	//double selectedYPosition;
 	String xRoisString;
 	String yRoisString;
 	String zenRoisString;
@@ -203,25 +198,6 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 
 	}
 	
-//	class SelectionRoiListener implements RoiListener{
-//
-//		ImagePlus sourceImage;
-//		
-//		public SelectionRoiListener(ImagePlus _sourceImage, SelectionManadgement _selectorManadgement) {
-//			sourceImage=_sourceImage;
-//		}
-//		
-//		@Override
-//		public void roiModified(ImagePlus imp, int id) {
-//			if(sourceImage!=imp)
-//				return;
-//			//if (id!=RoiListener.COMPLETED)
-//			//	return;
-//			Roi sourceRoi=imp.getRoi();
-//			
-//		}
-//		
-//	}
 	
 	/**
 	 * initialise all service classes and structures
@@ -260,17 +236,12 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	protected boolean runProcessing()throws Exception{
 		
 		ImageWindow.setNextLocation(initialLocationX,initialLocationY);
-		//img=new Duplicator().run(img, 3, 4, 1, img.getNSlices(), 1, 1);
 		
 		setImageJDrawingTool();
 		
-		
-		
-		
-		
+
+		//selecting photomanipulation regions
 		inImg.show();
-		
-		
 		
 		SelectionListener selectionListener=new SelectionListener();
 
@@ -280,72 +251,18 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		selectionMade=getSelectionMadeFromDialog(responceTime*1000);
 		
 		imgCanvas.removeMouseListener(selectionListener);
-
-		
-		
-		
 		
 		inImg.hide();
 
+		
+		//checking if selections were performed
 		if (!selectionMade)
 			return false;
-		
-		
 
 		if ( selectedRoiManager.selectedRegions.isEmpty()) return false;
-//		switch(regionType) {
-//			case CIRCLE_REGION: 
-//				for(Roi selectedRegion:selectedRegions) {
-//				
-//					if(selectedRegion.getType()!=Roi.POINT)
-//						return false;
-//					Polygon pointPolygon=selectedRegion.getPolygon();
-//					selectedXPosition=pointPolygon.xpoints[0];
-//					selectedYPosition=pointPolygon.ypoints[0];
-//					
-//					xRoiString=""+selectedXPosition+", "+(selectedXPosition+bleachRadius);
-//					yRoiString=""+selectedYPosition+", "+(selectedYPosition);
-//				}
-//				
-//				break;
-//			
-//			case RECTANGLE_REGION: 
-//				if(selectedRegion.getType()!=Roi.RECTANGLE)
-//					return false;
-//				
-//				Rectangle bounds=selectedRegion.getBounds();
-//				xRoiString=""+bounds.x+", "+(bounds.x+bounds.width);
-//				yRoiString=""+bounds.y+", "+(bounds.y+bounds.height);
-//				break;
-//			
-//			case POLYGON_REGION: 
-//				if(selectedRegion.getType()!=Roi.POLYGON)
-//					return false;
-//				
-//				
-//				Polygon pointPolygon2=selectedRegion.getPolygon();
-//				int nPoints=pointPolygon2.npoints;
-//				xRoiString="";
-//				yRoiString="";
-//				for (int iPoint=0;iPoint<nPoints;iPoint++) {
-//					if(iPoint!=0) {
-//						xRoiString+=", ";
-//						yRoiString+=", ";
-//					}
-//					xRoiString+=pointPolygon2.xpoints[iPoint];
-//					yRoiString+=pointPolygon2.ypoints[iPoint];
-//				}
-//				
-//				break;
-//			
-//			default: throw new Exception ("Region type specified wrongly");
-//		}
-//	
-		
+
 		return true;
 	}
-	
-	
 	
 	
 	@Override
