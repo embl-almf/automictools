@@ -57,7 +57,7 @@ public class JobDistributor_FRAP_SemiManual_MulitpleRegions extends JobDistribut
 	
 	@Override
 	protected void setDebugConfiguration(){
-		final String searchPath="C:/tempDat/AutoMic_test";
+		final String searchPath="D:/tempDat/AutoMic_test";
 		this.setGeneralOptions(searchPath, true, false);
 		
 		//zoomPointNumber=4;

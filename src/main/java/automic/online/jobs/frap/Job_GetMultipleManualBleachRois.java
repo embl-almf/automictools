@@ -48,8 +48,10 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	public static final String KEY_LOCATION_Y="Window location Y";
 	
 	public static final String KEY_RESPONCE_TIME="Time to wait for responce";
+	public static final String KEY_USE_ROIS_TIME_END="Proceed with selected ROIs if time expires";
 	public static final String KEY_REGION_TYPE="Bleacing region type (circle, rectangle, polygon)";
 	public static final String KEY_BLEACH_RADIUS="Bleach radius for circle";
+	
 	
 	//region keys
 	public static final String CIRCLE_REGION="circle";
@@ -65,6 +67,8 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	private int initialLocationX;
 	private int initialLocationY;
 	private int responceTime;
+	private boolean useRoisTimeEnd;
+
 	private String regionType;
 	private int bleachRadius;
 	
@@ -296,10 +300,9 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 
 		
 		//checking if selections were performed
-		if (!selectionMade)
-			return false;
-
 		if ( selectedRoiManager.selectedRegions.isEmpty()) return false;
+
+		if (!selectionMade) return false;
 
 		return true;
 	}
@@ -426,8 +429,10 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		jobCollection.addParameter(KEY_LOCATION_X, null, 1000, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_LOCATION_Y, null, 120, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_RESPONCE_TIME, null, 30, ParameterType.INT_PARAMETER);
-		jobCollection.addParameter(KEY_REGION_TYPE, null, "rectangle", ParameterType.STRING_PARAMETER);
+		jobCollection.addParameter(KEY_USE_ROIS_TIME_END, null, true, ParameterType.BOOL_PARAMETER);
+
 		
+		jobCollection.addParameter(KEY_REGION_TYPE, null, "rectangle", ParameterType.STRING_PARAMETER);
 		jobCollection.addParameter(KEY_BLEACH_RADIUS, null, 10, ParameterType.INT_PARAMETER);
 		
 		return jobCollection;
@@ -438,8 +443,9 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		this.initialLocationX=(Integer)_jobParameterCollection.getParameterValue(KEY_LOCATION_X);
 		this.initialLocationY=(Integer)_jobParameterCollection.getParameterValue(KEY_LOCATION_Y);
 		this.responceTime=(Integer)_jobParameterCollection.getParameterValue(KEY_RESPONCE_TIME);
-		this.regionType=(String)_jobParameterCollection.getParameterValue(KEY_REGION_TYPE);
+		this.useRoisTimeEnd=(Boolean)_jobParameterCollection.getParameterValue(KEY_USE_ROIS_TIME_END);
 		
+		this.regionType=(String)_jobParameterCollection.getParameterValue(KEY_REGION_TYPE);
 		this.bleachRadius=(Integer)_jobParameterCollection.getParameterValue(KEY_BLEACH_RADIUS);
 	}
 	
@@ -471,7 +477,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		
 		
 		
-		return false;
+		return useRoisTimeEnd;
 	}
 	
 	public static void main(String[] args)throws Exception{
