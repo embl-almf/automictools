@@ -36,7 +36,6 @@ import ij.gui.ImageWindow;
 import ij.gui.OvalRoi;
 import ij.gui.Overlay;
 import ij.gui.Roi;
-import ij.gui.RoiListener;
 import ij.gui.Toolbar;
 import mcib3d.geom.Point3D;
 
@@ -173,16 +172,28 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	class SelectionListener implements MouseListener{
 
 		@Override
-		public void mouseClicked(MouseEvent e) {
-			selectionMade=true;
-			//IJ.showMessage("Mouse clicked");
-		}
+		public void mouseClicked(MouseEvent e) {}
 		
 		@Override
 		public void mousePressed(MouseEvent e) {}
 		
 		@Override
-		public void mouseReleased(MouseEvent e) {}
+		public void mouseReleased(MouseEvent e) {
+			Roi selectedRoi=inImg.getRoi();
+			
+			if (selectedRoi==null)
+				return;
+			
+			// check if ROI drawing is completed
+			if(selectedRoi.getState()!=Roi.NORMAL)
+				return;
+			
+			selectedRoiManager.selectedRegions.add(selectedRoi);
+			Overlay o=createOverlay();
+			inImg.setRoi((Roi)null);
+			inImg.setOverlay(o);
+			IJ.log(String.format("%d ROIs are currently selected",selectedRoiManager.selectedRegions.size()));
+		}
 
 		@Override
 		public void mouseEntered(MouseEvent e) {}
@@ -192,25 +203,25 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 
 	}
 	
-	class SelectionRoiListener implements RoiListener{
-
-		ImagePlus sourceImage;
-		
-		public SelectionRoiListener(ImagePlus _sourceImage, SelectionManadgement _selectorManadgement) {
-			sourceImage=_sourceImage;
-		}
-		
-		@Override
-		public void roiModified(ImagePlus imp, int id) {
-			if(sourceImage!=imp)
-				return;
-			//if (id!=RoiListener.COMPLETED)
-			//	return;
-			Roi sourceRoi=imp.getRoi();
-			
-		}
-		
-	}
+//	class SelectionRoiListener implements RoiListener{
+//
+//		ImagePlus sourceImage;
+//		
+//		public SelectionRoiListener(ImagePlus _sourceImage, SelectionManadgement _selectorManadgement) {
+//			sourceImage=_sourceImage;
+//		}
+//		
+//		@Override
+//		public void roiModified(ImagePlus imp, int id) {
+//			if(sourceImage!=imp)
+//				return;
+//			//if (id!=RoiListener.COMPLETED)
+//			//	return;
+//			Roi sourceRoi=imp.getRoi();
+//			
+//		}
+//		
+//	}
 	
 	/**
 	 * initialise all service classes and structures
@@ -237,6 +248,8 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	@Override
 	protected void preProcessOffline()throws Exception{
 		inImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
+		selectedRoiManager= new SelectionManadgement();
+
 	}
 
 	
@@ -259,24 +272,14 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		
 		
 		
-		if (regionType.equals(CIRCLE_REGION)) {
-			SelectionListener selectionListener=new SelectionListener();
+		SelectionListener selectionListener=new SelectionListener();
 
-			ImageCanvas imgCanvas=inImg.getCanvas();
+		ImageCanvas imgCanvas=inImg.getCanvas();
 
-			imgCanvas.addMouseListener(selectionListener);
-			long startTime=System.currentTimeMillis();
-			while ((System.currentTimeMillis()-startTime)<responceTime*1000) {
-				if (selectionMade)
-					break;
-				TimeUnit.MILLISECONDS.sleep(50);
-			}
-			selectionMade=getSelectionMadeFromDialog(responceTime*1000);
-			
-			imgCanvas.removeMouseListener(selectionListener);
-		}else {
-			selectionMade=getSelectionMadeFromDialog(responceTime*1000);
-		}
+		imgCanvas.addMouseListener(selectionListener);
+		selectionMade=getSelectionMadeFromDialog(responceTime*1000);
+		
+		imgCanvas.removeMouseListener(selectionListener);
 
 		
 		
@@ -288,71 +291,58 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 			return false;
 		
 		
-		//new WaitForUserDialog ("Select Shift Point").show();
 
-		//selectedRegion=inImg.getRoi();
 		if ( selectedRoiManager.selectedRegions.isEmpty()) return false;
-		switch(regionType) {
-			case CIRCLE_REGION: 
-				for(Roi selectedRegion:selectedRegions) {
-				
-					if(selectedRegion.getType()!=Roi.POINT)
-						return false;
-					Polygon pointPolygon=selectedRegion.getPolygon();
-					selectedXPosition=pointPolygon.xpoints[0];
-					selectedYPosition=pointPolygon.ypoints[0];
-					
-					xRoiString=""+selectedXPosition+", "+(selectedXPosition+bleachRadius);
-					yRoiString=""+selectedYPosition+", "+(selectedYPosition);
-				}
-				
-				break;
-			
-			case RECTANGLE_REGION: 
-				if(selectedRegion.getType()!=Roi.RECTANGLE)
-					return false;
-				
-				Rectangle bounds=selectedRegion.getBounds();
-				xRoiString=""+bounds.x+", "+(bounds.x+bounds.width);
-				yRoiString=""+bounds.y+", "+(bounds.y+bounds.height);
-				break;
-			
-			case POLYGON_REGION: 
-				if(selectedRegion.getType()!=Roi.POLYGON)
-					return false;
-				
-				
-				Polygon pointPolygon2=selectedRegion.getPolygon();
-				int nPoints=pointPolygon2.npoints;
-				xRoiString="";
-				yRoiString="";
-				for (int iPoint=0;iPoint<nPoints;iPoint++) {
-					if(iPoint!=0) {
-						xRoiString+=", ";
-						yRoiString+=", ";
-					}
-					xRoiString+=pointPolygon2.xpoints[iPoint];
-					yRoiString+=pointPolygon2.ypoints[iPoint];
-				}
-				
-				break;
-			
-			default: throw new Exception ("Region type specified wrongly");
-		}
-	
-		
-		selectedRegion.setStrokeColor(Color.yellow);
-		
-		//invert zPosition if required
-		
-		
-		
+//		switch(regionType) {
+//			case CIRCLE_REGION: 
+//				for(Roi selectedRegion:selectedRegions) {
+//				
+//					if(selectedRegion.getType()!=Roi.POINT)
+//						return false;
+//					Polygon pointPolygon=selectedRegion.getPolygon();
+//					selectedXPosition=pointPolygon.xpoints[0];
+//					selectedYPosition=pointPolygon.ypoints[0];
+//					
+//					xRoiString=""+selectedXPosition+", "+(selectedXPosition+bleachRadius);
+//					yRoiString=""+selectedYPosition+", "+(selectedYPosition);
+//				}
+//				
+//				break;
+//			
+//			case RECTANGLE_REGION: 
+//				if(selectedRegion.getType()!=Roi.RECTANGLE)
+//					return false;
+//				
+//				Rectangle bounds=selectedRegion.getBounds();
+//				xRoiString=""+bounds.x+", "+(bounds.x+bounds.width);
+//				yRoiString=""+bounds.y+", "+(bounds.y+bounds.height);
+//				break;
+//			
+//			case POLYGON_REGION: 
+//				if(selectedRegion.getType()!=Roi.POLYGON)
+//					return false;
+//				
+//				
+//				Polygon pointPolygon2=selectedRegion.getPolygon();
+//				int nPoints=pointPolygon2.npoints;
+//				xRoiString="";
+//				yRoiString="";
+//				for (int iPoint=0;iPoint<nPoints;iPoint++) {
+//					if(iPoint!=0) {
+//						xRoiString+=", ";
+//						yRoiString+=", ";
+//					}
+//					xRoiString+=pointPolygon2.xpoints[iPoint];
+//					yRoiString+=pointPolygon2.ypoints[iPoint];
+//				}
+//				
+//				break;
+//			
+//			default: throw new Exception ("Region type specified wrongly");
+//		}
+//	
 		
 		return true;
-		
-		
-		
-
 	}
 	
 	
@@ -454,28 +444,21 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	public void postProcessSuccess()throws Exception{
 		selectedRoiManager.updateCommandStrings();
 		ZeissKeys.submitCommandsToMicroscope("trigger1",""+(inImg.getWidth()/2.0-1),""+(inImg.getHeight()/2.0-1),"0",getZenRoiString(),"bleachAnalyse", selectedRoiManager.xCommandString, selectedRoiManager.yCommandString,"");
+		IJ.log(String.format("Launcing photomanipulation imaging job with %d selected regions", this.selectedRoiManager.selectedRegions.size()));
 	}
 	
 	@Override
 	public void postProcessFail()throws Exception{
 		super.postProcessFail();
-		IJ.log("No region was selected");
+		IJ.log("No region was selected. Continue with selection imaging job");
 	}
 
 	@Override
 	public void postProcessOffline(){
 		
-		IJ.log(""+selectionMade);
-//		if(selPoint!=null){
-//			System.out.println("Selected point: ");
-//			System.out.println("x="+selPoint.getX());
-//			System.out.println("y="+selPoint.getY());
-//			System.out.println("z="+selPoint.getZ());
-//		}else{
-//			System.out.println("No point was selected for FRAP");
-//		}
-//		
-//		inImg.setCalibration(new Calibration());
+		IJ.log("Selection made "+selectionMade);
+		if (selectionMade)
+			IJ.log("Number of selected ROIs " + this.selectedRoiManager.selectedRegions.size());
 		
 		this.visualise(1000, 120);
 	}
@@ -485,7 +468,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		
 		jobCollection.addParameter(KEY_LOCATION_X, null, 1000, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_LOCATION_Y, null, 120, ParameterType.INT_PARAMETER);
-		jobCollection.addParameter(KEY_RESPONCE_TIME, null, 10, ParameterType.INT_PARAMETER);
+		jobCollection.addParameter(KEY_RESPONCE_TIME, null, 30, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_REGION_TYPE, null, "rectangle", ParameterType.STRING_PARAMETER);
 		
 		jobCollection.addParameter(KEY_BLEACH_RADIUS, null, 10, ParameterType.INT_PARAMETER);
