@@ -111,6 +111,10 @@ public class Job_GetManualBleachRoi extends Job_Default{
 	@Override
 	protected void preProcessOnline()throws Exception{
 		inImg=ImageOpenerWithBioformats.openImage(newImgFile);
+
+		String Exper_nm=newImgFile.getName();
+		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
+		this.setSharedValue("Experiment Name", Exper_nm);
 		
 		super.preProcessOnline();
 		

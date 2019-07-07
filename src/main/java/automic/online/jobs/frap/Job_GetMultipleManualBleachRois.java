@@ -43,8 +43,8 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	
 	private boolean selectionMade=false;
 	
-	public static final String KEY_LOCATION_X="Window location X";
-	public static final String KEY_LOCATION_Y="Window location Y";
+	public static final String KEY_LOCATION_X="Selection window location X";
+	public static final String KEY_LOCATION_Y="Selection window location Y";
 	
 	public static final String KEY_RESPONCE_TIME="Time to wait for responce";
 	public static final String KEY_USE_ROIS_TIME_END="Proceed with selected ROIs if time expires";
@@ -284,6 +284,9 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		inImg=ImageOpenerWithBioformats.openImage(newImgFile);
 		selectedRoiManager= new SelectionManadgement();
 		
+		String Exper_nm=newImgFile.getName();
+		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
+		this.setSharedValue("Experiment Name", Exper_nm);
 		super.preProcessOnline();
 	}
 	
@@ -470,7 +473,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		jobCollection.addParameter(KEY_LOCATION_Y, null, 120, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_RESPONCE_TIME, null, 30, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_USE_ROIS_TIME_END, null, true, ParameterType.BOOL_PARAMETER);
-		jobCollection.addParameter(KEY_CAN_MOVE_ROI, null, true, ParameterType.BOOL_PARAMETER);
+		jobCollection.addParameter(KEY_CAN_MOVE_ROI, null, false, ParameterType.BOOL_PARAMETER);
 
 		
 		jobCollection.addParameter(KEY_REGION_TYPE, null, "rectangle", ParameterType.STRING_PARAMETER);
