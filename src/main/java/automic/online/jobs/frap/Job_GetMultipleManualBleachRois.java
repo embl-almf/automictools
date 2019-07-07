@@ -309,12 +309,16 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		
 
 		//selecting photomanipulation regions
+		
 		inImg.show();
+		inImg.getWindow().setAlwaysOnTop(true);
+		inImg.getWindow().setTitle("Selection Image");
+		
 		
 		BleachMouseListener bleachSelectionListener=new BleachMouseListener();
 		BleachKeyboardListener bleachKeyboardListener=new BleachKeyboardListener();
 		ImageCanvas imgCanvas=inImg.getCanvas();
-
+		
 		imgCanvas.addMouseListener(bleachSelectionListener);
 		imgCanvas.addKeyListener(bleachKeyboardListener);
 		selectionMade=getSelectionMadeFromDialog(responceTime*1000);
