@@ -49,6 +49,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	
 	public static final String KEY_RESPONCE_TIME="Time to wait for responce";
 	public static final String KEY_USE_ROIS_TIME_END="Proceed with selected ROIs if time expires";
+	public static final String KEY_CAN_MOVE_ROI="Can move Roi after drawing";
 	public static final String KEY_REGION_TYPE="Bleacing region type (circle, rectangle, polygon)";
 	public static final String KEY_BLEACH_RADIUS="Bleach radius for circle";
 	
@@ -68,7 +69,8 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	private int initialLocationY;
 	private int responceTime;
 	private boolean useRoisTimeEnd;
-
+	private boolean canMoveRoi;
+	
 	private String regionType;
 	private int bleachRadius;
 	
@@ -190,8 +192,9 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	}
 	
 	
-	class MouseSelectionListener implements MouseListener{
-
+	class BleachMouseListener implements MouseListener{
+		
+		//MouseListener methods
 		@Override
 		public void mouseClicked(MouseEvent e) {}
 		
@@ -200,18 +203,9 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		
 		@Override
 		public void mouseReleased(MouseEvent e) {
-			Roi selectedRoi=inImg.getRoi();
-			
-			if (selectedRoi==null)
+			if (canMoveRoi)
 				return;
-			
-			// check if ROI drawing is completed
-			if(selectedRoi.getState()!=Roi.NORMAL)
-				return;
-			
-			selectedRoiManager.selectedRegions.add(selectedRoi);
-			inImg.setRoi((Roi)null);
-			selectedRoiManager.updateSelectionDisplay();
+			catchSelectedRoi(inImg);
 		}
 
 		@Override
@@ -222,20 +216,30 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 
 	}
 	
-	class KeyCommandListener implements KeyListener{
-
+	class BleachKeyboardListener implements KeyListener{
+		//KeyListener methods
 		@Override
 		public void  keyPressed(KeyEvent e) {
+			
 			int keyCode=e.getKeyCode();
 			
-			//react only on left arrow Key
-			if(keyCode!=KeyEvent.VK_LEFT)
-				return;
+			switch(keyCode) {
+				case KeyEvent.VK_LEFT: //react on left arrow Key
+					//remove last selected region
+					selectedRoiManager.removeLasetSelectedRoi();
+					selectedRoiManager.updateSelectionDisplay();
+					break;
+				case KeyEvent.VK_ENTER: //react on ENTER Key
+					//confirm region selection in case of "Can move Roi" mode
+					if (!canMoveRoi)
+						return;
+					catchSelectedRoi(inImg);
+					break;
+
+					
+				default:return;
+			}
 			
-			//remove last selected region
-			selectedRoiManager.removeLasetSelectedRoi();
-			
-			selectedRoiManager.updateSelectionDisplay();
 		}
 		
 		@Override
@@ -246,6 +250,22 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 
 	}
 	
+	protected void catchSelectedRoi(ImagePlus _img) {
+		
+		Roi selectedRoi=_img.getRoi();
+		
+		if (selectedRoi==null)
+			return;
+		
+		// check if ROI drawing is completed
+		if(selectedRoi.getState()!=Roi.NORMAL)
+			return;
+		
+		selectedRoiManager.selectedRegions.add(selectedRoi);
+		_img.setRoi((Roi)null);
+		selectedRoiManager.updateSelectionDisplay();
+
+	}
 	
 	/**
 	 * initialise all service classes and structures
@@ -291,17 +311,16 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		//selecting photomanipulation regions
 		inImg.show();
 		
-		MouseSelectionListener mouseSelectionListener=new MouseSelectionListener();
-		KeyCommandListener keyCommandListener=new KeyCommandListener();
-		
+		BleachMouseListener bleachSelectionListener=new BleachMouseListener();
+		BleachKeyboardListener bleachKeyboardListener=new BleachKeyboardListener();
 		ImageCanvas imgCanvas=inImg.getCanvas();
 
-		imgCanvas.addMouseListener(mouseSelectionListener);
-		imgCanvas.addKeyListener(keyCommandListener);
+		imgCanvas.addMouseListener(bleachSelectionListener);
+		imgCanvas.addKeyListener(bleachKeyboardListener);
 		selectionMade=getSelectionMadeFromDialog(responceTime*1000);
 		
-		imgCanvas.removeMouseListener(mouseSelectionListener);
-		imgCanvas.removeKeyListener(keyCommandListener);
+		imgCanvas.removeMouseListener(bleachSelectionListener);
+		imgCanvas.removeKeyListener(bleachKeyboardListener);
 		
 		inImg.hide();
 
@@ -437,6 +456,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		jobCollection.addParameter(KEY_LOCATION_Y, null, 120, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_RESPONCE_TIME, null, 30, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_USE_ROIS_TIME_END, null, true, ParameterType.BOOL_PARAMETER);
+		jobCollection.addParameter(KEY_CAN_MOVE_ROI, null, true, ParameterType.BOOL_PARAMETER);
 
 		
 		jobCollection.addParameter(KEY_REGION_TYPE, null, "rectangle", ParameterType.STRING_PARAMETER);
@@ -451,6 +471,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		this.initialLocationY=(Integer)_jobParameterCollection.getParameterValue(KEY_LOCATION_Y);
 		this.responceTime=(Integer)_jobParameterCollection.getParameterValue(KEY_RESPONCE_TIME);
 		this.useRoisTimeEnd=(Boolean)_jobParameterCollection.getParameterValue(KEY_USE_ROIS_TIME_END);
+		this.canMoveRoi=(Boolean)_jobParameterCollection.getParameterValue(KEY_CAN_MOVE_ROI);
 		
 		this.regionType=(String)_jobParameterCollection.getParameterValue(KEY_REGION_TYPE);
 		this.bleachRadius=(Integer)_jobParameterCollection.getParameterValue(KEY_BLEACH_RADIUS);
