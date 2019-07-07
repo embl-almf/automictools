@@ -74,7 +74,6 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	
 	String xRoisString;
 	String yRoisString;
-	String zenRoisString;
 	
 	SelectionManadgement selectedRoiManager;
 	
@@ -145,6 +144,8 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		public List<Roi> selectedRegions;
 		public String xCommandString="";
 		public String yCommandString="";
+		public String roiAimCommandString;
+		public String roiTypeCommandString;
 		
 		public SelectionManadgement() {
 			selectedRegions=new ArrayList<Roi>();
@@ -162,15 +163,21 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		public void updateCommandStrings(){
 			xCommandString="";
 			yCommandString="";
+			roiAimCommandString="";
+			roiTypeCommandString="";
 			
 			for (Roi selectedRegion:selectedRegions) {
 				if(!xCommandString.equals("")) {
 					xCommandString+="; ";
 					yCommandString+="; ";
+					roiAimCommandString+="; ";
+					roiTypeCommandString+="; ";
 				}
 				RoiCommand roiCommand=new RoiCommand(selectedRegion);
 				xCommandString+=roiCommand.getXRoiString();
 				yCommandString+=roiCommand.getYRoiString();
+				roiAimCommandString+="bleachAnalyse";
+				roiTypeCommandString+=getZenRoiString();
 			}
 		}
 		
@@ -403,7 +410,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	@Override
 	public void postProcessSuccess()throws Exception{
 		selectedRoiManager.updateCommandStrings();
-		ZeissKeys.submitCommandsToMicroscope("trigger1",""+(inImg.getWidth()/2.0-1),""+(inImg.getHeight()/2.0-1),"0",getZenRoiString(),"bleachAnalyse", selectedRoiManager.xCommandString, selectedRoiManager.yCommandString,"");
+		ZeissKeys.submitCommandsToMicroscope("trigger1",""+(inImg.getWidth()/2.0-1),""+(inImg.getHeight()/2.0-1),"0",selectedRoiManager.roiTypeCommandString,selectedRoiManager.roiAimCommandString, selectedRoiManager.xCommandString, selectedRoiManager.yCommandString,"");
 		IJ.log(String.format("Launcing photomanipulation imaging job with %d selected regions", this.selectedRoiManager.selectedRegions.size()));
 	}
 	
