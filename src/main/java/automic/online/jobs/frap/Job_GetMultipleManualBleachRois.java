@@ -480,6 +480,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	private boolean getSelectionMadeFromDialog(int _maximumDelayTimeMillis)throws Exception {
 		final JOptionPane msg = new JOptionPane("Select region?", JOptionPane.QUESTION_MESSAGE, JOptionPane.YES_NO_OPTION);
 	    final JDialog dlg = msg.createDialog("Select Yes or No");
+	    dlg.setLocation(100, 100);
         dlg.setModal(false);
 	    dlg.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
 	    dlg.addComponentListener(new ComponentAdapter() {
