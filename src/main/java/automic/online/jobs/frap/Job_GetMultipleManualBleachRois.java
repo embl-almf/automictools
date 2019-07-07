@@ -438,6 +438,13 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		selectedRoiManager.updateCommandStrings();
 		ZeissKeys.submitCommandsToMicroscope("trigger1",""+(inImg.getWidth()/2.0-1),""+(inImg.getHeight()/2.0-1),"0",selectedRoiManager.roiTypeCommandString,selectedRoiManager.roiAimCommandString, selectedRoiManager.xCommandString, selectedRoiManager.yCommandString,"");
 		IJ.log(String.format("Launcing photomanipulation imaging job with %d selected regions", this.selectedRoiManager.selectedRegions.size()));
+		
+		int nRois=selectedRoiManager.selectedRegions.size();
+		if (nRois>0) {
+			Roi[] selectedRegionsArray=selectedRoiManager.selectedRegions.toArray(new Roi[nRois]);
+		
+			saveRoisForImage(newImgFile, selectedRegionsArray);
+		}
 	}
 	
 	@Override

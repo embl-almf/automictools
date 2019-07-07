@@ -41,8 +41,8 @@ public class Job_GetManualBleachRoi extends Job_Default{
 	
 	private boolean selectionMade=false;
 	
-	public static final String KEY_LOCATION_X="Window location X";
-	public static final String KEY_LOCATION_Y="Window location Y";
+	public static final String KEY_LOCATION_X="Selection window location X";
+	public static final String KEY_LOCATION_Y="Selection window location Y";
 	
 	public static final String KEY_RESPONCE_TIME="Time to wait for responce";
 	public static final String KEY_REGION_TYPE="Bleacing region type (circle, rectangle, polygon)";
