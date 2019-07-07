@@ -1,7 +1,6 @@
 package automic.online.jobs.frap;
 
 import java.awt.Color;
-
 import java.awt.Polygon;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
@@ -229,7 +228,8 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 					selectedRoiManager.removeLasetSelectedRoi();
 					selectedRoiManager.updateSelectionDisplay();
 					break;
-				case KeyEvent.VK_ENTER: //react on ENTER Key
+
+				case KeyEvent.VK_RIGHT: //react on right arrow Key
 					//confirm region selection in case of "Can move Roi" mode
 					if (!canMoveRoi)
 						return;
@@ -239,7 +239,6 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 					
 				default:return;
 			}
-			
 		}
 		
 		@Override
@@ -286,14 +285,12 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		selectedRoiManager= new SelectionManadgement();
 		
 		super.preProcessOnline();
-		
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
 		inImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
 		selectedRoiManager= new SelectionManadgement();
-
 	}
 
 	
@@ -312,6 +309,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		
 		inImg.show();
 		inImg.getWindow().setAlwaysOnTop(true);
+		
 		inImg.getWindow().setTitle("Selection Image");
 		
 		
@@ -319,9 +317,14 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		BleachKeyboardListener bleachKeyboardListener=new BleachKeyboardListener();
 		ImageCanvas imgCanvas=inImg.getCanvas();
 		
+		for( KeyListener kl : imgCanvas.getKeyListeners() ) {
+	        imgCanvas.removeKeyListener( kl );
+	    }
+		
+		
 		imgCanvas.addMouseListener(bleachSelectionListener);
 		imgCanvas.addKeyListener(bleachKeyboardListener);
-		selectionMade=getSelectionMadeFromDialog(responceTime*1000);
+		selectionMade=getSelectionMadeFromDialog(inImg.getWindow(),responceTime*1000);
 		
 		imgCanvas.removeMouseListener(bleachSelectionListener);
 		imgCanvas.removeKeyListener(bleachKeyboardListener);
@@ -481,9 +484,10 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 		this.bleachRadius=(Integer)_jobParameterCollection.getParameterValue(KEY_BLEACH_RADIUS);
 	}
 	
-	private boolean getSelectionMadeFromDialog(int _maximumDelayTimeMillis)throws Exception {
-		final JOptionPane msg = new JOptionPane("Select region?", JOptionPane.QUESTION_MESSAGE, JOptionPane.YES_NO_OPTION);
-	    final JDialog dlg = msg.createDialog("Select Yes or No");
+	private boolean getSelectionMadeFromDialog(ImageWindow imageWindow,int _maximumDelayTimeMillis)throws Exception {
+		final JOptionPane msg = new JOptionPane("Confirm with OK when regions are selected or press Cancel to skip all regions", JOptionPane.QUESTION_MESSAGE, JOptionPane.OK_CANCEL_OPTION);
+	    final JDialog dlg = msg.createDialog("Select region");
+	    
 	    dlg.setLocation(100, 100);
         dlg.setModal(false);
 	    dlg.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
@@ -502,14 +506,16 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
             }
         });
         dlg.setVisible(true);
+        
         while(dlg.isVisible())
         	TimeUnit.MILLISECONDS.sleep(50);
         Object dialogValue=msg.getValue();
-        if(dialogValue.equals(JOptionPane.YES_OPTION))
+        
+        if(dialogValue.equals(JOptionPane.OK_OPTION))
         	return true;
-		
-		
-		
+        if(dialogValue.equals(JOptionPane.CANCEL_OPTION))
+        	return false;
+        
 		return useRoisTimeEnd;
 	}
 	
