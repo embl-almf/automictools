@@ -281,6 +281,10 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
+		super.clearSharedData();
+		currentTable.cleanRecord(curDInd);
+
+		
 		inImg=ImageOpenerWithBioformats.openImage(newImgFile);
 		selectedRoiManager= new SelectionManadgement();
 		

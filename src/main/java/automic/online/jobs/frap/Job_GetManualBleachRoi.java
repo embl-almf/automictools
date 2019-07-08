@@ -110,6 +110,10 @@ public class Job_GetManualBleachRoi extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
+		super.clearSharedData();
+		currentTable.cleanRecord(curDInd);
+
+		
 		inImg=ImageOpenerWithBioformats.openImage(newImgFile);
 
 		String Exper_nm=newImgFile.getName();
