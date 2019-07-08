@@ -106,6 +106,10 @@ public class Job_GetManualBleachRoi extends Job_Default{
 	protected void cleanIterOutput(){
 		selPoint=null;
 		selectionMade=false;
+		selectedRegion=null;
+		xRoiString=null;
+		yRoiString=null;
+		zenRoiString=null;
 	}
 	
 	@Override
@@ -253,7 +257,10 @@ public class Job_GetManualBleachRoi extends Job_Default{
 	
 	@Override
 	protected Overlay createOverlay(){
-		return new Overlay();
+		Overlay o=new Overlay();
+		if (selectedRegion!=null)
+			o.add(selectedRegion);
+		return o;
 	}
 	
 	/**
@@ -272,6 +279,8 @@ public class Job_GetManualBleachRoi extends Job_Default{
 	@Override
 	public void postProcessSuccess()throws Exception{
 		ZeissKeys.submitCommandsToMicroscope("trigger1",""+(inImg.getWidth()/2.0-1),""+(inImg.getHeight()/2.0-1),"0",zenRoiString,"bleachAnalyse", xRoiString, yRoiString,"");
+		
+		saveRoiForImage(newImgFile, selectedRegion);
 	}
 	
 	@Override

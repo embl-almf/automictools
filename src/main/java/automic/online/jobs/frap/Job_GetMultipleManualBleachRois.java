@@ -277,6 +277,7 @@ public class Job_GetMultipleManualBleachRois extends Job_Default{
 	protected void cleanIterOutput(){
 		selPoint=null;
 		selectionMade=false;
+		selectedRoiManager=null;
 	}
 	
 	@Override
