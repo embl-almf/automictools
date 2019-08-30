@@ -9,6 +9,7 @@ import automic.online.jobs.Job_Default;
 import automic.online.microscope.ZeissLSM800;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
+import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.ImageJ;
@@ -38,7 +39,7 @@ public class Job_SelectObjectsCats  extends Job_Default{
 	private int channelIndex=1;
 	private String classifierPath="C:\\tempDat\\Tobias_Kletter\\CATS_spindles.classifier";
 	private String targetClass="foreground";
-	private double probalilityThreshold=0.7;
+	private double probalilityThreshold=220;
 	private int minimalSize=10;
 	
 	private ImagePlus img=null;
@@ -101,13 +102,20 @@ public class Job_SelectObjectsCats  extends Job_Default{
 		
 		showDebug(maxImage, "MaxImage", true);
 		
+		long timeStart=System.currentTimeMillis();
 		CATS cats=getCatsWithClassifier(classifierPath);
 		// apply classifier
         cats.setInputImage(maxImage);
         cats.setResultImageRAM();
+        System.out.println(String.format("Time to load classifier: %d", System.currentTimeMillis()-timeStart));
+        
+        timeStart=System.currentTimeMillis();
         cats.applyClassifierWithTiling();
+        System.out.println(String.format("Time to apply classifier: %d", System.currentTimeMillis()-timeStart));
+             
         
         // export results
+        timeStart=System.currentTimeMillis();
         ResultExportSettings resultExportSettings = new ResultExportSettings();
         resultExportSettings.exportType = ResultExportSettings.GET_AS_IMAGEPLUS_ARRAYLIST;
         resultExportSettings.classNames = cats.getClassNames();
@@ -127,6 +135,10 @@ public class Job_SelectObjectsCats  extends Job_Default{
         	return false;
 
         ImagePlus classifiedImage=classImages.get(targetClassIndex);
+        System.out.println(String.format("Time to get classifier output: %d", System.currentTimeMillis()-timeStart));
+        
+        
+        showDebug(classifiedImage, "Classified image", true);
         
         //segment classifiedImage
 		RoiManager rMan=ROIManipulator2D.getEmptyRm();
@@ -136,6 +148,7 @@ public class Job_SelectObjectsCats  extends Job_Default{
 		nucSegm.SegSliceThreshold(classifiedImage, ParticleAnalyzer.SHOW_MASKS, true, probalilityThreshold);
 		
 		objectRois=rMan.getRoisAsArray();
+		rMan.runCommand("Reset");
 
 		if (ROIManipulator2D.isEmptyRoiArr(objectRois)) return false;
 		
@@ -216,16 +229,23 @@ public class Job_SelectObjectsCats  extends Job_Default{
 	}
 
 	
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		 return new DebugVisualiserSettings(-3, 10,10,2);
+	}
+	
 	/**
 	 * offline debugging
 	 * @param args unsused
 	 */
 	public static void main(String[] args)throws Exception{
+		System.getProperties().setProperty("plugins.dir", "C:\\Halavatyi_Work\\running_soft\\Fiji.app_new\\plugins");
+
+		
 		// start ImageJ
 		new ImageJ();
 		
 		String tblPth="C:\\tempDat\\Tobias_Kletter\\20190227-182447--analysis";
-		String tblFnm="MergedTable.txt";
+		String tblFnm="experimentLogFormatted.txt";
 		Job_SelectObjectsCats testJob=new Job_SelectObjectsCats();
 		testJob.initialise(null, "LowZoom", false);
 		testJob.testJobMicTable(0, tblPth, tblFnm);
