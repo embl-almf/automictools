@@ -14,6 +14,7 @@ import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.ImageJ;
 import ij.ImagePlus;
+import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
@@ -43,14 +44,17 @@ public class Job_SelectObjectsCats  extends Job_Default{
 	private int minimalSize=10;
 	
 	private ImagePlus img=null;
+	private ImagePlus maxImage=null;
 	private Roi[] objectRois=null;
 	private double[] xPositions=null;
 	private double[] yPositions=null;
 	
 	
+	
 	@Override
 	protected void cleanIterOutput(){
 		img=null;
+		maxImage=null;
 		objectRois=null;
 		xPositions=null;
 		yPositions=null;
@@ -75,7 +79,6 @@ public class Job_SelectObjectsCats  extends Job_Default{
 	@Override
 	protected void preProcessOffline()throws Exception{
 		img=ImageOpenerWithBioformats.openImage(newImgFile);
-		
 
 
 	}
@@ -98,7 +101,7 @@ public class Job_SelectObjectsCats  extends Job_Default{
 		maxProjector.setMethod(ZProjector.MAX_METHOD);
 		maxProjector.setImage(img);
 		maxProjector.doProjection();
-		ImagePlus maxImage=maxProjector.getProjection();
+		maxImage=maxProjector.getProjection();
 		
 		showDebug(maxImage, "MaxImage", true);
 		
@@ -125,6 +128,9 @@ public class Job_SelectObjectsCats  extends Job_Default{
         resultExportSettings.timePointsFirstLast = new int[]{0, 0};
 
         List<ImagePlus> classImages=cats.getResultImage().exportResults(resultExportSettings);
+        for (ImagePlus classImage:classImages) {
+        	showDebug(classImage, classImage.getTitle(), true);
+        }
          
          //get output images
         List<String> classNames=cats.getClassNames();
@@ -173,17 +179,32 @@ public class Job_SelectObjectsCats  extends Job_Default{
 	
 	@Override
 	protected Overlay createOverlay(){
-		return new Overlay();
+		Overlay o=new Overlay();
+		if (!ROIManipulator2D.isEmptyRoiArr(objectRois)) {
+			for (Roi r:objectRois) {
+				o.add(r);
+			}
+		}
+		return o;
+		
 	}
 	
 	@Override 
 	public void visualise(int _xvis, int _yvis){
+		ImageWindow.setNextLocation(_xvis, _yvis);
+		if(maxImage!=null) {
+			maxImage.setOverlay(getOverlay());
+			maxImage.show();
+		}
+			
 	}
 	
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
 		ZeissLSM800.submitJobPixels(newImgFile, "AFHighZoom", xPositions, yPositions, null);
+		
+		saveRoisForImage(newImgFile, objectRois);
 
 	}
 
@@ -244,8 +265,8 @@ public class Job_SelectObjectsCats  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		String tblPth="C:\\tempDat\\Tobias_Kletter\\20190227-182447--analysis";
-		String tblFnm="experimentLogFormatted.txt";
+		String tblPth="C:\\tempDat\\AutoMic_test";
+		String tblFnm="summary_.txt";
 		Job_SelectObjectsCats testJob=new Job_SelectObjectsCats();
 		testJob.initialise(null, "LowZoom", false);
 		testJob.testJobMicTable(0, tblPth, tblFnm);

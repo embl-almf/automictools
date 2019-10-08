@@ -10,7 +10,6 @@ import automic.online.jobdistributors.JobDistributor_Abstract;
 import automic.online.jobs.common.Job_AutofocusInit_800;
 import automic.online.jobs.common.Job_Autofocus_800;
 import automic.online.jobs.common.Job_RecordFinish;
-import automic.online.jobs.common.Job_RunKnimeAnalysis;
 import automic.online.jobs.common.Job_SelectObjectsCats;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
@@ -41,7 +40,6 @@ public class JobDistributor_LSM800_Feedback_CATS extends JobDistributor_Abstract
 		outTbl.addFileColumns("LowZoom", "IMG");
 		outTbl.addFileColumns("AFHighZoom", "IMG");
 		outTbl.addFileColumns("HighZoom", "IMG");
-		outTbl.addFileColumns("Selected.Objects", "ROI");
 
 		
 		outTbl.addValueColumn("Success", "BOOL");
