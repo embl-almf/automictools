@@ -120,12 +120,6 @@
 			<groupId>org.apache.xmlrpc</groupId>
 			<artifactId>xmlrpc-client</artifactId>
 		</dependency>
-		<!-- 
-		<dependency>
-			<groupId>de.embl.cba</groupId>
-			<artifactId>fiji-plugin-cats</artifactId>
-		</dependency>
-		 -->
 	</dependencies>
 
 	<developers>
@@ -297,13 +291,6 @@
 				<artifactId>xmlrpc-client</artifactId>
 				<version>3.1.3</version>
 			</dependency>
-			<!--
-			<dependency>
-				<groupId>de.embl.cba</groupId>
-				<artifactId>fiji-plugin-cats</artifactId>
-				<version>0.6.90</version>
-			</dependency>
-			-->
 			 			
 		</dependencies>
 	</dependencyManagement>
