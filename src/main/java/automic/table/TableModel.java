@@ -760,6 +760,7 @@ public class TableModel extends DefaultTableModel {
 		
 		tbModel.setNumericValue(33, 0, "Count");
 		tbModel.setStringValue("kaka*kuku", 0, "RegExp");
+		tbModel.writeNewFile("testFile.txt", true);
     	
 		System.out.println(tbModel.getFileAbsolutePathString(0, "DAPI", "IMG"));
 		

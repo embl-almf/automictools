@@ -14,7 +14,7 @@ import ij.gui.WaitForUserDialog;
 
 public abstract class Test2_ReadWriteXML {
 
-	static String xmlFilePath="D:/tempdat/testparameters.xml";
+	static String xmlFilePath="C:/tempdat/testparameters.xml";
 	
 	
 	public static void main(String[] args) {
