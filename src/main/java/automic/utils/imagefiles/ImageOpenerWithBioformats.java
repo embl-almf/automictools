@@ -165,4 +165,23 @@ public class ImageOpenerWithBioformats {
 		reader.close();
 		return;
 	}
+	
+	public static ImagePlus openSingleChannel(File _fl,int _seriesIndex,int _channelIndexOneBased,boolean _autoscale)throws Exception{
+		if (!_fl.isFile())
+			throw new Exception("ImageOpenerWithBioformats.openSingleSeries: file is not found");
+
+		ImagePlus [] imgs=null;
+		ImporterOptions options = new ImporterOptions();
+		options.setAutoscale(_autoscale);
+		options.setId(_fl.getAbsolutePath());
+		options.setOpenAllSeries(false);
+		options.setSeriesOn(_seriesIndex, true);
+		options.setCBegin(_seriesIndex, _channelIndexOneBased-1);
+		options.setCEnd(_seriesIndex, _channelIndexOneBased-1);
+		
+		imgs=BF.openImagePlus(options);
+		
+		return imgs[0];		
+	}
+
 }

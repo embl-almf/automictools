@@ -1,0 +1,281 @@
+package automic.online.jobs.frap;
+
+import java.awt.Color;
+import java.awt.Polygon;
+import java.awt.Rectangle;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.io.File;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.concurrent.TimeUnit;
+
+import javax.swing.JDialog;
+import javax.swing.JOptionPane;
+import javax.swing.Timer;
+
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import automic.online.jobs.Job_Default;
+import automic.online.microscope.ZeissKeys;
+import automic.online.microscope.ZeissLSM800;
+import automic.parameters.ParameterCollection;
+import automic.parameters.ParameterType;
+import automic.utils.DebugVisualiserSettings;
+import automic.utils.imagefiles.ImageOpenerWithBioformats;
+import automic.utils.roi.ParticleFilterer;
+import automic.utils.roi.ROIManipulator2D;
+import ij.IJ;
+import ij.ImageJ;
+import ij.ImagePlus;
+import ij.gui.ImageCanvas;
+import ij.gui.ImageWindow;
+import ij.gui.OvalRoi;
+import ij.gui.Overlay;
+import ij.gui.Roi;
+import ij.gui.Toolbar;
+import ij.plugin.ZProjector;
+import ij.plugin.filter.ParticleAnalyzer;
+import ij.plugin.frame.RoiManager;
+import mcib3d.geom.Point3D;
+import process.segment.ParticleSegmentor;
+
+public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
+	public static final String INPUT_IMG_TAG="Select";
+	public static String FRAP_IMG_TAG="FRAP";
+	
+	private boolean selectionMade=false;
+	
+
+	public static final String KEY_CHANNEL_INDEX="Channel index";
+	public static final String KEY_FILTER_RADIUS="Filter radius";
+	public static final String KEY_THRESHOLD="Threshold";
+	
+	public static final String KEY_MIN_SIZE="Min size";
+	public static final String KEY_MAX_SIZE="Max size";
+	
+	
+	
+	private ImagePlus inImg;
+	
+
+	private int chanelIndex=1;
+	private int filterRadius=4;
+	private double threshold=3;
+	private int minSize=100;
+	private int maxSize=2000;
+	
+	Roi[] identifiedRois;
+	double[] xPositions;
+	double[] yPositions;
+
+	
+	
+	/**
+	 * initialise all service classes and structures
+	 */
+	public	Job_GetMultipleBleachRois_ZenBlue(){
+		super();
+	}
+	
+	@Override
+	protected void cleanIterOutput(){
+		selectionMade=false;
+		identifiedRois=null;
+		xPositions=null;
+		yPositions=null;
+	}
+	
+	@Override
+	protected void preProcessOnline()throws Exception{
+		super.clearSharedData();
+		currentTable.cleanRecord(curDInd);
+
+		
+		inImg=ImageOpenerWithBioformats.openSingleChannel(newImgFile,0,chanelIndex,false);
+		//selectedRoiManager= new SelectionManadgement();
+		
+		String Exper_nm=newImgFile.getName();
+		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
+		this.setSharedValue("Experiment Name", Exper_nm);
+		super.preProcessOnline();
+	}
+	
+	@Override
+	protected void preProcessOffline()throws Exception{
+		inImg=ImageOpenerWithBioformats.openSingleChannel(currentTable.getFile(curDInd, INPUT_IMG_TAG, "IMG"),0,chanelIndex,false);
+		//selectedRoiManager= new SelectionManadgement();
+	}
+
+	
+	/**
+	 * calculation of 3d ERES position for bleaching in pixel coordinates
+	 */
+	@Override
+	protected boolean runProcessing()throws Exception{
+		IJ.run(inImg, "Set Scale...", "distance=0");
+		
+		showDebug(inImg, "OriginalImage", true);
+		
+		IJ.run(inImg, "Median...", String.format("radius=%d stack", filterRadius));
+
+		showDebug(inImg, "FilteredImage", true);
+		
+		ZProjector projector=new ZProjector();
+		projector.setMethod(ZProjector.MAX_METHOD);
+		projector.setImage(inImg.duplicate());
+		projector.doProjection();
+		ImagePlus maxProjectedImage = projector.getProjection();
+		
+		showDebug(maxProjectedImage, "Max Projected Image", false);
+		
+		RoiManager rm = ROIManipulator2D.getEmptyRm();
+		ParticleSegmentor pSegmentor=new ParticleSegmentor(minSize);
+		pSegmentor.SegSliceThreshold(maxProjectedImage, ParticleAnalyzer.SHOW_NONE, true, threshold);
+		Roi[] segmentedRois= rm.getRoisAsArray();
+		rm.runCommand("Reset");
+
+		showDebug(maxProjectedImage, "Segmented regions", true,ROIManipulator2D.roisToOverlay(segmentedRois));
+
+		ParticleFilterer pFilterer=new ParticleFilterer(maxProjectedImage.getProcessor(), segmentedRois);
+		pFilterer.filterThr(ParticleFilterer.AREA, minSize, maxSize);
+		pFilterer.filterThr(ParticleFilterer.BORDER, 20, Double.MAX_VALUE);
+		pFilterer.filterThr(ParticleFilterer.MEAN, 15, Double.MAX_VALUE);
+		Roi[] filteredRois= pFilterer.getPassedRois();
+		
+		showDebug(maxProjectedImage, "Filtered regions", true,ROIManipulator2D.roisToOverlay(filteredRois));
+		
+		if(ROIManipulator2D.isEmptyRoiArr(filteredRois))
+			return false;
+		selectionMade=true;
+		identifiedRois=filteredRois;
+		
+		int nRoi=filteredRois.length;
+		xPositions=new double[nRoi];
+		yPositions=new double[nRoi];
+		for (int roiIndex=0;roiIndex<nRoi;roiIndex++) {
+			Roi r=filteredRois[roiIndex];
+			xPositions[roiIndex]=r.getXBase()+r.getFloatWidth()/2;
+			yPositions[roiIndex]=r.getYBase()+r.getFloatHeight()/2;
+		}
+		
+		return true;
+	}
+	
+	
+	@Override
+	protected Overlay createOverlay(){
+		Overlay o=new Overlay();
+		if(!ROIManipulator2D.isEmptyRoiArr(identifiedRois))
+			for (Roi r:identifiedRois)
+				o.add(r);
+		
+		
+		
+		
+		return o;
+	}
+	
+
+	
+	/**
+	 * visualises results of image analysis
+	 */
+	@Override
+	public void visualise(int _xvis,int _yvis){
+		this.visualiseImg(inImg, getOverlay(), _xvis, _yvis);
+
+		//if (selPoint==null) return;
+	}
+	
+	/**
+	 * submits command to the microscope
+	 */
+	@Override
+	public void postProcessSuccess()throws Exception{
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, null,xPositions,yPositions);
+		
+		/*
+		selectedRoiManager.updateCommandStrings();
+		ZeissKeys.submitCommandsToMicroscope("trigger1",""+(inImg.getWidth()/2.0-1),""+(inImg.getHeight()/2.0-1),"0",selectedRoiManager.roiTypeCommandString,selectedRoiManager.roiAimCommandString, selectedRoiManager.xCommandString, selectedRoiManager.yCommandString,"");
+		IJ.log(String.format("Launcing photomanipulation imaging job with %d selected regions", this.selectedRoiManager.selectedRegions.size()));
+		
+		int nRois=selectedRoiManager.selectedRegions.size();
+		if (nRois>0) {
+			Roi[] selectedRegionsArray=selectedRoiManager.selectedRegions.toArray(new Roi[nRois]);
+		
+			saveRoisForImage(newImgFile, selectedRegionsArray);
+		}
+		*/
+		
+		
+	}
+	
+	@Override
+	public void postProcessFail()throws Exception{
+		//super.postProcessFail();
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, null,xPositions,yPositions);
+
+		IJ.log("No region was selected. Continue with selection imaging job");
+
+	}
+
+	@Override
+	public void postProcessOffline(){
+		//ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, null,xPositions,yPositions);
+
+		IJ.log("Selection made "+selectionMade);
+		//if (selectionMade)
+		//	IJ.log("Number of selected ROIs " + this.selectedRoiManager.selectedRegions.size());
+		
+		this.visualise(1000, 120);
+	}
+	
+	public ParameterCollection createJobParameters(){
+		ParameterCollection jobCollection=new ParameterCollection();
+		
+		jobCollection.addParameter(KEY_CHANNEL_INDEX, null, chanelIndex, ParameterType.INT_PARAMETER);
+		jobCollection.addParameter(KEY_FILTER_RADIUS, null, filterRadius, ParameterType.INT_PARAMETER);
+		jobCollection.addParameter(KEY_THRESHOLD, null, threshold, ParameterType.DOUBLE_PARAMETER);
+		jobCollection.addParameter(KEY_MIN_SIZE, null, minSize, ParameterType.INT_PARAMETER);
+		jobCollection.addParameter(KEY_MAX_SIZE, null, maxSize, ParameterType.INT_PARAMETER);
+
+		
+		return jobCollection;
+	}
+
+	@Override
+	public void parseInputParameterValues(ParameterCollection _jobParameterCollection){
+		this.chanelIndex=(Integer)_jobParameterCollection.getParameterValue(KEY_CHANNEL_INDEX);
+		this.filterRadius=(Integer)_jobParameterCollection.getParameterValue(KEY_FILTER_RADIUS);
+		this.threshold=(Double)_jobParameterCollection.getParameterValue(KEY_THRESHOLD);
+		this.minSize=(Integer)_jobParameterCollection.getParameterValue(KEY_MIN_SIZE);
+		this.maxSize=(Integer)_jobParameterCollection.getParameterValue(KEY_MAX_SIZE);
+
+	}
+	
+	@Override
+	protected DebugVisualiserSettings getDebugVisualiserSettings(){
+		 return new DebugVisualiserSettings(-2, 10,10,2);
+	}
+
+	
+	
+	
+	public static void main(String[] args)throws Exception{
+		// start ImageJ
+		new ImageJ();
+		
+		final String tblAPth="X:\\group\\ALMFstuff\\Aliaksandr\\User_data\\Marco_Cosenza\\test-micronuclei-identification\\summary_manual.txt";
+		final String imgFnm="Confocal-01(1).czi";
+		Job_GetMultipleBleachRois_ZenBlue testJob=new Job_GetMultipleBleachRois_ZenBlue();
+		testJob.initialise(null, INPUT_IMG_TAG, false);
+		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));
+	}
+
+}
