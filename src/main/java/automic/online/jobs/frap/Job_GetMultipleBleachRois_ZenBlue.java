@@ -58,6 +58,7 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 	
 	public static final String KEY_MIN_SIZE="Min size";
 	public static final String KEY_MAX_SIZE="Max size";
+	public static final String KEY_REGION_RADIUS="Region radius";
 	
 	
 	
@@ -69,10 +70,12 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 	private double threshold=3;
 	private int minSize=100;
 	private int maxSize=2000;
+	private int regionRadius=10;
 	
 	Roi[] identifiedRois;
 	double[] xPositions;
 	double[] yPositions;
+	double[] radiusValues;
 
 	
 	
@@ -89,6 +92,7 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 		identifiedRois=null;
 		xPositions=null;
 		yPositions=null;
+		radiusValues=null;
 	}
 	
 	@Override
@@ -219,7 +223,7 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 	@Override
 	public void postProcessFail()throws Exception{
 		//super.postProcessFail();
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, null,xPositions,yPositions);
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, null,xPositions,yPositions,radiusValues);
 
 		IJ.log("No region was selected. Continue with selection imaging job");
 
@@ -245,6 +249,8 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 		jobCollection.addParameter(KEY_MIN_SIZE, null, minSize, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_MAX_SIZE, null, maxSize, ParameterType.INT_PARAMETER);
 
+		jobCollection.addParameter(KEY_REGION_RADIUS, null, regionRadius, ParameterType.INT_PARAMETER);
+
 		
 		return jobCollection;
 	}
@@ -256,6 +262,8 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 		this.threshold=(Double)_jobParameterCollection.getParameterValue(KEY_THRESHOLD);
 		this.minSize=(Integer)_jobParameterCollection.getParameterValue(KEY_MIN_SIZE);
 		this.maxSize=(Integer)_jobParameterCollection.getParameterValue(KEY_MAX_SIZE);
+
+		this.regionRadius=(Integer)_jobParameterCollection.getParameterValue(KEY_REGION_RADIUS);
 
 	}
 	
