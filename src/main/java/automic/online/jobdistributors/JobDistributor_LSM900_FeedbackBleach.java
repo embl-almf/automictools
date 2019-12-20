@@ -40,7 +40,7 @@ public class JobDistributor_LSM900_FeedbackBleach extends JobDistributor_Abstrac
 		outTbl.addFileColumns("AF", "IMG");
 		outTbl.addFileColumns("Select", "IMG");
 		outTbl.addFileColumns("Photoactivation", "IMG");
-		outTbl.addFileColumns("HighZoom", "IMG");
+		//outTbl.addFileColumns("HighZoom", "IMG");
 
 		outTbl.addValueColumn("Success", "BOOL");
 		

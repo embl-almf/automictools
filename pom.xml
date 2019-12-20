@@ -40,6 +40,10 @@
 
 	<dependencies>
 		<dependency>
+			<groupId>net.imagej</groupId>
+			<artifactId>ij</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>Auto_Local_Threshold</artifactId>
 		</dependency>
@@ -175,6 +179,12 @@
 	
 	<dependencyManagement>
 		<dependencies>
+			<dependency>
+				<groupId>net.imagej</groupId>
+				<artifactId>ij</artifactId>
+				<version>1.52s</version>
+			</dependency>
+			
 			<dependency>
 				<groupId>commons-io</groupId>
 				<artifactId>commons-io</artifactId>

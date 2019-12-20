@@ -39,9 +39,13 @@ import ij.gui.OvalRoi;
 import ij.gui.Overlay;
 import ij.gui.Roi;
 import ij.gui.Toolbar;
+import ij.plugin.ImageCalculator;
+import ij.plugin.Thresholder;
 import ij.plugin.ZProjector;
+import ij.plugin.filter.MaximumFinder;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
+import ij.process.ImageProcessor;
 import mcib3d.geom.Point3D;
 import process.segment.ParticleSegmentor;
 
@@ -67,8 +71,8 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 
 	private int chanelIndex=1;
 	private int filterRadius=4;
-	private double threshold=3;
-	private int minSize=100;
+	private double threshold=1;
+	private int minSize=50;
 	private int maxSize=2000;
 	private int regionRadius=10;
 	
@@ -123,13 +127,12 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 	@Override
 	protected boolean runProcessing()throws Exception{
 		IJ.run(inImg, "Set Scale...", "distance=0");
-		
-		showDebug(inImg, "OriginalImage", true);
-		
-		IJ.run(inImg, "Median...", String.format("radius=%d stack", filterRadius));
 
-		showDebug(inImg, "FilteredImage", true);
-		
+		showDebug(inImg, "OriginalImage", true);
+
+		IJ.run(inImg, "Gaussian Blur...", String.format("radius=%d stack", filterRadius));
+		showDebug(inImg, "Filtered Image", true);
+
 		ZProjector projector=new ZProjector();
 		projector.setMethod(ZProjector.MAX_METHOD);
 		projector.setImage(inImg.duplicate());
@@ -137,19 +140,69 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 		ImagePlus maxProjectedImage = projector.getProjection();
 		
 		showDebug(maxProjectedImage, "Max Projected Image", false);
+
+		IJ.run(maxProjectedImage, "32-bit", "");
+		IJ.run(maxProjectedImage, "Add...", "value=1");
+		IJ.run(maxProjectedImage, "Log", "");
+		showDebug(maxProjectedImage, "Log Image", false);
+		
+		MaximumFinder maxFinder=new MaximumFinder();
+		ImageProcessor segmentedProcessor=maxFinder.findMaxima(maxProjectedImage.getProcessor(), 1.2, threshold, MaximumFinder.SEGMENTED, true, false);
+		ImagePlus maskImage=new ImagePlus("",segmentedProcessor);
+		showDebug(maskImage, "mask Image", false);
+		
+		
+//		ImagePlus minMaxImage=maxProjectedImage.duplicate();
+//		IJ.run(minMaxImage, "Minimum...", "radius=30");
+//		IJ.run(minMaxImage, "Maximum...", "radius=30");
+//		showDebug(minMaxImage, "MinMax image", true);
+//
+//		
+//		
+//		IJ.setThreshold(maxProjectedImage, 10, 255);
+//		ImagePlus inImgMask=new ImagePlus("",Thresholder.createMask(maxProjectedImage));
+//		IJ.resetThreshold(maxProjectedImage);
+//		showDebug(inImgMask, "Original Mask", true);
+//		
+//		
+//
+//		IJ.setThreshold(minMaxImage, 2, 255);
+//		ImagePlus minMaxMask=new ImagePlus("",Thresholder.createMask(minMaxImage));
+//		IJ.resetThreshold(minMaxImage);
+//		showDebug(minMaxMask, "MinMax Mask", true);
+//
+//		
+//
+//		ImageCalculator ic = new ImageCalculator();
+//		ImagePlus diffMask = ic.run("Subtract create", inImgMask, minMaxMask);
+//		showDebug(diffMask, "Diff Mask", true);
+
 		
 		RoiManager rm = ROIManipulator2D.getEmptyRm();
-		ParticleSegmentor pSegmentor=new ParticleSegmentor(minSize);
-		pSegmentor.SegSliceThreshold(maxProjectedImage, ParticleAnalyzer.SHOW_NONE, true, threshold);
+		
+		//ParticleSegmentor pSegmentor=new ParticleSegmentor(minSize);
+		//pSegmentor.SegSliceThreshold(diffMask, ParticleAnalyzer.SHOW_NONE, true, 127);
+		IJ.run(maskImage, "Options...", "iterations=1 count=1 black do=Nothing");
+		segmentedProcessor.setThreshold(127, 255, segmentedProcessor.getLutUpdateMode());;
+		IJ.setThreshold(maskImage, 127, 255);
+		int part_opt=ParticleAnalyzer.SHOW_NONE|ParticleAnalyzer.INCLUDE_HOLES|ParticleAnalyzer.EXCLUDE_EDGE_PARTICLES|ParticleAnalyzer.ADD_TO_MANAGER;
+		ParticleAnalyzer PartAn=new ParticleAnalyzer(part_opt,0,null,minSize,maxSize,0,1);
+		PartAn.setHideOutputImage(true);
+		PartAn.analyze(maskImage,segmentedProcessor);
+
+		//Job_GetMultipleBleachRois_ZenBlusegmentedProcessor.resetThreshold();
+		
+
 		Roi[] segmentedRois= rm.getRoisAsArray();
 		rm.runCommand("Reset");
 
 		showDebug(maxProjectedImage, "Segmented regions", true,ROIManipulator2D.roisToOverlay(segmentedRois));
 
 		ParticleFilterer pFilterer=new ParticleFilterer(maxProjectedImage.getProcessor(), segmentedRois);
-		pFilterer.filterThr(ParticleFilterer.AREA, minSize, maxSize);
-		pFilterer.filterThr(ParticleFilterer.BORDER, 20, Double.MAX_VALUE);
-		pFilterer.filterThr(ParticleFilterer.MEAN, 15, Double.MAX_VALUE);
+		//pFilterer.filterThr(ParticleFilterer.AREA, minSize, maxSize);
+		
+		//pFilterer.filterThr(ParticleFilterer.BORDER, 20, Double.MAX_VALUE);
+		//pFilterer.filterThr(ParticleFilterer.MEAN, 15, Double.MAX_VALUE);
 		Roi[] filteredRois= pFilterer.getPassedRois();
 		
 		showDebug(maxProjectedImage, "Filtered regions", true,ROIManipulator2D.roisToOverlay(filteredRois));
@@ -162,10 +215,12 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 		int nRoi=filteredRois.length;
 		xPositions=new double[nRoi];
 		yPositions=new double[nRoi];
+		radiusValues=new double[nRoi];
 		for (int roiIndex=0;roiIndex<nRoi;roiIndex++) {
 			Roi r=filteredRois[roiIndex];
 			xPositions[roiIndex]=r.getXBase()+r.getFloatWidth()/2;
 			yPositions[roiIndex]=r.getYBase()+r.getFloatHeight()/2;
+			radiusValues[roiIndex]=regionRadius;
 		}
 		
 		return true;
@@ -202,7 +257,7 @@ public class Job_GetMultipleBleachRois_ZenBlue extends Job_Default{
 	 */
 	@Override
 	public void postProcessSuccess()throws Exception{
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, null,xPositions,yPositions);
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, null,xPositions,yPositions,radiusValues);
 		
 		/*
 		selectedRoiManager.updateCommandStrings();
