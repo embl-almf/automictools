@@ -6,7 +6,6 @@ import ij.gui.Overlay;
 import ij.gui.Roi;
 import ij.plugin.filter.ThresholdToSelection;
 import ij.process.ByteProcessor;
-import ij.process.ImageStatistics;
 import mcib3d.geom.Object3D;
 import mcib3d.geom.Objects3DPopulation;
 //import mcib_plugins.tools.RoiManager3D_2;
