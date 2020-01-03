@@ -9,12 +9,12 @@ import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.TIFProcessorImageJ;
 import automic.utils.roi.ROIManipulator2D;
+import automic.utils.segment.ParticleSegmentor;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
-import process.segment.ParticleSegmentor;
 
 public class Step_SegmentDapi_splitTable_temp implements StepFunctions {
 	//input parameters

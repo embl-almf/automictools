@@ -13,6 +13,7 @@ import automic.parameters.ParameterType;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
+import automic.utils.segment.ParticleSegmentor;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -23,7 +24,6 @@ import ij.plugin.Duplicator;
 import ij.plugin.ZProjector;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
-import process.segment.ParticleSegmentor;
 
 
 public class Job_GetLowZoomNuclei  extends Job_Default{

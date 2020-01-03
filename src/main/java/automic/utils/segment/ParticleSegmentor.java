@@ -1,4 +1,4 @@
-package process.segment;
+package automic.utils.segment;
 import java.io.IOException;
 import java.util.*;
 
