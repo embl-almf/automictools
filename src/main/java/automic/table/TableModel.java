@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
 
 //import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableModel;
@@ -34,6 +35,7 @@ import automic.utils.Utils;
 
 @SuppressWarnings("serial")
 public class TableModel extends DefaultTableModel {
+	private static final String winPathSplitMatcher=Matcher.quoteReplacement("\\");
 	public static final String delim="\t";
 	public static final String NullString=""; 
 	public static final String rootw="root";
@@ -429,7 +431,7 @@ public class TableModel extends DefaultTableModel {
 	}
 	
 	protected void setPathNameValue(String _pathName, int _rowIndex, String _tag, String _type)throws Exception{
-		_pathName=_pathName.replaceAll("\\", "/");
+		_pathName=_pathName.replaceAll(winPathSplitMatcher, "/");
 		this.setStringValue(_pathName,_rowIndex, colSpec.getPathColumnIndex(_tag, _type));
 	}
 	
@@ -761,7 +763,7 @@ public class TableModel extends DefaultTableModel {
 		tbModel.addRow();
 		tbModel.addRow();
 		
-		tbModel.setFileAbsolutePath("C:/tempDat/DAPI1.tif",0,"DAPI","IMG");
+		tbModel.setFileAbsolutePath("C:/tempDat/subfolder/DAPI1.tif",0,"DAPI","IMG");
 		
 		tbModel.setNumericValue(33, 0, "Count");
 		tbModel.setStringValue("kaka*kuku", 0, "RegExp");
