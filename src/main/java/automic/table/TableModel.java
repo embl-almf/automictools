@@ -429,6 +429,7 @@ public class TableModel extends DefaultTableModel {
 	}
 	
 	protected void setPathNameValue(String _pathName, int _rowIndex, String _tag, String _type)throws Exception{
+		_pathName=_pathName.replaceAll("\\", "/");
 		this.setStringValue(_pathName,_rowIndex, colSpec.getPathColumnIndex(_tag, _type));
 	}
 	
@@ -559,8 +560,10 @@ public class TableModel extends DefaultTableModel {
 			fnm=_absolutePath.getFileName().toString();
 		}
 		
-		this.setStringValue(rpth, _rowIndex, colSpec.getPathColumnIndex(_tag, _type));
-		this.setStringValue(fnm, _rowIndex, colSpec.getFileColumnIndex(_tag, _type));
+		this.setPathNameValue(rpth, _rowIndex, _tag, _type);
+		this.setFileName(fnm, _rowIndex, _tag, _type);
+		//this.setStringValue(rpth, _rowIndex, colSpec.getPathColumnIndex(_tag, _type));
+		//this.setStringValue(fnm, _rowIndex, colSpec.getFileColumnIndex(_tag, _type));
 	}
 	
 	public void setFileParentPath(String _parentPath,int _rowIndex,String _tag, String _type)throws Exception{
@@ -578,7 +581,9 @@ public class TableModel extends DefaultTableModel {
 			rpth=relativizePath(_parentPath, rootPth).toString();
 		}
 		
-		this.setStringValue(rpth, _rowIndex, colSpec.getPathColumnIndex(_tag, _type));
+		this.setPathNameValue(rpth, _rowIndex, _tag, _type);
+		//this.setStringValue(rpth, _rowIndex, colSpec.getPathColumnIndex(_tag, _type));
+		
 	}
 	
 	public void refresh(Object[][] objects){
