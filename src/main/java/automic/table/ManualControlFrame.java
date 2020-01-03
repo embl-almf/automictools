@@ -186,7 +186,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
      * Use other constructors if called explicitly 
      */
     public ManualControlFrame() {
-    	super("Manual data check tool");
+    	super("AutoMic Browser");
     	Utils.checkJavaVersion(1.7);
     	imageOpener=new ImageOpener();
 	}
@@ -1045,7 +1045,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
      */
 	public static void main(String[] args)throws Exception{
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz =ManualControlFrame.class;
+		//Class<?> clazz =ManualControlFrame.class;
 		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		//System.setProperty("plugins.dir", pluginsDir);
@@ -1066,7 +1066,7 @@ public class ManualControlFrame extends JFrame implements PlugIn {
 		//IJ.runPlugIn(clazz.getName(),"C:/tempDat/2colExp/Latest WT/23012015__AutoFRAP__Sec23 Golgi A1 low/Analysis_November_2015/summary_tst8_withOldFit_final.txt");
 		
 		String svPath="C:/tempDat/";
-		String svNm="testTable.txt";
+		//String svNm="testTable.txt";
 		TableModel tbModel=new TableModel(svPath);
 
 
