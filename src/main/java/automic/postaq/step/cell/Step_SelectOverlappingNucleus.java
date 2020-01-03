@@ -11,7 +11,6 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.FileUtils;
-import automic.utils.roi.ROIManipulator;
 import automic.utils.roi.ROIManipulator2D;
 import ij.gui.Roi;
 import ij.gui.ShapeRoi;
