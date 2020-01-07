@@ -1,7 +1,6 @@
 package automic.online.jobdistributors;
 
 import ij.IJ;
-import ij.ImageJ;
 import ij.Prefs;
 import ij.io.DirectoryChooser;
 import ij.plugin.PlugIn;
@@ -31,7 +30,7 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.Utils;
 import embl.almf.RunJythonOnMonitoredFiles;
-import embl.almf.Close_all_forced;
+import de.embl.cba.utils.ij.Close_all_forced;
 
 public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn {
 	protected String fileExtension="lsm";
