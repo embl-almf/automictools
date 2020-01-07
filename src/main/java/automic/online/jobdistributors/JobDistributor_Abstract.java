@@ -303,36 +303,4 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		ewr=new ExceptionWriter(getWatchpath());
 	}
 
-	/**
-	 * main method for debugging.
-	 * Sets debug configuration via the method defined for each JobDistributor implementation
-	 * Then executes JobDistributor
-	 * 
-	 */
-	public static void main(String[] args) {
-		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		//Class<?> clazz = JobDistributor_FRAP_EresYfp.class;
-		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
-		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
-		//System.setProperty("plugins.dir", pluginsDir);
-
-		// start ImageJ
-		new ImageJ();
-		//DEBUG=true;
-		//Debug.run(plugin, parameters);
-		//new WaitForUserDialog("test Maven project").show();
-		
-		// run the plugin
-		
-		//exrerimentFolderPath="D:/tempDat/AutoFRAP_test";
-		//showDemo=true;
-		//pnum=1;
-		//setDebugConfiguration();
-		
-
-		//IJ.runPlugIn(clazz.getName(),"Debug run");
-		//IJ.runPlugIn(clazz.getName(),"");
-
-	}
-
 }
