@@ -123,7 +123,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			}
 			
 			try{
-				this.startMonitoring();
+				this.startFolderMonitoring();
 			}catch (Exception e){
 				Utils.generateErrorMessage("Unable to start monitoring", e);;
 				return;
@@ -294,8 +294,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	@Override
 	public void runOnFileRemove(File file) {}
 	
-	@Override
-    public void startMonitoring() throws Exception {
+	
+    public void startFolderMonitoring() throws Exception {
 		microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
 		
 		super.startMonitoring();
