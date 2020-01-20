@@ -17,7 +17,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import org.jruby.RubyUnboundMethod;
 
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 import static java.nio.file.StandardWatchEventKinds.*;
@@ -112,7 +111,7 @@ abstract class FileMonitor {
                     if (Files.isDirectory(child, NOFOLLOW_LINKS)) {
                         registerAll(child);
                     }else {
-                    	switch (kind.name()) {
+                    	/*switch (kind.name()) {
                     		case ENTRY_CREATE_NAME: runOnNewFile(child.toFile());break;
                     		case ENTRY_MODIFY_NAME: runOnChangedFile(child.toFile());break;
                     		case ENTRY_DELETE_NAME: runOnFileRemove(child.toFile()); break;
@@ -120,6 +119,7 @@ abstract class FileMonitor {
                     			//TODO: log properly the issue in experiment logger
                     		}
                     	}
+                    	*/
                     }
                 } catch (IOException x) {
                 	//TODO: log properly the issue in experiment logger
