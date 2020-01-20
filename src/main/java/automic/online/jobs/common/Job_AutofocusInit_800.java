@@ -1,31 +1,33 @@
 package automic.online.jobs.common;
 
-import java.awt.Color;
 import java.io.File;
 import java.util.concurrent.TimeUnit;
 
 import automic.online.jobs.Job_Default;
-import automic.online.microscope.ZeissKeys;
 import automic.online.microscope.ZeissLSM800;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
+import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.ImageStack;
 import ij.gui.Line;
 import ij.gui.Overlay;
-import ij.gui.ProfilePlot;
 import ij.gui.Roi;
+import imagescience.transform.Turn;
+import imagescience.image.Image;
 
 public class Job_AutofocusInit_800  extends Job_Default{
 	//private static final Roi nullRoi=null;
 	private ImagePlus img=null;
 	int maxind=-1;
 	Roi ln=null;
+	Boolean isLineScan=null;
 	
 	@Override
 	protected void cleanIterOutput(){
 		img=null;
 		ln=null;
+		isLineScan=null;
 	}
 	
 	@Override
@@ -39,7 +41,7 @@ public class Job_AutofocusInit_800  extends Job_Default{
 		this.setSharedValue("Experiment Name", Exper_nm);
 		TimeUnit.MILLISECONDS.sleep(1000);
 		img=ImageOpenerWithBioformats.openImage(newImgFile);
-		
+		isLineScan=(img.getWidth()==1)||(img.getHeight()==1);
 	}
 	
 	@Override
@@ -82,14 +84,24 @@ public class Job_AutofocusInit_800  extends Job_Default{
 	
 	@Override
 	protected Overlay createOverlay(){
-		return new Overlay();
+		Overlay o=new Overlay();
+		if(isLineScan&&(maxind>0))
+			o.add(new Line(0, img.getNSlices()-maxind, img.getWidth()-1, img.getNSlices()-maxind));
+		return o;
 	}
 	
 	@Override 
 	public void visualise(int _xvis, int _yvis){
-		this.visualiseImg(img, getOverlay(), _xvis, _yvis);
-		if (maxind>0)
-			img.setSlice(maxind);
+		if (isLineScan) {
+			ImagePlus transformedImage=new Turn().run(Image.wrap(img), 0, 0, 1).imageplus();//img.duplicate();
+			IJ.run(transformedImage, "TransformJ Turn", "z-angle=0 y-angle=0 x-angle=90");
+			this.visualiseImg(transformedImage, getOverlay(), _xvis, _yvis);
+		}else{
+			this.visualiseImg(img, getOverlay(), _xvis, _yvis);
+			if (maxind>0)
+				img.setSlice(maxind);
+
+		}
 	}
 	
 	
