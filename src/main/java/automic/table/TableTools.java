@@ -125,16 +125,16 @@ public class TableTools{
 	public static void copyRow(TableModel _toTable, TableModel _fromTable, int _rowIndex)throws Exception{
 		if (!tableHeadersMatch(_toTable, _fromTable))
 			throw new Exception ("Header of tables do not match");
-		@SuppressWarnings({"unchecked"})
-		Vector<Vector<Object>> dataVector= _fromTable.getDataVector();
+		@SuppressWarnings({"unchecked","rawtypes"})
+		Vector<Vector> dataVector= _fromTable.getDataVector();
 		_toTable.addRow(dataVector.get(_rowIndex));
 	}
 
 	public static void copyAllRows(TableModel _toTable, TableModel _fromTable)throws Exception{
 		if (!tableHeadersMatch(_toTable, _fromTable))
 			throw new Exception ("Header of tables do not match");
-		@SuppressWarnings({"unchecked"})
-		Vector<Vector<Object>> dataVector= _fromTable.getDataVector();
+		@SuppressWarnings({"unchecked","rawtypes"})
+		Vector<Vector> dataVector= _fromTable.getDataVector();
 		final int nRows=_fromTable.getRowCount();
 		for (int rowIndex=0;rowIndex<nRows;rowIndex++)
 			_toTable.addRow(dataVector.get(rowIndex));
