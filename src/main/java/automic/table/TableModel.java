@@ -36,7 +36,7 @@ import automic.utils.Utils;
 @SuppressWarnings("serial")
 public class TableModel extends DefaultTableModel {
 	private static final String winPathSplitMatcher=Matcher.quoteReplacement("\\");
-	public static final String delim="\t";
+	private String delim="\t";
 	public static final String NullString=""; 
 	public static final String rootw="root";
 	public static final Path rootWordPath=Paths.get(rootw);
@@ -112,6 +112,17 @@ public class TableModel extends DefaultTableModel {
 	 */
 	public TableModel(File _inputFile)throws Exception{
 		this(_inputFile.getParent());
+		readFile(_inputFile);
+	}
+	
+	public TableModel(File _inputFile,String _delimiter)throws Exception{
+		this(_inputFile.getParent());
+		delim=_delimiter;
+		readFile(_inputFile);
+	}
+	
+	private void readFile(File _inputFile)throws Exception{
+		
 		if(!_inputFile.isFile()) throw new Exception("TableModel: File does not exist");
 		BufferedReader buff_read=null;
 		try{
@@ -133,6 +144,7 @@ public class TableModel extends DefaultTableModel {
 			fline=buff_read.readLine();// read next data line
 		}
 		buff_read.close();
+		
 	}
 	
 	private Object[] decodeStringArray(String[] _stringArray){

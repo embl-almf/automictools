@@ -1,12 +1,10 @@
-package automic.online.jobdistrobutors;
+package automic.online.jobdistributors;
 
 
 import ij.IJ;
 import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
-
-import automic.online.jobdistributors.JobDistributor_Abstract;
 import automic.online.jobs.common.Job_AutofocusInit_800;
 import automic.online.jobs.common.Job_Autofocus_800;
 import automic.online.jobs.common.Job_RecordFinish;
