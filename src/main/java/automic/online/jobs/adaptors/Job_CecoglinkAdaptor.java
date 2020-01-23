@@ -60,13 +60,13 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 	
 	//parameters
 	String cecogPath="C:\\Program Files\\CecogAnalyzer-1.5.2\\cmdtool.exe";
-	String classifierConfPath="X:\\group\\ALMFstuff\\Aliaksandr\\User_data\\Sanjana\\test_classifier_20191114\\cecog_settings_20191114.conf";
+	String classifierConfPath="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\CellCognition-classifier\\cecog_conf_20181002.conf";
 	String primaryClass="Normal";
 	String secondaryClass="Normal";
 	double primaryThreshold=0.001;
 	double secondaryThreshold=0.01;
 	int maxObjectNumber=5;
-	int bleachRegionRadius=10;
+	int bleachRegionRadius=40;
 	
 	public static String InputImageTag="LowZoom";
 	
@@ -78,6 +78,7 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 	double[] xPositions;
 	double[] yPositions;
 	double[] radiusValues;
+	Roi[] 	 selectedRois;
 	
 	
 	Roi[] nucRois=null;
@@ -94,6 +95,7 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 		xPositions=null;
 		yPositions=null;
 		radiusValues=null;
+		selectedRois=null;
 	}
 
 	@Override
@@ -150,6 +152,7 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 
         
         Process p = Runtime.getRuntime().exec(tempFile.getAbsolutePath());
+        p.waitFor();
         
         //read cecogOutput tables
         TableModel primaryTableRaw=new TableModel(new File(cecogOutFile,String.format("%s--C01.csv", basename)),",");
@@ -182,7 +185,7 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 		}
 
 		int nObjects=selectedIndexes.size();
-		Roi[] selectedRois=new Roi[nObjects];
+		selectedRois=new Roi[nObjects];
 		ImagePlus labelImage=BF.openImagePlus(new File(cecogOutFile,String.format("%s--C01-lables_primary_primary.tif", basename)).getAbsolutePath())[0];
 		
 		showDebug(labelImage, "Nuclear masks", true);
@@ -247,17 +250,18 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 
 	@Override 
 	protected Overlay createOverlay(){
-		Overlay o=ROIManipulator2D.roisToOverlay(nucRois);
-		if (zoomPoint!=null){
-			o.add(new PointRoi(zoomPoint.x,zoomPoint.y));
+		Overlay o=new Overlay();
+		
+		if (!ROIManipulator2D.isEmptyRoiArr(selectedRois)){
+			o=(ROIManipulator2D.roisToOverlay(selectedRois));
 		}
-
 		return o;
 	}
 
 	@Override
 	public void visualise(int _xvis, int _yvis){
 		Overlay o=getOverlay();
+		originalImage.setDisplayMode(IJ.COMPOSITE);
 		this.visualiseImg(originalImage, o, _xvis, _yvis);
 		
 	}
@@ -312,8 +316,8 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		String imagePth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200115-111210\\LowZoom";
-		String imageFnm="LowZoom--W0000--P0030-T0001.czi";
+		String imagePth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200121-153448\\LowZoom";
+		String imageFnm="LowZoom--W0000--P0001-T0001.czi";
 		Job_CecoglinkAdaptor testJob=new Job_CecoglinkAdaptor();
 		testJob.initialise(null, InputImageTag, false);
 		testJob.testImageFile(new File(imagePth,imageFnm));

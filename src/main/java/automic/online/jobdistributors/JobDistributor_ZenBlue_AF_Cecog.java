@@ -37,7 +37,8 @@ public class JobDistributor_ZenBlue_AF_Cecog extends JobDistributor_Abstract imp
 		
 		outTbl.addFileColumns("AF", "IMG");
 		outTbl.addFileColumns("LowZoom", "IMG");
-
+		outTbl.addFileColumns("PA", "IMG");
+		
 		outTbl.addValueColumn("Success", "BOOL");
 		
 		outTbl.addRow(new Object[outTbl.getColumnCount()]);
@@ -69,7 +70,7 @@ public class JobDistributor_ZenBlue_AF_Cecog extends JobDistributor_Abstract imp
 	
 	@Override
 	protected void setDebugConfiguration(){
-		final String searchPath="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900";
+		final String searchPath="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana";
 		this.setGeneralOptions(searchPath, true, false);
 		this.fileExtension="czi";
 	}
