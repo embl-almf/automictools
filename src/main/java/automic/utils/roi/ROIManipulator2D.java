@@ -551,7 +551,18 @@ public class ROIManipulator2D /* extends ROIManipulator */ {
 		maskProcessor.fill(_roi);
 		
 		return maskImage;
+	}
+
+	public static ImagePlus roisToMask(Roi[] _rois, ImagePlus _referenceImage) {
+
+		ImagePlus maskImage=IJ.createImage("Mask Image", "8-bit black", _referenceImage.getWidth(), _referenceImage.getHeight(), 1);
+		ImageProcessor maskProcessor=maskImage.getProcessor();
+		maskProcessor.setColor(255);
+		for (Roi roi:_rois) {
+			maskProcessor.fill(roi);
 		}
+		return maskImage;
+	}
 
 	
 	public static ShapeRoi getFrameRoi(ImagePlus _image, int _width) throws Exception {
