@@ -12,7 +12,7 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 
 
-public class JobDistributor_ZenBlue_AF_Cecog extends JobDistributor_Abstract implements PlugIn {
+public class JobDistributor_ZenBlue_AF_Photomanipulation_Cecog extends JobDistributor_Abstract implements PlugIn {
 	
 
 	
@@ -81,7 +81,7 @@ public class JobDistributor_ZenBlue_AF_Cecog extends JobDistributor_Abstract imp
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = JobDistributor_ZenBlue_AF_Cecog.class;
+		Class<?> clazz = JobDistributor_ZenBlue_AF_Photomanipulation_Cecog.class;
 		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		//System.setProperty("plugins.dir", pluginsDir);
