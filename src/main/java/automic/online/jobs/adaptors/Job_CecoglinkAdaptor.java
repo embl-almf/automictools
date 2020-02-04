@@ -1,8 +1,6 @@
 package automic.online.jobs.adaptors;
 
 
-import java.awt.Color;
-import java.awt.Rectangle;
 import java.awt.geom.Point2D;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -11,13 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-
 import org.apache.commons.io.FilenameUtils;
 
-
-
 import automic.online.jobs.Job_Default;
-import automic.online.microscope.ZeissKeys;
 import automic.online.microscope.ZeissLSM800;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
@@ -25,17 +19,12 @@ import automic.table.TableModel;
 import automic.utils.DebugVisualiserSettings;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
-import automic.utils.segment.ParticleSegmentor;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
-import ij.ImageStack;
 import ij.gui.Overlay;
-import ij.gui.PointRoi;
 import ij.gui.Roi;
 import ij.plugin.Duplicator;
-import ij.plugin.Thresholder;
-import ij.plugin.ZProjector;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import loci.plugins.BF;

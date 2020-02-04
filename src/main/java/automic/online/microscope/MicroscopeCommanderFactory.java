@@ -1,7 +1,6 @@
 package automic.online.microscope;
 
 
-import automic.online.jobs.Job_Default;
 import automic.parameters.ParameterCollection;
 import automic.utils.Utils;
 

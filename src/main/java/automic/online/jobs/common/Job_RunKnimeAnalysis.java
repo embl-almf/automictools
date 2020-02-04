@@ -1,10 +1,10 @@
 package automic.online.jobs.common;
 
-import java.io.BufferedReader;
+//import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
-import java.io.InputStreamReader;
+//import java.io.InputStreamReader;
 import java.util.concurrent.TimeUnit;
 
 import automic.online.jobs.Job_Default;
@@ -48,7 +48,7 @@ public class Job_RunKnimeAnalysis  extends Job_Default{
         writer.close();
 
         
-        Process p = Runtime.getRuntime().exec(tempFile.getAbsolutePath());
+        //Process p = Runtime.getRuntime().exec(tempFile.getAbsolutePath());
         //p.waitFor();
 //        BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
 //        String line=reader.readLine();

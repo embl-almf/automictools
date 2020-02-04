@@ -6,9 +6,7 @@ import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
 import automic.online.jobs.common.Job_AutofocusInit_800;
-import automic.online.jobs.common.Job_Autofocus_800;
 import automic.online.jobs.common.Job_RecordFinish;
-import automic.online.jobs.common.Job_RunKnimeAnalysis;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 
