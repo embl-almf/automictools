@@ -39,7 +39,7 @@ import mcib3d.geom.Point3D;
 
 public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	public static final String INPUT_IMG_TAG="Selection";
-	public static String FRAP_IMG_TAG="FRAP";
+	//public static String FRAP_IMG_TAG="PA";
 	
 	private boolean selectionMade=false;
 	
@@ -279,8 +279,6 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	@Override
 	protected void preProcessOnline()throws Exception{
 		super.clearSharedData();
-		currentTable.cleanRecord(curDInd);
-
 		
 		inImg=ImageOpenerWithBioformats.openImage(newImgFile);
 		selectedRoiManager= new SelectionManadgement();
@@ -534,7 +532,7 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="X:\\group\\ALMFstuff\\Aliaksandr\\User_data\\Matteo_Rauzi_ZenBlack_Automation\\fake_sata_to_optimise\\summary_tst1.txt";
+		final String tblAPth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200204-084938";
 		final String imgFnm="tst2_DE_1_W0001_P0002_T0001.lsm";
 		Job_GetMultipleManualBleachRois_ZenBlue testJob=new Job_GetMultipleManualBleachRois_ZenBlue();
 		testJob.initialise(null, INPUT_IMG_TAG, false);

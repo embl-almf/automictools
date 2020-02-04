@@ -22,7 +22,7 @@ public class JobDistributor_ZenBlue_AF_Photomanipulation_Manual extends JobDistr
 		
 		
 		super.addImageJob(Job_AutofocusInit_800.class,	"AF--",  "AF",	true);
-		super.addImageJob(Job_GetMultipleManualBleachRois_ZenBlue.class,	"LowZoom--", "LowZoom",	true);
+		super.addImageJob(Job_GetMultipleManualBleachRois_ZenBlue.class,	"Selection--", "Selection",	true);
 		super.addImageJob(Job_RecordFinish.class,	"PA--", "PA",	true);
 
 	}
@@ -34,7 +34,7 @@ public class JobDistributor_ZenBlue_AF_Photomanipulation_Manual extends JobDistr
 		outTbl.addColumn("Date.Time");
 		
 		outTbl.addFileColumns("AF", "IMG");
-		outTbl.addFileColumns("LowZoom", "IMG");
+		outTbl.addFileColumns("Selection", "IMG");
 		outTbl.addFileColumns("PA", "IMG");
 		
 		outTbl.addValueColumn("Success", "BOOL");

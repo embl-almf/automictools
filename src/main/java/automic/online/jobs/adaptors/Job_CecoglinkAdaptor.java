@@ -32,6 +32,10 @@ import loci.plugins.BF;
 
 public class Job_CecoglinkAdaptor  extends Job_Default{
 
+	
+	public static final String INPUT_IMG_TAG="Selection";
+
+	
 	public static final String KEY_CECOGTOOL_PATH="Cecog cmdtool path";
 	public static final String KEY_CONF_PATH="Cecog classifier configuration path";
 	
@@ -56,8 +60,6 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 	double secondaryThreshold=0.01;
 	int maxObjectNumber=5;
 	int bleachRegionRadius=40;
-	
-	public static String InputImageTag="LowZoom";
 	
 
 	//variables
@@ -308,7 +310,7 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 		String imagePth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200121-153448\\LowZoom";
 		String imageFnm="LowZoom--W0000--P0001-T0001.czi";
 		Job_CecoglinkAdaptor testJob=new Job_CecoglinkAdaptor();
-		testJob.initialise(null, InputImageTag, false);
+		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testImageFile(new File(imagePth,imageFnm));
 		//testJob.testJobMicTable(7, tblPth, tblFnm);
 	}
