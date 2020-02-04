@@ -34,6 +34,9 @@ public class Job_AutofocusInit_800  extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.clearSharedData();
 		currentTable.cleanRecord(curDInd);
+		//change the root path of the table to experiment folder
+		currentTable.setRootPath(newImgFile.getParentFile().getParent());
+		//
 		currentTable.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 		
 		String Exper_nm=newImgFile.getName();
