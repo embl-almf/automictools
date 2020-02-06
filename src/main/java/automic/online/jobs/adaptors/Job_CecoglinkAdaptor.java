@@ -28,6 +28,7 @@ import ij.plugin.Duplicator;
 import ij.plugin.filter.ParticleAnalyzer;
 import ij.plugin.frame.RoiManager;
 import loci.plugins.BF;
+import loci.plugins.in.ImporterOptions;
 
 
 public class Job_CecoglinkAdaptor  extends Job_Default{
@@ -93,12 +94,14 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.preProcessOnline();
 		Thread.sleep(500);
+		ImageOpenerWithBioformats.colorMode=ImporterOptions.COLOR_MODE_COMPOSITE;
 		originalImage=ImageOpenerWithBioformats.openImage(newImgFile);
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
 		//dapiImage=LSMprocessor.openLSM(curTbl.getFile(curDInd, DapiTag, "IMG"));
+		ImageOpenerWithBioformats.colorMode=ImporterOptions.COLOR_MODE_COMPOSITE;
 		originalImage=ImageOpenerWithBioformats.openImage(newImgFile);
 	}
 
@@ -127,7 +130,7 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 				cecogCommand = cecogCommand + String.format(" -i%d %s", channelIndex, savePath);
 		}
 		
-		showDebug(originalImage, "Original Image", false);
+		showDebug(originalImage, "Original Image", true);
 		
 		
 		
@@ -238,6 +241,13 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, null,xPositions,yPositions,radiusValues);
 
 	}
+	
+	@Override
+	public void postProcessOffline(){
+		
+		this.visualise(1000, 120);
+	}
+
 
 	@Override 
 	protected Overlay createOverlay(){
@@ -252,7 +262,6 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 	@Override
 	public void visualise(int _xvis, int _yvis){
 		Overlay o=getOverlay();
-		originalImage.setDisplayMode(IJ.COMPOSITE);
 		this.visualiseImg(originalImage, o, _xvis, _yvis);
 		
 	}
@@ -307,11 +316,11 @@ public class Job_CecoglinkAdaptor  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		String imagePth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200121-153448\\LowZoom";
-		String imageFnm="LowZoom--W0000--P0001-T0001.czi";
+		final String tblAPth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200204-084938\\summary_.txt";
+		final String imgFnm="LowZoom--W0000--P0002-T0001.czi";
 		Job_CecoglinkAdaptor testJob=new Job_CecoglinkAdaptor();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
-		testJob.testImageFile(new File(imagePth,imageFnm));
+		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));
 		//testJob.testJobMicTable(7, tblPth, tblFnm);
 	}
 }

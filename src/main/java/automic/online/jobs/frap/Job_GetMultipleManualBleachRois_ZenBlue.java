@@ -35,6 +35,7 @@ import ij.gui.OvalRoi;
 import ij.gui.Overlay;
 import ij.gui.Roi;
 import ij.gui.Toolbar;
+import loci.plugins.in.ImporterOptions;
 import mcib3d.geom.Point3D;
 
 public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
@@ -280,6 +281,7 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	protected void preProcessOnline()throws Exception{
 		super.clearSharedData();
 		
+		ImageOpenerWithBioformats.colorMode=ImporterOptions.COLOR_MODE_COMPOSITE;
 		inImg=ImageOpenerWithBioformats.openImage(newImgFile);
 		selectedRoiManager= new SelectionManadgement();
 		
@@ -291,6 +293,7 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
+		ImageOpenerWithBioformats.colorMode=ImporterOptions.COLOR_MODE_COMPOSITE;
 		inImg=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, INPUT_IMG_TAG, "IMG"));
 		selectedRoiManager= new SelectionManadgement();
 	}
@@ -532,8 +535,8 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200204-084938";
-		final String imgFnm="tst2_DE_1_W0001_P0002_T0001.lsm";
+		final String tblAPth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200204-084938\\summary_.txt";
+		final String imgFnm="LowZoom--W0000--P0002-T0001.czi";
 		Job_GetMultipleManualBleachRois_ZenBlue testJob=new Job_GetMultipleManualBleachRois_ZenBlue();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));

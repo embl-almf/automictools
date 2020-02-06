@@ -19,6 +19,7 @@ import java.io.IOException;
 
 public class ImageOpenerWithBioformats {
 	
+	public static String colorMode=ImporterOptions.COLOR_MODE_DEFAULT;
 	
 	private static RoiManager rMan;
 	
@@ -33,6 +34,7 @@ public class ImageOpenerWithBioformats {
 		options.setAutoscale(_autoscale);
 		options.setId(_fpth);
 		options.setOpenAllSeries(true);
+		options.setColorMode(colorMode);
 
 		imgs=BF.openImagePlus(options);
 		
@@ -67,6 +69,7 @@ public class ImageOpenerWithBioformats {
 		options.setId(_fpth);
 		options.setOpenAllSeries(false);
 		options.setSeriesOn(_seriesIndex, true);
+		options.setColorMode(colorMode);
 
 		imgs=BF.openImagePlus(options);
 		
