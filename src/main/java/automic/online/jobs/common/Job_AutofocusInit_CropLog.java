@@ -6,8 +6,10 @@ import automic.online.microscope.ZeissKeys;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
+import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
+import ij.ImageStack;
 import ij.gui.Overlay;
 import ij.gui.ProfilePlot;
 import ij.plugin.Duplicator;
@@ -22,8 +24,8 @@ public class Job_AutofocusInit_CropLog  extends Job_Default{
 	public static final String KEY_CROP_WIDTH="Crop width";
 	public static final String KEY_CROP_HEIGHT="Crop height";
 	
-	private int cropWidth=200;
-	private int cropHeight=100;
+	private int cropWidth=400;
+	private int cropHeight=200;
 	
 
 	
@@ -62,7 +64,7 @@ public class Job_AutofocusInit_CropLog  extends Job_Default{
 		if (img.getNFrames()>1) {
 			img=new Duplicator().run(img, 1, img.getNChannels(), 1, img.getNSlices(), img.getNFrames(), img.getNFrames());
 		}
-		
+		showDebug(img, "input", true);
 		//find focus and send to the microscope macro
 		int imageWidth=img.getWidth();
 		int imageHeight=img.getWidth();
@@ -73,17 +75,27 @@ public class Job_AutofocusInit_CropLog  extends Job_Default{
 		}else {
 			img.setRoi(0,0,imageWidth, imageHeight);
 		}
-		double [] vals=new ProfilePlot(img,true).getProfile();
-		//img.setRoi((Roi)null);
-		int npoints=vals.length;
+		showDebug(img, "input roi", true);
+
 		double maxv=0;
 		maxind=-1;
-		for (int i=0;i<npoints;i++){
-			if (vals[i]>maxv){
+		
+		ImageStack stack=img.getStack();
+		int nSlices=stack.getSize();
+
+		
+		double currentValue;
+		for (int i=0;i<nSlices;i++){
+			currentValue=stack.getProcessor(i+1).getStatistics().mean;
+			if (currentValue>maxv){
 				maxind=i;
-				maxv=vals[i];
+				maxv=currentValue;
 			}
 		}
+
+		
+		
+		IJ.log("MaxInd="+maxind);
 		
 		//ln=new Line(0,maxind,img.getWidth(),maxind);
 		//ln.setStrokeColor(Color.ORANGE);
@@ -99,15 +111,17 @@ public class Job_AutofocusInit_CropLog  extends Job_Default{
 	
 	@Override 
 	public void visualise(int _xvis, int _yvis){
-		if (maxind>-1)
-			img.setZ(maxind);
 		this.visualiseImg(img, getOverlay(), _xvis, _yvis);
+		if (maxind>-1) {
+			img.setZ(maxind);
+		}
+
 	}
 	
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
-		ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+maxind,"","","","","");
+		ZeissKeys.submitCommandsToMicroscope("trigger1", ""+(img.getWidth()-1)/2.0,""+(img.getHeight()-1)/2.0,""+maxind,"","","","","");
 		currentTable.setNumericValue(maxind, 0, "Selected.Z");
 	}
 	
@@ -137,10 +151,10 @@ public class Job_AutofocusInit_CropLog  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		String tblPth="C:/tempDat/2colExp/01122015-2colCellLines siRNA fixed";
-		String tblFnm="summary_gr1_.txt";
+		String tblPth="X:\\group\\ALMFstuff\\Aliaksandr\\User_data\\Daniel_Krueger";
+		String tblFnm="summary_test4_.txt";
 		Job_AutofocusInit_CropLog testJob=new Job_AutofocusInit_CropLog();
-		testJob.initialise(null, "AFocus", false);
+		testJob.initialise(null, "Stack", false);
 		testJob.testJobMicTable(0, tblPth, tblFnm);
 	}
 	
