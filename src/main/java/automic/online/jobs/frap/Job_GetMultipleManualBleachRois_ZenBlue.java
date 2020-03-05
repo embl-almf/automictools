@@ -457,6 +457,10 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	@Override
 	public void postProcessFail()throws Exception{
 		super.postProcessFail();
+		selectedRoiManager.updateCommandArrays();
+		ZeissLSM800.submitJobPixels(newImgFile, null, null, null, null,selectedRoiManager.xPositions,selectedRoiManager.yPositions,selectedRoiManager.radiusValues);
+
+
 		IJ.log("No region was selected. Continue with selection imaging job");
 	}
 
