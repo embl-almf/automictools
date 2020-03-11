@@ -14,7 +14,7 @@
 	 -->
 	<groupId>embl.almf</groupId>
 	<artifactId>AutoMicTools_</artifactId>
-	<version>1.1.8-SNAPSHOT</version>
+	<version>1.1.9-SNAPSHOT</version>
 
 	<name>plugins/AutoMicTools_.jar</name>
 	<description>Collection of tools for automated (feedback) microscopy data acquisition and analysis</description>
@@ -128,6 +128,11 @@
   			<groupId>sc.fiji</groupId>
 			<artifactId>TransformJ_</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.ilastik</groupId>
+  			<artifactId>ilastik4ij</artifactId>
+		</dependency>
+		
 	</dependencies>
 
 	<developers>
@@ -309,6 +314,11 @@
   				<groupId>sc.fiji</groupId>
 				<artifactId>TransformJ_</artifactId>
 				<version>4.0.0</version>
+			</dependency>
+			<dependency>
+  				<groupId>org.ilastik</groupId>
+  				<artifactId>ilastik4ij</artifactId>
+  				<version>1.7.2</version>
 			</dependency>
 			 			
 		</dependencies>
