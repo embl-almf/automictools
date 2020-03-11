@@ -199,7 +199,7 @@ public class Job_IlastikAdaptor  extends Job_Default{
 //			radiusValues[roiIndex]=bleachRegionRadius;
 //		}
 //
-//		return true;
+		return true;
 	}
 	
 	
