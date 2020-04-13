@@ -28,9 +28,9 @@ public class ROIManipulator3D/* extends ROIManipulator */{
 	public final static String fileExt="zip";
 
 	//default colours for filtered ROIs
-	public static final Color SEL_COLOR=Color.YELLOW;
-	public static final Color PASS_COLOR=Color.CYAN;
-	public static final Color NONFILT_COLOR=Color.RED;
+	public static Color SEL_COLOR=Color.YELLOW;
+	public static Color PASS_COLOR=Color.CYAN;
+	public static Color NONFILT_COLOR=Color.RED;
 	
 
 	public static Objects3DPopulation fileToPopulation(File _fl){

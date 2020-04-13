@@ -154,7 +154,8 @@ public class Step_SegmentDapi_3D implements StepFunctions {
 		
 		int ncpu=ThreadUtil.getNbCpus();
 		
-		ImageFloat HandOrig=new ImageShort(_dapiStackImage).convertToFloat(true);
+		IJ.run(_dapiStackImage, "32-bit", "");
+		ImageFloat HandOrig=new ImageFloat(_dapiStackImage);//new ImageShort(_dapiStackImage).convertToFloat(true);
 		
 		ImageFloat HandMedian=FastFilters3D.filterFloatImage(HandOrig, FastFilters3D.MEDIAN, median_radius_xy,median_radius_xy, median_radius_z, ncpu,false);
 		ImagePlus medianImage=HandMedian.getImagePlus();
