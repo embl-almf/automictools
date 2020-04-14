@@ -35,6 +35,8 @@ public final class ZeissKeys {
 
 			if(_errMsg!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_errormsg, _errMsg);
 			if(_codeM!=null)WindowsRegistry.writeRegistry("HKCU\\SOFTWARE\\VB and VBA Program Settings\\OnlineImageAnalysis\\macro", subkey_codemic, _codeM);
+			
+			
 		}
 		
 		public static void submitCommandsToMicroscope(String _codeM, String _X,String _Y,String _Z,String _rotation,String _roiT,String _roiA,String _roiX,String _roiY,String _errMsg){	
