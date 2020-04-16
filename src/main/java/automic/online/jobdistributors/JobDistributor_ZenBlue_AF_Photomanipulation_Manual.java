@@ -68,7 +68,7 @@ public class JobDistributor_ZenBlue_AF_Photomanipulation_Manual extends JobDistr
 	
 	@Override
 	protected void setDebugConfiguration(){
-		final String searchPath="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana";
+		final String searchPath="D:\\tempDat\\AutoMic-test";
 		this.setGeneralOptions(searchPath, true, false);
 		this.fileExtension="czi";
 	}

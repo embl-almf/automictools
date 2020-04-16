@@ -3,6 +3,8 @@ package automic.utils.imagefiles;
 import ij.ImagePlus;
 import ij.gui.Roi;
 import ij.plugin.frame.RoiManager;
+import imagescience.image.Image;
+import imagescience.transform.Turn;
 import loci.plugins.BF;
 import loci.plugins.util.ROIHandler;
 import loci.formats.FormatException;
@@ -18,6 +20,8 @@ import java.io.File;
 import java.io.IOException;
 
 public class ImageOpenerWithBioformats {
+	
+	public static boolean turnLineScans=true;
 	
 	public static String colorMode=ImporterOptions.COLOR_MODE_DEFAULT;
 	
@@ -73,7 +77,14 @@ public class ImageOpenerWithBioformats {
 
 		imgs=BF.openImagePlus(options);
 		
-		return imgs[0];		
+		ImagePlus img=imgs[0];
+		
+		if(turnLineScans&&((img.getWidth()==1)||(img.getHeight()==1))) {
+			img=new Turn().run(Image.wrap(img), 0, 0, 1).imageplus();//img.duplicate();
+			//IJ.run(transformedImage, "TransformJ Turn", "z-angle=0 y-angle=0 x-angle=90");
+		}
+		
+		return img;		
 	}
 
 	public static ImagePlus openSingleSeries(File _fl,int _seriesIndex)throws Exception{

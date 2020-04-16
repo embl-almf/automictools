@@ -31,7 +31,8 @@ public class Job_AutofocusInit  extends Job_Default{
 		currentTable.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 		
 		String Exper_nm=newImgFile.getName();
-		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
+		//Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
+		Exper_nm="experiment";
 		this.setSharedValue("Experiment Name", Exper_nm);
 		
 		img=ImageOpenerWithBioformats.openImage(newImgFile);
