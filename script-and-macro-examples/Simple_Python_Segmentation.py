@@ -9,7 +9,8 @@ outputPath=sys.argv[2]
 
 image = io.imread(inputPath)
 
-thresh = threshold_otsu(image)
+#thresh = threshold_otsu(image)
+thresh = 6000
 segmentedImage = image < thresh
 
 segmentedImage=img_as_ubyte(segmentedImage)
@@ -17,3 +18,5 @@ segmentedImage=img_as_ubyte(segmentedImage)
 io.imsave(outputPath, segmentedImage)
 
 print('Done')
+
+
