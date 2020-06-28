@@ -19,5 +19,12 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 	}
 	
 	@Override
-	public void stopCommander() {}
+	public void stopCommander() {
+		//nothing to do in this case
+	}
+	
+	@Override
+	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex){
+		throw new RuntimeException("Command have not yet been implemented");
+	}
 }
