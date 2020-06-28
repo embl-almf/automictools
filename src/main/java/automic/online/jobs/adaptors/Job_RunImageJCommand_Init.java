@@ -1,19 +1,15 @@
 package automic.online.jobs.adaptors;
 
-import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.io.File;
 import java.util.concurrent.TimeUnit;
 
-import automic.online.microscope.ZeissKeys;
+import automic.online.microscope.ExternalScriptCommander;
 import automic.online.jobs.Job_Default;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
-import automic.utils.ArrIndUtils;
 import automic.utils.DebugVisualiserSettings;
-import automic.utils.roi.ParticleFilterer;
 import automic.utils.roi.ROIManipulator2D;
-import de.embl.cba.utils.ij.Close_all_forced;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -21,10 +17,6 @@ import ij.gui.Overlay;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
 import ij.measure.ResultsTable;
-import ij.plugin.Duplicator;
-import ij.plugin.ZProjector;
-import ij.plugin.filter.ParticleAnalyzer;
-import ij.plugin.filter.RankFilters;
 import ij.plugin.frame.RoiManager;
 import loci.plugins.BF;
 import loci.plugins.in.ImporterOptions;
@@ -37,7 +29,7 @@ public class Job_RunImageJCommand_Init  extends Job_Default{
 	public static final String KEY_Y_COLUMN_NAME="Y position column";
 	//public static final String KEY_Z_COLUMN_NAME="Z position column";
 	
-	public static final String KEY_NUCLEI_MAX_COUNT="Maximal number of objects to select";
+	public static final String KEY_BLOCK_COUNT="Block count";
 	public static final String KEY_DELAY_MILLIS="File opening delay (milliseconds)";
 
 	
@@ -45,16 +37,18 @@ public class Job_RunImageJCommand_Init  extends Job_Default{
 	private ImagePlus img=null;
 	private Point2D.Double[] identifiedPoints;
 	private Point2D.Double[] selectedPoints;
-	private double selectedZ;
+	//private double selectedZ;
 	private Roi[] identifiedCellRois;
 	
-	private String commmandName="Segment image";
+	private String commmandName="SmartImaging DetectAnimal";
 	private String xColumn="X";
 	private String yColumn="Y";
 	//private String zColumn="Z";
 	
-	private int nucMaxCount;
+	private int blockCount=2;
 	private int delayMillis=1000;
+	double x,y,xMic,yMic;
+	String well;
 	
 	@Override
 	protected void cleanIterOutput(){
@@ -66,13 +60,20 @@ public class Job_RunImageJCommand_Init  extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
-		super.clearSharedData();
+		//String oldExperimentName= (String)this.getSharedValue("Experiment Name");
+		
+		//super.clearSharedData();
 		currentTable.cleanRecord(curDInd);
 		currentTable.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 		
 		String Exper_nm=newImgFile.getParentFile().getName();
-		//Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
-		this.setSharedValue("Experiment Name", Exper_nm);
+		//if((oldExperimentName==null)||(!Exper_nm.equals(oldExperimentName))){
+		
+
+			//Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
+			this.setSharedValue("Experiment Name", Exper_nm);
+		//}			
+			
 		
 		TimeUnit.MILLISECONDS.sleep(delayMillis);		
 		//img=ImageOpenerWithBioformats.openImage(newImgFile);
@@ -120,24 +121,22 @@ public class Job_RunImageJCommand_Init  extends Job_Default{
 		rm.runCommand("Reset");
 		identifiedPoints=new Point2D.Double[rt.size()];
 		
-		double x,y;
+		
 		for(int iRow=0;iRow<rt.size();iRow++) {
-			x=rt.getValueAsDouble(rt.getColumnIndex(xColumn), iRow);
-			y=rt.getValueAsDouble(rt.getColumnIndex(yColumn), iRow);
+			x=rt.getValueAsDouble(rt.getColumnIndex("X"), iRow);
+			y=rt.getValueAsDouble(rt.getColumnIndex("Y"), iRow);
+			xMic=rt.getValueAsDouble(rt.getColumnIndex("X-mic"), iRow);
+			yMic=rt.getValueAsDouble(rt.getColumnIndex("Y-mic"), iRow);
+			well=rt.getStringValue(rt.getColumnIndex("Well"), iRow);
+			System.out.println("Well: "+well);
 			identifiedPoints[iRow]=new Point2D.Double(x, y);
 		}
 		
 		rt.reset();
 		
-		if (identifiedPoints.length<=nucMaxCount){
-			selectedPoints=identifiedPoints;
-		}
-		else{
-			int[] selectedIndexes=ArrIndUtils.getRandomIndexes(identifiedPoints.length, nucMaxCount);
-			selectedPoints=new Point2D.Double[nucMaxCount];
-			for (int i=0;i<nucMaxCount;i++)
-				selectedPoints[i]=identifiedPoints[selectedIndexes[i]];
-		}
+		
+		selectedPoints=identifiedPoints;
+		
 		
 		return true;
 		
@@ -172,35 +171,65 @@ public class Job_RunImageJCommand_Init  extends Job_Default{
 	@Override
 	public void  postProcessSuccess()throws Exception{
 		
-		//PointRoi saveRoi=null;
-		//form  comma-separated strings with coordinates
-		String xstr="", ystr="",zstr="";
-		// submit 3d points in future
+//		//PointRoi saveRoi=null;
+//		//form  comma-separated strings with coordinates
+//		String xstr="", ystr="",zstr="";
+//		// submit 3d points in future
 		for (int i=0;i<selectedPoints.length;i++){
-			if (i>0){
-				xstr+=";";
-				ystr+=";";
-				zstr+=";";
-			}
-			xstr+=selectedPoints[i].x;
-			ystr+=selectedPoints[i].y;
-			zstr+=selectedZ;
+//			if (i>0){
+//				xstr+=";";
+//				ystr+=";";
+//				zstr+=";";
+//			}
+//			xstr+=selectedPoints[i].x;
+//			ystr+=selectedPoints[i].y;
+//			zstr+=selectedZ;
+			currentTable.setNumericValue(x, curDInd, "X");
+			currentTable.setNumericValue(y, curDInd, "Y");
+			currentTable.setNumericValue(xMic, curDInd, "X-mic");
+			currentTable.setNumericValue(yMic, curDInd, "Y-mic");
+			currentTable.setStringValue(well, curDInd, "Well");
+			Integer lowZoomCounter=(Integer)this.getSharedValue("Low Zoom Counter");
+			if (lowZoomCounter==null)
+				lowZoomCounter=-1;
+			this.setSharedValue("Low Zoom Counter", lowZoomCounter+1);
+			this.recordSummaryDataset(true);
 		}
-
+//
+//		
+//		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr,ystr,zstr,"","","","","");
 		
-		ZeissKeys.submitCommandsToMicroscope("trigger1", xstr,ystr,zstr,"","","","","");
-		
+//		
 		saveRoisForImage(newImgFile, getOverlay().toArray());
+//		
+//		this.setSharedValue("Zoom Points", selectedPoints);
+//		this.setSharedValue("Zoom Counter", -1);
+//		this.setSharedValue("Selected Embryo Rois", identifiedCellRois);
+		Integer lowZoomCounter=(Integer)this.getSharedValue("Low Zoom Counter");
+		if (lowZoomCounter==null)
+			lowZoomCounter=-1;
+		Integer highZoomCounter=(Integer)this.getSharedValue("High Zoom Counter");
+		if (highZoomCounter==null)
+			highZoomCounter=-1;
 		
-		this.setSharedValue("Zoom Points", selectedPoints);
-		this.setSharedValue("Zoom Counter", -1);
-		this.setSharedValue("Selected Embryo Rois", identifiedCellRois);
+		
+		if ((lowZoomCounter-highZoomCounter)>=blockCount){
+			microscopeCommander.submitPositionsFromTable(new File(currentTable.getRootPath(),"summary_"+(String)getSharedValue("Experiment Name")+".txt").getAbsolutePath(), highZoomCounter+1, lowZoomCounter);
+			//ExternalScriptCommander.submitPositions_temp(new File(currentTable.getRootPath(),"summary_"+(String)getSharedValue("Experiment Name")+".txt"), highZoomCounter+1, lowZoomCounter);
+			//this.setSharedValue("High Zoom Counter", lowZoomCounter);
+		}
+		
 
 	}
 	
 	@Override
 	public void  postProcessFail()throws Exception{
 		this.recordSummaryDataset(false);
+		Integer lowZoomCounter=(Integer)this.getSharedValue("Low Zoom Counter");
+		if (lowZoomCounter==null)
+			lowZoomCounter=-1;
+		
+		this.setSharedValue("Low Zoom Counter", lowZoomCounter+1);
 	}
 	
 	
@@ -211,7 +240,7 @@ public class Job_RunImageJCommand_Init  extends Job_Default{
 		jobCollection.addParameter(KEY_X_COLUMN_NAME, null, xColumn, ParameterType.STRING_PARAMETER);
 		jobCollection.addParameter(KEY_Y_COLUMN_NAME, null, yColumn, ParameterType.STRING_PARAMETER);
 		
-		jobCollection.addParameter(KEY_NUCLEI_MAX_COUNT,null, 4, ParameterType.INT_PARAMETER);
+		jobCollection.addParameter(KEY_BLOCK_COUNT,null, blockCount, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_DELAY_MILLIS,null, delayMillis, ParameterType.INT_PARAMETER);
 
 		
@@ -224,7 +253,7 @@ public class Job_RunImageJCommand_Init  extends Job_Default{
 		this.xColumn=(String)_jobParameterCollection.getParameterValue(KEY_X_COLUMN_NAME);
 		this.yColumn=(String)_jobParameterCollection.getParameterValue(KEY_Y_COLUMN_NAME);
 		
-		this.nucMaxCount=(Integer)_jobParameterCollection.getParameterValue(KEY_NUCLEI_MAX_COUNT);
+		this.blockCount=(Integer)_jobParameterCollection.getParameterValue(KEY_BLOCK_COUNT);
 		this.delayMillis=(Integer)_jobParameterCollection.getParameterValue(KEY_DELAY_MILLIS);
 
 	}

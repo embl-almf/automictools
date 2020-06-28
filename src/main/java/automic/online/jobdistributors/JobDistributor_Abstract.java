@@ -109,6 +109,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			IJ.log("Start monitoring");
 			
 			this.setWatchpath(experimentFolderPath);
+			microscopeCommander = createMicroscopeCommander();
+
 			
 			this.fillJobList();
 			outputTable=this.constructTabModel(experimentFolderPath);
@@ -227,7 +229,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 				}
 				//
 				
-				job.initialise(_fileTag, _colTag, _visual);
+				job.initialise(_fileTag, _colTag, _visual,microscopeCommander);
 				JobList.add(job);
 			}catch (Exception ex){
 				Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
@@ -236,7 +238,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 	
 	public void addImageJob(Job_Default _job,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
-		_job.initialise(_fileTag, _colTag, _visual);
+		_job.initialise(_fileTag, _colTag, _visual,microscopeCommander);
 		JobList.add(_job);
 	}
 	
@@ -296,10 +298,12 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	
     public void startFolderMonitoring() throws Exception {
-		microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
 		
 		super.startMonitoring();
 		ewr=new ExceptionWriter(getWatchpath());
 	}
-
+    
+    public MicroscopeCommanderInterface createMicroscopeCommander() {
+    	return MicroscopeCommanderFactory.createMicroscopeCommander(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
+    }
 }
