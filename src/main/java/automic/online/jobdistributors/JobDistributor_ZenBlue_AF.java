@@ -66,7 +66,6 @@ public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implement
 	protected void setDebugConfiguration(){
 		final String searchPath="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900";
 		this.setGeneralOptions(searchPath, true, false);
-		this.fileExtension="czi";
 	}
 	
 	/**

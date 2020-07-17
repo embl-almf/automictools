@@ -97,4 +97,5 @@ public class ParameterCollection{
 		for (String key:parameterKeys)
 			_logger.sendMessage(key+": "+getParameterStringValue(key));
 	}
+	
 }

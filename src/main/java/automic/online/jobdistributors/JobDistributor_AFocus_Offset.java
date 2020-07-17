@@ -1,6 +1,8 @@
 package automic.online.jobdistributors;
 
 
+import ij.IJ;
+import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.gui.WaitForUserDialog;
 import ij.plugin.PlugIn;
@@ -82,7 +84,25 @@ public class JobDistributor_AFocus_Offset extends JobDistributor_Abstract implem
 	protected void setDebugConfiguration(){
 		final String searchPath="C:/tempDat/AutoMic_test";
 		this.setGeneralOptions(searchPath, true, false);
-		this.fileExtension="lsm";
+		//this.fileExtension="lsm";
 	}
+	
+	
+	/**
+	 * main method for debugging.
+	 * Sets debug configuration via the method defined for each JobDistributor implementation
+	 * Then executes JobDistributor
+	 * 
+	 */
+	public static void main(String[] args) {
+		Class<?> clazz = JobDistributor_AFocus_Offset.class;
+		new ImageJ();
+		
+
+		//IJ.runPlugIn(clazz.getName(),"Debug run");
+		IJ.runPlugIn(clazz.getName(),"");
+
+	}
+
 	
 }

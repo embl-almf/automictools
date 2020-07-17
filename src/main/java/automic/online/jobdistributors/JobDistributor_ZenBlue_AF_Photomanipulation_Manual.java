@@ -70,7 +70,6 @@ public class JobDistributor_ZenBlue_AF_Photomanipulation_Manual extends JobDistr
 	protected void setDebugConfiguration(){
 		final String searchPath="D:\\tempDat\\AutoMic-test";
 		this.setGeneralOptions(searchPath, true, false);
-		this.fileExtension="czi";
 	}
 	
 	/**

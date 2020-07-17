@@ -1,8 +1,6 @@
 package automic.online.jobdistributors;
 
 import ij.IJ;
-import ij.Prefs;
-import ij.io.DirectoryChooser;
 import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
 import ij.gui.WaitForUserDialog;
@@ -18,14 +16,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+
 import org.scijava.java3d.loaders.IncorrectFormatException;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 
 import automic.online.jobdistributors.xml.JobDistributorXMLWriter;
 import automic.online.jobs.Job_Default;
 import automic.online.microscope.MicroscopeCommanderFactory;
 import automic.online.microscope.MicroscopeCommanderInterface;
 import automic.parameters.ParameterCollection;
+import automic.parameters.ParameterType;
 import automic.parameters.gui.ParameterGuiManager;
+import automic.parameters.gui.ParameterPrefsManager;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.Utils;
@@ -33,16 +39,23 @@ import embl.almf.RunJythonOnMonitoredFiles;
 import de.embl.cba.utils.ij.Close_all_forced;
 
 public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn {
-	protected String fileExtension="lsm";
-//	private static final String roi_wd="exp_rois";
+
+	private static final String PREFS_PREFIX="Automic.JobDistributor";
+	
+	private static final String KEY_EXPERIMENT_PATH="Experiment folder";
+	private static final String KEY_CHANGED_FILES="Analyse changed files";
+	private static final String KEY_SHOW_DEMO="Show Demo";
+	private static final String KEY_SAVE_PARAMETERS="Save Parameters";
+	private static final String KEY_FILE_EXTENSION="Image File Extension";
+	private static final String KEY_FILL_JOB_PARAMETERS_FROM_FILE="Fill parameters from file";
+	private static final String KEY_INPUT_JOB_PARAMETERS="Input file with job parameters";
+	
+	
+	
+	protected ParameterCollection distributorParameters;
+	Node jobsNode; 
 	public static int xvis=Toolkit.getDefaultToolkit().getScreenSize().width-600;
 	public static int yvis=120;
-			
-	protected String experimentFolderPath="";
-
-	protected boolean showDemo=true;
-	private boolean analChange=false;
-	private boolean saveParameters=true;
 	
 	private TableModel outputTable=null;
 	private TableProcessor outputTableProcessor=null;
@@ -50,7 +63,6 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private ExceptionWriter ewr=null;
 
 	private final Close_all_forced closer=new Close_all_forced();
-//	private String Exper_nm=null;
 	private String curImgFnm=null;
 	private File imgFile=null;
 	
@@ -87,24 +99,42 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 	
 	public void setGeneralOptions(String _rootPath,boolean _showDemo, boolean _analyseChangedFiles){
-		this.experimentFolderPath=_rootPath;
-		this.analChange=_analyseChangedFiles;
-		this.showDemo=_showDemo;
+		distributorParameters.setParameterValue(KEY_EXPERIMENT_PATH, _rootPath);
+		distributorParameters.setParameterValue(KEY_CHANGED_FILES, _analyseChangedFiles);
+		distributorParameters.setParameterValue(KEY_SHOW_DEMO, _showDemo);
 	}
 	
 	@Override
 	public void run(String arg) {
-		if ((!arg.equals("Debug run"))||showDialogInDebugRun()){
-			if(!runStartDialog()){
-				IJ.showMessage("Job distributor was aborted by user.");
-				return;
-			}
-		}
-		else{//debug without dialog in run
-			this.setDebugConfiguration();
-		}
 		
 		try{
+
+			if ((Boolean)distributorParameters.getParameterValue(KEY_FILL_JOB_PARAMETERS_FROM_FILE)) {
+				DocumentBuilder documentBuilder;
+				documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+				Document xmlDocument=documentBuilder.parse(distributorParameters.getParameterStringValue(KEY_INPUT_JOB_PARAMETERS));
+				Element root = xmlDocument.getDocumentElement();
+				
+				
+				jobsNode = root.getElementsByTagName("jobs").item(0);
+
+			
+			}
+			
+			if ((!arg.equals("Debug run"))||showDialogInDebugRun()){
+				ParameterGuiManager startupDialog=new ParameterGuiManager(distributorParameters);
+				if(!startupDialog.refineParametersViaDialog("JobDistributorParameters")){
+					IJ.showMessage("Job distributor was aborted by user.");
+					return;
+				}
+			}
+			else{//debug without dialog in run
+				this.setDebugConfiguration();
+			}
+
+			
+			
+			String experimentFolderPath=distributorParameters.getParameterStringValue(KEY_EXPERIMENT_PATH);
 			//Start monitoring
 			IJ.log("Start monitoring");
 			
@@ -115,7 +145,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			outputTableProcessor=this.configureTableProcessor(outputTable);
 			//outTbl.setRootPath(pth);
 			
-			if(saveParameters) {
+			if((Boolean)distributorParameters.getParameterValue(KEY_SAVE_PARAMETERS)) {
 				Date date=new Date();
 				DateFormat dFormat=new SimpleDateFormat("YYYYMMdd-HHmmss");
 				String fileName=String.format("AutoMic_pareameters-%s.xml", dFormat.format(date));//"AutoMic_pareameters.xml";//
@@ -139,52 +169,30 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		}
 	}
 	
-	
-	private boolean runStartDialog(){
+	private ParameterCollection createDistributorParameters() {
+		ParameterCollection params=new ParameterCollection();
 		
-		//create new generic dialog and fill-in settings
-		GenericDialog gd_start=new GenericDialog("Monitoring startup");
-		gd_start.addCheckbox("Analyse changed files", Prefs.getBoolean("automic.JobDistributor_analChange", analChange));
-		gd_start.addCheckbox("Show demo", Prefs.getBoolean("automic.JobDistributor_showDemo", showDemo));
-		gd_start.addCheckbox("Save parameters", Prefs.getBoolean("automic.JobDistributor_saveParameters", saveParameters));
-		gd_start.addStringField("File Extension", Prefs.get("automic.JobDistributor_fileExtension", fileExtension));
-		this.putProtocolPreferencesToDialog(gd_start);
+		params.addParameter(KEY_FILE_EXTENSION, "lsm", null, ParameterType.STRING_PARAMETER);
+		params.addParameter(KEY_CHANGED_FILES, false, null, ParameterType.BOOL_PARAMETER);
+		params.addParameter(KEY_SHOW_DEMO, true, null, ParameterType.BOOL_PARAMETER);
+		params.addParameter(KEY_SAVE_PARAMETERS, true, null, ParameterType.BOOL_PARAMETER);
+		params.addParameter(KEY_EXPERIMENT_PATH, "", null, ParameterType.FOLDERPATH_PARAMETER);
+		params.addParameter(KEY_FILL_JOB_PARAMETERS_FROM_FILE, false, null, ParameterType.BOOL_PARAMETER);
+		params.addParameter(KEY_INPUT_JOB_PARAMETERS, "", null, ParameterType.FILEPATH_PARAMETER);
 		
-		gd_start.showDialog();
-      	if (gd_start.wasCanceled())
-      		return false;
-      	analChange=gd_start.getNextBoolean();
-      	showDemo=gd_start.getNextBoolean();
-      	saveParameters=gd_start.getNextBoolean();
-      	fileExtension=gd_start.getNextString();
-      	getProtocolPreferencesFromDialog(gd_start);
-      	
-		DirectoryChooser.setDefaultDirectory(Prefs.getString("automic.JobDistributor_pth",experimentFolderPath));
-		DirectoryChooser dc = new DirectoryChooser ("Set root directory for Online Image Analysis");
-		experimentFolderPath = dc.getDirectory();
-		if (experimentFolderPath==null)
-			return false;
-		experimentFolderPath=new File(experimentFolderPath).getAbsolutePath();//needed to remove last "\\" that sometimes appears in the path
-    //
-		IJ.log("Input parameters");
-		IJ.log("Analyse changed files: "+ analChange);
-		IJ.log("Show demo: "+ showDemo);
-		IJ.log("Save parameters: "+ saveParameters);
-		IJ.log("Root directory: "+ experimentFolderPath);
-		IJ.log("*******");
-    //
-		//save prefecences for future use
-		Prefs.set("automic.JobDistributor_analChange", analChange);
-		Prefs.set("automic.JobDistributor_showDemo", showDemo);
-		Prefs.set("automic.JobDistributor_saveParameters", saveParameters);
-		Prefs.set("automic.JobDistributor_pth", experimentFolderPath);
-		Prefs.set("automic.JobDistributor_fileExtension", fileExtension);
-		
-		return true;
+		return params;
 	}
+	
+	
 
 	public JobDistributor_Abstract(){
 		super();
+		distributorParameters=createDistributorParameters();
+		try{
+			ParameterPrefsManager.setParametersFromFijiPrefs(distributorParameters, PREFS_PREFIX);
+		}catch (Exception _ex){
+			throw new RuntimeException("Can not read parameters from Prefs");
+		}
 		JobList=new ArrayList<Job_Default>();
 		SharedData=new HashMap<String, Object>();
 
@@ -196,7 +204,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}	
 
 	public JobDistributor_Abstract(MicroscopeCommanderInterface _microscopeCommander){
-		
+		this();
 	}	
 	
 	
@@ -210,6 +218,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			try{
 				job=(Job_Default)_JobClass.newInstance();    //  ();
 
+
+				
 				//
 				ParameterCollection jobParameters=job.createJobParameters();
 				int nParameters=jobParameters.getNumberOfParameters();
@@ -245,6 +255,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 	
 	public void runDistributor()throws Exception{
+		ParameterPrefsManager.putParametersToFijiPrefs(distributorParameters, PREFS_PREFIX);
+		
 		Job_Default curImgJob;
 		
 		closer.run("");//IJ.run("Close all forced","");
@@ -263,7 +275,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		curImgJob.doJob(0,outputTable,outputTableProcessor,imgFile,true);
 		SharedData=curImgJob.getSharedData();
 		
-		if (showDemo&&curImgJob.getVisFlag())
+		if ((Boolean)distributorParameters.getParameterValue(KEY_SHOW_DEMO)&&curImgJob.getVisFlag())
 			curImgJob.visualise(xvis,yvis);
 	}
 	
@@ -272,7 +284,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		try{ //In case something goes wrong monitor does not have to crash. Current acquisition will not be recorded in summary file
 			String fpth = file.getCanonicalPath();
 			IJ.log("New file: " + fpth);
-			if (file.isFile() && fpth.substring(fpth.lastIndexOf(".")+1).equals(fileExtension)){
+			if (file.isFile() && fpth.substring(fpth.lastIndexOf(".")+1).equals(distributorParameters.getParameterStringValue(KEY_FILE_EXTENSION))){
 				imgFile=file;
 				runDistributor();
 			}
@@ -287,7 +299,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 
 	@Override
 	public void runOnChangedFile(File file) {
-		if(analChange)
+		if((Boolean)distributorParameters.getParameterValue(KEY_CHANGED_FILES))
 			runOnNewFile(file);
 	}
 

@@ -74,7 +74,7 @@ public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract impl
 	protected void setDebugConfiguration(){
 		final String searchPath="C:/tempDat/AutoMic_test";
 		this.setGeneralOptions(searchPath, true, false);
-		this.fileExtension="czi";
+		//this.fileExtension="czi";
 	}
 	
 	/**

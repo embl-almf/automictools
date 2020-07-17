@@ -70,7 +70,6 @@ public class JobDistributor_ZenBlue_AF_Photomanipulation_Cecog extends JobDistri
 	protected void setDebugConfiguration(){
 		final String searchPath="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana";
 		this.setGeneralOptions(searchPath, true, false);
-		this.fileExtension="czi";
 	}
 	
 	/**

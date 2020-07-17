@@ -6,6 +6,7 @@ import automic.parameters.ArrayParameter;
 import automic.parameters.Parameter;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
+import fiji.util.gui.GenericDialogPlus;
 import ij.gui.GenericDialog;
 
 public class ParameterGuiManager{
@@ -21,7 +22,7 @@ public class ParameterGuiManager{
 	
 	
 	private GenericDialog createGenericDialog(String _header)throws Exception{
-		GenericDialog gd=new GenericDialog(_header);
+		GenericDialogPlus gd=new GenericDialogPlus(_header);
 		
 		//for (int parameterIndex=0;parameterIndex<nParameters;parameterIndex++){
 		for (String key:keys){
@@ -51,6 +52,14 @@ public class ParameterGuiManager{
 					gd.addNumericField(key, (int)currentParameter.getValue(), 0);
 					break;
 		
+				case ParameterType.FILEPATH_PARAMETER:
+					gd.addFileField(key,(String)currentParameter.getValue());
+					break;
+					
+				case ParameterType.FOLDERPATH_PARAMETER:
+					gd.addDirectoryField(key,(String)currentParameter.getValue());
+					break;
+					
 				
 					
 				default:
@@ -91,6 +100,14 @@ public class ParameterGuiManager{
 					currentParameter.setValue((int)_dialog.getNextNumber());
 					break;
 					
+				case ParameterType.FILEPATH_PARAMETER:
+					currentParameter.setValue(_dialog.getNextString());
+					break;
+					
+				case ParameterType.FOLDERPATH_PARAMETER:
+					currentParameter.setValue(_dialog.getNextString());
+					break;
+					
 				default:
 					throw new Exception ("parameter can not be shown in GUI");
 			}
@@ -100,14 +117,15 @@ public class ParameterGuiManager{
 		
 	}
 	
-	public void refineParametersViaDialog(String _header)throws Exception{
+	public boolean refineParametersViaDialog(String _header)throws Exception{
 		GenericDialog gd=createGenericDialog(_header);
 		
 		gd.showDialog();
 		if(gd.wasCanceled())
-			return;
+			return false;
 		
 		this.fillParameterValuesFromDialog(gd);
+		return true;
 	}
 	
 	public ParameterCollection getParameterCollection(){
