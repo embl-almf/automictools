@@ -6,37 +6,27 @@ import java.util.concurrent.TimeUnit;
 import automic.online.jobs.Job_Default;
 import automic.online.microscope.ZeissLSM800;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.ImageStack;
-import ij.gui.Line;
 import ij.gui.Overlay;
 import ij.gui.Roi;
-import imagescience.transform.Turn;
-import imagescience.image.Image;
 
-public class Job_AutofocusInit_800  extends Job_Default{
+public class Job_Autofocus_ZenBlue  extends Job_Default{
 	//private static final Roi nullRoi=null;
 	private ImagePlus img=null;
 	int maxind=-1;
 	Roi ln=null;
-	Boolean isLineScan=null;
 	
 	@Override
 	protected void cleanIterOutput(){
 		img=null;
 		ln=null;
-		isLineScan=null;
 	}
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
 		super.clearSharedData();
-		currentTable.cleanRecord(curDInd);
-		//change the root path of the table to experiment folder
-		currentTable.setRootPath(newImgFile.getParentFile().getParent());
-		//
 		currentTable.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 		
 		String Exper_nm=newImgFile.getName();
@@ -44,7 +34,7 @@ public class Job_AutofocusInit_800  extends Job_Default{
 		this.setSharedValue("Experiment Name", Exper_nm);
 		TimeUnit.MILLISECONDS.sleep(1000);
 		img=ImageOpenerWithBioformats.openImage(newImgFile);
-		isLineScan=(img.getWidth()==1)||(img.getHeight()==1);
+		
 	}
 	
 	@Override
@@ -87,24 +77,14 @@ public class Job_AutofocusInit_800  extends Job_Default{
 	
 	@Override
 	protected Overlay createOverlay(){
-		Overlay o=new Overlay();
-		if(isLineScan&&(maxind>0))
-			o.add(new Line(0, img.getNSlices()-maxind, img.getWidth()-1, img.getNSlices()-maxind));
-		return o;
+		return new Overlay();
 	}
 	
 	@Override 
 	public void visualise(int _xvis, int _yvis){
-		if (isLineScan) {
-			ImagePlus transformedImage=new Turn().run(Image.wrap(img), 0, 0, 1).imageplus();//img.duplicate();
-			IJ.run(transformedImage, "TransformJ Turn", "z-angle=0 y-angle=0 x-angle=90");
-			this.visualiseImg(transformedImage, getOverlay(), _xvis, _yvis);
-		}else{
-			this.visualiseImg(img, getOverlay(), _xvis, _yvis);
-			if (maxind>0)
-				img.setSlice(maxind);
-
-		}
+		this.visualiseImg(img, getOverlay(), _xvis, _yvis);
+		if (maxind>0)
+			img.setSlice(maxind);
 	}
 	
 	
@@ -129,7 +109,7 @@ public class Job_AutofocusInit_800  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		Job_AutofocusInit_800 testJob=new Job_AutofocusInit_800();
+		Job_Autofocus_ZenBlue testJob=new Job_Autofocus_ZenBlue();
 		testJob.initialise(null, "AFocus", false);
 		testJob.testImageFile(new File("W:\\halavaty\\Tobias-LSM800-data\\20190219-183148\\AF\\AF--W0000--P0001-T0001.czi"));
 		//testJob.testJobMicTable(0, tblPth, tblFnm);

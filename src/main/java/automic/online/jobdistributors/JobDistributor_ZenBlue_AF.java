@@ -5,7 +5,7 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
-import automic.online.jobs.common.Job_AutofocusInit_800;
+import automic.online.jobs.common.Job_AutofocusInit_ZenBlue;
 import automic.online.jobs.common.Job_RecordFinish;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
@@ -20,7 +20,7 @@ public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implement
 		
 		
 		
-		super.addImageJob(Job_AutofocusInit_800.class,	"AF--",  "AF",	true);
+		super.addImageJob(Job_AutofocusInit_ZenBlue.class,	"AF--",  "AF",	true);
 		super.addImageJob(Job_RecordFinish.class,	"LowZoom--", "LowZoom",	true);
 	}
 	

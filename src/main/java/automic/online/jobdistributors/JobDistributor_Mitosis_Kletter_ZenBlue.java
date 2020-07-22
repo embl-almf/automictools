@@ -7,15 +7,15 @@ import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
 
 import automic.online.jobdistributors.JobDistributor_Abstract;
-import automic.online.jobs.common.Job_AutofocusInit_800;
-import automic.online.jobs.common.Job_Autofocus_800;
+import automic.online.jobs.common.Job_AutofocusInit_ZenBlue;
+import automic.online.jobs.common.Job_Autofocus_ZenBlue;
 import automic.online.jobs.common.Job_RecordFinish;
-import automic.online.jobs.common.Job_RunKnimeAnalysis;
+import automic.online.jobs.common.Job_Segment_Spindle_Kletter_Ilastik;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 
 
-public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract implements PlugIn {
+public class JobDistributor_Mitosis_Kletter_ZenBlue extends JobDistributor_Abstract implements PlugIn {
 	
 
 	
@@ -24,9 +24,9 @@ public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract impl
 		
 		
 		
-		super.addImageJob(Job_AutofocusInit_800.class,	"AF--",  "AF",	true);
-		super.addImageJob(Job_RunKnimeAnalysis.class,	"LowZoom--", "LowZoom",	true);
-		super.addImageJob(Job_Autofocus_800.class,	"AFHighZoom--",  "AFHighZoom",	true);
+		super.addImageJob(Job_AutofocusInit_ZenBlue.class,	"AF--",  "AF",	true);
+		super.addImageJob(Job_Segment_Spindle_Kletter_Ilastik.class,	"LowZoom--", "LowZoom",	true);
+		super.addImageJob(Job_Autofocus_ZenBlue.class,	"AFHighZoom--",  "AFHighZoom",	true);
 		super.addImageJob(Job_RecordFinish.class,	"HighZoom--", "HighZoom",	true);
 	}
 	
@@ -85,7 +85,7 @@ public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract impl
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = JobDistributor_LSM800_Feedback.class;
+		Class<?> clazz = JobDistributor_Mitosis_Kletter_ZenBlue.class;
 		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		//System.setProperty("plugins.dir", pluginsDir);
