@@ -11,7 +11,7 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.Roi;
-import ij.gui.WaitForUserDialog;
+//import ij.gui.WaitForUserDialog;
 import ij.plugin.frame.RoiManager;
 
 public abstract class PolygonRoisForZenBlue {
@@ -48,7 +48,7 @@ public abstract class PolygonRoisForZenBlue {
 			
 			
 			
-			ZeissLSM800.submitJobPixels(new File(imageFilePath), "jjj", null, null, null, rs);
+			ZeissLSM800.submitJobPixels(new File(imageFilePath), "jjj", null, rs);
 		}
 		catch (Exception ex){
 			logger.sendExceptionMessage("Crash During 3d ROI visualisation Test", ex);
