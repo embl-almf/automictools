@@ -114,7 +114,7 @@ public class Job_AutofocusInit_ZenBlue  extends Job_Default{
 	
 	@Override 
 	public void visualise(int _xvis, int _yvis){
-		
+		this.visualiseImg(img, getOverlay(), _xvis, _yvis);
 		/*
 		if (isLineScan) {
 			ImagePlus transformedImage=new Turn().run(Image.wrap(img), 0, 0, 1).imageplus();//img.duplicate();
