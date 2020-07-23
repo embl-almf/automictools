@@ -8,7 +8,9 @@ import com.eclipsesource.json.JsonArray;
 import com.eclipsesource.json.JsonObject;
 import java.awt.Rectangle;
 
+import automic.geom.Point3D;
 import automic.utils.FileUtils;
+import ij.gui.OvalRoi;
 import ij.gui.Roi;
 import java.awt.Polygon;
 
@@ -31,115 +33,12 @@ public abstract class ZeissLSM800 {
 	public static final String ROITYPE_KEY="TYPE";
 	public static final String ROIPOSITION_KEY="";
 	
-	
-	
 	public static final String NO_JOB_NAME="None";
 	
-	
-	public static void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, double[] _xPositions, double[] _yPositions, double[] _zPositions,double[] _xBleachPositions,double[] _yBleachPositions)throws Exception {
-		File decisionFile=getDecisionFile(_sourceImageFile);
-		JsonObject jObject=new JsonObject();
-		
-		JsonArray xValueArray=new JsonArray();
-		
-		if (_xPositions!=null) {
-			for (double v:_xPositions)
-				xValueArray.add(v);
-		}
 
-		JsonArray yValueArray=new JsonArray();
-		if (_yPositions!=null) {
-			for (double v:_yPositions)
-				yValueArray.add(v);
-		}
+	public static void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,
+			Roi[] _bleachRois)throws Exception {
 
-		
-		JsonArray zValueArray=new JsonArray();
-		if (_zPositions!=null) {
-			for (double v:_zPositions)
-				zValueArray.add(v);
-		}
-		JsonArray xBleachValueArray=new JsonArray();
-		if (_xBleachPositions!=null) {
-			for (double v:_xBleachPositions)
-				xBleachValueArray.add(v);
-		}
-
-		JsonArray yBleachValueArray=new JsonArray();
-		if (_yBleachPositions!=null) {
-			for (double v:_yBleachPositions)
-				yBleachValueArray.add(v);
-		}
-		
-		
-		
-		jObject.add(JOB_KEY, _jobNameToPerform);
-		jObject.add(X_KEY, xValueArray);
-		jObject.add(Y_KEY, yValueArray);
-		jObject.add(Z_KEY, zValueArray);
-		jObject.add(XBLEACH_KEY, xBleachValueArray);
-		jObject.add(YBLEACH_KEY, yBleachValueArray);
-		
-		writeJsonToFile(jObject, decisionFile);
-	}
-
-	public static void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, double[] _xPositions, double[] _yPositions, double[] _zPositions,
-									double[] _xBleachPositions,double[] _yBleachPositions,double[] _radiusValues)throws Exception {
-		File decisionFile=getDecisionFile(_sourceImageFile);
-		JsonObject jObject=new JsonObject();
-		
-		JsonArray xValueArray=new JsonArray();
-		
-		if (_xPositions!=null) {
-			for (double v:_xPositions)
-				xValueArray.add(v);
-		}
-
-		JsonArray yValueArray=new JsonArray();
-		if (_yPositions!=null) {
-			for (double v:_yPositions)
-				yValueArray.add(v);
-		}
-
-		
-		JsonArray zValueArray=new JsonArray();
-		if (_zPositions!=null) {
-			for (double v:_zPositions)
-				zValueArray.add(v);
-		}
-		JsonArray xBleachValueArray=new JsonArray();
-		if (_xBleachPositions!=null) {
-			for (double v:_xBleachPositions)
-				xBleachValueArray.add(v);
-		}
-
-		JsonArray yBleachValueArray=new JsonArray();
-		if (_yBleachPositions!=null) {
-			for (double v:_yBleachPositions)
-				yBleachValueArray.add(v);
-		}
-		
-		JsonArray radiusValueArray=new JsonArray();
-		if (_radiusValues!=null) {
-			for (double v:_radiusValues)
-				radiusValueArray.add(v);
-		}
-		
-		
-		jObject.add(JOB_KEY, _jobNameToPerform);
-		jObject.add(X_KEY, xValueArray);
-		jObject.add(Y_KEY, yValueArray);
-		jObject.add(Z_KEY, zValueArray);
-		jObject.add(XBLEACH_KEY, xBleachValueArray);
-		jObject.add(YBLEACH_KEY, yBleachValueArray);
-		jObject.add(RADIUS_KEY, radiusValueArray);
-
-		
-		writeJsonToFile(jObject, decisionFile);
-	}
-
-	public static void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, double[] _xPositions, double[] _yPositions, double[] _zPositions,
-		Roi[] _bleachRois)throws Exception {
 		File decisionFile=getDecisionFile(_sourceImageFile);
 		JsonObject jObject=new JsonObject();
 
@@ -148,14 +47,14 @@ public abstract class ZeissLSM800 {
 
 		
 		
-		if (_xPositions!=null) {
-			int nPositions=_xPositions.length;
+		if (_positions!=null) {
+			int nPositions=_positions.length;
 			for (int iPosition=0;iPosition<nPositions;iPosition++) {
 				String positionKey=String.format("Pos_%03d", iPosition+1);
 				JsonObject currentPosition=new JsonObject();
-				currentPosition.add(X_KEY, _xPositions[iPosition]);
-				currentPosition.add(Y_KEY, _yPositions[iPosition]);
-				currentPosition.add(Z_KEY, _zPositions[iPosition]);
+				addValueIfNotNull(_positions[iPosition].getX(), X_KEY, currentPosition);
+				addValueIfNotNull(_positions[iPosition].getY(), Y_KEY, currentPosition);
+				addValueIfNotNull(_positions[iPosition].getZ(), Z_KEY, currentPosition);
 				jpositions.add(positionKey, currentPosition);
 			}
 		}
@@ -209,21 +108,74 @@ public abstract class ZeissLSM800 {
 		}
 
 
-	jObject.add(JOB_KEY, _jobNameToPerform);
-	jObject.add(POSITIONS_KEY, jpositions);
-	jObject.add(ROIS_KEY, jrois);
+		jObject.add(JOB_KEY, _jobNameToPerform);
+		jObject.add(POSITIONS_KEY, jpositions);
+		jObject.add(ROIS_KEY, jrois);
+	
+	
+		writeJsonToFile(jObject, decisionFile);
+	}
 
+	public static void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D _position) 
+	throws Exception{
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, new Point3D[] {_position},null);
+	}
 
-	writeJsonToFile(jObject, decisionFile);
-}
-
+	public static void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions) 
+	throws Exception{
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null);
+	}
 	
 	
 	
+
+	@Deprecated
+	public static void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, double[] _xPositions, double[] _yPositions, double[] _zPositions,
+									double[] _xBleachPositions,double[] _yBleachPositions,double[] _radiusValues)throws Exception {
+		
+		
+		int nPositions=0;
+		
+		if (_xPositions!=null) {
+			nPositions=_xPositions.length;
+		}else if (_yPositions!=null) {
+			nPositions=_yPositions.length;
+		}else if (_zPositions!=null) {
+			nPositions=_zPositions.length;
+		}
+		
+		Point3D[] positions=new Point3D[nPositions];
+		
+		for (int iPosition=0;iPosition<nPositions;iPosition++) {
+			positions[iPosition]=new Point3D(getValueFromNonNullArray(_xPositions, iPosition),
+											 getValueFromNonNullArray(_yPositions, iPosition), 
+											 getValueFromNonNullArray(_zPositions, iPosition));
+		}
+		
+		int nRois=_xBleachPositions.length;
+		Roi[] rois=new Roi[nRois];
+		for (int iRoi=0;iRoi<nRois;iRoi++) {
+			rois[iRoi]=new OvalRoi(_xBleachPositions[iRoi]-_radiusValues[iRoi], _yBleachPositions[iRoi]-_radiusValues[iRoi], 2*_radiusValues[iRoi], 2*_radiusValues[iRoi]);
+		}
+		
+		
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, positions,rois);
+
+	}
+	 
+	
+
+	@Deprecated
+	public static void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, double[] _xPositions, double[] _yPositions, double[] _zPositions,double[] _xBleachPositions,double[] _yBleachPositions)throws Exception {
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, _xPositions, _yPositions, _zPositions,_xBleachPositions,_yBleachPositions,null);
+
+	}
+	
+	@Deprecated
 	public static void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, double[] _xPositions, double[] _yPositions, double[] _zPositions)throws Exception {
 		submitJobPixels(_sourceImageFile, _jobNameToPerform, _xPositions, _yPositions, _zPositions,null,null);
 	}
-
+	
 	
 	
 	private static File getDecisionFile(File _sourceImageFile){
@@ -235,5 +187,17 @@ public abstract class ZeissLSM800 {
 		Writer jSonWriter=new FileWriter(_outputFile);
 		_jObject.writeTo(jSonWriter);
 		jSonWriter.close();
+	}
+	
+	private static void addValueIfNotNull(Double _value,String _key, JsonObject _jObject) {
+		if (_value==null)
+			return;
+		_jObject.add(_key, _value);
+	}
+	
+	private static Double getValueFromNonNullArray(double[] _array, int _index) {
+		if (_array==null)
+			return null;
+		return _array[_index];
 	}
 }
