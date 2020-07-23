@@ -3,9 +3,11 @@ package automic.online.jobs.common;
 import java.io.File;
 import java.util.concurrent.TimeUnit;
 
+import automic.geom.Point3D;
 import automic.online.jobs.Job_Default;
 import automic.online.microscope.ZeissLSM800;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
+import automic.utils.roi.ROIManipulator2D;
 import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
@@ -21,13 +23,11 @@ public class Job_AutofocusInit_ZenBlue  extends Job_Default{
 	//private static final Roi nullRoi=null;
 	private ImagePlus img=null;
 	int maxind=-1;
-	Roi ln=null;
 	Boolean isLineScan=null;
 	
 	@Override
 	protected void cleanIterOutput(){
 		img=null;
-		ln=null;
 		isLineScan=null;
 	}
 	
@@ -132,14 +132,18 @@ public class Job_AutofocusInit_ZenBlue  extends Job_Default{
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, new double[]{img.getHeight()-maxind});
-		//saveRoiForImage(newImgFile,ln);
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", new Point3D(null,null,(double)maxind));
+		Roi[] rs=getOverlay().toArray();
+		if (!ROIManipulator2D.isEmptyRoiArr(rs))
+			saveRoisForImage(newImgFile,rs);
 	}
 
 	@Override
 	public void  postProcessOffline()throws Exception{
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, new double[]{img.getHeight()-maxind});
-		//saveRoiForImage(newImgFile,ln);
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", new Point3D(null,null,(double)maxind));
+		Roi[] rs=getOverlay().toArray();
+		if (!ROIManipulator2D.isEmptyRoiArr(rs))
+			saveRoisForImage(newImgFile,rs);
 	}
 
 	
