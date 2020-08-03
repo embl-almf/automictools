@@ -92,7 +92,7 @@ public class Job_Autofocus_ZenBlue  extends Job_Default{
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", new Point3D[]{new Point3D(null,null,(double)maxind)});
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", new Point3D(null,null,(double)maxind));
 		Roi[] rs=getOverlay().toArray();
 		if (!ROIManipulator2D.isEmptyRoiArr(rs))
 			saveRoisForImage(newImgFile,rs);
@@ -100,7 +100,7 @@ public class Job_Autofocus_ZenBlue  extends Job_Default{
 
 	@Override
 	public void  postProcessOffline()throws Exception{
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", new Point3D[]{new Point3D(null,null,(double)maxind)});
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", new Point3D(null,null,(double)maxind));
 		Roi[] rs=getOverlay().toArray();
 		if (!ROIManipulator2D.isEmptyRoiArr(rs))
 			saveRoisForImage(newImgFile,rs);

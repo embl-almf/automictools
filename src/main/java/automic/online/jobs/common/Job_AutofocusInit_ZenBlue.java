@@ -157,7 +157,7 @@ public class Job_AutofocusInit_ZenBlue  extends Job_Default{
 		
 		Job_AutofocusInit_ZenBlue testJob=new Job_AutofocusInit_ZenBlue();
 		testJob.initialise(null, "AFocus", false);
-		testJob.testImageFile(new File("X:\\group\\Aliaksandr\\tmp\\AF--W0000--P0001-T0001.czi"));
+		testJob.testImageFile(new File("X:\\group\\Aliaksandr\\test-Tobias-auto-20200724\\20200724-150541\\AF\\AF--W0000--P0001-T0001.czi"));
 		//testJob.testJobMicTable(0, tblPth, tblFnm);
 	}
 	
