@@ -15,6 +15,8 @@ import ij.gui.Roi;
 import java.awt.Polygon;
 
 public abstract class ZeissLSM800 {
+	public static String FEEDBACK_POSTFIX="_feedback.json";
+	
 	public static final String JOB_KEY="Job";
 	public static final String X_KEY="X";
 	public static final String Y_KEY="Y";
@@ -179,7 +181,7 @@ public abstract class ZeissLSM800 {
 	
 	
 	private static File getDecisionFile(File _sourceImageFile){
-		String newFileName=FileUtils.cutExtension(_sourceImageFile.getName())+"_feedback.json";
+		String newFileName=FileUtils.cutExtension(_sourceImageFile.getName())+FEEDBACK_POSTFIX;
 		return new File(_sourceImageFile.getParentFile(),newFileName);
 	}
 	
