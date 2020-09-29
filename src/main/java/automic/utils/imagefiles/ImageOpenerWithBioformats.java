@@ -80,7 +80,7 @@ public class ImageOpenerWithBioformats {
 		ImagePlus img=imgs[0];
 		
 		if(turnLineScans&&((img.getWidth()==1)||(img.getHeight()==1))) {
-			img=new Turn().run(Image.wrap(img), 0, 0, -1).imageplus();//img.duplicate();
+			img=new Turn().run(Image.wrap(img), 0, 0, 1).imageplus();//img.duplicate();
 			//IJ.run(transformedImage, "TransformJ Turn", "z-angle=0 y-angle=0 x-angle=90");
 		}
 		
