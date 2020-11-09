@@ -21,7 +21,7 @@ public class JobDistributor_ZenBlue_AF_Photomanipulation_Manual extends JobDistr
 		
 		
 		
-		super.addImageJob(Job_AutofocusInit_ZenBlue.class,						"AF--",  "AF",	true);
+		super.addImageJob(Job_AutofocusInit_ZenBlue.class,					"AF--",  "AF",	true);
 		super.addImageJob(Job_GetMultipleManualBleachRois_ZenBlue.class,	"Selection--", "Selection",	true);
 		super.addImageJob(Job_RecordFinish.class,							"PA--", "PA",	true);
 

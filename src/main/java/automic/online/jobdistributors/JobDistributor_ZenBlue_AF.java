@@ -10,7 +10,6 @@ import automic.online.jobs.common.Job_RecordFinish;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 
-
 public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implements PlugIn {
 	
 
@@ -64,7 +63,7 @@ public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implement
 	
 	@Override
 	protected void setDebugConfiguration(){
-		final String searchPath="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900";
+		final String searchPath="X:\\group\\Aliaksandr\\test_Feedback_LSM900";
 		this.setGeneralOptions(searchPath, true, false);
 	}
 	
@@ -95,8 +94,8 @@ public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implement
 		//setDebugConfiguration();
 		
 
-		//IJ.runPlugIn(clazz.getName(),"Debug run");
-		IJ.runPlugIn(clazz.getName(),"");
+		IJ.runPlugIn(clazz.getName(),"Debug run");
+		//IJ.runPlugIn(clazz.getName(),"");
 
 	}
 	
