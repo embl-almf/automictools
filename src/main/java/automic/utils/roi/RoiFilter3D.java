@@ -290,6 +290,31 @@ public class RoiFilter3D {
 		
 	}
 	
+	public void filterDistanceRefObject(Object3D _referenceObject, double _minDistance,double _maxDistance,boolean _inPixels){
+		if (_referenceObject==null){
+			if (Double.isInfinite(_maxDistance))
+				return;
+			else{
+				this.setAllPassedFlags(false);
+				return;
+			}
+		}
+		
+		double distance;
+		Object3D targetObject;
+		for (int i=0;i<nObj;i++){
+			if (Passed[i]){//check only those ROIs which were not filtered out before
+				targetObject=objects.getObject(i);
+				if (_inPixels)
+					distance=targetObject.distBorderPixel(_referenceObject);
+				else
+					distance=targetObject.distBorderUnit(_referenceObject);
+				Passed[i]=(distance>=_minDistance)&&(distance<=_maxDistance);
+			}
+		}
+		
+	}
+	
 	private void setAllPassedFlags(boolean _value){
 		for (int i=0;i<nObj;i++)
 			Passed[i]=_value;
