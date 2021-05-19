@@ -24,9 +24,15 @@ To perform these and other types of complex fluorescent microscopy experiments i
 Customisable workflow procedures trigger execution of image analysis functions. Information about all acquired images, identified regions and decisions made by the system is stored in a special data structure that is exported from the software as a text table. Our visualisation module imports this table and provides a GUI to efficiently navigate through the acquired datasets and show segmentation results as overlays on acquired images. The data is also used by post-acquisition analysis procedures to import raw images and link quantifications to corresponding image and ROI files.
 
 
+# Documentation
+
+- [Installation guidelines](./Documentation/manual.md)
+
+
 ## Contributors
 
-Aliaksandr Halavatyi (ALMF, EMBL): development and support.
+- Aliaksandr Halavatyi (ALMF, EMBL): development and support.
+- Manuel Gunkel (ALMF, EMBL): development and support.
 
 
 ## Related projects
