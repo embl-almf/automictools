@@ -3,6 +3,7 @@ import java.io.File;
 import java.util.Date;
 import java.util.Map;
 
+import automic.online.microscope.MicroscopeCommanderInterface;
 import automic.online.microscope.ZeissKeys;
 import automic.parameters.ParameterCollection;
 import automic.table.TableModel;
@@ -51,6 +52,8 @@ public class Job_Default {
 	protected String imgColumnNm;	//tag of the file columns in the output table where triggering image is stored
 	protected String fileTag;		//unique name of the triggering tag
 	protected boolean visOnline;	//flag telling whether visualisation should run online
+	protected MicroscopeCommanderInterface microscopeCommander;
+	
 	
 	private Map<String,Object> sharData;
 
@@ -62,10 +65,16 @@ public class Job_Default {
 	 * @param _visOnline	whether visualisation procedure to be called online
 	 */
 	public void initialise(String _fTag,String _colNm, boolean _visOnline){
+		this.initialise(_fTag, _colNm, _visOnline, null);
+	}
+	
+	public void initialise(String _fTag,String _colNm, boolean _visOnline, MicroscopeCommanderInterface _microscopeCommander){
 		this.fileTag=_fTag;
 		this.imgColumnNm=_colNm;
 		this.visOnline=_visOnline;
+		this.microscopeCommander=_microscopeCommander;
 	}
+	
 	
 	public String getFileTag(){
 		return fileTag;

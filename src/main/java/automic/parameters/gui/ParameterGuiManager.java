@@ -6,6 +6,7 @@ import automic.parameters.ArrayParameter;
 import automic.parameters.Parameter;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
+import automic.parameters.SelectionParameter;
 import fiji.util.gui.GenericDialogPlus;
 import ij.gui.GenericDialog;
 
@@ -33,6 +34,15 @@ public class ParameterGuiManager{
 				gd.addStringField(key, (String)currentParameter.getStringValue());
 				continue;
 			}
+			
+			
+			if (currentParameter instanceof SelectionParameter) {
+				String[] options=((SelectionParameter)currentParameter).getOptionsAsStringArray();
+				gd.addChoice(key, options, options[0]);
+				continue;
+			}
+			
+			
 			
 			switch (currentParameter.getType()) {
 				case ParameterType.STRING_PARAMETER:
@@ -81,6 +91,12 @@ public class ParameterGuiManager{
 				currentParameter.setValueFromString(_dialog.getNextString());
 				continue;
 			}
+			
+			if (currentParameter instanceof SelectionParameter) {
+				currentParameter.setValueFromString(_dialog.getNextChoice());
+				continue;
+			}
+
 			
 			switch (currentParameter.getType()) {
 				case ParameterType.STRING_PARAMETER:

@@ -15,6 +15,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -40,6 +41,8 @@ import de.embl.cba.utils.ij.Close_all_forced;
 
 public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn {
 
+	
+	
 	private static final String PREFS_PREFIX="Automic.JobDistributor";
 	
 	private static final String KEY_EXPERIMENT_PATH="Experiment folder";
@@ -49,8 +52,12 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private static final String KEY_FILE_EXTENSION="Image File Extension";
 	private static final String KEY_FILL_JOB_PARAMETERS_FROM_FILE="Fill parameters from file";
 	private static final String KEY_INPUT_JOB_PARAMETERS="Input file with job parameters";
+	private static final String KEY_MICROSCOPE_COMMANDER="Microscope commander";
 	
+
 	
+	private Map<String,Class<? extends MicroscopeCommanderInterface>> microscopeCommanderMap;
+
 	
 	protected ParameterCollection distributorParameters;
 	Node jobsNode; 
@@ -180,6 +187,12 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		params.addParameter(KEY_FILL_JOB_PARAMETERS_FROM_FILE, false, null, ParameterType.BOOL_PARAMETER);
 		params.addParameter(KEY_INPUT_JOB_PARAMETERS, "", null, ParameterType.FILEPATH_PARAMETER);
 		
+		Set<String> keySet=microscopeCommanderMap.keySet();
+		String[] commanderNames=keySet.toArray(new String[keySet.size()]);
+		params.addSelectionParameter(KEY_MICROSCOPE_COMMANDER, commanderNames[0], commanderNames[0], ParameterType.STRING_PARAMETER, commanderNames);
+		
+		
+		
 		return params;
 	}
 	
@@ -187,7 +200,14 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 
 	public JobDistributor_Abstract(){
 		super();
+		
+		microscopeCommanderMap=MicroscopeCommanderFactory.identifyCommanders();
+		
 		distributorParameters=createDistributorParameters();
+		
+		microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
+		
+		
 		try{
 			ParameterPrefsManager.setParametersFromFijiPrefs(distributorParameters, PREFS_PREFIX);
 		}catch (Exception _ex){
@@ -237,7 +257,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 				}
 				//
 				
-				job.initialise(_fileTag, _colTag, _visual);
+				job.initialise(_fileTag, _colTag, _visual, microscopeCommander);
 				JobList.add(job);
 			}catch (Exception ex){
 				Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
@@ -308,8 +328,11 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	
     public void startFolderMonitoring() throws Exception {
-		microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
-		
+		//microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
+		IJ.log("Created microscope commander: "+ microscopeCommander);
+
+    	
+    	
 		super.startMonitoring();
 		ewr=new ExceptionWriter(getWatchpath());
 	}
