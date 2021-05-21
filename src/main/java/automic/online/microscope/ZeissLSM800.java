@@ -4,7 +4,7 @@ import java.io.File;
 import java.io.Writer;
 import java.io.FileWriter;
 
-import com.eclipsesource.json.JsonArray;
+//import com.eclipsesource.json.JsonArray;
 import com.eclipsesource.json.JsonObject;
 import java.awt.Rectangle;
 
@@ -14,7 +14,8 @@ import ij.gui.OvalRoi;
 import ij.gui.Roi;
 import java.awt.Polygon;
 
-public abstract class ZeissLSM800 {
+@Deprecated
+public abstract class ZeissLSM800{
 	public static String FEEDBACK_POSTFIX="_feedback.json";
 	
 	public static final String JOB_KEY="Job";
@@ -64,6 +65,14 @@ public abstract class ZeissLSM800 {
 		if (_bleachRois!=null) {
 			for (Roi thisRoi:_bleachRois){
 				String roiKey=thisRoi.getName();
+				if(roiKey==null) {
+					int counter=0;
+					do {
+						counter++;
+						roiKey=String.format("R%04d", counter);
+					} while (jrois.names().contains(roiKey));
+				}
+				
 				JsonObject currentJRoi=new JsonObject();
 				int roiType=thisRoi.getType();
 				switch (roiType){
