@@ -85,6 +85,14 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 		if (_bleachRois!=null) {
 			for (Roi thisRoi:_bleachRois){
 				String roiKey=thisRoi.getName();
+				if(roiKey==null) {
+					int counter=0;
+					do {
+						counter++;
+						roiKey=String.format("R%04d", counter);
+					} while (jrois.names().contains(roiKey));
+				}
+
 				JsonObject currentJRoi=new JsonObject();
 				int roiType=thisRoi.getType();
 				switch (roiType){
