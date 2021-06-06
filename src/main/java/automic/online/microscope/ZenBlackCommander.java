@@ -42,9 +42,5 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 		submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null);
 	}
 	
-	@Override
-	public MicroscopeControllerInterface createMicroscopeController() {
-		return null;
-	}
 
 }

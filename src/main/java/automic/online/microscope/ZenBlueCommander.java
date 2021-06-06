@@ -185,9 +185,5 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 		return _array[_index];
 	}
 	
-	@Override
-	public MicroscopeControllerInterface createMicroscopeController() {
-		return null;
-	}
 
 }
