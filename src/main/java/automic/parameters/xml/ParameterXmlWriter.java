@@ -1,6 +1,8 @@
 package automic.parameters.xml;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -57,12 +59,12 @@ public class ParameterXmlWriter {
 		return document;
 	}
 	
-	private void writeDocumentToFile(Document _document){
+	private void writeDocumentToFile(Document _document) throws FileNotFoundException{
 		TransformerFactory transformerFactory = TransformerFactory.newInstance();
 		
 		DOMSource source = new DOMSource(_document);
         
-		StreamResult result = new StreamResult(targetFile);
+		StreamResult result = new StreamResult(new FileOutputStream(targetFile));
 		
 		try{
 

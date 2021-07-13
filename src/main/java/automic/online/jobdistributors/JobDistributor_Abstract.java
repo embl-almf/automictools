@@ -51,7 +51,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private static final String KEY_SAVE_PARAMETERS="Save Parameters";
 	private static final String KEY_FILE_EXTENSION="Image File Extension";
 	private static final String KEY_FILL_JOB_PARAMETERS_FROM_FILE="Fill parameters from file";
-	private static final String KEY_INPUT_JOB_PARAMETERS="Input file with job parameters";
+	private static final String KEY_INPUT_JOB_PARAMETERS="Input file with job paramters";
 	private static final String KEY_MICROSCOPE_COMMANDER="Microscope commander";
 	
 

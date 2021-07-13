@@ -1,6 +1,7 @@
 package automic.postaq.pipeline.xml;
 
 import java.io.File;
+import java.io.FileOutputStream;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -102,7 +103,7 @@ public class PipelineXMLWriter {
 		
 		DOMSource source = new DOMSource(_document);
         
-		StreamResult result = new StreamResult(targetFile);
+		StreamResult result = new StreamResult(new FileOutputStream(targetFile));
 		transformer.transform(source, result);
 		// Output to console for testing
         StreamResult consoleResult =	new StreamResult(System.out);
