@@ -103,12 +103,14 @@ public class PipelineXMLWriter {
 		
 		DOMSource source = new DOMSource(_document);
         
-		StreamResult result = new StreamResult(new FileOutputStream(targetFile));
+		FileOutputStream fos = new FileOutputStream(targetFile);
+		StreamResult result = new StreamResult(fos);
 		transformer.transform(source, result);
 		// Output to console for testing
         StreamResult consoleResult =	new StreamResult(System.out);
         transformer.transform(source, consoleResult);
-		
+        
+        fos.close();
 	}
 	
 	public void writePipelineToFile(PipelineInterface _pipeline, File _file)throws Exception{
