@@ -179,11 +179,4 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 		_jObject.add(_key, _value);
 	}
 	
-	private static Double getValueFromNonNullArray(double[] _array, int _index) {
-		if (_array==null)
-			return null;
-		return _array[_index];
-	}
-	
-
 }

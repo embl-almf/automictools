@@ -11,6 +11,14 @@ public class Point3D {
 		z=_z;
 	}
 	
+
+	public Point3D(Integer _xInt, Integer _yInt, Integer _zInt) {
+		x=(_xInt==null)?null:Double.valueOf(_xInt);
+		y=(_yInt==null)?null:Double.valueOf(_yInt);
+		z=(_zInt==null)?null:Double.valueOf(_zInt);
+	}
+
+	
 	public Double getX(){
 		return x;
 	}
@@ -22,6 +30,25 @@ public class Point3D {
 	public Double getZ(){
 		return z;
 	}
+	
+	public Integer getXInteger(){
+		if (x==null)
+			return null;
+		return x.intValue();
+	}
+	
+	public Integer getYInteger(){
+		if (y==null)
+			return null;
+		return y.intValue();
+	}
+
+	public Integer getZInteger(){
+		if (z==null)
+			return null;
+		return z.intValue();
+	}
+	
 	
 	public void setX(Double _x) {
 		x=_x;
