@@ -33,7 +33,8 @@ public abstract class ParameterPrefsManager{
 					break;
 	
 				case ParameterType.INT_PARAMETER:
-					currentParameter.setValue(Prefs.get(prefsKey, (Integer)currentParameter.getValue()));
+					//need to cast here because Prefs.get returns double value
+					currentParameter.setValue((int)(Prefs.get(prefsKey, (Integer)currentParameter.getValue())));
 					break;
 		
 				case ParameterType.FILEPATH_PARAMETER:

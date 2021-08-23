@@ -46,7 +46,7 @@ public class ParameterGuiManager{
 			
 			switch (currentParameter.getType()) {
 				case ParameterType.STRING_PARAMETER:
-					gd.addStringField(key, (String)currentParameter.getValue());
+					gd.addStringField(key, (String)currentParameter.getValue(),25);
 					break;
 	
 					
@@ -55,19 +55,20 @@ public class ParameterGuiManager{
 					break;
 					
 				case ParameterType.DOUBLE_PARAMETER:
-					gd.addNumericField(key, (double)currentParameter.getValue(), 3);
+					gd.addNumericField(key, (double)currentParameter.getValue(), 3,25,"");
 					break;
 	
 				case ParameterType.INT_PARAMETER:
-					gd.addNumericField(key, (int)currentParameter.getValue(), 0);
+					
+					gd.addNumericField(key, (int)currentParameter.getValue(), 0,25,"");
 					break;
 		
 				case ParameterType.FILEPATH_PARAMETER:
-					gd.addFileField(key,(String)currentParameter.getValue());
+					gd.addFileField(key,(String)currentParameter.getValue(),25);
 					break;
 					
 				case ParameterType.FOLDERPATH_PARAMETER:
-					gd.addDirectoryField(key,(String)currentParameter.getValue());
+					gd.addDirectoryField(key,(String)currentParameter.getValue(),25);
 					break;
 					
 				
