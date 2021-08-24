@@ -205,14 +205,13 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		
 		distributorParameters=createDistributorParameters();
 		
-		microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
-		
-		
 		try{
 			ParameterPrefsManager.setParametersFromFijiPrefs(distributorParameters, PREFS_PREFIX);
 		}catch (Exception _ex){
 			throw new RuntimeException("Can not read parameters from Prefs");
 		}
+
+
 		JobList=new ArrayList<Job_Default>();
 		SharedData=new HashMap<String, Object>();
 
@@ -229,7 +228,9 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	
 	public void addImageJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
-		
+		if (microscopeCommander==null)
+	    	microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
+
 		
 		Job_Default job;
 		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
@@ -266,7 +267,11 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 	
 	public void addImageJob(Job_Default _job,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
-		_job.initialise(_fileTag, _colTag, _visual);
+		if (microscopeCommander==null)
+	    	microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
+
+		
+		_job.initialise(_fileTag, _colTag, _visual,microscopeCommander);
 		JobList.add(_job);
 	}
 	
@@ -328,8 +333,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	
     public void startFolderMonitoring() throws Exception {
-		//microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
-		IJ.log("Created microscope commander: "+ microscopeCommander);
+
+    	IJ.log("Created microscope commander: "+ microscopeCommander);
 
     	
     	
