@@ -48,7 +48,6 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 	private Point3D[] identifiedPoints;
 	private Point3D[] selectedPoints;
 
-	private Roi[] bleachRois;
 	int timeDelay=1000;
 
 	private String scriptPath="";
@@ -80,7 +79,6 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		identifiedObjectRois=null;
 		identifiedPoints=null;
 		selectedPoints=null;
-		bleachRois=null;
 	}
 	
 	@Override
@@ -201,7 +199,7 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		
 		this.microscopeCommander.submitJobPixels(newImgFile, "", selectedPoints);
 		
-		int nPositions=bleachRois.length;
+		int nPositions=selectedPoints.length;
 		IJ.log(String.format("Launcing HighZoom imaging job with %d selected regions", nPositions));
 		
 		
@@ -224,10 +222,6 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 
 	@Override
 	public void postProcessOffline(){
-		boolean selectionMade=!ROIManipulator2D.isEmptyRoiArr(bleachRois);
-		IJ.log("Selection made: "+selectionMade);
-		if (selectionMade)
-			IJ.log("Number of selected bleach ROIs " + bleachRois.length);
 		
 		this.visualise(1000, 120);
 	}
