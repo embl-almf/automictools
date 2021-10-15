@@ -5,6 +5,8 @@ import java.util.concurrent.TimeUnit;
 
 import automic.geom.Point3D;
 import automic.online.jobs.Job_Default;
+import automic.parameters.ParameterCollection;
+import automic.parameters.ParameterType;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
 import ij.ImageJ;
@@ -16,11 +18,17 @@ import ij.gui.ProfilePlot;
 import ij.gui.Roi;
 
 public class Job_AutofocusInit_Commander  extends Job_Default{
+	public static final String KEY_FOCUS_SLICE_OFFSET="Slice offset";
+
+	
 	//private static final Roi nullRoi=null;
 	private ImagePlus img=null;
 	int maxind=-1;
 	int zSubmit=-1;
 	Boolean isLineScan=null;
+	
+	int sliceOffset=0;
+
 	
 	@Override
 	protected void cleanIterOutput(){
@@ -134,6 +142,21 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 		}
 	}
 	
+	
+	@Override
+	public ParameterCollection createJobParameters(){
+		ParameterCollection jobCollection=new ParameterCollection();
+		
+		jobCollection.addParameter(KEY_FOCUS_SLICE_OFFSET, null, sliceOffset, ParameterType.INT_PARAMETER);
+		
+		return jobCollection;
+	}
+
+	@Override
+	public void parseInputParameterValues(ParameterCollection _jobParameterCollection){
+		this.sliceOffset=(Integer)_jobParameterCollection.getParameterValue(KEY_FOCUS_SLICE_OFFSET);
+	}
+
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
