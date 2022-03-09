@@ -146,6 +146,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			IJ.log("Start monitoring");
 			
 			this.setWatchpath(experimentFolderPath);
+			microscopeCommander = createMicroscopeCommander();
+
 			
 			this.fillJobList();
 			outputTable=this.constructTabModel(experimentFolderPath);
@@ -341,5 +343,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		super.startMonitoring();
 		ewr=new ExceptionWriter(getWatchpath());
 	}
-
+    
+    public MicroscopeCommanderInterface createMicroscopeCommander() {
+    	return MicroscopeCommanderFactory.createMicroscopeCommander(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
+    }
 }

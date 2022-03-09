@@ -75,18 +75,64 @@ public class Job_Default {
 		this.microscopeCommander=_microscopeCommander;
 	}
 	
+	public void initialise(String _fTag,String _colNm, boolean _visOnline) {
+		throw new  RuntimeException("to be implemented for offline testing");
+	}
+	
+	public int getCurDInd() {
+		return curDInd;
+	}
+	
+	public void setCurDInd(int _curDInd) {
+		curDInd=_curDInd;
+	}
+	
+	public MicroscopeCommanderInterface getMicroscopeCommander() {
+		return microscopeCommander;
+	}
+	
 	
 	public String getFileTag(){
 		return fileTag;
+	}
+	
+	public void setFileTag(String _fileTag) {
+		fileTag=_fileTag;
+	}
+	
+	public TableModel getCurrentTable() {
+		return currentTable;
+	}
+	
+	public File getNewImgFile() {
+		return newImgFile;
 	}
 	
 	public String getColTag(){
 		return imgColumnNm;
 	}
 	
+	public String getImgColumnNm(){
+		return imgColumnNm;
+	}
+	
+	public void setImgColumnNm(String _imgColumnNm){
+		imgColumnNm=_imgColumnNm;
+	}
+
+	
 	public boolean getVisFlag(){
 		return visOnline;
 	}
+
+	public boolean getVisOnline(){
+		return visOnline;
+	}
+	
+	public void setVisOnline(boolean _visOnline){
+		visOnline=_visOnline;
+	}
+
 	
 	protected Overlay getOverlay(){
 		return ovl;
@@ -334,21 +380,21 @@ public class Job_Default {
 	}
 
 	
-	protected static void saveRoisForImage(File _imgFl,Roi[] _rs)throws Exception{
+	public static void saveRoisForImage(File _imgFl,Roi[] _rs)throws Exception{
 		ROIManipulator2D.saveRoisToFile(_imgFl.getParent(), FileUtils.cutExtension(_imgFl.getName()), _rs);
 	}
 
-	protected static void saveRoiForImage(File _imgFl,Roi _r)throws Exception{
+	public static void saveRoiForImage(File _imgFl,Roi _r)throws Exception{
 		Roi[] rs=new Roi[1];
 		rs[0]=_r;
 		ROIManipulator2D.saveRoisToFile(_imgFl.getParent(), FileUtils.cutExtension(_imgFl.getName()), rs);
 	}
 
-	protected static void save3DRoisForImage(File _imgFl,RoiSelector3D _rSel)throws Exception{
+	public static void save3DRoisForImage(File _imgFl,RoiSelector3D _rSel)throws Exception{
 		_rSel.saveWithTags(_imgFl.getParent(),FileUtils.cutExtension(_imgFl.getName()));
 	}
 	
-	protected static Roi[] getRoisForImage(File _imgFl)throws Exception{
+	public static Roi[] getRoisForImage(File _imgFl)throws Exception{
 		File roiFl=new File(_imgFl.getParent(),FileUtils.changeExtension(_imgFl.getName(),ROIManipulator2D.ext));
 		return (roiFl.exists())?ROIManipulator2D.flsToRois(roiFl):null;
 	}
