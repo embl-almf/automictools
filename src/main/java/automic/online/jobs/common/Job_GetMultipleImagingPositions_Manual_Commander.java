@@ -1,4 +1,4 @@
-package automic.online.jobs.frap;
+package automic.online.jobs.common;
 
 import java.awt.Color;
 import java.awt.Polygon;
@@ -22,7 +22,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import automic.online.jobs.Job_Default;
-import automic.online.microscope.ZeissLSM800;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
@@ -38,7 +37,7 @@ import ij.gui.Toolbar;
 import loci.plugins.in.ImporterOptions;
 import mcib3d.geom.Point3D;
 
-public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
+public class Job_GetMultipleImagingPositions_Manual_Commander extends Job_Default{
 	public static final String INPUT_IMG_TAG="Selection";
 	//public static String FRAP_IMG_TAG="PA";
 	
@@ -50,7 +49,7 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	public static final String KEY_RESPONCE_TIME="Time to wait for responce";
 	public static final String KEY_USE_ROIS_TIME_END="Proceed with selected ROIs if time expires";
 	public static final String KEY_CAN_MOVE_ROI="Can move Roi after drawing";
-	//public static final String KEY_REGION_TYPE="Bleacing region type (circle, rectangle, polygon)";
+	public static final String KEY_REGION_TYPE="Region type (circle, rectangle, polygon)";
 	//TODO: for now only "circle" is implemented in ZenBlue interface. Implement other shapes in future
 	public static final String KEY_BLEACH_RADIUS="Bleach radius for circle";
 	
@@ -72,7 +71,7 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	private boolean useRoisTimeEnd=true;
 	private boolean canMoveRoi=false;
 	
-	private String regionType="circle";
+	private String regionType=CIRCLE_REGION;
 	private int bleachRadius=40;
 	
 	//String xRoisString;
@@ -184,6 +183,10 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 			inImg.setOverlay(o);
 			IJ.log(String.format("%d ROIs are currently selected",selectedRoiManager.selectedRegions.size()));
 		}
+		
+		public Roi[] getSelectedRois() {
+			return selectedRegions.toArray(new Roi[selectedRegions.size()]);
+		}
 
 	}
 	
@@ -266,7 +269,7 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	/**
 	 * initialise all service classes and structures
 	 */
-	public	Job_GetMultipleManualBleachRois_ZenBlue(){
+	public	Job_GetMultipleImagingPositions_Manual_Commander(){
 		super();
 	}
 	
@@ -279,15 +282,17 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
-		super.clearSharedData();
+		//super.clearSharedData();
+		
+		TimeUnit.MILLISECONDS.sleep(2000);
 		
 		ImageOpenerWithBioformats.colorMode=ImporterOptions.COLOR_MODE_COMPOSITE;
 		inImg=ImageOpenerWithBioformats.openImage(newImgFile);
 		selectedRoiManager= new SelectionManadgement();
 		
-		String Exper_nm=newImgFile.getName();
-		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
-		this.setSharedValue("Experiment Name", Exper_nm);
+		//String Exper_nm=newImgFile.getName();
+		//Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
+		//this.setSharedValue("Experiment Name", Exper_nm);
 		super.preProcessOnline();
 	}
 	
@@ -425,6 +430,17 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 
 	}
 	
+	private Roi[] convertSelectedRoiArrayToOverlayRoiArray(Roi[] _selectedRoiArray) {
+		Roi[] overlayRoiArray=new Roi[_selectedRoiArray.length];
+		for (int i=0;i<_selectedRoiArray.length;i++) {
+			overlayRoiArray[i]=convertSelectedRoiToOverlayRoi(_selectedRoiArray[i]);
+		}
+		
+		return overlayRoiArray;
+	}
+
+	
+	
 	/**
 	 * visualises results of image analysis
 	 */
@@ -441,9 +457,9 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	@Override
 	public void postProcessSuccess()throws Exception{
 		selectedRoiManager.updateCommandArrays();
-		ZeissLSM800.submitJobPixels(newImgFile, null, null, null, null,selectedRoiManager.xPositions,selectedRoiManager.yPositions,selectedRoiManager.radiusValues);
-
-		//ZeissKeys.submitCommandsToMicroscope("trigger1",""+(inImg.getWidth()/2.0-1),""+(inImg.getHeight()/2.0-1),"0",selectedRoiManager.roiTypeCommandString,selectedRoiManager.roiAimCommandString, selectedRoiManager.xCommandString, selectedRoiManager.yCommandString,"");
+		
+		this.microscopeCommander.submitJobPixels(newImgFile, "", null, convertSelectedRoiArrayToOverlayRoiArray(selectedRoiManager.getSelectedRois()));
+		
 		IJ.log(String.format("Launcing photomanipulation imaging job with %d selected regions", this.selectedRoiManager.selectedRegions.size()));
 		
 		int nRois=selectedRoiManager.selectedRegions.size();
@@ -458,7 +474,9 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 	public void postProcessFail()throws Exception{
 		super.postProcessFail();
 		selectedRoiManager.updateCommandArrays();
-		ZeissLSM800.submitJobPixels(newImgFile, null, null, null, null,selectedRoiManager.xPositions,selectedRoiManager.yPositions,selectedRoiManager.radiusValues);
+		this.microscopeCommander.submitJobPixels(newImgFile, "", null, new Roi[0]);
+
+		//ZeissLSM800.submitJobPixels(newImgFile, null, null, null, null,selectedRoiManager.xPositions,selectedRoiManager.yPositions,selectedRoiManager.radiusValues);
 
 
 		IJ.log("No region was selected. Continue with selection imaging job");
@@ -482,6 +500,7 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 		jobCollection.addParameter(KEY_RESPONCE_TIME, null, responceTime, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_USE_ROIS_TIME_END, null, useRoisTimeEnd, ParameterType.BOOL_PARAMETER);
 		jobCollection.addParameter(KEY_CAN_MOVE_ROI, null, canMoveRoi, ParameterType.BOOL_PARAMETER);
+		jobCollection.addParameter(KEY_REGION_TYPE, null, regionType, ParameterType.STRING_PARAMETER);
 
 		
 		jobCollection.addParameter(KEY_BLEACH_RADIUS, null, bleachRadius, ParameterType.INT_PARAMETER);
@@ -496,6 +515,8 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 		this.responceTime=(Integer)_jobParameterCollection.getParameterValue(KEY_RESPONCE_TIME);
 		this.useRoisTimeEnd=(Boolean)_jobParameterCollection.getParameterValue(KEY_USE_ROIS_TIME_END);
 		this.canMoveRoi=(Boolean)_jobParameterCollection.getParameterValue(KEY_CAN_MOVE_ROI);
+		
+		this.regionType=(String)_jobParameterCollection.getParameterValue(KEY_REGION_TYPE);
 		
 		this.bleachRadius=(Integer)_jobParameterCollection.getParameterValue(KEY_BLEACH_RADIUS);
 	}
@@ -541,7 +562,7 @@ public class Job_GetMultipleManualBleachRois_ZenBlue extends Job_Default{
 		
 		final String tblAPth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200204-084938\\summary_.txt";
 		final String imgFnm="LowZoom--W0000--P0002-T0001.czi";
-		Job_GetMultipleManualBleachRois_ZenBlue testJob=new Job_GetMultipleManualBleachRois_ZenBlue();
+		Job_GetMultipleImagingPositions_Manual_Commander testJob=new Job_GetMultipleImagingPositions_Manual_Commander();
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));
 	}

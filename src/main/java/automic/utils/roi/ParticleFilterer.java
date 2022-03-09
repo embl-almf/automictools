@@ -1,5 +1,6 @@
 package automic.utils.roi;
 import java.awt.Polygon;
+import java.util.Random;
 
 import automic.utils.ArrIndUtils;
 import ij.IJ;
@@ -334,6 +335,25 @@ public class ParticleFilterer{
 			}
 		}
 	}
+	
+	public void selectRandomObjects(int _nsel)throws Exception{
+		Random rand=new Random();
+		
+		int[] passedInds=this.getPassedInds();
+		int nPassed=passedInds.length;
+		
+		if (nPassed<_nsel)
+			throw new Exception("ParticleFilterer.selectObjects: specified number of objects to select bigger that number of available objects");
+		
+		
+		while(passedInds.length>_nsel) {
+			int testInd=passedInds[rand.nextInt(passedInds.length)];
+			Passed[testInd]=false;
+			
+			passedInds=getPassedInds();
+		}
+	}
+
 	
 	private double getPolygonArea(Polygon p) {
 		if (p==null) return Double.NaN;

@@ -20,4 +20,13 @@ public class SelectionParameter extends Parameter{
 		if (options.indexOf(_value)<0)
 			throw new IllegalArgumentException("Specified value is not in the permitted list");
 	}
+	
+	public String[] getOptionsAsStringArray() {
+		String[] optionsArray=new String[options.size()];
+		for (int i=0;i<options.size();i++) {
+			optionsArray[i]=options.get(i).toString();
+		}
+		
+		return optionsArray;
+	}
 }

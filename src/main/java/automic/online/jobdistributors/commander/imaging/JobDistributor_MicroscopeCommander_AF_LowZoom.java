@@ -1,27 +1,25 @@
-package automic.online.jobdistributors;
+package automic.online.jobdistributors.commander.imaging;
 
 
 import ij.IJ;
 import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
-import automic.online.jobs.common.Job_AutofocusInit_800;
+import automic.online.jobdistributors.JobDistributor_Abstract;
+import automic.online.jobs.common.Job_AutofocusInit_Commander;
 import automic.online.jobs.common.Job_RecordFinish;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 
 
-public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implements PlugIn {
-	
-
+public class JobDistributor_MicroscopeCommander_AF_LowZoom extends JobDistributor_Abstract  implements PlugIn{
 	
 	@Override
 	protected void fillJobList(){
 		
-		
-		
-		super.addImageJob(Job_AutofocusInit_800.class,	"AF--",  "AF",	true);
-		super.addImageJob(Job_RecordFinish.class,	"LowZoom--", "LowZoom",	true);
+		super.addImageJob(Job_AutofocusInit_Commander.class,				"AF--",  "AF",	true);
+		super.addImageJob(Job_RecordFinish.class,							"LowZoom--", "LowZoom",	true);
+
 	}
 	
 	@Override
@@ -32,7 +30,7 @@ public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implement
 		
 		outTbl.addFileColumns("AF", "IMG");
 		outTbl.addFileColumns("LowZoom", "IMG");
-
+		
 		outTbl.addValueColumn("Success", "BOOL");
 		
 		outTbl.addRow(new Object[outTbl.getColumnCount()]);
@@ -64,9 +62,8 @@ public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implement
 	
 	@Override
 	protected void setDebugConfiguration(){
-		final String searchPath="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900";
+		final String searchPath="D:\\tempDat\\AutoMic-test";
 		this.setGeneralOptions(searchPath, true, false);
-		this.fileExtension="czi";
 	}
 	
 	/**
@@ -77,7 +74,7 @@ public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implement
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = JobDistributor_ZenBlue_AF.class;
+		Class<?> clazz = JobDistributor_MicroscopeCommander_AF_LowZoom.class;
 		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		//System.setProperty("plugins.dir", pluginsDir);
@@ -100,5 +97,4 @@ public class JobDistributor_ZenBlue_AF extends JobDistributor_Abstract implement
 		IJ.runPlugIn(clazz.getName(),"");
 
 	}
-	
 }

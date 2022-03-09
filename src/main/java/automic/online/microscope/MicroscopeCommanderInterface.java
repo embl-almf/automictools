@@ -1,7 +1,11 @@
 package automic.online.microscope;
 
+import java.io.File;
+
+
+import automic.geom.Point3D;
 import automic.parameters.ParameterCollection;
-import automic.table.TableModel;
+import ij.gui.Roi;
 
 public interface MicroscopeCommanderInterface {
 	public void parseSettings(ParameterCollection _microscopeSettings);
@@ -13,5 +17,11 @@ public interface MicroscopeCommanderInterface {
 	
 	public void stopCommander();
 	
-	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex);
+	
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,Roi[] _bleachRois)throws Exception;
+
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D _position) throws Exception;
+
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions) throws Exception;
+	
 }

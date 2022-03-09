@@ -3,30 +3,29 @@ package automic.online.jobs.common;
 import java.io.File;
 import java.util.concurrent.TimeUnit;
 
+import automic.geom.Point3D;
 import automic.online.jobs.Job_Default;
 import automic.online.microscope.ZeissLSM800;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
-import ij.IJ;
+import automic.utils.roi.ROIManipulator2D;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.ImageStack;
 import ij.gui.Line;
 import ij.gui.Overlay;
+import ij.gui.ProfilePlot;
 import ij.gui.Roi;
-import imagescience.transform.Turn;
-import imagescience.image.Image;
 
-public class Job_AutofocusInit_800  extends Job_Default{
+public class Job_AutofocusInit_ZenBlue  extends Job_Default{
 	//private static final Roi nullRoi=null;
 	private ImagePlus img=null;
 	int maxind=-1;
-	Roi ln=null;
+	int zSubmit=-1;
 	Boolean isLineScan=null;
 	
 	@Override
 	protected void cleanIterOutput(){
 		img=null;
-		ln=null;
 		isLineScan=null;
 	}
 	
@@ -43,28 +42,61 @@ public class Job_AutofocusInit_800  extends Job_Default{
 		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
 		this.setSharedValue("Experiment Name", Exper_nm);
 		TimeUnit.MILLISECONDS.sleep(1000);
+		ImageOpenerWithBioformats.turnLineScans=true;
 		img=ImageOpenerWithBioformats.openImage(newImgFile);
-		isLineScan=(img.getWidth()==1)||(img.getHeight()==1);
+		isLineScan=(img.getNSlices()==1);
 	}
 	
 	@Override
 	protected void preProcessOffline()throws Exception{
 		//img=ImageOpenerWithBioformats.openImage(currentTable.getFile(curDInd, imgColumnNm, "IMG"));
+		ImageOpenerWithBioformats.turnLineScans=true;
 		img=ImageOpenerWithBioformats.openImage(newImgFile);
+		isLineScan=(img.getNSlices()==1);
 	}
 	
 	
 	@Override
 	protected boolean runProcessing()throws Exception{
-		//find focus and send to the microscope macro
-		//img.setRoi(0,0,img.getWidth(), img.getHeight());
-		//double [] vals=new ProfilePlot(img,true).getProfile();
-		//img.setRoi((Roi)null);
-		//int npoints=vals.length;
-
 		
+		if (isLineScan) {
+			maxind=getFocusValueLine(img);
+			zSubmit=img.getHeight()-maxind-1;
+		}else {
+			maxind=getFocusValueFrameStack(img);
+			zSubmit=maxind;
+		}
+
+		return true;
+		
+	}
+	
+	private int getFocusValueLine(ImagePlus _image) {
+
+		//find focus and send to the microscope macro
+		_image.setRoi(0,0,_image.getWidth(), _image.getHeight());
+		double [] vals=new ProfilePlot(_image,true).getProfile();
+		_image.setRoi((Roi)null);
+		int npoints=vals.length;
 		double maxv=0;
-		maxind=-1;
+		int max_id=-1;
+		for (int i=0;i<npoints;i++){
+			if (vals[i]>maxv){
+				max_id=i;
+				maxv=vals[i];
+			}
+		}
+		
+		return max_id;
+
+	}
+	
+	private int getFocusValueFrameStack(ImagePlus _image) {
+		//find focus and send to the microscope macro
+		_image.setRoi((Roi)null);
+
+		double maxv=0;
+		int max_id=-1;
 		
 		ImageStack stack=img.getStack();
 		int nSlices=stack.getSize();
@@ -73,51 +105,50 @@ public class Job_AutofocusInit_800  extends Job_Default{
 		for (int i=0;i<nSlices;i++){
 			currentValue=stack.getProcessor(i+1).getStatistics().mean;
 			if (currentValue>maxv){
-				maxind=i;
+				max_id=i;
 				maxv=currentValue;
 			}
 		}
 		
-		//ln=new Line(0,maxind,img.getWidth(),maxind);
-		//ln.setStrokeColor(Color.ORANGE);
-		
-		return true;
-		
+		return max_id;
+
 	}
+	
 	
 	@Override
 	protected Overlay createOverlay(){
 		Overlay o=new Overlay();
+		
 		if(isLineScan&&(maxind>0))
-			o.add(new Line(0, img.getNSlices()-maxind, img.getWidth()-1, img.getNSlices()-maxind));
+			o.add(new Line(0, maxind, img.getWidth()-1, maxind));
 		return o;
 	}
 	
 	@Override 
 	public void visualise(int _xvis, int _yvis){
-		if (isLineScan) {
-			ImagePlus transformedImage=new Turn().run(Image.wrap(img), 0, 0, 1).imageplus();//img.duplicate();
-			IJ.run(transformedImage, "TransformJ Turn", "z-angle=0 y-angle=0 x-angle=90");
-			this.visualiseImg(transformedImage, getOverlay(), _xvis, _yvis);
-		}else{
-			this.visualiseImg(img, getOverlay(), _xvis, _yvis);
-			if (maxind>0)
-				img.setSlice(maxind);
+		this.visualiseImg(img, getOverlay(), _xvis, _yvis);
 
+		if ((!isLineScan) && (maxind>0)) {
+			img.setSlice(maxind);
 		}
 	}
 	
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, new double[]{maxind});
-		//saveRoiForImage(newImgFile,ln);
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", new Point3D(null,null,(double)zSubmit));
+		Roi[] rs=getOverlay().toArray();
+		if (!ROIManipulator2D.isEmptyRoiArr(rs))
+			saveRoisForImage(newImgFile,rs);
 	}
 
 	@Override
 	public void  postProcessOffline()throws Exception{
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, new double[]{maxind});
-		//saveRoiForImage(newImgFile,ln);
+		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", new Point3D(null,null,(double)zSubmit));
+		Roi[] rs=getOverlay().toArray();
+		if (!ROIManipulator2D.isEmptyRoiArr(rs))
+			saveRoisForImage(newImgFile,rs);
+		this.visualise(1000, 100);
 	}
 
 	
@@ -129,9 +160,9 @@ public class Job_AutofocusInit_800  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		Job_AutofocusInit_800 testJob=new Job_AutofocusInit_800();
+		Job_AutofocusInit_ZenBlue testJob=new Job_AutofocusInit_ZenBlue();
 		testJob.initialise(null, "AFocus", false);
-		testJob.testImageFile(new File("W:\\halavaty\\Tobias-LSM800-data\\20190219-183148\\AF\\AF--W0000--P0001-T0001.czi"));
+		testJob.testImageFile(new File("X:\\group\\Aliaksandr\\User_data\\Marco_Cosenza\\test-AF-update\\AF--W0000--P0001-T0001.czi"));
 		//testJob.testJobMicTable(0, tblPth, tblFnm);
 	}
 	

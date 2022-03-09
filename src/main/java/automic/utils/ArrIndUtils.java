@@ -49,7 +49,7 @@ public abstract class ArrIndUtils{
 	 * tests whether given index is in the array
 	 * @param _targInd
 	 * @param _refInds
-	 * @return
+	 * @return 
 	 */
 	public boolean isIndexInArray(int _targInd, int[] _refInds){
 		if (_refInds==null) return false;

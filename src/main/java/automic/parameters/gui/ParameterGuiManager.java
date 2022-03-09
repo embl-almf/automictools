@@ -6,6 +6,8 @@ import automic.parameters.ArrayParameter;
 import automic.parameters.Parameter;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
+import automic.parameters.SelectionParameter;
+import fiji.util.gui.GenericDialogPlus;
 import ij.gui.GenericDialog;
 
 public class ParameterGuiManager{
@@ -21,7 +23,7 @@ public class ParameterGuiManager{
 	
 	
 	private GenericDialog createGenericDialog(String _header)throws Exception{
-		GenericDialog gd=new GenericDialog(_header);
+		GenericDialogPlus gd=new GenericDialogPlus(_header);
 		
 		//for (int parameterIndex=0;parameterIndex<nParameters;parameterIndex++){
 		for (String key:keys){
@@ -33,9 +35,18 @@ public class ParameterGuiManager{
 				continue;
 			}
 			
+			
+			if (currentParameter instanceof SelectionParameter) {
+				String[] options=((SelectionParameter)currentParameter).getOptionsAsStringArray();
+				gd.addChoice(key, options, options[0]);
+				continue;
+			}
+			
+			
+			
 			switch (currentParameter.getType()) {
 				case ParameterType.STRING_PARAMETER:
-					gd.addStringField(key, (String)currentParameter.getValue());
+					gd.addStringField(key, (String)currentParameter.getValue(),25);
 					break;
 	
 					
@@ -44,13 +55,22 @@ public class ParameterGuiManager{
 					break;
 					
 				case ParameterType.DOUBLE_PARAMETER:
-					gd.addNumericField(key, (double)currentParameter.getValue(), 3);
+					gd.addNumericField(key, (double)currentParameter.getValue(), 3,25,"");
 					break;
 	
 				case ParameterType.INT_PARAMETER:
-					gd.addNumericField(key, (int)currentParameter.getValue(), 0);
+					
+					gd.addNumericField(key, (int)currentParameter.getValue(), 0,25,"");
 					break;
 		
+				case ParameterType.FILEPATH_PARAMETER:
+					gd.addFileField(key,(String)currentParameter.getValue(),25);
+					break;
+					
+				case ParameterType.FOLDERPATH_PARAMETER:
+					gd.addDirectoryField(key,(String)currentParameter.getValue(),25);
+					break;
+					
 				
 					
 				default:
@@ -73,6 +93,12 @@ public class ParameterGuiManager{
 				continue;
 			}
 			
+			if (currentParameter instanceof SelectionParameter) {
+				currentParameter.setValueFromString(_dialog.getNextChoice());
+				continue;
+			}
+
+			
 			switch (currentParameter.getType()) {
 				case ParameterType.STRING_PARAMETER:
 					currentParameter.setValue(_dialog.getNextString());
@@ -91,6 +117,14 @@ public class ParameterGuiManager{
 					currentParameter.setValue((int)_dialog.getNextNumber());
 					break;
 					
+				case ParameterType.FILEPATH_PARAMETER:
+					currentParameter.setValue(_dialog.getNextString());
+					break;
+					
+				case ParameterType.FOLDERPATH_PARAMETER:
+					currentParameter.setValue(_dialog.getNextString());
+					break;
+					
 				default:
 					throw new Exception ("parameter can not be shown in GUI");
 			}
@@ -100,14 +134,15 @@ public class ParameterGuiManager{
 		
 	}
 	
-	public void refineParametersViaDialog(String _header)throws Exception{
+	public boolean refineParametersViaDialog(String _header)throws Exception{
 		GenericDialog gd=createGenericDialog(_header);
 		
 		gd.showDialog();
 		if(gd.wasCanceled())
-			return;
+			return false;
 		
 		this.fillParameterValuesFromDialog(gd);
+		return true;
 	}
 	
 	public ParameterCollection getParameterCollection(){

@@ -1,6 +1,12 @@
 package automic.online.microscope;
 
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+import org.reflections.Reflections;
+
 import automic.parameters.ParameterCollection;
 import automic.utils.Utils;
 
@@ -11,6 +17,25 @@ public abstract class MicroscopeCommanderFactory {
 
 	//public static final String OLYMPUS_FV3000="Olympus_FV3000";
 
+	
+	public static Map<String,Class<? extends MicroscopeCommanderInterface>> identifyCommanders(){
+
+		Map<String,Class<? extends MicroscopeCommanderInterface>> microscopeCommanderMap=new HashMap<>();
+		
+		Reflections reflections = new Reflections("automic.online.microscope");
+		
+		Set<Class<? extends MicroscopeCommanderInterface>> microscopeCommanderClasses =  reflections.getSubTypesOf(MicroscopeCommanderInterface.class);
+		
+		
+		for (Class<? extends MicroscopeCommanderInterface> type : microscopeCommanderClasses) {
+			microscopeCommanderMap.put(type.getSimpleName(), type);
+		}
+		
+		return microscopeCommanderMap;
+	}
+
+	
+	
 	
 	public static MicroscopeCommanderInterface createMicroscopeCommander(String _microscopeTypeTag, ParameterCollection _commanderParameters){
 		switch (_microscopeTypeTag) {

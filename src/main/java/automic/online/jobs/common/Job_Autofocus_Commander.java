@@ -3,16 +3,17 @@ package automic.online.jobs.common;
 import java.io.File;
 import java.util.concurrent.TimeUnit;
 
+import automic.geom.Point3D;
 import automic.online.jobs.Job_Default;
-import automic.online.microscope.ZeissLSM800;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
+import automic.utils.roi.ROIManipulator2D;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.ImageStack;
 import ij.gui.Overlay;
 import ij.gui.Roi;
 
-public class Job_Autofocus_800  extends Job_Default{
+public class Job_Autofocus_Commander  extends Job_Default{
 	//private static final Roi nullRoi=null;
 	private ImagePlus img=null;
 	int maxind=-1;
@@ -90,14 +91,18 @@ public class Job_Autofocus_800  extends Job_Default{
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, new double[]{maxind});
-		//saveRoiForImage(newImgFile,ln);
+		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D(null,null,(double)maxind));
+		Roi[] rs=getOverlay().toArray();
+		if (!ROIManipulator2D.isEmptyRoiArr(rs))
+			saveRoisForImage(newImgFile,rs);
 	}
 
 	@Override
 	public void  postProcessOffline()throws Exception{
-		ZeissLSM800.submitJobPixels(newImgFile, "spindle-LZ", null, null, new double[]{maxind});
-		//saveRoiForImage(newImgFile,ln);
+		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D(null,null,(double)maxind));
+		Roi[] rs=getOverlay().toArray();
+		if (!ROIManipulator2D.isEmptyRoiArr(rs))
+			saveRoisForImage(newImgFile,rs);
 	}
 
 	
@@ -109,7 +114,7 @@ public class Job_Autofocus_800  extends Job_Default{
 		// start ImageJ
 		new ImageJ();
 		
-		Job_Autofocus_800 testJob=new Job_Autofocus_800();
+		Job_Autofocus_Commander testJob=new Job_Autofocus_Commander();
 		testJob.initialise(null, "AFocus", false);
 		testJob.testImageFile(new File("W:\\halavaty\\Tobias-LSM800-data\\20190219-183148\\AF\\AF--W0000--P0001-T0001.czi"));
 		//testJob.testJobMicTable(0, tblPth, tblFnm);

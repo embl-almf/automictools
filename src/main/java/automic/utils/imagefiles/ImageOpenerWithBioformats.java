@@ -16,6 +16,8 @@ import loci.plugins.in.ImporterOptions;
 
 import java.lang.Exception;
 
+import automic.geom.Point3D;
+
 import java.io.File;
 import java.io.IOException;
 
@@ -197,5 +199,44 @@ public class ImageOpenerWithBioformats {
 		
 		return imgs[0];		
 	}
+	
+	public static Point3D getVoxelSizeUm(String _imageFilePath)throws Exception {
+		
+		ImageReader reader = new ImageReader();
+		IMetadata omeMeta = MetadataTools.createOMEXMLMetadata();
+		reader.setMetadataStore(omeMeta);
+		reader.setId(_imageFilePath);
+		
+		double xSize=omeMeta.getPixelsPhysicalSizeX(0).value().doubleValue();
+		double ySize=omeMeta.getPixelsPhysicalSizeY(0).value().doubleValue();
+		double zSize=omeMeta.getPixelsPhysicalSizeZ(0).value().doubleValue();
+
+		reader.close();
+		
+		return new Point3D(xSize, ySize, zSize);
+	}
+	
+	public static Point3D getVoxelSizeNm(String _imageFilePath) throws Exception {
+		Point3D voxelSizeInUm=getVoxelSizeUm(_imageFilePath);
+		
+		return new Point3D(voxelSizeInUm.getX()*1000, voxelSizeInUm.getY()*1000, voxelSizeInUm.getZ()*1000);
+	}
+	
+	public static Point3D getImageSizePx(String _imageFilePath)throws Exception {
+		
+		ImageReader reader = new ImageReader();
+		IMetadata omeMeta = MetadataTools.createOMEXMLMetadata();
+		reader.setMetadataStore(omeMeta);
+		reader.setId(_imageFilePath);
+		
+		double xSize=omeMeta.getPixelsSizeX(0).getValue();
+		double ySize=omeMeta.getPixelsSizeY(0).getValue();
+		double zSize=omeMeta.getPixelsSizeZ(0).getValue();
+
+		reader.close();
+		
+		return new Point3D(xSize, ySize, zSize);
+	}
+	
 
 }

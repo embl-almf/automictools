@@ -54,6 +54,7 @@ public class Job_Default {
 	protected boolean visOnline;	//flag telling whether visualisation should run online
 	protected MicroscopeCommanderInterface microscopeCommander;
 	
+	
 	private Map<String,Object> sharData;
 
 	
@@ -63,6 +64,10 @@ public class Job_Default {
 	 * @param _colNm		column Tag of new File identified
 	 * @param _visOnline	whether visualisation procedure to be called online
 	 */
+	public void initialise(String _fTag,String _colNm, boolean _visOnline){
+		this.initialise(_fTag, _colNm, _visOnline, null);
+	}
+	
 	public void initialise(String _fTag,String _colNm, boolean _visOnline, MicroscopeCommanderInterface _microscopeCommander){
 		this.fileTag=_fTag;
 		this.imgColumnNm=_colNm;
@@ -85,6 +90,7 @@ public class Job_Default {
 	public MicroscopeCommanderInterface getMicroscopeCommander() {
 		return microscopeCommander;
 	}
+	
 	
 	public String getFileTag(){
 		return fileTag;

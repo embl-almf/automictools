@@ -1,33 +1,29 @@
-package automic.online.jobdistributors;
+package automic.online.jobdistributors.commander.imaging;
 
 
 import ij.IJ;
 import ij.ImageJ;
 import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
-
 import automic.online.jobdistributors.JobDistributor_Abstract;
-import automic.online.jobs.common.Job_AutofocusInit_800;
-import automic.online.jobs.common.Job_Autofocus_800;
+import automic.online.jobs.common.Job_AutofocusInit_Commander;
+import automic.online.jobs.common.Job_GetMultipleImagingPositions_Manual_Commander;
 import automic.online.jobs.common.Job_RecordFinish;
-import automic.online.jobs.common.Job_RunKnimeAnalysis;
 import automic.table.TableModel;
 import automic.table.TableProcessor;
 
 
-public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract implements PlugIn {
+public class JobDistributor_MicroscopeCommander_AF_LowZoom_HighZoom_Manual extends JobDistributor_Abstract  implements PlugIn{
 	
 
 	
 	@Override
 	protected void fillJobList(){
 		
-		
-		
-		super.addImageJob(Job_AutofocusInit_800.class,	"AF--",  "AF",	true);
-		super.addImageJob(Job_RunKnimeAnalysis.class,	"LowZoom--", "LowZoom",	true);
-		super.addImageJob(Job_Autofocus_800.class,	"AFHighZoom--",  "AFHighZoom",	true);
-		super.addImageJob(Job_RecordFinish.class,	"HighZoom--", "HighZoom",	true);
+		super.addImageJob(Job_AutofocusInit_Commander.class,						"AF--",  "AF",	true);
+		super.addImageJob(Job_GetMultipleImagingPositions_Manual_Commander.class,	"LowZoom--", "LowZoom",	true);
+		super.addImageJob(Job_RecordFinish.class,									"HighZoom--", "HighZoom",true);
+
 	}
 	
 	@Override
@@ -38,9 +34,9 @@ public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract impl
 		
 		outTbl.addFileColumns("AF", "IMG");
 		outTbl.addFileColumns("LowZoom", "IMG");
-		outTbl.addFileColumns("AFHighZoom", "IMG");
 		outTbl.addFileColumns("HighZoom", "IMG");
 
+		
 		outTbl.addValueColumn("Success", "BOOL");
 		
 		outTbl.addRow(new Object[outTbl.getColumnCount()]);
@@ -72,9 +68,8 @@ public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract impl
 	
 	@Override
 	protected void setDebugConfiguration(){
-		final String searchPath="C:/tempDat/AutoMic_test";
+		final String searchPath="D:\\tempDat\\AutoMic-test";
 		this.setGeneralOptions(searchPath, true, false);
-		this.fileExtension="czi";
 	}
 	
 	/**
@@ -85,7 +80,7 @@ public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract impl
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = JobDistributor_LSM800_Feedback.class;
+		Class<?> clazz = JobDistributor_MicroscopeCommander_AF_LowZoom_HighZoom_Manual.class;
 		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		//System.setProperty("plugins.dir", pluginsDir);
@@ -104,8 +99,8 @@ public class JobDistributor_LSM800_Feedback extends JobDistributor_Abstract impl
 		//setDebugConfiguration();
 		
 
-		IJ.runPlugIn(clazz.getName(),"Debug run");
-		//IJ.runPlugIn(clazz.getName(),"");
+		//IJ.runPlugIn(clazz.getName(),"Debug run");
+		IJ.runPlugIn(clazz.getName(),"");
 
 	}
 	
