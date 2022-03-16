@@ -48,6 +48,12 @@ public class TestCommander implements MicroscopeCommanderInterface {
 	throws Exception{
 		submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null);
 	}
+
+	@Override
+	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex) {
+		// TODO Auto-generated method stub
+		
+	}
 	
 
 }

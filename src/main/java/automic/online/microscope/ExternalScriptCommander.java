@@ -4,8 +4,10 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 
+import automic.geom.Point3D;
 import automic.parameters.ParameterCollection;
 import automic.table.TableModel;
+import ij.gui.Roi;
 
 public class ExternalScriptCommander implements MicroscopeCommanderInterface {
 	public static final String KEY_TABLE_COMMAND_NAME="Table command name";
@@ -70,6 +72,26 @@ public class ExternalScriptCommander implements MicroscopeCommanderInterface {
 		}catch(Exception ex){
 			throw new RuntimeException();
 		}
+		
+	}
+
+	@Override
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,
+			Roi[] _bleachRois) throws Exception {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D _position) throws Exception {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions)
+			throws Exception {
+		// TODO Auto-generated method stub
 		
 	}
 }

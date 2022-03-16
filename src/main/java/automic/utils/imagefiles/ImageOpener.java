@@ -23,6 +23,7 @@ public class ImageOpener implements ImageOpenerInterface{
 			case "mha": 	return MhaOpenerWithClosingWindows.openImage(_file);		
 			case "tif":		return IJ.openImage(_absolutePath);
 			case "tiff": 	return IJ.openImage(_absolutePath);
+			case "zvi": 	return ImageOpenerWithBioformats.openImage(_file); // Zeiss Axiovision format, eg. used in Microbeam
 
 			default:	Utils.generateWarningMessage("Unrecognised image file format: opening with default fiji tools");
 						return IJ.openImage(_absolutePath);

@@ -75,9 +75,9 @@ public class Job_Default {
 		this.microscopeCommander=_microscopeCommander;
 	}
 	
-	public void initialise(String _fTag,String _colNm, boolean _visOnline) {
-		throw new  RuntimeException("to be implemented for offline testing");
-	}
+//	public void initialise(String _fTag,String _colNm, boolean _visOnline) {
+//		throw new  RuntimeException("to be implemented for offline testing");
+//	}
 	
 	public int getCurDInd() {
 		return curDInd;

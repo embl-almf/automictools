@@ -178,5 +178,11 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 			return;
 		_jObject.add(_key, _value);
 	}
+
+	@Override
+	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex) {
+		// TODO Auto-generated method stub
+		
+	}
 	
 }

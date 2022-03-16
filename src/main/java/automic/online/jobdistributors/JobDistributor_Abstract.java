@@ -271,7 +271,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	public void addImageJob(Job_Default _job,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
 		if (microscopeCommander==null)
 	    	microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
-
+			
 		
 		_job.initialise(_fileTag, _colTag, _visual,microscopeCommander);
 		JobList.add(_job);
@@ -345,6 +345,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
     
     public MicroscopeCommanderInterface createMicroscopeCommander() {
-    	return MicroscopeCommanderFactory.createMicroscopeCommander(MicroscopeCommanderFactory.ZEISS_ZEN_BLACK,null);
+    	IJ.log("Microscope commander key: " + distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER));
+    	return MicroscopeCommanderFactory.createMicroscopeCommander(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER),null);
     }
 }
