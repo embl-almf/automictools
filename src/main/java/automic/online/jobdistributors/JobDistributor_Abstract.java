@@ -346,6 +346,6 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
     
     public MicroscopeCommanderInterface createMicroscopeCommander() {
     	IJ.log("Microscope commander key: " + distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER));
-    	return MicroscopeCommanderFactory.createMicroscopeCommander(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER),null);
+    	return MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
     }
 }
