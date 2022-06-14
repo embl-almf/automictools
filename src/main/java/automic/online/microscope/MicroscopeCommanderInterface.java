@@ -23,5 +23,7 @@ public interface MicroscopeCommanderInterface {
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D _position) throws Exception;
 
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions) throws Exception;
+
+	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex);
 	
 }
