@@ -60,10 +60,12 @@ public class Job_Default {
 	
 	/**
 	 * sets protocol, specific settings for this job
+	 * avoid using, should override method with the Microscope Commander as a parameter instead
 	 * @param _fTag			file tag of new file identified
 	 * @param _colNm		column Tag of new File identified
 	 * @param _visOnline	whether visualisation procedure to be called online
 	 */
+	@Deprecated
 	public void initialise(String _fTag,String _colNm, boolean _visOnline){
 		this.initialise(_fTag, _colNm, _visOnline, null);
 	}
