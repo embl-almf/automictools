@@ -3,6 +3,8 @@ from ij.plugin import ZProjector, Duplicator
 from ij.plugin.filter import ParticleAnalyzer
 from ij.plugin.frame import RoiManager
 
+from com.eclipsesource.json import JsonObject
+
 '''
 simple function to segment nuclei
 the analysis can be modified to include any complexity. E.g. running AI algorithms
@@ -10,8 +12,6 @@ input - image to be segmented.
 output segmented regions represented as mask and as ImageJ ROIs (mask image can be converted to ImageJ ROIs at any Point)
 '''
 
-inputImage
-channelIndex
 
 #@ ImagePlus inputImage
 #@ Integer (label = "Segmentation channel (1-based)", value=1) channelIndex
@@ -23,8 +23,8 @@ channelIndex
 #@ Double (label = "Minimum circularity", value=0.3) min_circularity
 #@ Double (label = "Maximum circularity", value=1.0) max_circularity
 
-
-
+#@OUTPUT ImagePlus maskImage
+#OUTPUT String jsonString
 
 def segmentNuclei(image):#, filter_radius, threshold, min_size_pizels, max_size_pixels, min_circularity, macx_circularity
     IJ.run("Set Measurements...", "area mean centroid center display redirect=None decimal=6");
@@ -49,12 +49,14 @@ def segmentNuclei(image):#, filter_radius, threshold, min_size_pizels, max_size_
     roiManager=RoiManager.getInstance()
     if roiManager:
         roiManager.runCommand("Reset")
+    else:
+        roiManager=RoiManager()
     
     #segment by simple thresholding
     IJ.setRawThreshold(projectedImage, 15, 65535)
     segmentation_options=ParticleAnalyzer.INCLUDE_HOLES|ParticleAnalyzer.ADD_TO_MANAGER|ParticleAnalyzer.SHOW_MASKS
     PartAn=ParticleAnalyzer(segmentation_options,0,None,min_size_pixels,max_size_pixels,min_circularity,max_circularity);
-        
+    
     PartAn.setHideOutputImage(True);
     PartAn.analyze(projectedImage,projectedImage.getProcessor());
     IJ.resetThreshold(projectedImage)
@@ -67,7 +69,30 @@ def segmentNuclei(image):#, filter_radius, threshold, min_size_pizels, max_size_
     
     return maskImage,segmentedRois    
 
+def convertRoisToJson(areaRois):
+    jRois=JsonObject()
     
+    for thisRoi in areaRois:
+        poly=thisRoi.getPolygon();
+        currentJRoi=JsonObject()
+        for iPosition in range(0,poly.npoints):
+            thisJPosition=JsonObject()
+            thisJPosition.add('X', poly.xpoints[iPosition])
+            thisJPosition.add('Y', poly.ypoints[iPosition])
+            currentJRoi.add("P_%03d" %iPosition, thisJPosition)
+            
+        jRois.add(thisRoi.getName(),currentJRoi)
+    
+    return jRois
+
+#this is the main script
+# 1. Segment Nuclei
 maskImage,nucleiRegions=segmentNuclei(inputImage)
-maskImage.show()
-    
+
+# 2. Convert  Roi to the set of outline points. We use Json format, but it can always be adjusted depending which input microscope might take
+jsonRegions=convertRoisToJson(nucleiRegions)
+jsonString=jsonRegions.toString()
+
+if __name__=='__main__':
+    print jsonString
+
