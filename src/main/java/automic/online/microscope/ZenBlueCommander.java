@@ -73,7 +73,8 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 		if (_positions!=null) {
 			int nPositions=_positions.length;
 			for (int iPosition=0;iPosition<nPositions;iPosition++) {
-				String positionKey=String.format("Pos_%03d", iPosition+1);
+				String name = _positions[iPosition].getName();
+				String positionKey=String.format("Pos_%03d", iPosition+1,"_",name);
 				JsonObject currentPosition=new JsonObject();
 				addValueIfNotNull(_positions[iPosition].getX(), X_KEY, currentPosition);
 				addValueIfNotNull(_positions[iPosition].getY(), Y_KEY, currentPosition);

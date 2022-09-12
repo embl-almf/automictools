@@ -5,6 +5,8 @@ public class Point3D {
 	private Double y;
 	private Double z;
 	
+	private String name = "";
+	
 	public Point3D(Double _x, Double _y, Double _z) {
 		x=_x;
 		y=_y;
@@ -60,6 +62,16 @@ public class Point3D {
 	
 	public void setZ(Double _z) {
 		z=_z;
+	}
+
+
+	public String getName() {
+		return name;
+	}
+
+
+	public void setName(String name) {
+		this.name = name;
 	}
 	
 
