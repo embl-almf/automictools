@@ -19,14 +19,14 @@ output segmented regions represented as mask and as ImageJ ROIs (mask image can 
 #@ Double (label = "Filter radius", value=2.0) filter_radius
 
 #@ Integer (label = "Minimum size in pixels", value=2000) min_size_pixels
-#@ Integer (label = "Maximum size in pixels", value=10000) max_size_pixels
+#@ Integer (label = "Maximum size in pixels", value=3000) max_size_pixels
 #@ Double (label = "Minimum circularity", value=0.3) min_circularity
-#@ Double (label = "Maximum circularity", value=1.0) max_circularity
+#@ Double (label = "Maximum circularity", value=0.5) max_circularity
 
 #@OUTPUT ImagePlus maskImage
-#OUTPUT String jsonString
+#@OUTPUT String jsonString
 
-def segmentNuclei(image):#, filter_radius, threshold, min_size_pizels, max_size_pixels, min_circularity, macx_circularity
+def segmentNuclei(image):
     IJ.run("Set Measurements...", "area mean centroid center display redirect=None decimal=6");
     IJ.run(image, "Set Scale...", "distance=0 known=0 unit=pixel")
 
@@ -93,6 +93,6 @@ maskImage,nucleiRegions=segmentNuclei(inputImage)
 jsonRegions=convertRoisToJson(nucleiRegions)
 jsonString=jsonRegions.toString()
 
-if __name__=='__main__':
-    print jsonString
+#print jsonString
+#print type(jsonString)
 
