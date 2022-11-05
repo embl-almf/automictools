@@ -21,7 +21,7 @@ public abstract class OpenTableInBrowser {
 		
 		
 		//new ManualControlFrame(tbl).setVisible(true);
-		new ManualControlFrame().setVisible(true);
+		new ManualControlFrame().run("");
 		
 	}
 }
