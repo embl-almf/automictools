@@ -38,9 +38,10 @@ public class StepData {
 		if (!inputTableFile.exists())
 			throw new Exception("Unexpected input for _inputTableFile");
 		
-		if (inputTableFile.isFile()) 
+		if (inputTableFile.isFile()) { 
 			workingTable=new TableModel(inputTableFile);
-		
+			workingTable.setRootPathDeep(_outputTableFile.getParent());
+		}
 		if (inputTableFile.isDirectory())
 			workingTable=new TableModel(outputTableFile.getParent());
 
