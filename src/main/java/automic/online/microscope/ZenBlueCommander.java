@@ -18,10 +18,16 @@ import java.awt.Polygon;
 public class ZenBlueCommander implements MicroscopeCommanderInterface{
 	public static String FEEDBACK_POSTFIX="_feedback.json";
 	
-	public static final String JOB_KEY="Job";
+	//public static final String JOB_KEY="Job";
 	public static final String X_KEY="X";
 	public static final String Y_KEY="Y";
 	public static final String Z_KEY="Z";
+	public static final String POSITION_NAME_KEY="POSITION_NAME";
+	public static final String SCENE_KEY="SCENE";
+	public static final String MICJOB_KEY="MIC_JOB";
+	
+	
+	
 	public static final String WIDTH_KEY="WIDTH";
 	public static final String HEIGHT_KEY="HEIGHT";
 	
@@ -73,12 +79,15 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 		if (_positions!=null) {
 			int nPositions=_positions.length;
 			for (int iPosition=0;iPosition<nPositions;iPosition++) {
-				String name = _positions[iPosition].getName();
-				String positionKey=String.format("Pos_%03d", iPosition+1,"_",name);
+				String positionKey=String.format("Pos_%03d", iPosition+1,"_");
 				JsonObject currentPosition=new JsonObject();
 				addValueIfNotNull(_positions[iPosition].getX(), X_KEY, currentPosition);
 				addValueIfNotNull(_positions[iPosition].getY(), Y_KEY, currentPosition);
 				addValueIfNotNull(_positions[iPosition].getZ(), Z_KEY, currentPosition);
+				addValueIfNotNull(_positions[iPosition].getScene(), SCENE_KEY, currentPosition);
+				addValueIfNotNull(_positions[iPosition].getMicroscopeJob(), MICJOB_KEY, currentPosition);
+				addValueIfNotNull(_positions[iPosition].getName(), POSITION_NAME_KEY, currentPosition);
+				
 				jpositions.add(positionKey, currentPosition);
 			}
 		}
@@ -140,7 +149,7 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 		}
 
 
-		jObject.add(JOB_KEY, _jobNameToPerform);
+		//jObject.add(JOB_KEY, _jobNameToPerform);
 		jObject.add(POSITIONS_KEY, jpositions);
 		jObject.add(ROIS_KEY, jrois);
 	
@@ -180,6 +189,13 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 		_jObject.add(_key, _value);
 	}
 
+	private static void addValueIfNotNull(String _value,String _key, JsonObject _jObject) {
+		if (_value==null)
+			return;
+		_jObject.add(_key, _value);
+	}
+	
+	
 	@Override
 	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex) {
 		// TODO Auto-generated method stub

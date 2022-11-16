@@ -5,19 +5,37 @@ public class Point3D {
 	private Double y;
 	private Double z;
 	
-	private String name = "";
+	private String name = null;
+	private String scene = null;
+	private String microscopeJob = null;
+	
+	
 	
 	public Point3D(Double _x, Double _y, Double _z) {
 		x=_x;
 		y=_y;
 		z=_z;
 	}
-	
+
+	public Point3D(Double _x, Double _y, Double _z, String name, String scene, String microscopeJob) {
+		this(_x,_y,_z);
+		setScene(scene);
+		setName(name);
+		setMicroscopeJob(microscopeJob);
+	}
+
 
 	public Point3D(Integer _xInt, Integer _yInt, Integer _zInt) {
 		x=(_xInt==null)?null:Double.valueOf(_xInt);
 		y=(_yInt==null)?null:Double.valueOf(_yInt);
 		z=(_zInt==null)?null:Double.valueOf(_zInt);
+	}
+	
+	public Point3D(Integer _x, Integer _y, Integer _z, String name, String scene, String microscopeJob) {
+		this(_x,_y,_z);
+		setScene(scene);
+		setName(name);
+		setMicroscopeJob(microscopeJob);
 	}
 
 	
@@ -66,7 +84,7 @@ public class Point3D {
 
 
 	public String getName() {
-		return name;
+		return this.name;
 	}
 
 
@@ -74,6 +92,22 @@ public class Point3D {
 		this.name = name;
 	}
 	
+	public String getScene() {
+		return this.scene;
+	}
 
+
+	public void setScene(String scene) {
+		this.scene = scene;
+	}
+
+	public String getMicroscopeJob() {
+		return this.microscopeJob;
+	}
+
+
+	public void setMicroscopeJob(String microscopeJob) {
+		this.microscopeJob = microscopeJob;
+	}
 
 }
