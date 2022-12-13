@@ -12,6 +12,7 @@ import java.awt.Rectangle;
 import automic.geom.Point3D;
 import automic.parameters.ParameterCollection;
 import automic.utils.FileUtils;
+import ij.IJ;
 import ij.gui.Roi;
 import java.awt.Polygon;
 
@@ -57,7 +58,8 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 	
 	@Override
 	public void skipJobsInCurrentPosition() {
-		throw new RuntimeException("ZenBlueCommander.skipJobsInCurrentPosition(): method is not yet implamented");
+		IJ.log("Calling Skip Job in a current position");
+		//throw new RuntimeException("ZenBlueCommander.skipJobsInCurrentPosition(): method is not yet implemented");
 	}
 	
 	@Override
@@ -125,7 +127,7 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 						currentJRoi.add(HEIGHT_KEY, rect.height);
 
 						break;
-					case Roi.POLYGON: case Roi.TRACED_ROI:
+					case Roi.POLYGON:case Roi.FREEROI: case Roi.TRACED_ROI:
 						currentJRoi.add(ROITYPE_KEY, "POLYGON");
 						Polygon poly=thisRoi.getPolygon();
 						JsonObject polygonJPositions=new JsonObject();
