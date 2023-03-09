@@ -18,14 +18,18 @@ import ij.plugin.MontageMaker;
 
 public class Job_AutofocusInitOffset  extends Job_Default{
 	public static final String KEY_FOCUS_SLICE_OFFSET="Slice offset";
+	public static final String KEY_INVERT="Invert Z Position";
 	
 	
-	int sliceOffset=2000;
+	
+	int sliceOffset=0;
+	boolean invert=false;
 	
 	
 	//private static final Roi nullRoi=null;
 	private ImagePlus img=null;
 	int maxind=-1;
+	int zSubmit;
 	Roi ln=null;
 	
 	@Override
@@ -75,6 +79,12 @@ public class Job_AutofocusInitOffset  extends Job_Default{
 		ln=new Line(0,maxind,img.getWidth(),maxind);
 		ln.setStrokeColor(Color.ORANGE);
 		
+		if (invert) {
+			zSubmit=img.getHeight()-maxind-1;
+		}else {
+			zSubmit=maxind;
+		}
+		
 		return true;
 		
 	}
@@ -92,7 +102,8 @@ public class Job_AutofocusInitOffset  extends Job_Default{
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
-		ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+(maxind+sliceOffset),"","","","","");
+		
+		ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+(zSubmit+sliceOffset),"","","","","");
 		saveRoiForImage(newImgFile,ln);
 	}
 	
@@ -101,6 +112,7 @@ public class Job_AutofocusInitOffset  extends Job_Default{
 		ParameterCollection jobCollection=new ParameterCollection();
 		
 		jobCollection.addParameter(KEY_FOCUS_SLICE_OFFSET, null, sliceOffset, ParameterType.INT_PARAMETER);
+		jobCollection.addParameter(KEY_INVERT, null, invert, ParameterType.BOOL_PARAMETER);
 		
 		return jobCollection;
 	}
@@ -108,6 +120,7 @@ public class Job_AutofocusInitOffset  extends Job_Default{
 	@Override
 	public void parseInputParameterValues(ParameterCollection _jobParameterCollection){
 		this.sliceOffset=(Integer)_jobParameterCollection.getParameterValue(KEY_FOCUS_SLICE_OFFSET);
+		this.invert=(Boolean)_jobParameterCollection.getParameterValue(KEY_INVERT);
 	}
 
 	
