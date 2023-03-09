@@ -4,11 +4,17 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
 		http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<!-- <parent> <groupId>net.imagej</groupId> <artifactId>pom-imagej</artifactId>
-		<version>5.0</version> <relativePath /> </parent> -->
+
+	<parent>
+		<groupId>org.scijava</groupId>
+		<artifactId>pom-scijava</artifactId>
+		<version>25.0.0</version>
+		<relativePath />
+	</parent>
+
 	<groupId>embl.almf</groupId>
 	<artifactId>AutoMicTools_</artifactId>
-	<version>1.1.44-SNAPSHOT</version>
+	<version>1.1.45-SNAPSHOT</version>
 
 	<name>plugins/AutoMicTools_.jar</name>
 	<description>Collection of tools for automated (feedback) microscopy data acquisition and analysis</description>
@@ -23,8 +29,14 @@
 			<distribution>repo</distribution>
 		</license>
 	</licenses>
-	<!-- <parent> <groupId>org.scijava</groupId> <artifactId>pom-scijava</artifactId> 
-		<version>12.0.0</version> <relativePath /> </parent> -->
+
+	<properties>
+		<package-name>com.mycompany.imagej</package-name>
+		<main-class>com.mycompany.imagej.Process_Pixels</main-class>
+		<license.licenseName>bsd_2</license.licenseName>
+		<license.copyrightOwners>My Company, Inc.</license.copyrightOwners>
+		<enforcer.skip>true</enforcer.skip>
+	</properties>
 
 	<dependencies>
 		<dependency>

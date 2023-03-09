@@ -39,9 +39,9 @@ import automic.utils.Utils;
 import embl.almf.RunJythonOnMonitoredFiles;
 import de.embl.cba.utils.ij.Close_all_forced;
 
-public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn {
 
-	
+public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn{
+
 	
 	private static final String PREFS_PREFIX="Automic.JobDistributor";
 	
@@ -178,6 +178,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		}
 	}
 	
+
+	
 	private ParameterCollection createDistributorParameters() {
 		ParameterCollection params=new ParameterCollection();
 		
@@ -202,6 +204,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 
 	public JobDistributor_Abstract(){
 		super();
+		
 		
 		microscopeCommanderMap=MicroscopeCommanderFactory.identifyCommanders();
 		
@@ -282,6 +285,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 	
 	public void runDistributor()throws Exception{
+		
 		ParameterPrefsManager.putParametersToFijiPrefs(distributorParameters, PREFS_PREFIX);
 		
 		Job_Default curImgJob;

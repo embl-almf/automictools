@@ -3,6 +3,7 @@ import java.io.File;
 import java.util.Date;
 import java.util.Map;
 
+
 import automic.online.microscope.MicroscopeCommanderInterface;
 import automic.online.microscope.ZeissKeys;
 import automic.parameters.ParameterCollection;
@@ -21,6 +22,7 @@ import ij.ImagePlus;
 import ij.gui.ImageWindow;
 import ij.gui.Overlay;
 import ij.gui.Roi;
+import net.imagej.ImageJ;
 
 
 /**
@@ -32,7 +34,7 @@ import ij.gui.Roi;
 public class Job_Default {
 	
 	
-	
+	public static ImageJ ij2;
 	
 	
 	protected File newImgFile;
