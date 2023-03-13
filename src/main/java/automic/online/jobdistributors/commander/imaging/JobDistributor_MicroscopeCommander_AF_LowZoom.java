@@ -3,13 +3,10 @@ package automic.online.jobdistributors.commander.imaging;
 
 import ij.IJ;
 import ij.ImageJ;
-import ij.gui.GenericDialog;
 import ij.plugin.PlugIn;
 import automic.online.jobdistributors.JobDistributor_Abstract;
 import automic.online.jobs.common.Job_AutofocusInit_Commander;
 import automic.online.jobs.common.Job_RecordFinish;
-import automic.table.TableModel;
-import automic.table.TableProcessor;
 
 
 public class JobDistributor_MicroscopeCommander_AF_LowZoom extends JobDistributor_Abstract  implements PlugIn{
@@ -21,44 +18,6 @@ public class JobDistributor_MicroscopeCommander_AF_LowZoom extends JobDistributo
 		super.addImageJob(Job_RecordFinish.class,							"LowZoom--", "LowZoom",	true);
 
 	}
-	
-	@Override
-	protected TableModel constructTabModel(String _rpth){
-		TableModel outTbl=new TableModel(_rpth);
-
-		outTbl.addColumn("Date.Time");
-		
-		outTbl.addFileColumns("AF", "IMG");
-		outTbl.addFileColumns("LowZoom", "IMG");
-		
-		outTbl.addValueColumn("Success", "BOOL");
-		
-		outTbl.addRow(new Object[outTbl.getColumnCount()]);
-		return outTbl;
-	}
-	
-	@Override
-	protected TableProcessor configureTableProcessor(TableModel _tModel)throws Exception{
-		TableProcessor tProcessor=new TableProcessor(_tModel);
-		return tProcessor;
-	}
-
-	
-	
-	@Override
-	protected void putProtocolPreferencesToDialog(GenericDialog _dialog){
-	}
-
-	@Override
-	protected void getProtocolPreferencesFromDialog(GenericDialog _dialog){
-	}
-	
-	@Override
-	protected boolean showDialogInDebugRun(){
-		return false;
-	}
-
-
 	
 	@Override
 	protected void setDebugConfiguration(){
