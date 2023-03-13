@@ -162,8 +162,12 @@ resetThreshold();
 selectWindow("origin");
 roiManager("Show All");
 
-run("Select All");
-run("From ROI Manager");
+if (roiManager("count")>0) {
+    selectWindow("origin");
+    run("Select All");
+    run("From ROI Manager");
+}
+
 
 //saveAs("Tiff", resultname + ".tif");
 
