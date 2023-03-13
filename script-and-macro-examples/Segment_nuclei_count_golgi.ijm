@@ -161,6 +161,10 @@ resetThreshold();
 
 selectWindow("origin");
 roiManager("Show All");
+
+run("Select All");
+run("From ROI Manager");
+
 //saveAs("Tiff", resultname + ".tif");
 
 if(closeIntermediateImages){
