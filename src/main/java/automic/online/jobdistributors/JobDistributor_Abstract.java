@@ -4,6 +4,7 @@ import ij.IJ;
 import ij.plugin.PlugIn;
 import ij.gui.GenericDialog;
 import ij.gui.WaitForUserDialog;
+import ij.measure.ResultsTable;
 
 import java.awt.Toolkit;
 import java.lang.Exception;
@@ -17,12 +18,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
+//import javax.xml.parsers.DocumentBuilder;
+//import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.scijava.java3d.loaders.IncorrectFormatException;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
+//import org.w3c.dom.Document;
+//import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
 import automic.online.jobdistributors.xml.JobDistributorXMLWriter;
@@ -49,6 +50,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private static final String KEY_CHANGED_FILES="Analyse changed files";
 	private static final String KEY_SHOW_DEMO="Show Demo";
 	private static final String KEY_SAVE_PARAMETERS="Save Parameters";
+	private static final String KEY_SHOW_CONFIGURATION="Show jobdistributor configuration";
+	
 	private static final String KEY_FILE_EXTENSION="Image File Extension";
 	private static final String KEY_FILL_JOB_PARAMETERS_FROM_FILE="Fill parameters from file";
 	private static final String KEY_INPUT_JOB_PARAMETERS="Input file with job paramters";
@@ -116,6 +119,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		
 		try{
 
+			/*
 			if ((Boolean)distributorParameters.getParameterValue(KEY_FILL_JOB_PARAMETERS_FROM_FILE)) {
 				DocumentBuilder documentBuilder;
 				documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
@@ -127,6 +131,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 
 			
 			}
+			*/
 			
 			if ((!arg.equals("Debug run"))||showDialogInDebugRun()){
 				ParameterGuiManager startupDialog=new ParameterGuiManager(distributorParameters);
@@ -160,6 +165,9 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 				String fileName=String.format("AutoMic_pareameters-%s.xml", dFormat.format(date));//"AutoMic_pareameters.xml";//
 				new JobDistributorXMLWriter().writePipelineToFile(this, new File(experimentFolderPath,fileName));
 			}
+			if((Boolean)distributorParameters.getParameterValue(KEY_SHOW_CONFIGURATION)) {
+				showJobDistributorConfiguration();
+			}
 			
 			try{
 				this.startFolderMonitoring();
@@ -178,7 +186,22 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		}
 	}
 	
+	private void showJobDistributorConfiguration() {
+		int nJobs=this.JobList.size();
+		ResultsTable configurationTable=new ResultsTable(nJobs);
 
+		for (int iJob=0;iJob<nJobs;iJob++) {
+			Job_Default thisJob=JobList.get(iJob);
+			
+			configurationTable.setValue("AutoMic Job", iJob, thisJob.getJobName());
+			configurationTable.setValue("Image File Tag", iJob, thisJob.getFileTag());
+			configurationTable.setValue("AutoMic Table Tag", iJob, thisJob.getColTag());
+			configurationTable.setValue("Visualise", iJob, String.format("%s", thisJob.getVisFlag()));
+			
+		}
+		
+		configurationTable.show("JobDistributor configuration table");		
+	}
 	
 	private ParameterCollection createDistributorParameters() {
 		ParameterCollection params=new ParameterCollection();
@@ -188,8 +211,9 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		params.addParameter(KEY_SHOW_DEMO, true, null, ParameterType.BOOL_PARAMETER);
 		params.addParameter(KEY_SAVE_PARAMETERS, true, null, ParameterType.BOOL_PARAMETER);
 		params.addParameter(KEY_EXPERIMENT_PATH, "", null, ParameterType.FOLDERPATH_PARAMETER);
-		params.addParameter(KEY_FILL_JOB_PARAMETERS_FROM_FILE, false, null, ParameterType.BOOL_PARAMETER);
-		params.addParameter(KEY_INPUT_JOB_PARAMETERS, "", null, ParameterType.FILEPATH_PARAMETER);
+		//params.addParameter(KEY_FILL_JOB_PARAMETERS_FROM_FILE, false, null, ParameterType.BOOL_PARAMETER);
+		//params.addParameter(KEY_INPUT_JOB_PARAMETERS, "", null, ParameterType.FILEPATH_PARAMETER);
+		params.addParameter(KEY_SHOW_CONFIGURATION, false, null, ParameterType.BOOL_PARAMETER);
 		
 		Set<String> keySet=microscopeCommanderMap.keySet();
 		String[] commanderNames=keySet.toArray(new String[keySet.size()]);
