@@ -72,13 +72,31 @@ public class Job_Default {
 		this.initialise(_fTag, _colNm, _visOnline, null);
 	}
 	
+	@Deprecated
 	public void initialise(String _fTag,String _colNm, boolean _visOnline, MicroscopeCommanderInterface _microscopeCommander){
 		this.fileTag=_fTag;
 		this.imgColumnNm=_colNm;
 		this.visOnline=_visOnline;
 		this.microscopeCommander=_microscopeCommander;
 	}
+
 	
+	public void initialise(String _fTag,String _colNm, boolean _visOnline, MicroscopeCommanderInterface _microscopeCommander, TableModel _tableModel, TableProcessor _tableProcessor){
+		this.fileTag=_fTag;
+		this.imgColumnNm=_colNm;
+		this.visOnline=_visOnline;
+		this.microscopeCommander=_microscopeCommander;
+		this.currentTable=_tableModel;
+		this.currentTableProcessor=_tableProcessor;
+		
+		this.currentTable.addFileColumns(imgColumnNm, "IMG");
+		this.addTableColumns();
+	}
+	
+	protected void addTableColumns() {
+		
+	}
+
 //	public void initialise(String _fTag,String _colNm, boolean _visOnline) {
 //		throw new  RuntimeException("to be implemented for offline testing");
 //	}
@@ -177,6 +195,7 @@ public class Job_Default {
 	/**
 	 * runs image processing
 	 */
+	@Deprecated
 	public void doJob(int _dind, TableModel _tbl,TableProcessor _tProcessor, File _newImgFile,/* Map<String,Object> _shapedDt,*/ boolean _svOutput)throws Exception{
 		if(Debug)
 			DebugVis=new DebugVisualiser(this.getDebugVisualiserSettings());
@@ -212,6 +231,38 @@ public class Job_Default {
 		}
 	}
 	
+	public void doJob(int _dind, File _newImgFile,/* Map<String,Object> _shapedDt,*/ boolean _svOutput)throws Exception{
+		if(Debug)
+			DebugVis=new DebugVisualiser(this.getDebugVisualiserSettings());
+		
+		this.cleanIterOutput();
+		curDInd=_dind;
+		//newImgTag=_newImgTag;
+		if(_newImgFile==null)//get file from table
+			newImgFile=currentTable.getFile(_dind, imgColumnNm, "IMG");
+		else
+			newImgFile=_newImgFile;
+		
+		if(!Debug)
+			this.preProcessOnline();
+		else
+			this.preProcessOffline();
+//		this.getTableInput(_dind);
+		this.processingSuccess=this.runProcessing();
+
+		if(visOnline||Debug)
+			ovl=this.createOverlay();
+		if (Debug){
+			this.postProcessOffline();
+//			this.visualise(10, 10);
+		}else{
+			if(processingSuccess){
+				this.postProcessSuccess();
+			}else{
+				this.postProcessFail();
+			}
+		}
+	}
 	
 	
 	/**

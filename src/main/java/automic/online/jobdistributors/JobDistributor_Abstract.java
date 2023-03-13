@@ -99,8 +99,19 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	}
 	
 	protected abstract void fillJobList();
-	protected abstract TableModel constructTabModel(String _rpth);
-	protected abstract void 	setDebugConfiguration();
+	
+	
+	protected TableModel constructTabModel(String _rpth) {
+		TableModel newTable=new TableModel(_rpth);
+		
+		newTable.addRow(new Object[newTable.getColumnCount()]);
+		
+		return newTable;
+	}
+	
+	
+	
+	protected void setDebugConfiguration() {}
 	
 	@Deprecated
 	protected boolean 	showDialogInDebugRun() {
@@ -168,9 +179,11 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			microscopeCommander = createMicroscopeCommander();
 
 			
-			this.fillJobList();
 			outputTable=this.constructTabModel(experimentFolderPath);
 			outputTableProcessor=this.configureTableProcessor(outputTable);
+
+			this.fillJobList();
+
 			//outTbl.setRootPath(pth);
 			
 			if((Boolean)distributorParameters.getParameterValue(KEY_SAVE_PARAMETERS)) {
@@ -307,7 +320,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 				}
 				//
 				
-				job.initialise(_fileTag, _colTag, _visual, microscopeCommander);
+				//job.initialise(_fileTag, _colTag, _visual, microscopeCommander);
+				job.initialise(_fileTag, _colTag, _visual, microscopeCommander,outputTable,outputTableProcessor);
 				JobList.add(job);
 			}catch (Exception ex){
 				Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
@@ -320,7 +334,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	    	microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
 			
 		
-		_job.initialise(_fileTag, _colTag, _visual,microscopeCommander);
+		//_job.initialise(_fileTag, _colTag, _visual,microscopeCommander);
+		_job.initialise(_fileTag, _colTag, _visual, microscopeCommander,outputTable,outputTableProcessor);
 		JobList.add(_job);
 	}
 	
@@ -347,7 +362,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		}
 
 		curImgJob.setSharedData(SharedData);
-		curImgJob.doJob(0,outputTable,outputTableProcessor,imgFile,true);
+		//curImgJob.doJob(0,outputTable,outputTableProcessor,imgFile,true);
+		curImgJob.doJob(0,imgFile,true);
 		SharedData=curImgJob.getSharedData();
 		
 		if ((Boolean)distributorParameters.getParameterValue(KEY_SHOW_DEMO)&&curImgJob.getVisFlag())
