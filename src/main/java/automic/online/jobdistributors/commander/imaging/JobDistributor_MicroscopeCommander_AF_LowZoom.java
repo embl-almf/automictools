@@ -3,13 +3,17 @@ package automic.online.jobdistributors.commander.imaging;
 
 import ij.IJ;
 import ij.ImageJ;
-import ij.plugin.PlugIn;
+
+import org.scijava.command.Command;
+import org.scijava.plugin.Plugin;
+
 import automic.online.jobdistributors.JobDistributor_Abstract;
 import automic.online.jobs.common.Job_AutofocusInit_Commander;
 import automic.online.jobs.common.Job_RecordFinish;
 
 
-public class JobDistributor_MicroscopeCommander_AF_LowZoom extends JobDistributor_Abstract  implements PlugIn{
+@Plugin(type = Command.class, headless = true, menuPath ="Plugins>Auto Mic Tools>Applications>Imaging>AF LowZoom")
+public class JobDistributor_MicroscopeCommander_AF_LowZoom extends JobDistributor_Abstract  implements Command{
 	
 	@Override
 	protected void fillJobList(){

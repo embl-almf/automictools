@@ -253,6 +253,7 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		
 	}
 	
+	@SuppressWarnings("deprecation")
 	public static void main(String[] args)throws Exception{
 		// start ImageJ
 		new ImageJ();

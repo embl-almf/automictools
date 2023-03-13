@@ -1,18 +1,23 @@
 package automic.online.jobdistributors.commander.imaging;
 
 
-import ij.IJ;
-import ij.ImageJ;
-import ij.plugin.PlugIn;
+import net.imagej.ImageJ;
+
+import org.scijava.command.Command;
+import org.scijava.plugin.Parameter;
+import org.scijava.plugin.Plugin;
+
 import automic.online.jobdistributors.JobDistributor_Abstract;
+import automic.online.jobs.Job_Default;
 import automic.online.jobs.common.Job_AutofocusInit_Commander;
 import automic.online.jobs.common.Job_GetMultipleImagingPositions_Script_Commander;
 import automic.online.jobs.common.Job_RecordFinish;
 
-
-public class JobDistributor_MicroscopeCommander_AF_LowZoom_HighZoom_Script extends JobDistributor_Abstract  implements PlugIn{
+@Plugin(type = Command.class, headless = true, menuPath ="Plugins>Auto Mic Tools>Applications>Imaging>AF LowZoom  HighZoom - script")
+public class JobDistributor_MicroscopeCommander_AF_LowZoom_HighZoom_Script extends JobDistributor_Abstract  implements Command{
 	
-
+	@Parameter
+	ImageJ ij2;
 	
 	@Override
 	protected void fillJobList(){
@@ -21,6 +26,14 @@ public class JobDistributor_MicroscopeCommander_AF_LowZoom_HighZoom_Script exten
 		super.addImageJob(Job_GetMultipleImagingPositions_Script_Commander.class,	"LowZoom--", "LowZoom",	true);
 		super.addImageJob(Job_RecordFinish.class,									"HighZoom--", "HighZoom",true);
 
+	}
+	
+	
+	@Override
+	public void run() {
+		Job_Default.ij2=ij2;
+		this.run("");
+		
 	}
 	
 	@Override
@@ -35,29 +48,11 @@ public class JobDistributor_MicroscopeCommander_AF_LowZoom_HighZoom_Script exten
 	 * Then executes JobDistributor
 	 * 
 	 */
-	public static void main(String[] args) {
-		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = JobDistributor_MicroscopeCommander_AF_LowZoom_HighZoom_Script.class;
-		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
-		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
-		//System.setProperty("plugins.dir", pluginsDir);
+	public static void main(final String... args) {
+		final ImageJ ij = new ImageJ();
+		ij.launch(args);
 
-		// start ImageJ
-		new ImageJ();
-		//DEBUG=true;
-		//Debug.run(plugin, parameters);
-		//new WaitForUserDialog("test Maven project").show();
-		
-		// run the plugin
-		
-		//exrerimentFolderPath="D:/tempDat/AutoFRAP_test";
-		//showDemo=true;
-		//pnum=1;
-		//setDebugConfiguration();
-		
-
-		//IJ.runPlugIn(clazz.getName(),"Debug run");
-		IJ.runPlugIn(clazz.getName(),"");
+		ij.command().run(JobDistributor_MicroscopeCommander_AF_LowZoom_HighZoom_Script.class, true);
 
 	}
 	
