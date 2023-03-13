@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.scijava.command.Command;
+
 //import javax.xml.parsers.DocumentBuilder;
 //import javax.xml.parsers.DocumentBuilderFactory;
 
@@ -41,7 +43,7 @@ import embl.almf.RunJythonOnMonitoredFiles;
 import de.embl.cba.utils.ij.Close_all_forced;
 
 
-public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn{
+public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn,Command{
 
 	
 	private static final String PREFS_PREFIX="Automic.JobDistributor";
@@ -53,8 +55,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private static final String KEY_SHOW_CONFIGURATION="Show jobdistributor configuration";
 	
 	private static final String KEY_FILE_EXTENSION="Image File Extension";
-	private static final String KEY_FILL_JOB_PARAMETERS_FROM_FILE="Fill parameters from file";
-	private static final String KEY_INPUT_JOB_PARAMETERS="Input file with job paramters";
+	//private static final String KEY_FILL_JOB_PARAMETERS_FROM_FILE="Fill parameters from file";
+	//private static final String KEY_INPUT_JOB_PARAMETERS="Input file with job paramters";
 	private static final String KEY_MICROSCOPE_COMMANDER="Microscope commander";
 	
 
@@ -98,11 +100,23 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	protected abstract void fillJobList();
 	protected abstract TableModel constructTabModel(String _rpth);
-	protected abstract void putProtocolPreferencesToDialog(GenericDialog _dialog);
-	protected abstract void getProtocolPreferencesFromDialog(GenericDialog _dialog);
 	protected abstract void 	setDebugConfiguration();
-	protected abstract boolean 	showDialogInDebugRun();
 	
+	@Deprecated
+	protected boolean 	showDialogInDebugRun() {
+		return false;
+	}
+
+	@Deprecated
+	protected void putProtocolPreferencesToDialog(GenericDialog _dialog) {
+		
+	}
+	
+	@Deprecated
+	protected void getProtocolPreferencesFromDialog(GenericDialog _dialog) {
+		
+	}
+
 	
 	protected TableProcessor configureTableProcessor(TableModel _tModel)throws Exception{
 		return new TableProcessor(_tModel);
@@ -184,6 +198,12 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			Utils.generateErrorMessage("Exception raised when trying to monitor files.\nPlugin will stop", e);
 			return;
 		}
+	}
+	
+	@Override
+	public void run() {
+		this.run("");
+		
 	}
 	
 	private void showJobDistributorConfiguration() {
