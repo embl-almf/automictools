@@ -1,12 +1,9 @@
 package automic.online.jobs.common;
 
+import java.awt.Rectangle;
 import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
 
 import automic.geom.Point3D;
 import automic.online.jobs.Job_Default;
@@ -21,9 +18,6 @@ import ij.ImagePlus;
 import ij.gui.Overlay;
 import ij.gui.PointRoi;
 import ij.gui.Roi;
-import ij.macro.Interpreter;
-import ij.measure.ResultsTable;
-import ij.plugin.frame.RoiManager;
 import loci.plugins.in.ImporterOptions;
 
 public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Default{
@@ -37,8 +31,6 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 	public static final String KEY_TIME_DELAY="Time delay";
 
 	public static final String KEY_SCRIPT_PATH="Script path";
-	public static final String KEY_X_COLUMN_NAME="X position column";
-	public static final String KEY_Y_COLUMN_NAME="Y position column";
 	
 	public static final String KEY_POSITION_MAX_COUNT="Maximal number of positions to select";
 	
@@ -51,21 +43,10 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 	int timeDelay=1000;
 
 	private String scriptPath="";
-	private String xColumn="X";
-	private String yColumn="Y";
-	//private String zColumn="Z";
 	
 	private int positionMaxCount=3;
 
 
-	
-	
-	//String xRoisString;
-	//String yRoisString;
-	
-
-
-	
 	/**
 	 * initialise all service classes and structures
 	 */
@@ -110,26 +91,32 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		
 		this.showDebug(inImg, "original image", true);
 
-		RoiManager rm=ROIManipulator2D.getEmptyRm();
-		final String macro = readFile( scriptPath );
-		System.out.println(macro);
-		new Interpreter().runBatchMacro( macro, inImg );
+		ROIManipulator2D.getEmptyRm();
+		inImg.show();
 		
-		identifiedObjectRois=rm.getRoisAsArray();
+		ij2.script().run(new File(scriptPath), false,new HashMap<String,Object>()).get();
+		
+		inImg.hide();
+
+		Overlay segmentationOverlay=inImg.getOverlay();
+		if (segmentationOverlay==null)
+			return false;
+
+		
+		identifiedObjectRois=segmentationOverlay.toArray();
+
 		if (identifiedObjectRois.length<1)
 			return false;
 
-		ResultsTable rt=ResultsTable.getResultsTable();
-
 		double x,y;
-		identifiedPoints=new Point3D[rt.size()];
-		for(int iRow=0;iRow<rt.size();iRow++) {
-			x=rt.getValueAsDouble(rt.getColumnIndex(xColumn), iRow);
-			y=rt.getValueAsDouble(rt.getColumnIndex(yColumn), iRow);
-			identifiedPoints[iRow]=new Point3D(x, y, null);
-		}
 		
-		rt.reset();
+		identifiedPoints=new Point3D[identifiedObjectRois.length];
+		for(int iObject=0;iObject<identifiedObjectRois.length;iObject++) {
+			Rectangle roiBounds=identifiedObjectRois[iObject].getBounds();
+			x=roiBounds.getCenterX();
+			y=roiBounds.getCenterY();
+			identifiedPoints[iObject]=new Point3D(x, y,null);
+		}
 		
 		if (identifiedPoints.length<=positionMaxCount){
 			selectedPoints=identifiedPoints;
@@ -145,23 +132,6 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		
 		return true;
 	}
-	
-	private static String readFile( String filePath )
-	   {
-	      StringBuilder contentBuilder = new StringBuilder();
-
-	      try ( Stream<String> stream = Files.lines( Paths.get(filePath), StandardCharsets.UTF_8))
-	      {
-	         stream.forEach(s -> contentBuilder.append(s).append("\n"));
-	      }
-	      catch ( IOException e)
-	      {
-	         e.printStackTrace();
-	      }
-
-	      return contentBuilder.toString();
-	   }
-	
 	
 	private static Roi[] convertSelectedPointArrayToBleachRoiArray(Point3D[] _selectedPointArray) {
 		Roi[] overlayRoiArray=new Roi[_selectedPointArray.length];
@@ -232,8 +202,6 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		jobCollection.addParameter(KEY_TIME_DELAY, null, timeDelay, ParameterType.INT_PARAMETER);
 		
 		jobCollection.addParameter(KEY_SCRIPT_PATH, null, scriptPath, ParameterType.FILEPATH_PARAMETER);
-		jobCollection.addParameter(KEY_X_COLUMN_NAME, null, xColumn, ParameterType.STRING_PARAMETER);
-		jobCollection.addParameter(KEY_Y_COLUMN_NAME, null, yColumn, ParameterType.STRING_PARAMETER);
 		
 		jobCollection.addParameter(KEY_POSITION_MAX_COUNT,null, positionMaxCount, ParameterType.INT_PARAMETER);
 		
@@ -246,8 +214,6 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		this.timeDelay=(Integer)_jobParameterCollection.getParameterValue(KEY_TIME_DELAY);
 		
 		this.scriptPath=(String)_jobParameterCollection.getParameterValue(KEY_SCRIPT_PATH);
-		this.xColumn=(String)_jobParameterCollection.getParameterValue(KEY_X_COLUMN_NAME);
-		this.yColumn=(String)_jobParameterCollection.getParameterValue(KEY_Y_COLUMN_NAME);
 		
 		this.positionMaxCount=(Integer)_jobParameterCollection.getParameterValue(KEY_POSITION_MAX_COUNT);
 		
