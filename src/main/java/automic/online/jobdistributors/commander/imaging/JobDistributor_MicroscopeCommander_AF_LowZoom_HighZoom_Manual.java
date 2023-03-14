@@ -11,7 +11,7 @@ import automic.online.jobs.common.Job_AutofocusInit_Commander;
 import automic.online.jobs.common.Job_GetMultipleImagingPositions_Manual_Commander;
 import automic.online.jobs.common.Job_RecordFinish;
 
-@Plugin(type = Command.class, headless = true, menuPath ="Plugins>Auto Mic Tools>Applications>Imaging>AF LowZoom  HighZoom - manual")
+@Plugin(type = Command.class, headless = true, menuPath ="Plugins>Auto Mic Tools>Applications>Imaging>AF LowZoom HighZoom - manual")
 public class JobDistributor_MicroscopeCommander_AF_LowZoom_HighZoom_Manual extends JobDistributor_Abstract  implements Command{
 	
 
