@@ -29,4 +29,8 @@ public class SelectionParameter extends Parameter{
 		
 		return optionsArray;
 	}
+	
+	public List<Object> getOptionsAsList(){
+		return options;
+	}
 }
