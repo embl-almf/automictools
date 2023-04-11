@@ -209,8 +209,12 @@ public class ImageOpenerWithBioformats {
 		
 		double xSize=omeMeta.getPixelsPhysicalSizeX(0).value().doubleValue();
 		double ySize=omeMeta.getPixelsPhysicalSizeY(0).value().doubleValue();
-		double zSize=omeMeta.getPixelsPhysicalSizeZ(0).value().doubleValue();
-
+		double zSize;
+		try {
+			zSize=omeMeta.getPixelsPhysicalSizeZ(0).value().doubleValue();
+		}catch(Exception ex) {
+			zSize=0;
+		}
 		reader.close();
 		
 		return new Point3D(xSize, ySize, zSize);
