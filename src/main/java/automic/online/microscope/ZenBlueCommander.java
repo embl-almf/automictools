@@ -2,7 +2,8 @@ package automic.online.microscope;
 
 import java.io.File;
 import java.io.Writer;
-
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.io.FileWriter;
 
 //import com.eclipsesource.json.JsonArray;
@@ -203,5 +204,25 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 		// TODO Auto-generated method stub
 		
 	}
+	
+	@Override
+	public String getSummarySaveFolder(String _watchPath, String _imageFilePath) {
+		//assuming that for each new experiment run the dedicated subfolder is created
+		Path imagePath=Paths.get(_imageFilePath);
+		Path watchPath=Paths.get(_watchPath);
+		
+		if (imagePath.getParent().equals(watchPath))
+			return _watchPath;
+		
+		Path tempPath=imagePath;
+		
+		//watchPath
+		while (!tempPath.getParent().equals(watchPath)) {
+			tempPath=tempPath.getParent();
+		}
+		
+		return tempPath.toString();
+	}
+
 	
 }
