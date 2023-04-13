@@ -26,4 +26,13 @@ public interface MicroscopeCommanderInterface {
 
 	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex);
 	
+	default public String getSummarySaveFolder(String _watchPath, String _imageFilePath) {
+		return _watchPath;
+	}
+
+	default public String getSummaryTableName(String _watchPath, String _imageFilePath) {
+		return "summary_.txt";
+	}
+
+	
 }

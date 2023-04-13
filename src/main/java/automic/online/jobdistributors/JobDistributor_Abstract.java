@@ -181,7 +181,9 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			
 			outputTable=this.constructTabModel(experimentFolderPath);
 			outputTableProcessor=this.configureTableProcessor(outputTable);
+			Job_Default.watchTablePath=experimentFolderPath;
 
+			
 			this.fillJobList();
 
 			//outTbl.setRootPath(pth);

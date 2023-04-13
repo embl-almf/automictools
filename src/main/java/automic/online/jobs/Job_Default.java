@@ -35,7 +35,7 @@ public class Job_Default {
 	
 	
 	public static ImageJ ij2;
-	
+	public static String watchTablePath;
 	
 	protected File newImgFile;
 	
@@ -331,6 +331,8 @@ public class Job_Default {
 	 * Post processing activities in case image analysis failed to find objects of interest.
 	 * Default behaviour - submit "nothing" command
 	 */
+	//should omit the default behaviour. Each job has to define this method
+	@Deprecated
 	protected void postProcessFail()throws Exception{
 		ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable object is not found");
 		this.recordSummaryDataset(false);
@@ -454,6 +456,7 @@ public class Job_Default {
 		return (roiFl.exists())?ROIManipulator2D.flsToRois(roiFl):null;
 	}
 	
+	@Deprecated	
 	protected void recordSummaryDataset(boolean _succ)throws Exception{
 		String Exper_nm=(String)getSharedValue("Experiment Name");// newImgFile.getName();
 		currentTable.setStringValue(TableSettings.dateTimeFormat.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
@@ -462,6 +465,20 @@ public class Job_Default {
 		currentTable.setBooleanValue(_succ, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
 		currentTable.writeRecordOnline("summary_"+Exper_nm+".txt", 0);
 	}
+
+	protected void recordSummaryDataset() throws Exception{
+		String folderToSaveTable=microscopeCommander.getSummarySaveFolder(watchTablePath, this.newImgFile.getAbsolutePath());
+		String tableFileName=microscopeCommander.getSummaryTableName(watchTablePath, this.newImgFile.getAbsolutePath());
+		
+		recordSummaryDataset(folderToSaveTable, tableFileName);
+		
+	}
+	
+	protected void recordSummaryDataset(String _saveFolder,String _tableFileName)throws Exception{
+		currentTable.setRootPathDeep(_saveFolder);
+		currentTable.writeRecordOnline(_tableFileName, 0);
+	}
+
 	
 	public String getJobName(){
 		return this.getClass().getSimpleName();
