@@ -43,19 +43,21 @@ public class ManualRoiDefiner {
 	private boolean canMoveRoi=false;
 	
 	private String regionType=CIRCLE_REGION;
-	private int bleachRadius=40;
+	private int bleachCircleRadius=40;
 	
 	private ImagePlus currentImage;
 	private SelectionManadgement selectedRoiManager;
 	
 	public ManualRoiDefiner() {}
 
-	public ManualRoiDefiner(int _imageLocationX,int _imageLocationY, int _responceTimeSeconds, boolean _useRoisTimeEnd, boolean _canMoveRoi) {
+	public ManualRoiDefiner(int _imageLocationX,int _imageLocationY, int _responceTimeSeconds, boolean _useRoisTimeEnd, boolean _canMoveRoi, String _regionType, int _bleachCircleRadius) {
 		initialLocationX=_imageLocationX;
 		initialLocationY=_imageLocationY;
 		responceTime=_responceTimeSeconds;
 		useRoisTimeEnd=_useRoisTimeEnd;
 		canMoveRoi=_canMoveRoi;
+		regionType= _regionType;
+		bleachCircleRadius=_bleachCircleRadius;
 	}
 	
 	
@@ -140,7 +142,7 @@ public class ManualRoiDefiner {
 				int centerX=pointPolygon.xpoints[0];
 				int centerY=pointPolygon.ypoints[0];
 
-				overlayRoi=new OvalRoi(centerX-bleachRadius, centerY-bleachRadius, 2*bleachRadius, 2*bleachRadius);
+				overlayRoi=new OvalRoi(centerX-bleachCircleRadius, centerY-bleachCircleRadius, 2*bleachCircleRadius, 2*bleachCircleRadius);
 				break;
 				
 			case RECTANGLE_REGION: 
@@ -250,7 +252,7 @@ public class ManualRoiDefiner {
 				Rectangle bounds=selectedRegions.get(iRoi).getBounds();
 				xPositions[iRoi]=bounds.getCenterX();
 				yPositions[iRoi]=bounds.getCenterY();
-				radiusValues[iRoi]=bleachRadius;
+				radiusValues[iRoi]=bleachCircleRadius;
 			}
 		}
 		
