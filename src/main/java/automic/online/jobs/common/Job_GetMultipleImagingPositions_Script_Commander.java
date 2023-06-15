@@ -2,6 +2,7 @@ package automic.online.jobs.common;
 
 import java.awt.Rectangle;
 import java.io.File;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.concurrent.TimeUnit;
 
@@ -9,6 +10,7 @@ import automic.geom.Point3D;
 import automic.online.jobs.Job_Default;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
+import automic.table.TableSettings;
 import automic.utils.ArrIndUtils;
 import automic.utils.imagefiles.ImageOpenerWithBioformats;
 import automic.utils.roi.ROIManipulator2D;
@@ -28,7 +30,7 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 	
 	
 	
-	public static final String KEY_TIME_DELAY="Time delay";
+	public static final String KEY_TIME_DELAY="Time delay (milliseconds)";
 
 	public static final String KEY_SCRIPT_PATH="Script path";
 	
@@ -181,10 +183,12 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 	
 	@Override
 	public void postProcessFail()throws Exception{
-		super.postProcessFail();
-		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D[0]);
+		currentTable.setStringValue(TableSettings.dateTimeFormat.format(new Date())/*new Date().toString()*/, 0, "Date.Time");
+		currentTable.setBooleanValue(true, 0, "Success");//.setSuccess(0, true);//rec.addRecordToFl(true);
 
-		//ZeissLSM800.submitJobPixels(newImgFile, null, null, null, null,selectedRoiManager.xPositions,selectedRoiManager.yPositions,selectedRoiManager.radiusValues);
+		this.recordSummaryDataset();
+		
+		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D[0]);
 
 
 		IJ.log("No region was selected. Continue with selection imaging job");
