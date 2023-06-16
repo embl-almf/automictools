@@ -1,6 +1,7 @@
 package automic.online.jobs.common;
 
 import java.awt.Color;
+import java.util.concurrent.TimeUnit;
 
 import automic.online.microscope.ZeissKeys;
 import automic.online.jobs.Job_Default;
@@ -17,11 +18,12 @@ import ij.gui.Roi;
 import ij.plugin.MontageMaker;
 
 public class Job_AutofocusInitOffset  extends Job_Default{
-	public static final String KEY_FOCUS_SLICE_OFFSET="Slice offset";
-	public static final String KEY_INVERT="Invert Z Position";
+	private static final String KEY_WAIT_IMAGE_OPENING="Wait for image opening (milliseconds)";
+	private static final String KEY_FOCUS_SLICE_OFFSET="Slice offset";
+	private static final String KEY_INVERT="Invert Z Position";
 	
 	
-	
+	private int imageOpeningTimeDelay=1000;
 	int sliceOffset=0;
 	boolean invert=false;
 	
@@ -48,8 +50,13 @@ public class Job_AutofocusInitOffset  extends Job_Default{
 		Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
 		this.setSharedValue("Experiment Name", Exper_nm);
 		
-		img=ImageOpenerWithBioformats.openImage(newImgFile);
-		img=new MontageMaker().makeMontage2(img, 1, img.getNSlices(), 1.0, 1, img.getNSlices(), 1, 0, false);
+		TimeUnit.MILLISECONDS.sleep(imageOpeningTimeDelay);		
+		try {
+			img=ImageOpenerWithBioformats.openImage(newImgFile);
+			img=new MontageMaker().makeMontage2(img, 1, img.getNSlices(), 1.0, 1, img.getNSlices(), 1, 0, false);
+		}catch(Exception ex) {
+			img=null;
+		}
 		
 	}
 	
@@ -62,6 +69,9 @@ public class Job_AutofocusInitOffset  extends Job_Default{
 	
 	@Override
 	protected boolean runProcessing()throws Exception{
+		if (img==null) {//image could not be opened
+			return false;
+		}
 		//find focus and send to the microscope macro
 		img.setRoi(0,0,img.getWidth(), img.getHeight());
 		double [] vals=new ProfilePlot(img,true).getProfile();
@@ -106,11 +116,18 @@ public class Job_AutofocusInitOffset  extends Job_Default{
 		ZeissKeys.submitCommandsToMicroscope("focus", ""+(img.getWidth()-1)/2.0,"0",""+(zSubmit+sliceOffset),"","","","","");
 		saveRoiForImage(newImgFile,ln);
 	}
+
+	@Override
+
+	protected void postProcessFail()throws Exception{
+		ZeissKeys.submitCommandsToMicroscope("nothing",null,null,null,null,null,null,null, "Suitable focus is not found");
+	}
 	
 	@Override
 	public ParameterCollection createJobParameters(){
 		ParameterCollection jobCollection=new ParameterCollection();
-		
+
+		jobCollection.addParameter(KEY_WAIT_IMAGE_OPENING,	null, imageOpeningTimeDelay,ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_FOCUS_SLICE_OFFSET, null, sliceOffset, ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_INVERT, null, invert, ParameterType.BOOL_PARAMETER);
 		
@@ -119,6 +136,8 @@ public class Job_AutofocusInitOffset  extends Job_Default{
 
 	@Override
 	public void parseInputParameterValues(ParameterCollection _jobParameterCollection){
+
+		this.imageOpeningTimeDelay=	(Integer)_jobParameterCollection.getParameterValue(KEY_WAIT_IMAGE_OPENING);
 		this.sliceOffset=(Integer)_jobParameterCollection.getParameterValue(KEY_FOCUS_SLICE_OFFSET);
 		this.invert=(Boolean)_jobParameterCollection.getParameterValue(KEY_INVERT);
 	}
