@@ -1,4 +1,6 @@
 //Example Fiji Macro for using with AutoMicTools protocol.
+//Takes currently active image as an input
+//Segmented ROIs need to be added to Image Overlay for being processed
 
 //rename image to be able to close intermediate images at the end
 rename("origin");
@@ -21,7 +23,7 @@ selectWindow("channelImage");
 close();
 
 //add ROIs from ROI manager to image overlay. Only ROIs in Image overlay will be considered by AutoMicTools
-roiManager("show all without labels")
+roiManager("show all without labels");
 run("From ROI Manager");
 
 //remove Rois from ROI manager
