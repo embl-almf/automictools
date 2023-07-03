@@ -386,7 +386,6 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			IJ.log("Exception rased: "+e.getMessage());
 			ewr.addRecord(file.getName(), e.getMessage());
 			except_cnt+=1;
-			microscopeCommander.skipJobsInCurrentPosition();
 		}
 	}
 
