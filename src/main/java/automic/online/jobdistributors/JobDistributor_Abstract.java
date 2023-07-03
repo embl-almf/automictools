@@ -28,6 +28,7 @@ import org.scijava.java3d.loaders.IncorrectFormatException;
 //import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
+import automic.geom.Point3D;
 import automic.online.jobdistributors.xml.JobDistributorXMLWriter;
 import automic.online.jobs.Job_Default;
 import automic.online.microscope.MicroscopeCommanderFactory;
@@ -364,8 +365,15 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		}
 
 		curImgJob.setSharedData(SharedData);
-		//curImgJob.doJob(0,outputTable,outputTableProcessor,imgFile,true);
-		curImgJob.doJob(0,imgFile,true);
+		try {
+			//curImgJob.doJob(0,outputTable,outputTableProcessor,imgFile,true);
+			curImgJob.doJob(0,imgFile,true);
+		}catch(Exception ex) { // catch any exceptions produced by running the job
+			this.microscopeCommander.submitJobPixels(imgFile, "", (Point3D)null);
+			IJ.log("Exception rased: "+ex.getMessage());
+			ewr.addRecord(imgFile.getName(), ex.getMessage());
+			except_cnt+=1;
+		}
 		SharedData=curImgJob.getSharedData();
 		
 		if ((Boolean)distributorParameters.getParameterValue(KEY_SHOW_DEMO)&&curImgJob.getVisFlag())
