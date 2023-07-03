@@ -31,6 +31,7 @@ public abstract class ScriptRunner {
 	 * @return array of ROIs calculated by the script, null if overlay created by the script is empty
 	 * @throws Exception - when the execution of the script fails 
 	 */
+	/*
 	public static Roi[] runScriptImageRois(ImagePlus _inputImage, File _scriptFile, ScriptService _scriptService)throws Exception{
 		RoiManager roiManager=ROIManipulator2D.getEmptyRm();
 		
@@ -62,4 +63,5 @@ public abstract class ScriptRunner {
 		
 		return outputRoiArray;
 	}
+	*/
 }
