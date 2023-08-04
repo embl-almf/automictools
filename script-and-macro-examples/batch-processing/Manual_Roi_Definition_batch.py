@@ -6,6 +6,7 @@
 
 from os import path
 import re
+from ij.gui import WaitForUserDialog
 #from java.io import File
 from loci.plugins import BF
 from automic.table import TableModel, ManualControlFrame#, TableProcessor
@@ -52,20 +53,43 @@ def processDataset(iDataSet, tbModel):
     print reg_match.groups()
     tbModel.setNumericValue(int(reg_match.group(1)),iDataset,'PositionIndex')
 
+class StopKeyListener(KeyListener):
+    def StopKeyListener():
+        super
+        self.stopPressed=False
+    
+    def keyPressed(e):
+        keyCode=e.getKeyCode()
+            if keyCode==KeyEvent.Q:
+                self.stopPressed=True
+    
+    def keyReleased(e):pass
+    
+    def keyTyped(e):pass
+    
+    def wasStopPressed():
+        return self.stopPressed
+
 
 if __name__ in ('__main__','__builtin__'):
-
+    #open table file from the initial experiment
     experimentTable=TableModel(inputDataFile)
+    #add file column for ROIs and create dedicated subfolder
     experimentTable.addFileColumns(outputRoiTag,'ROI')
     FileUtils.createCleanFolder(experimentTable.getRootPath(),outputRoiTag)
-
+    #add column for the position index
     experimentTable.addValueColumn('PositionIndex','NUM')
 
+    #Open AutoMic Browser to see when files are created
     frame=ManualControlFrame(experimentTable,False)
     frame.setVisible(True)
     
     nDatasets=experimentTable.getRowCount()
-    print nDatasets
+    #print nDatasets
+    
+    #start listening for the HotKey stopping annotation
+    stopKeyListener=StopKeyListener()
+    
     for iDataset in range(0,nDatasets):
         processDataset(iDataset,experimentTable)
         experimentTable.writeNewFile('processed.txt',True)
