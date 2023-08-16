@@ -1,0 +1,7 @@
+# Overview
+
+This is example for protocol for creating and using feedback microscopy AtomicTools-based pipelines, in which segmentation and classification tasks are run via custom Groovy script. Applicatons include, but not limited to:
+- creating project-speciffic scripts for segmentation of target objects 
+- calling Ilastik classifiers for sgegmenation (pixel classification) and object classification
+
+
