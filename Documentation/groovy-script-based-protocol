@@ -1,7 +1,35 @@
 # Overview
 
-This is example for protocol for creating and using feedback microscopy AtomicTools-based pipelines, in which segmentation and classification tasks are run via custom Groovy script. Applicatons include, but not limited to:
-- creating project-speciffic scripts for segmentation of target objects 
-- calling Ilastik classifiers for sgegmenation (pixel classification) and object classification
+This is example protocol for creating and using feedback microscopy AtomicTools-based pipelines, in which segmentation and classification tasks are run via a custom Groovy script. Applicatons include, but are not limited to:
+- creating project-specific scripts for segmentation of target objects 
+- calling Ilastik classifiers for segmentation (pixel classification) and object classification
 
+# User procedure
+
+1. Discuss the overall feasibility of the project with ALMF
+    1. Feasibility of the project
+    2. Accessibility of the suitable equipment
+    3. Potential pitfalls
+2. Get first training at the microscope and acquire example data for segmentation with ALMF staff
+    1. Intro to the microscope
+    2. Setting up imaging settings
+    3. Simple automated workflow to acquire example images. (Example images are acquired preferably automatically to have the file and folder structure as in real experiments). 
+    4. Produced example data should contain the AutoMic table, which contains relative paths to the files to be used for establising image analysis (e.g. training data)
+    5. Place the data on group server and share it with responsible ALMF (and CBA) staff via DMA.
+3. Image analysis
+    1. ALMF staff and user decide whether image analysis is done by user and/or ALMF or whether CBA staff is required as well.
+        1. If ML (e.g. ilastik) is required for the task at hand, the CBA shall we involved 
+    2. If CBA is involved the user should write an e-mail to image-analysis-support@embl.de and arrange a meeting including the respective ALMF staff member (if available). 
+    3. Starting from one of the below mentioned example groovy scripts an image analysis workflow will be established.
+
+# Groovy scripts
+
+
+# ilastik training
+
+ilastik shall be used as the default tool for ML object segmentation.
+
+if ilastik is not sufficient other options will be considered, e.g. YOLO.
+
+the initial training of ilastik will be done 
 
