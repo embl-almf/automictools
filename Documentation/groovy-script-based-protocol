@@ -23,13 +23,39 @@ This is example protocol for creating and using feedback microscopy AtomicTools-
     3. Starting from one of the below mentioned example groovy scripts an image analysis workflow will be established.
 
 # Groovy scripts
+TODO:
+- Create example grrovty script
+    - Include functions 
+        ImagePlus preprocess(ImagePlus)
+        xxx find_regions(ImagePlus)
+        (ImagePlus with Overlay) postProcess(xxx)
+    - Script scijava arguments (keep syntacsis strictly)
+    ```
+    #@ ImagePlus inputImage
+    #@ Boolean preprocessOnly
+    #@OUTPUT ImagePlus outputImage (containing overlay)
+
+    - Specifications of the overlay
+        - Roi can contain double optional properties x,y,z specifying target position in pixels 
+
+    ```
+- Create a batch processor running analysis script on a set of example files with preProcess only is on
+    - Input is AutoMicTable
+    - ooutput is modified AutoMic table
 
 
 # ilastik training
 
 ilastik shall be used as the default tool for ML object segmentation.
 
-if ilastik is not sufficient other options will be considered, e.g. YOLO.
+If ilastik is not sufficient other options will be considered, e.g. YOLO.
 
-the initial training of ilastik will be done 
+The initial training of ilastik will be done by the user together with CBA staff.
+
+If the project matures and the user is more experienced additional ilastik training may be done by the user alone.
+
+TODO: how to train ilastik objct classification and compare against a manual ground truth => establish with Dominik
+
+
+
 
