@@ -56,6 +56,8 @@ If the project matures and the user is more experienced additional ilastik train
 
 TODO: how to train ilastik objct classification and compare against a manual ground truth => establish with Dominik
 
-
+- Together with the user, train Ilastik on data acquired on three different days with different bio samples
+- Together with Dominik, devise a workflow for performance evalution of pixel and object classification pipelines on new data
+- Explore intensity normalisation during pre-processing for Ilastik
 
 
