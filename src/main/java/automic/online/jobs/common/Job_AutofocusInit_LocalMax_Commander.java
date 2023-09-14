@@ -2,6 +2,7 @@ package automic.online.jobs.common;
 
 import java.awt.Color;
 import java.io.File;
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
 import automic.geom.Point3D;
@@ -15,11 +16,9 @@ import ij.ImagePlus;
 import ij.ImageStack;
 import ij.gui.Line;
 import ij.gui.Overlay;
-import ij.gui.PointRoi;
 import ij.gui.ProfilePlot;
 import ij.gui.Roi;
 import ij.plugin.filter.MaximumFinder;
-import ij.util.ArrayUtil;
 
 public class Job_AutofocusInit_LocalMax_Commander  extends Job_Default{
 	public static final String KEY_FOCUS_SLICE_OFFSET="Slice offset";
@@ -95,6 +94,8 @@ public class Job_AutofocusInit_LocalMax_Commander  extends Job_Default{
 		if (localMaximaIndices.length==0)
 			return false;
 		
+		Arrays.sort(localMaximaIndices);
+		
 		if (focustHighest) {
 			maxind=localMaximaIndices[localMaximaIndices.length-1];
 		}else {
@@ -143,20 +144,21 @@ public class Job_AutofocusInit_LocalMax_Commander  extends Job_Default{
 	protected Overlay createOverlay(){
 		Overlay o=new Overlay();
 		
-		/*
+		
 		if(!isLineScan)
 			return o;
 		
 		if (maxind<0) {
 			return o;
 		}
-		*/
+		/*
 		if(isLineScan&&(maxind>0))
 			o.add(new Line(0, maxind, img.getWidth()-1, maxind));
 
-		/*
+		*/
+		
 		int nMaxima=localMaximaIndices.length;
-		Roi[] lineRois=new PointRoi[nMaxima];
+		Line[] lineRois=new Line[nMaxima];
 		for (int maximumIndex=0; maximumIndex<nMaxima;maximumIndex++) {
 			lineRois[maximumIndex]=new Line(0, localMaximaIndices[maximumIndex], img.getWidth()-1, localMaximaIndices[maximumIndex]);
 			lineRois[maximumIndex].setStrokeColor(Color.RED);
@@ -172,7 +174,7 @@ public class Job_AutofocusInit_LocalMax_Commander  extends Job_Default{
 		for (Roi lineRoi:lineRois) {
 			o.add(lineRoi);
 		}
-		*/
+		
 		return o;
 	}
 	
