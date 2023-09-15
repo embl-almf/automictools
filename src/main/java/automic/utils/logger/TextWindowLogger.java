@@ -4,31 +4,43 @@ import ij.text.TextPanel;
 import ij.text.TextWindow;
 
 public class TextWindowLogger implements Logger{
-	TextPanel outputTextPanel=null;
+	private TextPanel outputTextPanel=null;
+	private boolean saveToFile=false;
+	private String saveFilePath="";
+	
 	
 	public TextWindowLogger(String _windowName) {
 		outputTextPanel=new TextWindow(_windowName,"",400,300).getTextPanel();
 	}
 	
+	public void setFileSaving(boolean _saveToFile,String _saveFilePath) {
+		saveToFile=_saveToFile;
+		saveFilePath=_saveFilePath;
+	}
+	
 	@Override
 	public void sendMessage(String _message){
 		outputTextPanel.append(_message);
+		if (saveToFile) {
+			outputTextPanel.saveAs(saveFilePath);
+		}
 	}
+	
 
 	@Override
 	public void sendErrorMessage(String _message){
-		outputTextPanel.append(String.format("[ERROR]: %s", _message));
+		sendMessage(String.format("[ERROR]: %s", _message));
 	}
 
 
 	@Override
 	public void sendWarningMessage(String _message){
-		outputTextPanel.append(String.format("[WARNING]: %s", _message));
+		sendMessage(String.format("[WARNING]: %s", _message));
 	}
 
 	@Override
 	public void sendInfoMessage(String _message){
-		outputTextPanel.append(String.format("[INFO]: %s", _message));
+		sendMessage(String.format("[INFO]: %s", _message));
 		
 	}
 	
@@ -38,6 +50,10 @@ public class TextWindowLogger implements Logger{
 		
 		int outputLineIndex=outputTextPanel.getLineCount()-1;
 		outputTextPanel.setLine(outputLineIndex, _message);
+		if (saveToFile) {
+			outputTextPanel.saveAs(saveFilePath);
+		}
+
 	}
 	
 	@Override
