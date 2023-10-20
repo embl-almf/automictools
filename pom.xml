@@ -8,7 +8,7 @@
 	<parent>
 		<groupId>org.scijava</groupId>
 		<artifactId>pom-scijava</artifactId>
-		<version>25.0.0</version>
+		<version>37.0.0</version>
 		<relativePath />
 	</parent>
 
@@ -61,29 +61,32 @@
 	</developers>
 
 	<repositories>
-		<!-- for Tischi dependencies -->
 		<repository>
-			<id>bintray-embl-cba-snapshots</id>
-			<name>bintray</name>
-			<url>https://embl-cba.bintray.com/snapshots</url>
+			<id>scijava.public</id>
+			<url>https://maven.scijava.org/content/groups/public</url>
 		</repository>
-
-		<repository>
-			<id>imagej.public</id>
-			<url>http://maven.imagej.net/content/groups/public</url>
-		</repository>
+<!--		&lt;!&ndash; for Tischi dependencies &ndash;&gt;-->
+<!--		<repository>-->
+<!--			<id>imagej.public</id>-->
+<!--			<url>http://maven.imagej.net/content/groups/public</url>-->
+<!--		</repository>-->
 		<repository>
 			<id>jitpack.io</id>
 			<url>https://jitpack.io</url>
 		</repository>
-		<repository>
-			<id>imagej.releases</id>
-			<url>http://maven.imagej.net/content/repositories/releases</url>
-		</repository>
-		<repository>
-			<id>imagej.snapshots</id>
-			<url>http://maven.imagej.net/content/repositories/snapshots</url>
-		</repository>
+<!--		<repository>-->
+<!--			<id>imagej.releases</id>-->
+<!--			<url>http://maven.imagej.net/content/repositories/releases</url>-->
+<!--		</repository>-->
+<!--		<repository>-->
+<!--			<id>imagej.snapshots</id>-->
+<!--			<url>http://maven.imagej.net/content/repositories/snapshots</url>-->
+<!--		</repository>-->
+<!--		<repository>-->
+<!--			<id>bintray-embl-cba-snapshots</id>-->
+<!--			<name>bintray</name>-->
+<!--			<url>https://embl-cba.bintray.com/snapshots</url>-->
+<!--		</repository>-->
 	</repositories>
 
 
