@@ -60,13 +60,13 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 			
 			if (i==0) {
 				posStringX = String.valueOf(_points[i].getX());
-				posStringY = String.valueOf(_points[1].getY());
-				posStringZ = String.valueOf(_points[1].getZ());
+				posStringY = String.valueOf(_points[i].getY());
+				posStringZ = String.valueOf(_points[i].getZ());
 			}
 			else {
 				posStringX = posStringX + ";" + String.valueOf(_points[i].getX());
-				posStringY = posStringY + ";" + String.valueOf(_points[1].getY());
-				posStringZ = posStringZ + ";" + String.valueOf(_points[1].getZ());
+				posStringY = posStringY + ";" + String.valueOf(_points[i].getY());
+				posStringZ = posStringZ + ";" + String.valueOf(_points[i].getZ());
 			}
 		}
 		String[] posString = new String[] {posStringX, posStringY, posStringZ};
