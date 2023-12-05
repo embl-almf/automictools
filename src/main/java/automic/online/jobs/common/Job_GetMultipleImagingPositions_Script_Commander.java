@@ -169,7 +169,7 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 	@Override
 	public void postProcessSuccess()throws Exception{
 		
-		this.microscopeCommander.submitJobPixels(newImgFile, "", selectedPoints);
+		this.microscopeCommander.submitJobPixels(newImgFile, this.expTag, selectedPoints);
 		
 		int nPositions=selectedPoints.length;
 		IJ.log(String.format("Launcing HighZoom imaging job with %d selected regions", nPositions));

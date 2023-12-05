@@ -48,6 +48,7 @@ public class Job_Default {
 	protected TableModel currentTable;
 	protected TableProcessor currentTableProcessor;
 	protected int curDInd;
+	protected String expTag="";
 	
 	protected Overlay ovl;
 	
@@ -84,6 +85,19 @@ public class Job_Default {
 	public void initialise(String _fTag,String _colNm, boolean _visOnline, MicroscopeCommanderInterface _microscopeCommander, TableModel _tableModel, TableProcessor _tableProcessor){
 		this.fileTag=_fTag;
 		this.imgColumnNm=_colNm;
+		this.visOnline=_visOnline;
+		this.microscopeCommander=_microscopeCommander;
+		this.currentTable=_tableModel;
+		this.currentTableProcessor=_tableProcessor;
+		
+		this.currentTable.addFileColumns(imgColumnNm, "IMG");
+		this.addTableColumns();
+	}
+	
+	public void initialise(String _fTag,String _colNm, String _expTag, boolean _visOnline, MicroscopeCommanderInterface _microscopeCommander, TableModel _tableModel, TableProcessor _tableProcessor){
+		this.fileTag=_fTag;
+		this.imgColumnNm=_colNm;
+		this.expTag=_expTag;
 		this.visOnline=_visOnline;
 		this.microscopeCommander=_microscopeCommander;
 		this.currentTable=_tableModel;

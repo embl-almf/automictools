@@ -82,6 +82,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private List<Job_Default> JobList=null;
 	protected Map<String,Object> SharedData=null;
 	protected MicroscopeCommanderInterface microscopeCommander=null;
+	protected String expTag = "";
 	
 	public Job_Default getJobByFTag(String _fTag){
 		for (Job_Default job:JobList){
@@ -340,6 +341,48 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		//_job.initialise(_fileTag, _colTag, _visual,microscopeCommander);
 		_job.initialise(_fileTag, _colTag, _visual, microscopeCommander,outputTable,outputTableProcessor);
 		JobList.add(_job);
+	}
+	
+	//extended for handling of additional experiment tag expTag:
+	public void addImageJob(Class<?> _JobClass, String _fileTag, String _colTag, String _expTag, boolean _visual)/*throws Exception*/{
+		if (microscopeCommander==null)
+	    	microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
+		
+		this.expTag =_expTag;
+		
+		Job_Default job;
+		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
+			Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+		else{
+			try{
+				job=(Job_Default)_JobClass.newInstance();    //  ();
+
+
+				
+				//
+				ParameterCollection jobParameters=job.createJobParameters();
+				int nParameters=jobParameters.getNumberOfParameters();
+				jobParameters.setUndefinedValuesFromDefaults();
+				if (nParameters>0) {
+					ParameterGuiManager pgManager=new ParameterGuiManager(jobParameters);
+					try{
+						pgManager.refineParametersViaDialog("Parameters for"+_JobClass.getName());
+					}catch(Exception _ex){
+						new WaitForUserDialog("error in parameter values");
+						throw new IncorrectFormatException();
+					}
+					
+					job.parseInputParameterValues(pgManager.getParameterCollection());
+				}
+				//
+				
+				//job.initialise(_fileTag, _colTag, _visual, microscopeCommander);
+				job.initialise(_fileTag, _colTag, _expTag, _visual, microscopeCommander,outputTable,outputTableProcessor);
+				JobList.add(job);
+			}catch (Exception ex){
+				Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+			}
+		}
 	}
 	
 	public List<Job_Default> getJobList(){
