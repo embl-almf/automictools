@@ -82,7 +82,6 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private List<Job_Default> JobList=null;
 	protected Map<String,Object> SharedData=null;
 	protected MicroscopeCommanderInterface microscopeCommander=null;
-	protected String expTag = "";
 	
 	public Job_Default getJobByFTag(String _fTag){
 		for (Job_Default job:JobList){
@@ -347,8 +346,6 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	public void addImageJob(Class<?> _JobClass, String _fileTag, String _colTag, String _expTag, boolean _visual)/*throws Exception*/{
 		if (microscopeCommander==null)
 	    	microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
-		
-		this.expTag =_expTag;
 		
 		Job_Default job;
 		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
