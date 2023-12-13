@@ -160,7 +160,7 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
-		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D(null,null,(double)zSubmit));
+		this.microscopeCommander.submitJobPixels(newImgFile, this.expTag, new Point3D(null,null,(double)zSubmit));
 		Roi[] rs=getOverlay().toArray();
 		if (!ROIManipulator2D.isEmptyRoiArr(rs))
 			saveRoisForImage(newImgFile,rs);
@@ -168,7 +168,7 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 
 	@Override
 	public void  postProcessOffline()throws Exception{
-		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D(null,null,(double)zSubmit));
+		this.microscopeCommander.submitJobPixels(newImgFile, this.expTag, new Point3D(null,null,(double)zSubmit));
 		Roi[] rs=getOverlay().toArray();
 		if (!ROIManipulator2D.isEmptyRoiArr(rs))
 			saveRoisForImage(newImgFile,rs);

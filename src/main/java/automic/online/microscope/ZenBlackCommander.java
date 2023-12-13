@@ -1,6 +1,7 @@
 package automic.online.microscope;
 
 import java.io.File;
+import java.util.ArrayList;
 
 import automic.geom.Point3D;
 import automic.parameters.ParameterCollection;
@@ -25,9 +26,12 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 	@Override
 	public void stopCommander() {}
 
+	@SuppressWarnings("deprecation")
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,Roi[] _bleachRois)throws Exception{
-		throw new Exception("ZenBlackCommander.submitJobPixels().Method has not been implemented");
+		String[] positions = generatePositionStringForRegistry(_positions);
+		ZeissKeys.submitCommandsToMicroscope(_jobNameToPerform, positions[0], positions[1], positions[2],"","","","","");
+		
 	}
 
 	@Override
@@ -46,6 +50,27 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex) {
 		// TODO Auto-generated method stub
 		
+	}
+	
+	private String[] generatePositionStringForRegistry(Point3D[] _points) {
+		String posStringX ="";
+		String posStringY ="";
+		String posStringZ ="";
+		for (int i = 0; i < _points.length; i++) {
+			
+			if (i==0) {
+				posStringX = String.valueOf(_points[i].getX());
+				posStringY = String.valueOf(_points[i].getY());
+				posStringZ = String.valueOf(_points[i].getZ());
+			}
+			else {
+				posStringX = posStringX + ";" + String.valueOf(_points[i].getX());
+				posStringY = posStringY + ";" + String.valueOf(_points[i].getY());
+				posStringZ = posStringZ + ";" + String.valueOf(_points[i].getZ());
+			}
+		}
+		String[] posString = new String[] {posStringX, posStringY, posStringZ};
+		return posString;
 	}
 	
 
