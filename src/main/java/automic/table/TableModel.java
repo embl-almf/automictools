@@ -35,7 +35,7 @@ import automic.utils.Utils;
 
 @SuppressWarnings("serial")
 public class TableModel extends DefaultTableModel {
-	private static final String winPathSplitMatcher=Matcher.quoteReplacement("\\");
+	private static final String winPathSplitMatcher=Matcher.quoteReplacement("\\\\");
 	private String delim="\t";
 	public static final String NullString=""; 
 	public static final String rootw="root";
