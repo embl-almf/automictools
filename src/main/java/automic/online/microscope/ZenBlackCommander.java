@@ -52,6 +52,12 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 		
 	}
 	
+	private String convertValueToString(Double _value){
+		if (_value==null)
+			return "0";
+		return String.valueOf(_value);
+	}
+	
 	private String[] generatePositionStringForRegistry(Point3D[] _points) {
 		String posStringX ="";
 		String posStringY ="";
@@ -59,14 +65,14 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 		for (int i = 0; i < _points.length; i++) {
 			
 			if (i==0) {
-				posStringX = String.valueOf(_points[i].getX());
-				posStringY = String.valueOf(_points[i].getY());
-				posStringZ = String.valueOf(_points[i].getZ());
+				posStringX = convertValueToString(_points[i].getX());//String.valueOf(_points[i].getX());
+				posStringY = convertValueToString(_points[i].getY());//String.valueOf(_points[i].getY());
+				posStringZ = convertValueToString(_points[i].getZ());//String.valueOf(_points[i].getZ());
 			}
 			else {
-				posStringX = posStringX + ";" + String.valueOf(_points[i].getX());
-				posStringY = posStringY + ";" + String.valueOf(_points[i].getY());
-				posStringZ = posStringZ + ";" + String.valueOf(_points[i].getZ());
+				posStringX = posStringX + ";" + convertValueToString(_points[i].getX());//String.valueOf(_points[i].getX());
+				posStringY = posStringY + ";" + convertValueToString(_points[i].getY());//String.valueOf(_points[i].getY());
+				posStringZ = posStringZ + ";" + convertValueToString(_points[i].getZ());//String.valueOf(_points[i].getZ());
 			}
 		}
 		String[] posString = new String[] {posStringX, posStringY, posStringZ};
