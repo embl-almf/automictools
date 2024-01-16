@@ -33,6 +33,9 @@ public interface MicroscopeCommanderInterface {
 	default public String getSummaryTableName(String _watchPath, String _imageFilePath) {
 		return "summary_.txt";
 	}
-
+	
+	default public ParameterCollection createSettings() {
+		return new ParameterCollection();
+	}
 	
 }
