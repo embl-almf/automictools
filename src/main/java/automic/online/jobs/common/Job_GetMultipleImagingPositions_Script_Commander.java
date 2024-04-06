@@ -18,6 +18,7 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.Overlay;
+import ij.gui.PointRoi;
 import ij.gui.Roi;
 import loci.plugins.in.ImporterOptions;
 
@@ -135,14 +136,19 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		return true;
 	}
 	
-
 	@Override
 	protected Overlay createOverlay(){
 		Overlay o=new Overlay();
-		if (!ROIManipulator2D.isEmptyRoiArr(identifiedObjectRois))
-			o=ROIManipulator2D.roisToOverlay(identifiedObjectRois);
+		if (!ROIManipulator2D.isEmptyRoiArr(identifiedObjectRois)) {
+			for (Roi r:identifiedObjectRois) {
+				o.add(r);
+			}
+		}
 		
-		
+		if (selectedPoints!=null)
+			for (Point3D selPoint: selectedPoints)
+				o.add(new PointRoi(selPoint.getX(),selPoint.getY()));
+			
 		return o;
 		
 	}
