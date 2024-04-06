@@ -18,7 +18,6 @@ import ij.IJ;
 import ij.ImageJ;
 import ij.ImagePlus;
 import ij.gui.Overlay;
-import ij.gui.PointRoi;
 import ij.gui.Roi;
 import loci.plugins.in.ImporterOptions;
 
@@ -107,9 +106,10 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		
 		identifiedObjectRois=segmentationOverlay.toArray();
 
-		if (identifiedObjectRois.length<1)
+		if (ROIManipulator2D.isEmptyRoiArr(identifiedObjectRois)) {
 			return false;
-
+		}
+		
 		double x,y;
 		
 		identifiedPoints=new Point3D[identifiedObjectRois.length];
@@ -135,20 +135,12 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		return true;
 	}
 	
-	private static Roi[] convertSelectedPointArrayToBleachRoiArray(Point3D[] _selectedPointArray) {
-		Roi[] overlayRoiArray=new Roi[_selectedPointArray.length];
-		for (int i=0;i<_selectedPointArray.length;i++) {
-			overlayRoiArray[i]=new PointRoi(_selectedPointArray[i].getX(),_selectedPointArray[i].getY());
-		}
-		
-		return overlayRoiArray;
-	}
 
 	@Override
 	protected Overlay createOverlay(){
 		Overlay o=new Overlay();
-		if (selectedPoints!=null)
-			o=ROIManipulator2D.roisToOverlay(convertSelectedPointArrayToBleachRoiArray(selectedPoints));
+		if (!ROIManipulator2D.isEmptyRoiArr(identifiedObjectRois))
+			o=ROIManipulator2D.roisToOverlay(identifiedObjectRois);
 		
 		
 		return o;
