@@ -56,17 +56,26 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 		String posStringX ="";
 		String posStringY ="";
 		String posStringZ ="";
+		
+		String posStringX_tmp ="";
+		String posStringY_tmp ="";
+		String posStringZ_tmp ="";
 		for (int i = 0; i < _points.length; i++) {
 			
 			if (i==0) {
-				posStringX = String.valueOf(_points[i].getX());
-				posStringY = String.valueOf(_points[i].getY());
-				posStringZ = String.valueOf(_points[i].getZ());
+				posStringX = _points[i].getX()==null?"0":String.valueOf(_points[i].getX());
+				posStringY = _points[i].getY()==null?"0":String.valueOf(_points[i].getY());
+				posStringZ = _points[i].getZ()==null?"0":String.valueOf(_points[i].getZ());
 			}
 			else {
-				posStringX = posStringX + ";" + String.valueOf(_points[i].getX());
-				posStringY = posStringY + ";" + String.valueOf(_points[i].getY());
-				posStringZ = posStringZ + ";" + String.valueOf(_points[i].getZ());
+				
+				posStringX_tmp = _points[i].getX()==null?"0":String.valueOf(_points[i].getX());
+				posStringY_tmp = _points[i].getY()==null?"0":String.valueOf(_points[i].getY());
+				posStringZ_tmp = _points[i].getZ()==null?"0":String.valueOf(_points[i].getZ());
+				
+				posStringX = posStringX + ";" + posStringX_tmp;
+				posStringY = posStringY + ";" + posStringY_tmp;
+				posStringZ = posStringZ + ";" + posStringZ_tmp;
 			}
 		}
 		String[] posString = new String[] {posStringX, posStringY, posStringZ};

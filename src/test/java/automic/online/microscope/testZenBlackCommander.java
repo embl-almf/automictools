@@ -34,7 +34,8 @@ public static void main(String[] args)throws Exception{
 	//Comment out for empty ROI test:
 	rm.runCommand("Open", _sourceROIFile.getPath());
 	Roi[] rois = rm.getRoisAsArray();
-	Point3D p = new Point3D(11.1, 12.3, 66.6);
+	Point3D p = new Point3D(null, 12.3, null);
+	Point3D[] pa = {p,p};
 	commander.submitJobPixels(_sourceImageFile, "dummy", p);
 
 	System.exit(0);
