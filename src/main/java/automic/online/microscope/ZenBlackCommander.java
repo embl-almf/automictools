@@ -1,7 +1,8 @@
 package automic.online.microscope;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import automic.geom.Point3D;
 import automic.parameters.ParameterCollection;
@@ -26,7 +27,6 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 	@Override
 	public void stopCommander() {}
 
-	@SuppressWarnings("deprecation")
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,Roi[] _bleachRois)throws Exception{
 		String[] positions = generatePositionStringForRegistry(_positions);
@@ -50,6 +50,12 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex) {
 		// TODO Auto-generated method stub
 		
+	}
+	
+	private String convertValueToString(Double _value){
+		if (_value==null)
+			return "0";
+		return String.valueOf(_value);
 	}
 	
 	private String[] generatePositionStringForRegistry(Point3D[] _points) {
@@ -81,6 +87,26 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 		String[] posString = new String[] {posStringX, posStringY, posStringZ};
 		return posString;
 	}
+	
+	@Override
+	public String getSummaryTableName(String _watchPath, String _imageFilePath) {
+		String fileNameRegex="(.*)_[^_]*_[^_]*_W([0-9]{4})_P([0-9]{4})_{1,2}T([0-9]{4})\\.czi";
+		Pattern fileNamePattern=Pattern.compile(fileNameRegex);
+		Matcher matcher=fileNamePattern.matcher(new File(_imageFilePath).getName());
+		String experimentTag="";
+		if (matcher.find()) {
+			experimentTag=matcher.group(1);
+		}else {
+			return "summary_.txt";
+		}
+
+		if (experimentTag!=null) {
+			return (String.format("summary_%s.txt", experimentTag));
+		}else {
+			return "summary_.txt";
+		}
+	}
+
 	
 
 }

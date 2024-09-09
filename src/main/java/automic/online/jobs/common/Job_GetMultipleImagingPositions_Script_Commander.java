@@ -107,9 +107,10 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		
 		identifiedObjectRois=segmentationOverlay.toArray();
 
-		if (identifiedObjectRois.length<1)
+		if (ROIManipulator2D.isEmptyRoiArr(identifiedObjectRois)) {
 			return false;
-
+		}
+		
 		double x,y;
 		
 		identifiedPoints=new Point3D[identifiedObjectRois.length];
@@ -135,22 +136,19 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		return true;
 	}
 	
-	private static Roi[] convertSelectedPointArrayToBleachRoiArray(Point3D[] _selectedPointArray) {
-		Roi[] overlayRoiArray=new Roi[_selectedPointArray.length];
-		for (int i=0;i<_selectedPointArray.length;i++) {
-			overlayRoiArray[i]=new PointRoi(_selectedPointArray[i].getX(),_selectedPointArray[i].getY());
-		}
-		
-		return overlayRoiArray;
-	}
-
 	@Override
 	protected Overlay createOverlay(){
 		Overlay o=new Overlay();
+		if (!ROIManipulator2D.isEmptyRoiArr(identifiedObjectRois)) {
+			for (Roi r:identifiedObjectRois) {
+				o.add(r);
+			}
+		}
+		
 		if (selectedPoints!=null)
-			o=ROIManipulator2D.roisToOverlay(convertSelectedPointArrayToBleachRoiArray(selectedPoints));
-		
-		
+			for (Point3D selPoint: selectedPoints)
+				o.add(new PointRoi(selPoint.getX(),selPoint.getY()));
+			
 		return o;
 		
 	}
