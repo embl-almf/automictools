@@ -127,9 +127,9 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 			if (inImg.isStack()) {
 				int zPos = identifiedObjectRois[iObject].getZPosition();
 				if (invert) {
-					z=zPos*1.0;
-				}else {
 					z=inImg.getNSlices()-zPos-1;
+				}else {
+					z=zPos*1.0;
 				}
 			}
 			
