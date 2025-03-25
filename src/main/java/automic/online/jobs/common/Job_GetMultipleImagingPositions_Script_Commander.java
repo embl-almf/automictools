@@ -36,6 +36,8 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 	
 	public static final String KEY_POSITION_MAX_COUNT="Maximal number of positions to select";
 	
+	public static final String KEY_FLIP_Z="Invert z offset?";
+	
 	
 	private ImagePlus inImg;
 	private Roi[] identifiedObjectRois;
@@ -47,6 +49,8 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 	private String scriptPath="";
 	
 	private int positionMaxCount=3;
+	
+	boolean invert=false;
 
 
 	/**
@@ -111,14 +115,26 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 			return false;
 		}
 		
-		double x,y;
-		
+		double x,y,z;
+
+		//inImg.getCalibration();
 		identifiedPoints=new Point3D[identifiedObjectRois.length];
 		for(int iObject=0;iObject<identifiedObjectRois.length;iObject++) {
 			Rectangle roiBounds=identifiedObjectRois[iObject].getBounds();
 			x=roiBounds.getCenterX();
 			y=roiBounds.getCenterY();
-			identifiedPoints[iObject]=new Point3D(x, y,null);
+			z= 0.0;
+			if (inImg.isStack()) {
+				int zPos = identifiedObjectRois[iObject].getZPosition();
+				if (invert) {
+					z=inImg.getNSlices()-zPos-1;
+				}else {
+					z=zPos*1.0;
+				}
+			}
+			
+			
+			identifiedPoints[iObject]=new Point3D(x, y, z);
 		}
 		
 		if (identifiedPoints.length<=positionMaxCount){
@@ -207,6 +223,8 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		
 		jobCollection.addParameter(KEY_POSITION_MAX_COUNT,null, positionMaxCount, ParameterType.INT_PARAMETER);
 		
+		jobCollection.addParameter(KEY_FLIP_Z, null, invert, ParameterType.BOOL_PARAMETER);
+		
 		
 		return jobCollection;
 	}
@@ -219,6 +237,7 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		
 		this.positionMaxCount=(Integer)_jobParameterCollection.getParameterValue(KEY_POSITION_MAX_COUNT);
 		
+		this.invert=(Boolean)_jobParameterCollection.getParameterValue(KEY_FLIP_Z);
 	}
 	
 	@SuppressWarnings("deprecation")
@@ -226,9 +245,10 @@ public class Job_GetMultipleImagingPositions_Script_Commander extends Job_Defaul
 		// start ImageJ
 		new ImageJ();
 		
-		final String tblAPth="X:\\group\\ALMFstuff\\Aliaksandr\\test_Feedback_LSM900_Sanjana\\20200204-084938\\summary_.txt";
-		final String imgFnm="LowZoom--W0000--P0002-T0001.czi";
+		final String tblAPth="C:\\Users\\Manu\\Documents\\Desktop\\Mereke\\summary_AutoMicTools.txt";
+		final String imgFnm="RPE1_mitosis_run2_DE_2_W0002_P0001_T0001.czi";
 		Job_GetMultipleImagingPositions_Script_Commander testJob=new Job_GetMultipleImagingPositions_Script_Commander();
+		testJob.scriptPath="C:\\Users\\Manu\\git\\automictools-zeiss880-centrioles-mereke\\scripts\\spotDetection_v01.groovy";
 		testJob.initialise(null, INPUT_IMG_TAG, false);
 		testJob.testJobMicTable(imgFnm, INPUT_IMG_TAG, new File(tblAPth));
 	}
