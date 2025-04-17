@@ -5,6 +5,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import automic.geom.Point3D;
+import automic.geom.Position3DWithRotation;
 import automic.parameters.ParameterCollection;
 import ij.gui.Roi;
 
@@ -28,6 +29,13 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 	public void stopCommander() {}
 
 	@Override
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions, Position3DWithRotation[] _bounds,Roi[] _bleachRois) throws Exception{
+		// TODO Auto-generated method stub
+		throw new RuntimeException("Method is not implemented for the selected microscope commander");
+	}
+
+
+	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,Roi[] _bleachRois)throws Exception{
 		String[] positions = generatePositionStringForRegistry(_positions);
 		ZeissKeys.submitCommandsToMicroscope(_jobNameToPerform, positions[0], positions[1], positions[2],"","","","","");
@@ -37,13 +45,13 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D _position) 
 	throws Exception{
-		submitJobPixels(_sourceImageFile, _jobNameToPerform, new Point3D[] {_position},null);
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, new Point3D[] {_position},null,null);
 	}
 
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions) 
 	throws Exception{
-		submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null);
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null,null);
 	}
 
 	@Override
@@ -105,6 +113,11 @@ public class ZenBlackCommander implements MicroscopeCommanderInterface {
 		}else {
 			return "summary_.txt";
 		}
+	}
+
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions, Position3DWithRotation[] _bounds) throws Exception{
+		// TODO Auto-generated method stub
+		throw new RuntimeException("Method is not implemented for the selected microscope commander");
 	}
 
 	

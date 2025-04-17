@@ -4,6 +4,7 @@ import java.io.File;
 import automic.utils.logger.Logger;
 import automic.utils.logger.TextWindowLogger;
 import automic.geom.Point3D;
+import automic.geom.Position3DWithRotation;
 import automic.parameters.ParameterCollection;
 import ij.gui.Roi;
 
@@ -29,6 +30,12 @@ public class TestCommander implements MicroscopeCommanderInterface {
 	@Override
 	public void stopCommander() {}
 
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions, Position3DWithRotation[] _bounds,Roi[] _bleachRois) throws Exception{
+		// TODO Auto-generated method stub
+		throw new RuntimeException("Method is not implemented for the selected microscope commander");
+	}
+
+	
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,Roi[] _bleachRois)throws Exception{
 		testLogger.sendInfoMessage("Received command for imaging job for positions"+_positions.length+"positions:");
@@ -40,13 +47,13 @@ public class TestCommander implements MicroscopeCommanderInterface {
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D _position) 
 	throws Exception{
-		submitJobPixels(_sourceImageFile, _jobNameToPerform, new Point3D[] {_position},null);
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, new Point3D[] {_position},null,null);
 	}
 
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions) 
 	throws Exception{
-		submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null);
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null,null);
 	}
 
 	@Override
@@ -54,6 +61,11 @@ public class TestCommander implements MicroscopeCommanderInterface {
 		// TODO Auto-generated method stub
 		
 	}
-	
+
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions, Position3DWithRotation[] _bounds) throws Exception{
+		// TODO Auto-generated method stub
+		throw new RuntimeException("Method is not implemented for the selected microscope commander");
+	}
+
 
 }

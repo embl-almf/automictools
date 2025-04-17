@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.FileWriter;
 
 import automic.geom.Point3D;
+import automic.geom.Position3DWithRotation;
 import automic.parameters.ParameterCollection;
 import automic.table.TableModel;
 import ij.gui.Roi;
@@ -76,6 +77,13 @@ public class ExternalScriptCommander implements MicroscopeCommanderInterface {
 	}
 
 	@Override
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions, Position3DWithRotation[] _bounds,Roi[] _bleachRois) throws Exception{
+		// TODO Auto-generated method stub
+		throw new RuntimeException("Method is not implemented for the selected microscope commander");
+	}
+
+	
+	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,
 			Roi[] _bleachRois) throws Exception {
 		// TODO Auto-generated method stub
@@ -94,4 +102,12 @@ public class ExternalScriptCommander implements MicroscopeCommanderInterface {
 		// TODO Auto-generated method stub
 		
 	}
+	
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions, Position3DWithRotation[] _bounds) throws Exception{
+		// TODO Auto-generated method stub
+		throw new RuntimeException("Method is not implemented for the selected microscope commander");
+	}
+
+	
+	
 }

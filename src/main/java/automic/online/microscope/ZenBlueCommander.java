@@ -11,6 +11,7 @@ import com.eclipsesource.json.JsonObject;
 import java.awt.Rectangle;
 
 import automic.geom.Point3D;
+import automic.geom.Position3DWithRotation;
 import automic.parameters.ParameterCollection;
 import automic.utils.FileUtils;
 import ij.IJ;
@@ -28,6 +29,7 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 	public static final String SCENE_KEY="SCENE";
 	public static final String MICJOB_KEY="MIC_JOB";
 	
+	public static final String ANGLE_KEY="ANGLE";
 	
 	
 	public static final String WIDTH_KEY="WIDTH";
@@ -40,6 +42,9 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 	
 	public static final String POSITIONS_KEY="POSITIONS";
 	public static final String ROIS_KEY="ROIS";
+	public static final String BOUNDS_KEY="BOUNDS";
+	public static final String VOXEL_SIZE_KEY="VOXEL_SIZE";
+
 	
 	public static final String ROITYPE_KEY="TYPE";
 	public static final String ROIPOSITION_KEY="";
@@ -66,15 +71,13 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 	@Override
 	public void stopCommander() {}
 	
-	
 	@Override
-	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,
-			Roi[] _bleachRois)throws Exception {
-
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions, Position3DWithRotation[] _bounds,Roi[] _bleachRois) throws Exception{
 		File decisionFile=getDecisionFile(_sourceImageFile);
 		JsonObject jObject=new JsonObject();
 
 		JsonObject jpositions=new JsonObject();
+		JsonObject jbounds=new JsonObject();
 		JsonObject jrois=new JsonObject();
 
 		
@@ -95,6 +98,25 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 			}
 		}
 
+		if (_bounds!=null) {
+			int nBounds=_bounds.length;
+			for (int iBounds=0;iBounds<nBounds;iBounds++) {
+				String boundsKey=String.format("Bounds_%03d", iBounds+1,"_");
+				JsonObject currentBounds=new JsonObject();
+				addValueIfNotNull(_bounds[iBounds].getX(), X_KEY, currentBounds);
+				addValueIfNotNull(_bounds[iBounds].getY(), Y_KEY, currentBounds);
+				addValueIfNotNull(_bounds[iBounds].getZ(), Z_KEY, currentBounds);
+				addValueIfNotNull(_bounds[iBounds].getAngle(), ANGLE_KEY, currentBounds);
+				addValueIfNotNull(_bounds[iBounds].getScene(), SCENE_KEY, currentBounds);
+				addValueIfNotNull(_bounds[iBounds].getMicroscopeJob(), MICJOB_KEY, currentBounds);
+				addValueIfNotNull(_bounds[iBounds].getName(), POSITION_NAME_KEY, currentBounds);
+				
+				
+				jbounds.add(boundsKey, currentBounds);
+			}
+		}
+		
+		
 		if (_bleachRois!=null) {
 			for (Roi thisRoi:_bleachRois){
 				String roiKey=thisRoi.getName();
@@ -154,23 +176,30 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 
 		//jObject.add(JOB_KEY, _jobNameToPerform);
 		jObject.add(POSITIONS_KEY, jpositions);
+		jObject.add(BOUNDS_KEY, jbounds);
 		jObject.add(ROIS_KEY, jrois);
 	
 	
 		writeJsonToFile(jObject, decisionFile);
 	}
+	
+	@Override
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions,
+			Roi[] _bleachRois)throws Exception {
+		this.submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null, _bleachRois);
+	}
 
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D _position) 
 	throws Exception{
-		submitJobPixels(_sourceImageFile, _jobNameToPerform, new Point3D[] {_position},null);
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, new Point3D[] {_position},null,null);
 	}
 
 	
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions) 
 	throws Exception{
-		submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null);
+		submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, null,null);
 	}
 	
 
@@ -202,7 +231,7 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 	@Override
 	public void submitPositionsFromTable(String _tablePath, int _startIndex, int _endIndex) {
 		// TODO Auto-generated method stub
-		
+		throw new RuntimeException("Method is not implemented for the selected microscope commander");
 	}
 	
 	@Override
@@ -223,6 +252,11 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 		
 		return tempPath.toString();
 	}
+
+	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D[] _positions, Position3DWithRotation[] _bounds) throws Exception{
+		this.submitJobPixels(_sourceImageFile, _jobNameToPerform, _positions, _bounds, null);
+	}
+
 
 	
 }
