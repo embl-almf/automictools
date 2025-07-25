@@ -7,7 +7,7 @@ import automic.table.TableSettings;
 
 public class Job_RecordFinish  extends Job_Default{
 	
-	protected void addTableColumns() {
+	public void addTableColumns() {
 		currentTable.addValueColumn("Success", "BOOL");
 		currentTable.addColumn("Date.Time");
 	}

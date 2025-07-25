@@ -107,7 +107,7 @@ public class Job_Default {
 		this.addTableColumns();
 	}
 	
-	protected void addTableColumns() {
+	public void addTableColumns() {
 		
 	}
 
