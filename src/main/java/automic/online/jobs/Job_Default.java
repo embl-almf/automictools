@@ -44,7 +44,7 @@ public class Job_Default {
 	
 	private boolean processingSuccess;	//flag that determines whether last processing round was successful
 	
-	protected boolean Debug;
+	private boolean Debug;
 	protected TableModel currentTable;
 	protected TableProcessor currentTableProcessor;
 	protected int curDInd;
@@ -211,7 +211,7 @@ public class Job_Default {
 	 */
 	@Deprecated
 	public void doJob(int _dind, TableModel _tbl,TableProcessor _tProcessor, File _newImgFile,/* Map<String,Object> _shapedDt,*/ boolean _svOutput)throws Exception{
-		if(Debug)
+		if(isDebug())
 			DebugVis=new DebugVisualiser(this.getDebugVisualiserSettings());
 		
 		this.cleanIterOutput();
@@ -224,16 +224,16 @@ public class Job_Default {
 		else
 			newImgFile=_newImgFile;
 		
-		if(!Debug)
+		if(!isDebug())
 			this.preProcessOnline();
 		else
 			this.preProcessOffline();
 //		this.getTableInput(_dind);
 		this.processingSuccess=this.runProcessing();
 
-		if(visOnline||Debug)
+		if(visOnline||isDebug())
 			ovl=this.createOverlay();
-		if (Debug){
+		if (isDebug()){
 			this.postProcessOffline();
 //			this.visualise(10, 10);
 		}else{
@@ -246,7 +246,7 @@ public class Job_Default {
 	}
 	
 	public void doJob(int _dind, File _newImgFile,/* Map<String,Object> _shapedDt,*/ boolean _svOutput)throws Exception{
-		if(Debug)
+		if(isDebug())
 			DebugVis=new DebugVisualiser(this.getDebugVisualiserSettings());
 		
 		this.cleanIterOutput();
@@ -257,16 +257,16 @@ public class Job_Default {
 		else
 			newImgFile=_newImgFile;
 		
-		if(!Debug)
+		if(!isDebug())
 			this.preProcessOnline();
 		else
 			this.preProcessOffline();
 //		this.getTableInput(_dind);
 		this.processingSuccess=this.runProcessing();
 
-		if(visOnline||Debug)
+		if(visOnline||isDebug())
 			ovl=this.createOverlay();
-		if (Debug){
+		if (isDebug()){
 			this.postProcessOffline();
 //			this.visualise(10, 10);
 		}else{
@@ -360,12 +360,12 @@ public class Job_Default {
 	
 
 	public void testImageFile(File _newImageFile)throws Exception{
-		boolean tempDebug=Debug;
-		Debug=true;
+		boolean tempDebug=isDebug();
+		setDebug(true);
 		
 		this.doJob(-1, null,null, _newImageFile, false);
 		
-		Debug=tempDebug;
+		setDebug(tempDebug);
 	}
 	
 	/**
@@ -374,15 +374,26 @@ public class Job_Default {
 	 * @param _tbl
 	 */
 	public void testJobMicTable(int _dind, TableModel _tbl)throws Exception{
-		boolean tempDebug=Debug;
-		Debug=true;
+		boolean tempDebug=isDebug();
+		setDebug(true);
 //		saveOvl=false;
 
 		//in test case do not clean table and do not write output
 		
 		this.doJob(_dind, _tbl,new TableProcessor(_tbl), null, false);
 		
-		Debug=tempDebug;
+		setDebug(tempDebug);
+	}
+	public void testJobMicTable_noDebug(int _dind, TableModel _tbl)throws Exception{
+		boolean tempDebug=isDebug();
+		setDebug(false);
+//		saveOvl=false;
+
+		//in test case do not clean table and do not write output
+		
+		this.doJob(_dind, _tbl,new TableProcessor(_tbl), null, false);
+		
+		setDebug(tempDebug);
 	}
 	
 	/**
@@ -428,25 +439,37 @@ public class Job_Default {
 		
 	}
 	
+	public void testJobMicTable_noDebug(String _imgNm, String _imgTag, File _tblFl)throws Exception{
+		ParameterCollection defaultCollection=this.createJobParameters();
+		defaultCollection.setUndefinedValuesFromDefaults();
+		this.parseInputParameterValues(defaultCollection);
+
+		
+		TableModel tbl=new TableModel(_tblFl);
+		final int dind=tbl.getRowIndexByFileName(_imgNm, _imgTag, "IMG");
+		this.testJobMicTable_noDebug(dind, tbl);
+		
+	}
+	
 	protected DebugVisualiserSettings getDebugVisualiserSettings(){
 		 return new DebugVisualiserSettings(3, 10,10,2);
 	}
 	
 	
 	protected void showDebug(ImagePlus _img, String _title, boolean _imageCopy)throws Exception{
-		if (!Debug) return;
+		if (!isDebug()) return;
 		//this.visualise(0,0);
 		//if (DebugVis==null) DebugVis=new DebugVisualiser(_zoomIterations,_firstX,_firstY,_numberOfWindowsPerColumn);
 		DebugVis.addImage(_img, _title,_imageCopy);
 	}
 	
 	protected void showDebug(ImagePlus _img, String _title, boolean _imageCopy , Overlay _ovl)throws Exception{
-		if (!Debug) return;
+		if (!isDebug()) return;
 		DebugVis.addImage(_img, _title,_imageCopy,_ovl);
 	}
 
 	protected void showDebug(ImagePlus _img, String _title, boolean _imageCopy , RoiSelector3D _selector)throws Exception{
-		if (!Debug) return;
+		if (!isDebug()) return;
 		DebugVis.addImage(_img, _title,_imageCopy,ROIManipulator3D.selectorToOverlay(_selector));
 	}
 
@@ -496,6 +519,14 @@ public class Job_Default {
 	
 	public String getJobName(){
 		return this.getClass().getSimpleName();
+	}
+
+	public boolean isDebug() {
+		return Debug;
+	}
+
+	public void setDebug(boolean debug) {
+		Debug = debug;
 	}
 }
 
