@@ -425,8 +425,10 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		try{ //In case something goes wrong monitor does not have to crash. Current acquisition will not be recorded in summary file
 			String fpth = file.getCanonicalPath();
 			IJ.log("New file: " + fpth);
-			if (file.isFile() && fpth.substring(fpth.lastIndexOf(".")+1).equals(distributorParameters.getParameterStringValue(KEY_FILE_EXTENSION))){
-				imgFile=file;
+			// replaced the check for the filetag, so that "." can also be part of the search pattern 
+			//if (file.isFile() && fpth.substring(fpth.lastIndexOf(".")+1).equals(distributorParameters.getParameterStringValue(KEY_FILE_EXTENSION))){
+			if (file.isFile() && fpth.endsWith(distributorParameters.getParameterStringValue(KEY_FILE_EXTENSION))){
+			imgFile=file;
 				runDistributor();
 			}
 		}
