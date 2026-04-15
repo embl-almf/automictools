@@ -94,7 +94,15 @@ public class Job_GetMultipleImagingPositions_Manual_Commander extends Job_Defaul
 		
 		for (int iPosition=0;iPosition<nPositions;iPosition++) {
 			Rectangle roiBounds=selectedPositionRois[iPosition].getBounds();
-			selectedPositions[iPosition]=new Point3D(roiBounds.getCenterX(),roiBounds.getCenterY(),null);
+			Double zPosition=null;
+			if (inImg.isStack()) {
+				int zSliceOneBased=selectedPositionRois[iPosition].getZPosition();
+				if (zSliceOneBased>0) {
+					// Match autofocus jobs: submitted stack Z is 0-based.
+					zPosition=(double)(zSliceOneBased-1);
+				}
+			}
+			selectedPositions[iPosition]=new Point3D(roiBounds.getCenterX(),roiBounds.getCenterY(),zPosition);
 		}
 		
 		return true;
@@ -111,6 +119,9 @@ public class Job_GetMultipleImagingPositions_Manual_Commander extends Job_Defaul
 
 		for (int iPosition=0;iPosition<nPositions;iPosition++) {
 			PointRoi pRoi=new PointRoi(selectedPositions[iPosition].getX(), selectedPositions[iPosition].getY());
+			if (selectedPositions[iPosition].getZ()!=null) {
+				pRoi.setPosition(selectedPositions[iPosition].getZInteger()+1);
+			}
 			o.add(pRoi);
 		}
 		

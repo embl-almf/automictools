@@ -294,6 +294,12 @@ public class ManualRoiDefiner {
 		// check if ROI drawing is completed
 		if(selectedRoi.getState()!=Roi.NORMAL)
 			return;
+
+		// Preserve the active stack slice with the selection.
+		// ImageJ stores ROI slice positions as 1-based indices.
+		if (_img.isStack()) {
+			selectedRoi.setPosition(_img.getSlice());
+		}
 		
 		selectedRoiManager.selectedRegions.add(selectedRoi);
 		_img.setRoi((Roi)null);
