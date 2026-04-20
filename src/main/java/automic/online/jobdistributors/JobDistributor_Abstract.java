@@ -35,7 +35,7 @@ import automic.table.TableModel;
 import automic.table.TableProcessor;
 import automic.utils.Utils;
 import embl.almf.RunJythonOnMonitoredFiles;
-import de.embl.cba.utils.ij.Close_all_forced;
+import automic.utils.ImageWindowUtils;
 
 
 public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles implements PlugIn,Command{
@@ -69,7 +69,6 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private int except_cnt=0;
 	private ExceptionWriter ewr=null;
 
-	private final Close_all_forced closer=new Close_all_forced();
 	private String curImgFnm=null;
 	private File imgFile=null;
 	
@@ -386,7 +385,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		
 		Job_Default curImgJob;
 		
-		closer.run("");//IJ.run("Close all forced","");
+		ImageWindowUtils.closeAllForced();
 		IJ.freeMemory();
 		IJ.log ("Current memory is: " + IJ.currentMemory());
 		curImgFnm=imgFile.getName();
