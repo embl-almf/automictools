@@ -105,21 +105,6 @@
 			<version>3.0.0</version>
 		</dependency>
 		<dependency>
-			<groupId>sc.fiji</groupId>
-			<artifactId>3D_Viewer</artifactId>
-			<version>4.0.1</version>
-		</dependency>
-		<dependency>
-			<groupId>org.scijava</groupId>
-			<artifactId>j3dcore</artifactId>
-			<version>1.6.0-scijava-2</version>
-		</dependency>
-		<dependency>
-			<groupId>org.scijava</groupId>
-			<artifactId>j3dutils</artifactId>
-			<version>1.6.0-scijava-2</version>
-		</dependency>
-		<dependency>
 			<groupId>org.scijava</groupId>
 			<artifactId>vecmath</artifactId>
 			<version>1.6.0-scijava-2</version>
