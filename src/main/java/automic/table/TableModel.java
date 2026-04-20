@@ -15,10 +15,11 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Matcher;
 
 //import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableModel;
+
+import org.apache.commons.io.FilenameUtils;
 
 import automic.utils.Utils;
 
@@ -35,7 +36,6 @@ import automic.utils.Utils;
 
 @SuppressWarnings("serial")
 public class TableModel extends DefaultTableModel {
-	private static final String winPathSplitMatcher=Matcher.quoteReplacement("\\");
 	private String delim="\t";
 	public static final String NullString=""; 
 	public static final String rootw="root";
@@ -443,8 +443,8 @@ public class TableModel extends DefaultTableModel {
 	}
 	
 	protected void setPathNameValue(String _pathName, int _rowIndex, String _tag, String _type)throws Exception{
-		_pathName=_pathName.replaceAll(winPathSplitMatcher, "/");
-		this.setStringValue(_pathName,_rowIndex, colSpec.getPathColumnIndex(_tag, _type));
+		String pathNameUnix=FilenameUtils.separatorsToUnix(_pathName);
+		this.setStringValue(pathNameUnix,_rowIndex, colSpec.getPathColumnIndex(_tag, _type));
 	}
 	
 	public double getNumericValue(int _rowIndex, String _tag)throws Exception{

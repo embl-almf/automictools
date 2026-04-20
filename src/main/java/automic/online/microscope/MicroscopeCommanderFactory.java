@@ -12,7 +12,9 @@ import automic.utils.Utils;
 
 public abstract class MicroscopeCommanderFactory {
 
+	@Deprecated
 	public static final String ZEISS_ZEN_BLACK="Zeiss_Zen_Black";
+	@Deprecated
 	public static final String ZEISS_ZEN_BLUE="ZenBlueCommander";
 
 	
@@ -34,7 +36,7 @@ public abstract class MicroscopeCommanderFactory {
 
 	
 	
-	
+	@Deprecated
 	public static MicroscopeCommanderInterface createMicroscopeCommander(String _microscopeTypeTag, ParameterCollection _commanderParameters){
 		switch (_microscopeTypeTag) {
 			case ZEISS_ZEN_BLACK: return new ZenBlackCommander();
@@ -43,6 +45,7 @@ public abstract class MicroscopeCommanderFactory {
 		}
 	}
 	
+	@Deprecated
 	public static MicroscopeCommanderInterface createMicroscopeCommander(Class<?> _microscopeCommanderClass, ParameterCollection _commanderParameters){
 		MicroscopeCommanderInterface commander=null;
 
@@ -59,4 +62,20 @@ public abstract class MicroscopeCommanderFactory {
 		return commander;
 	}
 
+	public static MicroscopeCommanderInterface createMicroscopeCommander(Class<?> _microscopeCommanderClass){
+		MicroscopeCommanderInterface commander=null;
+
+		if ((_microscopeCommanderClass==null)||(!MicroscopeCommanderInterface.class.isAssignableFrom(_microscopeCommanderClass)))
+			Utils.generateErrorMessage("Can not create microscope commander", "Can not create microscope commander: "+_microscopeCommanderClass.getName());
+
+		
+		try{
+			commander= (MicroscopeCommanderInterface) _microscopeCommanderClass.newInstance();
+		}catch(Exception ex) {
+			throw new RuntimeException("Unable to ceate commander");
+		}
+		return commander;
+	}
+	
+	
 }

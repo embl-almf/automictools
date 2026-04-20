@@ -2,7 +2,7 @@ package automic.online.jobdistributors.commander.imaging;
 
 
 import ij.IJ;
-import ij.ImageJ;
+import net.imagej.ImageJ;
 
 import org.scijava.command.Command;
 import org.scijava.plugin.Plugin;
@@ -37,27 +37,16 @@ public class JobDistributor_MicroscopeCommander_AF_LowZoom extends JobDistributo
 	 */
 	public static void main(String[] args) {
 		// set the plugins.dir property to make the plugin appear in the Plugins menu
-		Class<?> clazz = JobDistributor_MicroscopeCommander_AF_LowZoom.class;
+		//Class<?> clazz = JobDistributor_MicroscopeCommander_AF_LowZoom.class;
 		//String url = clazz.getResource("/" + clazz.getName().replace('.', '/') + ".class").toString();
 		//String pluginsDir = url.substring(5, url.length() - clazz.getName().length() - 6);
 		//System.setProperty("plugins.dir", pluginsDir);
 
-		// start ImageJ
-		new ImageJ();
-		//DEBUG=true;
-		//Debug.run(plugin, parameters);
-		//new WaitForUserDialog("test Maven project").show();
-		
-		// run the plugin
-		
-		//exrerimentFolderPath="D:/tempDat/AutoFRAP_test";
-		//showDemo=true;
-		//pnum=1;
-		//setDebugConfiguration();
-		
+		final ImageJ ij = new ImageJ();
+		ij.launch(args);
 
-		//IJ.runPlugIn(clazz.getName(),"Debug run");
-		IJ.runPlugIn(clazz.getName(),"");
+		ij.command().run(JobDistributor_MicroscopeCommander_AF_LowZoom.class, true);
 
+		
 	}
 }

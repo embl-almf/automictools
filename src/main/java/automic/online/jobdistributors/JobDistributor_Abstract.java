@@ -294,7 +294,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	public void addImageJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
 		if (microscopeCommander==null)
-	    	microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
+	    	microscopeCommander = this.createMicroscopeCommander();
 
 		
 		Job_Default job;
@@ -334,12 +334,52 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	public void addImageJob(Job_Default _job,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
 		if (microscopeCommander==null)
-	    	microscopeCommander = MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
+	    	microscopeCommander = this.createMicroscopeCommander();
 			
 		
 		//_job.initialise(_fileTag, _colTag, _visual,microscopeCommander);
 		_job.initialise(_fileTag, _colTag, _visual, microscopeCommander,outputTable,outputTableProcessor);
 		JobList.add(_job);
+	}
+	
+	//extended for handling of additional experiment tag expTag:
+	public void addImageJob(Class<?> _JobClass, String _fileTag, String _colTag, String _expTag, boolean _visual)/*throws Exception*/{
+		if (microscopeCommander==null)
+	    	microscopeCommander = this.createMicroscopeCommander();
+		
+		Job_Default job;
+		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
+			Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+		else{
+			try{
+				job=(Job_Default)_JobClass.newInstance();    //  ();
+
+
+				
+				//
+				ParameterCollection jobParameters=job.createJobParameters();
+				int nParameters=jobParameters.getNumberOfParameters();
+				jobParameters.setUndefinedValuesFromDefaults();
+				if (nParameters>0) {
+					ParameterGuiManager pgManager=new ParameterGuiManager(jobParameters);
+					try{
+						pgManager.refineParametersViaDialog("Parameters for"+_JobClass.getName());
+					}catch(Exception _ex){
+						new WaitForUserDialog("error in parameter values");
+						throw new IncorrectFormatException();
+					}
+					
+					job.parseInputParameterValues(pgManager.getParameterCollection());
+				}
+				//
+				
+				//job.initialise(_fileTag, _colTag, _visual, microscopeCommander);
+				job.initialise(_fileTag, _colTag, _expTag, _visual, microscopeCommander,outputTable,outputTableProcessor);
+				JobList.add(job);
+			}catch (Exception ex){
+				Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+			}
+		}
 	}
 	
 	public List<Job_Default> getJobList(){
@@ -385,8 +425,10 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 		try{ //In case something goes wrong monitor does not have to crash. Current acquisition will not be recorded in summary file
 			String fpth = file.getCanonicalPath();
 			IJ.log("New file: " + fpth);
-			if (file.isFile() && fpth.substring(fpth.lastIndexOf(".")+1).equals(distributorParameters.getParameterStringValue(KEY_FILE_EXTENSION))){
-				imgFile=file;
+			// replaced the check for the filetag, so that "." can also be part of the search pattern 
+			//if (file.isFile() && fpth.substring(fpth.lastIndexOf(".")+1).equals(distributorParameters.getParameterStringValue(KEY_FILE_EXTENSION))){
+			if (file.isFile() && fpth.endsWith(distributorParameters.getParameterStringValue(KEY_FILE_EXTENSION))){
+			imgFile=file;
 				runDistributor();
 			}
 		}
@@ -410,8 +452,6 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
     public void startFolderMonitoring() throws Exception {
 
     	IJ.log("Created microscope commander: "+ microscopeCommander);
-
-    	
     	
 		super.startMonitoring();
 		ewr=new ExceptionWriter(getWatchpath());
@@ -419,6 +459,24 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
     
     public MicroscopeCommanderInterface createMicroscopeCommander() {
     	IJ.log("Microscope commander key: " + distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER));
-    	return MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)),null);
+    	MicroscopeCommanderInterface thisMicroscopeCommander=MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)));
+		
+    	//setting distributor parameters
+		ParameterCollection micParameters=thisMicroscopeCommander.createSettings();
+		int nParameters=micParameters.getNumberOfParameters();
+		micParameters.setUndefinedValuesFromDefaults();
+		if (nParameters>0) {
+			ParameterGuiManager pgManager=new ParameterGuiManager(micParameters);
+			try{
+				pgManager.refineParametersViaDialog("Parameters of microscope commander");
+			}catch(Exception _ex){
+				new WaitForUserDialog("error in microscope commander parameter values");
+				throw new IncorrectFormatException();
+			}
+			
+			thisMicroscopeCommander.parseSettings(pgManager.getParameterCollection());
+		}
+		//
+    	return thisMicroscopeCommander;
     }
 }

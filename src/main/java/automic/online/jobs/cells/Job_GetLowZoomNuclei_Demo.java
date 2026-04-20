@@ -163,7 +163,7 @@ public class Job_GetLowZoomNuclei_Demo  extends Job_Default{
 		//String imageFnm="p3_DE_2_W0001_P0001_T0001.lsm";
 		Job_GetLowZoomNuclei_Demo testJob=new Job_GetLowZoomNuclei_Demo();
 		testJob.initialise(null, DapiTag, false);
-		testJob.Debug=true;
+		testJob.setDebug(true);
 		//testJob.testImageFile(new File(imagePth,imageFnm));
 		
 		testJob.testJobMicTable(0, "Z:/halavaty/New/demo--Kyoto--Fixed--3chan--20170831", "summary_p3_.txt");

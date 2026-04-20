@@ -132,7 +132,7 @@ public class Job_GetMultipleImagingPositions_Manual_Commander extends Job_Defaul
 	@Override
 	public void postProcessSuccess()throws Exception{
 		
-		this.microscopeCommander.submitJobPixels(newImgFile, "", selectedPositions);
+		this.microscopeCommander.submitJobPixels(newImgFile, this.expTag, selectedPositions);
 		
 		int nPositions=selectedPositions.length;
 		IJ.log(String.format("Launcing imaging job with %d selected regions", nPositions));

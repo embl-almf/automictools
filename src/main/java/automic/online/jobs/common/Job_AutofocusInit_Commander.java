@@ -13,12 +13,18 @@ import ij.ImageJ;
 import ij.ImagePlus;
 import ij.ImageStack;
 import ij.gui.Line;
+import ij.gui.Roi;
 import ij.gui.Overlay;
+import ij.gui.PointRoi;
 import ij.gui.ProfilePlot;
 import ij.gui.Roi;
 
 public class Job_AutofocusInit_Commander  extends Job_Default{
+	private static final String KEY_WAIT_IMAGE_OPENING="Wait for image opening (milliseconds)";
 	public static final String KEY_FOCUS_SLICE_OFFSET="Slice offset";
+	private static final String KEY_INVERT="Invert Z Position";
+	private static final String KEY_CLEAN_TABLE="Clean Table Entry";
+	
 
 	
 	//private static final Roi nullRoi=null;
@@ -27,7 +33,10 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 	int zSubmit=-1;
 	Boolean isLineScan=null;
 	
+	private int imageOpeningTimeDelay=1000;
 	int sliceOffset=0;
+	boolean invert=false;
+	boolean cleanTable=true;
 
 	
 	@Override
@@ -38,9 +47,10 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 	
 	@Override
 	protected void preProcessOnline()throws Exception{
-		super.clearSharedData();
-		currentTable.cleanRecord(curDInd);
-
+		if (cleanTable) {
+			super.clearSharedData();
+			currentTable.cleanRecord(curDInd);
+		}
 		currentTable.setFileAbsolutePath(newImgFile, curDInd, imgColumnNm, "IMG");
 		
 		//TODO: deal with identifying experiment name in different cases
@@ -50,7 +60,7 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 		//String Exper_nm=newImgFile.getName();
 		//Exper_nm=Exper_nm.substring(0, Exper_nm.indexOf(fileTag));
 		this.setSharedValue("Experiment Name", Exper_nm);
-		TimeUnit.MILLISECONDS.sleep(1000);
+		TimeUnit.MILLISECONDS.sleep(imageOpeningTimeDelay);
 		ImageOpenerWithBioformats.turnLineScans=true;
 		img=ImageOpenerWithBioformats.openImage(newImgFile);
 		isLineScan=(img.getNSlices()==1);
@@ -70,11 +80,23 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 		
 		if (isLineScan) {
 			maxind=getFocusValueLine(img);
-			zSubmit=img.getHeight()-maxind-1;
+			//zSubmit=img.getHeight()-maxind-1;
+			if (invert) {
+				zSubmit=maxind;
+			}else {
+				zSubmit=img.getHeight()-maxind-1;
+			}
 		}else {
 			maxind=getFocusValueFrameStack(img);
-			zSubmit=maxind;
+			//zSubmit=maxind;
+			if (invert) {
+				zSubmit=img.getNSlices()-maxind-1;
+			}else {
+				zSubmit=maxind;
+			}
 		}
+		
+		
 
 		return true;
 		
@@ -130,6 +152,14 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 		
 		if(isLineScan&&(maxind>0))
 			o.add(new Line(0, maxind, img.getWidth()-1, maxind));
+		else {
+			if (maxind>0) {
+				Roi r=new PointRoi(img.getWidth()/2, img.getHeight()/2);
+				r.setPosition(maxind+1);
+				
+				o.add(r);
+			}
+		}
 		return o;
 	}
 	
@@ -137,8 +167,8 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 	public void visualise(int _xvis, int _yvis){
 		this.visualiseImg(img, getOverlay(), _xvis, _yvis);
 
-		if ((!isLineScan) && (maxind>0)) {
-			img.setSlice(maxind);
+		if ((!isLineScan) && (maxind>-1)) {
+			img.setSlice(maxind+1);
 		}
 	}
 	
@@ -147,20 +177,28 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 	public ParameterCollection createJobParameters(){
 		ParameterCollection jobCollection=new ParameterCollection();
 		
+		jobCollection.addParameter(KEY_WAIT_IMAGE_OPENING,	null, imageOpeningTimeDelay,ParameterType.INT_PARAMETER);
 		jobCollection.addParameter(KEY_FOCUS_SLICE_OFFSET, null, sliceOffset, ParameterType.INT_PARAMETER);
+		jobCollection.addParameter(KEY_INVERT, null, invert, ParameterType.BOOL_PARAMETER);
+		jobCollection.addParameter(KEY_CLEAN_TABLE, null, cleanTable, ParameterType.BOOL_PARAMETER);
+		
 		
 		return jobCollection;
 	}
 
 	@Override
 	public void parseInputParameterValues(ParameterCollection _jobParameterCollection){
+		this.imageOpeningTimeDelay=	(Integer)_jobParameterCollection.getParameterValue(KEY_WAIT_IMAGE_OPENING);
 		this.sliceOffset=(Integer)_jobParameterCollection.getParameterValue(KEY_FOCUS_SLICE_OFFSET);
+		this.invert=(Boolean)_jobParameterCollection.getParameterValue(KEY_INVERT);
+		this.cleanTable=(Boolean)_jobParameterCollection.getParameterValue(KEY_CLEAN_TABLE);
+
 	}
 
 	
 	@Override
 	public void  postProcessSuccess()throws Exception{
-		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D(null,null,(double)zSubmit));
+		this.microscopeCommander.submitJobPixels(newImgFile, this.expTag, new Point3D(null,null,(double)zSubmit));
 		Roi[] rs=getOverlay().toArray();
 		if (!ROIManipulator2D.isEmptyRoiArr(rs))
 			saveRoisForImage(newImgFile,rs);
@@ -168,7 +206,7 @@ public class Job_AutofocusInit_Commander  extends Job_Default{
 
 	@Override
 	public void  postProcessOffline()throws Exception{
-		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D(null,null,(double)zSubmit));
+		this.microscopeCommander.submitJobPixels(newImgFile, this.expTag, new Point3D(null,null,(double)zSubmit));
 		Roi[] rs=getOverlay().toArray();
 		if (!ROIManipulator2D.isEmptyRoiArr(rs))
 			saveRoisForImage(newImgFile,rs);

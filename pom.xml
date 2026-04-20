@@ -14,7 +14,7 @@
 
 	<groupId>embl.almf</groupId>
 	<artifactId>AutoMicTools_</artifactId>
-	<version>1.1.66-SNAPSHOT</version>
+	<version>1.1.83-SNAPSHOT</version>
 
 	<name>plugins/AutoMicTools_.jar</name>
 	<description>Collection of tools for automated (feedback) microscopy data acquisition and analysis</description>
@@ -59,17 +59,13 @@
 			<timezone>+1</timezone>
 		</developer>
 	</developers>
-
+	
 	<repositories>
 		<repository>
 			<id>scijava.public</id>
 			<url>https://maven.scijava.org/content/groups/public</url>
 		</repository>
-<!--		&lt;!&ndash; for Tischi dependencies &ndash;&gt;-->
-<!--		<repository>-->
-<!--			<id>imagej.public</id>-->
-<!--			<url>http://maven.imagej.net/content/groups/public</url>-->
-<!--		</repository>-->
+		
 		<repository>
 			<id>jitpack.io</id>
 			<url>https://jitpack.io</url>
@@ -135,7 +131,7 @@
 		<dependency>
 			<groupId>de.embl.cba</groupId>
 			<artifactId>java-utils-embl</artifactId>
-			<version>0.0.8-SNAPSHOT</version>
+			<version>0.0.9-SNAPSHOT</version>
 		</dependency>
 
 		<dependency>
@@ -151,7 +147,7 @@
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>IO_</artifactId>
-			<version>2.3.1</version>
+			<version>4.3.0</version>
 		</dependency>
 		<dependency>
 			<groupId>sc.fiji</groupId>
@@ -166,7 +162,7 @@
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>TrackMate_</artifactId>
-			<version>3.4.2</version>
+			<version>6.0.1</version>
 		</dependency>
 		<dependency>
 			<groupId>net.imglib2</groupId>
@@ -174,9 +170,9 @@
 			<version>2.0.0-beta-26</version>
 		</dependency>
 		<dependency>
-			<groupId>com.github.mcib3d</groupId>
+			<groupId>org.bioimageanalysis.icy</groupId>
 			<artifactId>mcib3d-core</artifactId>
-			<version>8fe1606</version>
+			<version>3.96.0</version>
 		</dependency>
 		<dependency>
 			<groupId>com.eclipsesource.minimal-json</groupId>
@@ -196,7 +192,7 @@
 		<dependency>
 			<groupId>ome</groupId>
 			<artifactId>bioformats_package</artifactId>
-			<version>6.5.0</version>
+			<version>7.3.0</version>
 		</dependency>
 		<!-- OPEN-CV dependency for template matching: -->
 		<dependency>
@@ -239,17 +235,6 @@
 					<mainClass>console.ConsoleApplication</mainClass>
 				</configuration>
 			</plugin>
-			<!-- <plugin> <groupId>org.apache.maven.plugins</groupId> <artifactId>maven-dependency-plugin</artifactId> 
-				<executions> <execution> <id>copy-dependencies</id> <phase>prepare-package</phase> 
-				<goals> <goal>copy-dependencies</goal> </goals> <configuration> <outputDirectory>${project.build.directory}/automic-dependencies</outputDirectory> 
-				<outputDirectory>C:\automic-dependencies</outputDirectory> <overWriteReleases>false</overWriteReleases> 
-				<overWriteSnapshots>false</overWriteSnapshots> <overWriteIfNewer>true</overWriteIfNewer> 
-				</configuration> </execution> </executions> </plugin> -->
-			<!-- <plugin> <groupId>org.apache.maven.plugins</groupId> <artifactId>maven-jar-plugin</artifactId> 
-				<configuration> <archive> <manifest> <mainClass>automic.postaq.protocols.ConsoleApp</mainClass> 
-				<addClasspath>true</addClasspath> <classpathPrefix>automic-dependencies/</classpathPrefix> 
-				</manifest> </archive> </configuration> </plugin> -->
-
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>

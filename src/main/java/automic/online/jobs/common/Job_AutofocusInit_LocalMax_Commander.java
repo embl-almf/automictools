@@ -216,6 +216,15 @@ public class Job_AutofocusInit_LocalMax_Commander  extends Job_Default{
 	}
 
 	@Override
+	public void  postProcessFail()throws Exception{
+		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D(null,null,(Double)null));
+		Roi[] rs=getOverlay().toArray();
+		if (!ROIManipulator2D.isEmptyRoiArr(rs))
+			saveRoisForImage(newImgFile,rs);
+	}
+	
+	
+	@Override
 	public void  postProcessOffline()throws Exception{
 		this.microscopeCommander.submitJobPixels(newImgFile, "", new Point3D(null,null,(double)zSubmit));
 		Roi[] rs=getOverlay().toArray();
