@@ -20,12 +20,6 @@ import java.util.Set;
 
 import org.scijava.command.Command;
 
-//import javax.xml.parsers.DocumentBuilder;
-//import javax.xml.parsers.DocumentBuilderFactory;
-
-import org.scijava.java3d.loaders.IncorrectFormatException;
-//import org.w3c.dom.Document;
-//import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
 import automic.geom.Point3D;
@@ -316,7 +310,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 						pgManager.refineParametersViaDialog("Parameters for"+_JobClass.getName());
 					}catch(Exception _ex){
 						new WaitForUserDialog("error in parameter values");
-						throw new IncorrectFormatException();
+						throw new IllegalArgumentException();
 					}
 					
 					job.parseInputParameterValues(pgManager.getParameterCollection());
@@ -366,7 +360,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 						pgManager.refineParametersViaDialog("Parameters for"+_JobClass.getName());
 					}catch(Exception _ex){
 						new WaitForUserDialog("error in parameter values");
-						throw new IncorrectFormatException();
+						throw new IllegalArgumentException();
 					}
 					
 					job.parseInputParameterValues(pgManager.getParameterCollection());
@@ -471,7 +465,7 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 				pgManager.refineParametersViaDialog("Parameters of microscope commander");
 			}catch(Exception _ex){
 				new WaitForUserDialog("error in microscope commander parameter values");
-				throw new IncorrectFormatException();
+				throw new IllegalArgumentException();
 			}
 			
 			thisMicroscopeCommander.parseSettings(pgManager.getParameterCollection());

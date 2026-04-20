@@ -8,7 +8,7 @@
 	<parent>
 		<groupId>org.scijava</groupId>
 		<artifactId>pom-scijava</artifactId>
-		<version>37.0.0</version>
+		<version>40.0.0</version>
 		<relativePath />
 	</parent>
 
@@ -98,8 +98,6 @@
 			<artifactId>ij</artifactId>
 		<!--	<version>1.52s</version>-->
 		</dependency>
-		
-
 		<dependency>
 			<groupId>commons-io</groupId>
 			<artifactId>commons-io</artifactId>
@@ -111,17 +109,7 @@
 			<artifactId>imagescience</artifactId>
 			<version>3.0.0</version>
 		</dependency>
-		
-		 
 
-
-		 
-		<dependency>
-			<groupId>org.scijava</groupId>
-			<artifactId>vecmath</artifactId>
-		<!--	<version>1.6.0-scijava-2</version> -->
-		</dependency>
-		
 		<dependency>
 			<groupId>com.github.ssgpers</groupId>
 			<artifactId>CommMicroscope</artifactId>
