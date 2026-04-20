@@ -58,6 +58,23 @@
 			</roles>
 			<timezone>+1</timezone>
 		</developer>
+		<developer>
+			<id>gunkel</id>
+			<name>Manuel Gunkel</name>
+			<email>manuel.gunkel@embl.de</email>
+			<url>None</url>
+			<organization>EMBL</organization>
+			<organizationUrl>https://www.embl.de/</organizationUrl>
+			<roles>
+				<role>architect</role>
+				<role>developer</role>
+				<role>debugger</role>
+				<role>reviewer</role>
+				<role>support</role>
+				<role>maintainer</role>
+			</roles>
+			<timezone>+1</timezone>
+		</developer>
 	</developers>
 	
 	<repositories>
@@ -70,44 +87,37 @@
 			<id>jitpack.io</id>
 			<url>https://jitpack.io</url>
 		</repository>
-<!--		<repository>-->
-<!--			<id>imagej.releases</id>-->
-<!--			<url>http://maven.imagej.net/content/repositories/releases</url>-->
-<!--		</repository>-->
-<!--		<repository>-->
-<!--			<id>imagej.snapshots</id>-->
-<!--			<url>http://maven.imagej.net/content/repositories/snapshots</url>-->
-<!--		</repository>-->
-<!--		<repository>-->
-<!--			<id>bintray-embl-cba-snapshots</id>-->
-<!--			<name>bintray</name>-->
-<!--			<url>https://embl-cba.bintray.com/snapshots</url>-->
-<!--		</repository>-->
 	</repositories>
 
 
 	<dependencies>
+		<!--
 		<dependency>
 			<groupId>net.imagej</groupId>
 			<artifactId>ij</artifactId>
 			<version>1.52s</version>
 		</dependency>
+		-->
 
 		<dependency>
 			<groupId>commons-io</groupId>
 			<artifactId>commons-io</artifactId>
 			<version>2.4</version>
 		</dependency>
+		<!--
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>imagescience</artifactId>
 			<version>3.0.0</version>
 		</dependency>
+		-->
+		<!-- 
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>3D_Viewer</artifactId>
 			<version>4.0.1</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>org.scijava</groupId>
 			<artifactId>j3dcore</artifactId>
@@ -118,11 +128,13 @@
 			<artifactId>j3dutils</artifactId>
 			<version>1.6.0-scijava-2</version>
 		</dependency>
+		<!-- 
 		<dependency>
 			<groupId>org.scijava</groupId>
 			<artifactId>vecmath</artifactId>
 			<version>1.6.0-scijava-2</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>com.github.ssgpers</groupId>
 			<artifactId>CommMicroscope</artifactId>
@@ -144,62 +156,78 @@
 			<artifactId>reflections</artifactId>
 			<version>0.9.10</version>
 		</dependency>
+		<!-- 
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>IO_</artifactId>
 			<version>4.3.0</version>
 		</dependency>
+		-->
+		<!--
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>Auto_Local_Threshold</artifactId>
 			<version>1.10.0</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>com.github.cmci</groupId>
 			<artifactId>MultiStackRegistration</artifactId>
 			<version>v1.46.2</version>
 		</dependency>
+		<!-- 
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>TrackMate_</artifactId>
 			<version>6.0.1</version>
 		</dependency>
+		-->
+		<!-- 
 		<dependency>
 			<groupId>net.imglib2</groupId>
 			<artifactId>imglib2-meta</artifactId>
 			<version>2.0.0-beta-26</version>
 		</dependency>
+		-->
+		<!-- 
 		<dependency>
 			<groupId>org.bioimageanalysis.icy</groupId>
 			<artifactId>mcib3d-core</artifactId>
 			<version>3.96.0</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>com.eclipsesource.minimal-json</groupId>
 			<artifactId>minimal-json</artifactId>
 			<version>0.9.5</version>
 		</dependency>
+		<!--
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>TransformJ_</artifactId>
 			<version>4.0.0</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>org.ilastik</groupId>
 			<artifactId>ilastik4ij</artifactId>
 			<version>1.7.2</version>
 		</dependency>
+		<!--
 		<dependency>
 			<groupId>ome</groupId>
 			<artifactId>bioformats_package</artifactId>
 			<version>7.3.0</version>
 		</dependency>
+		-->
 		<!-- OPEN-CV dependency for template matching: -->
+		<!--
 		<dependency>
 			<groupId>io.github.joheras</groupId>
 			<artifactId>IJ-OpenCV</artifactId>
 			<version>1.2.1</version>
 		</dependency>
+		-->
 	</dependencies>
 
 
