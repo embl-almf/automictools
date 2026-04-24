@@ -38,7 +38,15 @@ public class ParameterGuiManager{
 			
 			if (currentParameter instanceof SelectionParameter) {
 				String[] options=((SelectionParameter)currentParameter).getOptionsAsStringArray();
-				gd.addChoice(key, options, options[0]);
+				String selectedValue = currentParameter.getStringValue();
+				String defaultChoice = options[0];
+				for (String option : options) {
+					if (option.equals(selectedValue)) {
+						defaultChoice = option;
+						break;
+					}
+				}
+				gd.addChoice(key, options, defaultChoice);
 				continue;
 			}
 			

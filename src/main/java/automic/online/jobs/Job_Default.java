@@ -147,7 +147,11 @@ public class Job_Default {
 	public String getColTag(){
 		return imgColumnNm;
 	}
-	
+
+	public String getExperimentTag() {
+		return expTag;
+	}
+
 	public String getImgColumnNm(){
 		return imgColumnNm;
 	}
