@@ -11,7 +11,11 @@ import java.lang.Exception;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -29,12 +33,30 @@ import org.scijava.java3d.loaders.IncorrectFormatException;
 import org.w3c.dom.Node;
 
 import automic.geom.Point3D;
+import automic.online.jobdistributors.toml.AutomicCommanderState;
+import automic.online.jobdistributors.toml.AutomicDistributorState;
+import automic.online.jobdistributors.toml.AutomicJobState;
+import automic.online.jobdistributors.toml.AutomicRunMode;
+import automic.online.jobdistributors.toml.AutomicRunModeDialog;
+import automic.online.jobdistributors.toml.AutomicSharedTomlReader;
+import automic.online.jobdistributors.toml.AutomicSharedTomlWriter;
+import automic.online.jobdistributors.toml.AutomicTomlContext;
+import automic.online.jobdistributors.toml.AutomicTomlReloadCheckResult;
+import automic.online.jobdistributors.toml.AutomicTomlReloadValidator;
+import automic.online.jobdistributors.toml.AutomicTomlReader;
+import automic.online.jobdistributors.toml.AutomicTomlState;
+import automic.online.jobdistributors.toml.AutomicTomlStateBuilder;
+import automic.online.jobdistributors.toml.AutomicTomlWriter;
+import automic.online.jobdistributors.toml.ParameterCollectionTomlAdapter;
 import automic.online.jobdistributors.xml.JobDistributorXMLWriter;
 import automic.online.jobs.Job_Default;
 import automic.online.microscope.MicroscopeCommanderFactory;
 import automic.online.microscope.MicroscopeCommanderInterface;
+import automic.parameters.ArrayParameter;
+import automic.parameters.Parameter;
 import automic.parameters.ParameterCollection;
 import automic.parameters.ParameterType;
+import automic.parameters.SelectionParameter;
 import automic.parameters.gui.ParameterGuiManager;
 import automic.parameters.gui.ParameterPrefsManager;
 import automic.table.TableModel;
@@ -59,6 +81,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	//private static final String KEY_FILL_JOB_PARAMETERS_FROM_FILE="Fill parameters from file";
 	//private static final String KEY_INPUT_JOB_PARAMETERS="Input file with job paramters";
 	private static final String KEY_MICROSCOPE_COMMANDER="Microscope commander";
+	private static final String KEY_JOB_FILE_TAG="AutoMic file tag";
+	private static final String KEY_JOB_COLUMN_TAG="AutoMic column tag";
 	
 
 	
@@ -80,8 +104,14 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	private File imgFile=null;
 	
 	private List<Job_Default> JobList=null;
+	private Map<Job_Default,String> jobStepIds=null;
 	protected Map<String,Object> SharedData=null;
 	protected MicroscopeCommanderInterface microscopeCommander=null;
+	private AutomicTomlContext activeTomlContext = AutomicTomlContext.currentMode();
+	private AutomicTomlState activeTomlState = null;
+	private File activeTomlFile = null;
+	private AutomicTomlReloadCheckResult activeTomlReloadCheck = null;
+	private boolean tomlReloadValidationOnly = false;
 	
 	public Job_Default getJobByFTag(String _fTag){
 		for (Job_Default job:JobList){
@@ -142,6 +172,52 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	@Override
 	public void run(String arg) {
+		AutomicTomlContext tomlContext = determineRunContext(arg);
+		if (tomlContext == null) {
+			IJ.showMessage("Job distributor was aborted by user.");
+			return;
+		}
+		resetTomlContext();
+		if (AutomicRunMode.TOML_CREATE.equals(tomlContext.getRunMode())) {
+			if (!tomlContext.hasTomlFile()) {
+				IJ.showMessage("No Experiment TOML was selected.");
+				return;
+			}
+			try {
+				activateTomlCreateContext(tomlContext);
+			} catch (IOException ioException) {
+				Utils.generateErrorMessage("Could not load TOML-backed configuration", ioException);
+				return;
+			}
+		}
+		if (AutomicRunMode.TOML_RELOAD.equals(tomlContext.getRunMode())) {
+			if (!tomlContext.hasTomlFile()) {
+				IJ.showMessage("No Experiment TOML was selected.");
+				return;
+			}
+			if (!tomlContext.getTomlFile().exists()) {
+				IJ.showMessage("The selected Experiment TOML does not exist.");
+				return;
+			}
+			try {
+				activateTomlReloadContext(tomlContext);
+			} catch (IOException ioException) {
+				Utils.generateErrorMessage("Could not load TOML-backed configuration", ioException);
+				return;
+			}
+			if (!validateTomlReloadConfiguration()) {
+				if (!offerTomlCreateFallbackForIncompleteReload()) {
+					IJ.showMessage("Job distributor was aborted by user.");
+					return;
+				}
+				try {
+					switchTomlReloadToCreateMode();
+				} catch (IOException ioException) {
+					Utils.generateErrorMessage("Could not switch to TOML_create", ioException);
+					return;
+				}
+			}
+		}
 		
 		try{
 
@@ -160,10 +236,12 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			*/
 			
 			if ((!arg.equals("Debug run"))||showDialogInDebugRun()){
-				ParameterGuiManager startupDialog=new ParameterGuiManager(distributorParameters);
-				if(!startupDialog.refineParametersViaDialog("JobDistributorParameters")){
-					IJ.showMessage("Job distributor was aborted by user.");
-					return;
+				if (!isTomlReloadMode()) {
+					ParameterGuiManager startupDialog=new ParameterGuiManager(distributorParameters);
+					if(!startupDialog.refineParametersViaDialog("JobDistributorParameters")){
+						IJ.showMessage("Job distributor was aborted by user.");
+						return;
+					}
 				}
 			}
 			else{//debug without dialog in run
@@ -183,9 +261,15 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			outputTable=this.constructTabModel(experimentFolderPath);
 			outputTableProcessor=this.configureTableProcessor(outputTable);
 			Job_Default.watchTablePath=experimentFolderPath;
-
 			
+			JobList.clear();
+			jobStepIds.clear();
 			this.fillJobList();
+			if (isTomlReloadMode() && activeTomlReloadCheck != null && !activeTomlReloadCheck.isComplete()) {
+				IJ.showMessage("TOML_reload failed during startup.\n\n" + activeTomlReloadCheck.formatIssues());
+				return;
+			}
+			persistTomlConfigurationIfNeeded();
 
 			//outTbl.setRootPath(pth);
 			
@@ -214,6 +298,346 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			Utils.generateErrorMessage("Exception raised when trying to monitor files.\nPlugin will stop", e);
 			return;
 		}
+	}
+
+	private AutomicTomlContext determineRunContext(String arg) {
+		if ("Debug run".equals(arg) && !showDialogInDebugRun()) {
+			return AutomicTomlContext.currentMode();
+		}
+		return AutomicRunModeDialog.showDialog();
+	}
+
+	private void resetTomlContext() {
+		activeTomlContext = AutomicTomlContext.currentMode();
+		activeTomlState = null;
+		activeTomlFile = null;
+		activeTomlReloadCheck = null;
+		tomlReloadValidationOnly = false;
+	}
+
+	private boolean isTomlCreateMode() {
+		return activeTomlContext != null && AutomicRunMode.TOML_CREATE.equals(activeTomlContext.getRunMode());
+	}
+
+	private boolean isTomlReloadMode() {
+		return activeTomlContext != null && AutomicRunMode.TOML_RELOAD.equals(activeTomlContext.getRunMode());
+	}
+
+	private void activateTomlCreateContext(AutomicTomlContext tomlContext) throws IOException {
+		activeTomlContext = tomlContext;
+		activeTomlFile = tomlContext.getTomlFile();
+		activeTomlReloadCheck = null;
+		tomlReloadValidationOnly = false;
+		activeTomlState = activeTomlFile.exists()
+				? new AutomicTomlReader().readState(activeTomlFile)
+				: new AutomicTomlState();
+
+		ParameterCollectionTomlAdapter.applyStringMap(
+				distributorParameters,
+				activeTomlState.getDistributor().getParameters(),
+				true);
+
+		if (activeTomlFile.exists()) {
+			String outputRoot = AutomicSharedTomlReader.readOutputRoot(activeTomlFile);
+			if (!outputRoot.isEmpty()) {
+				distributorParameters.setParameterValue(KEY_EXPERIMENT_PATH, outputRoot);
+			}
+		}
+	}
+
+	private void activateTomlReloadContext(AutomicTomlContext tomlContext) throws IOException {
+		activeTomlContext = tomlContext;
+		activeTomlFile = tomlContext.getTomlFile();
+		activeTomlState = new AutomicTomlReader().readState(activeTomlFile);
+		activeTomlReloadCheck = new AutomicTomlReloadCheckResult();
+		tomlReloadValidationOnly = false;
+
+		ParameterCollectionTomlAdapter.applyStringMap(
+				distributorParameters,
+				activeTomlState.getDistributor().getParameters(),
+				true);
+
+		String outputRoot = AutomicSharedTomlReader.readOutputRoot(activeTomlFile);
+		if (!outputRoot.isEmpty()) {
+			distributorParameters.setParameterValue(KEY_EXPERIMENT_PATH, outputRoot);
+		}
+
+		AutomicTomlReloadValidator.validateBaseState(
+				activeTomlState,
+				this.getClass().getName(),
+				outputRoot,
+				activeTomlReloadCheck);
+		AutomicTomlReloadValidator.validateParameterKeys(
+				"Job distributor",
+				distributorParameters,
+				activeTomlState.getDistributor().getParameters(),
+				Collections.singleton(KEY_EXPERIMENT_PATH),
+				activeTomlReloadCheck);
+	}
+
+	private boolean validateTomlReloadConfiguration() {
+		if (!isTomlReloadMode() || activeTomlReloadCheck == null) {
+			return true;
+		}
+
+		JobList.clear();
+		jobStepIds.clear();
+		microscopeCommander = null;
+		tomlReloadValidationOnly = true;
+		try {
+			microscopeCommander = this.createMicroscopeCommander();
+			this.fillJobList();
+		} catch (Exception validationException) {
+			activeTomlReloadCheck.addIssue("Could not validate TOML_reload state: " + validationException.getMessage());
+		} finally {
+			tomlReloadValidationOnly = false;
+			microscopeCommander = null;
+			JobList.clear();
+			jobStepIds.clear();
+		}
+		return activeTomlReloadCheck.isComplete();
+	}
+
+	private boolean offerTomlCreateFallbackForIncompleteReload() {
+		GenericDialog dialog = new GenericDialog("Incomplete TOML_reload");
+		StringBuilder message = new StringBuilder();
+		message.append("The selected TOML cannot be used for strict TOML_reload with this distributor.");
+		message.append("\n\n");
+		if (activeTomlReloadCheck != null && !activeTomlReloadCheck.isComplete()) {
+			message.append("Missing or incompatible entries:");
+			message.append("\n");
+			message.append(activeTomlReloadCheck.formatIssues());
+			message.append("\n\n");
+		}
+		message.append("Press OK to continue with TOML_create using the same TOML as prefill.");
+		message.append("\n");
+		message.append("Press Cancel to abort.");
+		dialog.addMessage(message.toString());
+		dialog.showDialog();
+		return !dialog.wasCanceled();
+	}
+
+	private void switchTomlReloadToCreateMode() throws IOException {
+		activateTomlCreateContext(new AutomicTomlContext(AutomicRunMode.TOML_CREATE, activeTomlFile));
+	}
+
+	private void persistTomlConfigurationIfNeeded() throws IOException {
+		if (!isTomlCreateMode() || activeTomlFile == null) {
+			return;
+		}
+
+		File parentFile = activeTomlFile.getParentFile();
+		if (parentFile != null && !parentFile.exists()) {
+			parentFile.mkdirs();
+		}
+
+		AutomicTomlState state = new AutomicTomlState();
+		AutomicDistributorState distributorState = AutomicTomlStateBuilder.distributorState(
+				this.getClass().getName(),
+				true,
+				distributorParameters);
+		distributorState.getParameters().remove(KEY_EXPERIMENT_PATH);
+		state.getDistributor().setDescriptorClass(distributorState.getDescriptorClass());
+		state.getDistributor().setBootstrapComplete(distributorState.isBootstrapComplete());
+		state.getDistributor().setParameters(distributorState.getParameters());
+
+		if (microscopeCommander != null) {
+			ParameterCollection commanderParameters = microscopeCommander.createSettings();
+			commanderParameters.setUndefinedValuesFromDefaults();
+			AutomicCommanderState commanderState = AutomicTomlStateBuilder.commanderState(
+					microscopeCommander.getClass().getName(),
+					commanderParameters);
+			state.getCommander().setCommanderClass(commanderState.getCommanderClass());
+			state.getCommander().setParameters(commanderState.getParameters());
+		}
+
+		for (Job_Default job : JobList) {
+			ParameterCollection jobParameters = job.createJobParameters();
+			jobParameters.setUndefinedValuesFromDefaults();
+			String stepId = jobStepIds.containsKey(job)
+					? jobStepIds.get(job)
+					: normaliseStepId(job.getColTag());
+			state.putJob(stepId, AutomicTomlStateBuilder.jobState(
+					stepId,
+					job.getClass().getName(),
+					job.getFileTag(),
+					job.getColTag(),
+					job.getVisFlag(),
+					"",
+					jobParameters));
+		}
+
+		String existingToml = activeTomlFile.exists()
+				? new String(Files.readAllBytes(activeTomlFile.toPath()), StandardCharsets.UTF_8)
+				: "";
+		String withSharedOutputRoot = AutomicSharedTomlWriter.upsertOutputRoot(
+				existingToml,
+				distributorParameters.getParameterStringValue(KEY_EXPERIMENT_PATH));
+		String updatedToml = new AutomicTomlWriter().upsertState(withSharedOutputRoot, state);
+		Files.write(activeTomlFile.toPath(), updatedToml.getBytes(StandardCharsets.UTF_8));
+		activeTomlState = state;
+	}
+
+	private String normaliseStepId(String columnTag) {
+		return (columnTag == null) ? "" : columnTag.trim();
+	}
+
+	private AutomicJobState getSavedJobState(String stepId) {
+		if (activeTomlState == null) {
+			return null;
+		}
+		return activeTomlState.getJobs().get(stepId);
+	}
+
+	private AutomicJobState getCompatibleSavedJobState(String stepId, String requestedClassName) {
+		AutomicJobState jobState = getSavedJobState(stepId);
+		if (jobState == null) {
+			return null;
+		}
+		String savedClassName = jobState.getJobClass();
+		if (savedClassName == null || savedClassName.isEmpty() || savedClassName.equals(requestedClassName)) {
+			return jobState;
+		}
+		return null;
+	}
+
+	private void copyParameterToCollection(String key, Parameter sourceParameter, ParameterCollection targetCollection) {
+		if (sourceParameter instanceof SelectionParameter) {
+			Object[] options = ((SelectionParameter) sourceParameter).getOptionsAsList().toArray();
+			targetCollection.addSelectionParameter(
+					key,
+					sourceParameter.getValue(),
+					sourceParameter.getDefaultValue(),
+					sourceParameter.getType(),
+					options);
+		}
+		else if (sourceParameter instanceof ArrayParameter) {
+			targetCollection.addArrayParameter(
+					key,
+					sourceParameter.getValue(),
+					sourceParameter.getDefaultValue(),
+					sourceParameter.getType());
+		}
+		else {
+			targetCollection.addParameter(
+					key,
+					sourceParameter.getValue(),
+					sourceParameter.getDefaultValue(),
+					sourceParameter.getType());
+		}
+		targetCollection.setGuiVisibility(key, sourceParameter.getGuiVisibility());
+	}
+
+	private ParameterCollection buildJobDialogParameters(
+			ParameterCollection jobParameters,
+			String fileTag,
+			String columnTag) {
+		ParameterCollection dialogParameters = new ParameterCollection();
+		dialogParameters.addParameter(KEY_JOB_FILE_TAG, fileTag, fileTag, ParameterType.STRING_PARAMETER);
+		dialogParameters.addParameter(KEY_JOB_COLUMN_TAG, columnTag, columnTag, ParameterType.STRING_PARAMETER);
+
+		for (String key : jobParameters.getParametersIndetifiers()) {
+			copyParameterToCollection(key, jobParameters.getParameterObject(key), dialogParameters);
+		}
+		return dialogParameters;
+	}
+
+	private void applyDialogValuesToJobParameters(ParameterCollection dialogParameters, ParameterCollection jobParameters) {
+		for (String key : jobParameters.getParametersIndetifiers()) {
+			jobParameters.setParameterValueFromString(key, dialogParameters.getParameterStringValue(key));
+		}
+	}
+
+	private void initialiseJob(
+			Job_Default job,
+			String fileTag,
+			String columnTag,
+			String experimentTag,
+			boolean visualize) {
+		if (experimentTag == null || experimentTag.isEmpty()) {
+			job.initialise(fileTag, columnTag, visualize, microscopeCommander, outputTable, outputTableProcessor);
+			return;
+		}
+		job.initialise(fileTag, columnTag, experimentTag, visualize, microscopeCommander, outputTable, outputTableProcessor);
+	}
+
+	private void configureAndAddJob(
+			Job_Default job,
+			String defaultFileTag,
+			String defaultColumnTag,
+			String defaultExperimentTag,
+			boolean defaultVisualize) throws Exception {
+		if (microscopeCommander == null)
+			microscopeCommander = this.createMicroscopeCommander();
+
+		ParameterCollection jobParameters = job.createJobParameters();
+		jobParameters.setUndefinedValuesFromDefaults();
+		String stepId = normaliseStepId(defaultColumnTag);
+		AutomicJobState jobState = getCompatibleSavedJobState(stepId, job.getClass().getName());
+
+		if (jobState != null) {
+			ParameterCollectionTomlAdapter.applyStringMap(jobParameters, jobState.getParameters(), true);
+		}
+
+		if (isTomlReloadMode() && activeTomlReloadCheck != null) {
+			AutomicTomlReloadValidator.validateJobState(
+					stepId,
+					job.getClass().getName(),
+					jobParameters,
+					getSavedJobState(stepId),
+					activeTomlReloadCheck);
+		}
+
+		String fileTag = (jobState != null && jobState.getFileTag() != null && !jobState.getFileTag().trim().isEmpty())
+				? jobState.getFileTag()
+				: defaultFileTag;
+		String columnTag = (jobState != null && jobState.getColumnTag() != null && !jobState.getColumnTag().trim().isEmpty())
+				? jobState.getColumnTag()
+				: defaultColumnTag;
+		boolean visualize = (jobState != null) ? jobState.isVisualize() : defaultVisualize;
+		String experimentTag = (jobState != null && jobState.getExperimentTag() != null && !jobState.getExperimentTag().trim().isEmpty())
+				? jobState.getExperimentTag()
+				: defaultExperimentTag;
+
+		if (isTomlReloadMode()) {
+			job.parseInputParameterValues(jobParameters);
+			if (!tomlReloadValidationOnly) {
+				initialiseJob(job, fileTag, columnTag, experimentTag, visualize);
+				JobList.add(job);
+				jobStepIds.put(job, stepId);
+			}
+			return;
+		}
+
+		if (isTomlCreateMode()) {
+			ParameterCollection dialogParameters = buildJobDialogParameters(jobParameters, fileTag, columnTag);
+			ParameterGuiManager pgManager = new ParameterGuiManager(dialogParameters);
+			try{
+				pgManager.refineParametersViaDialog("Parameters for"+job.getClass().getName());
+			}catch(Exception _ex){
+				new WaitForUserDialog("error in parameter values");
+				throw new IncorrectFormatException();
+			}
+			dialogParameters = pgManager.getParameterCollection();
+			applyDialogValuesToJobParameters(dialogParameters, jobParameters);
+			job.parseInputParameterValues(jobParameters);
+			fileTag = dialogParameters.getParameterStringValue(KEY_JOB_FILE_TAG);
+			columnTag = dialogParameters.getParameterStringValue(KEY_JOB_COLUMN_TAG);
+		}
+		else if (jobParameters.getNumberOfParameters() > 0) {
+			ParameterGuiManager pgManager = new ParameterGuiManager(jobParameters);
+			try{
+				pgManager.refineParametersViaDialog("Parameters for"+job.getClass().getName());
+			}catch(Exception _ex){
+				new WaitForUserDialog("error in parameter values");
+				throw new IncorrectFormatException();
+			}
+			job.parseInputParameterValues(pgManager.getParameterCollection());
+		}
+
+		initialiseJob(job, fileTag, columnTag, experimentTag, visualize);
+		JobList.add(job);
+		jobStepIds.put(job, stepId);
 	}
 	
 	@Override
@@ -276,8 +700,8 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			throw new RuntimeException("Can not read parameters from Prefs");
 		}
 
-
 		JobList=new ArrayList<Job_Default>();
+		jobStepIds=new HashMap<Job_Default, String>();
 		SharedData=new HashMap<String, Object>();
 
 
@@ -293,91 +717,53 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 	
 	
 	public void addImageJob(Class<?> _JobClass,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
-		if (microscopeCommander==null)
-	    	microscopeCommander = this.createMicroscopeCommander();
-
-		
 		Job_Default job;
 		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
 			Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
 		else{
 			try{
 				job=(Job_Default)_JobClass.newInstance();    //  ();
-
-
-				
-				//
-				ParameterCollection jobParameters=job.createJobParameters();
-				int nParameters=jobParameters.getNumberOfParameters();
-				jobParameters.setUndefinedValuesFromDefaults();
-				if (nParameters>0) {
-					ParameterGuiManager pgManager=new ParameterGuiManager(jobParameters);
-					try{
-						pgManager.refineParametersViaDialog("Parameters for"+_JobClass.getName());
-					}catch(Exception _ex){
-						new WaitForUserDialog("error in parameter values");
-						throw new IncorrectFormatException();
-					}
-					
-					job.parseInputParameterValues(pgManager.getParameterCollection());
-				}
-				//
-				
-				//job.initialise(_fileTag, _colTag, _visual, microscopeCommander);
-				job.initialise(_fileTag, _colTag, _visual, microscopeCommander,outputTable,outputTableProcessor);
-				JobList.add(job);
+				configureAndAddJob(job, _fileTag, _colTag, "", _visual);
 			}catch (Exception ex){
-				Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+				if (isTomlReloadMode() && activeTomlReloadCheck != null) {
+					activeTomlReloadCheck.addIssue("Could not initialise job for step '" + normaliseStepId(_colTag) + "': " + ex.getMessage());
+				}
+				else {
+					Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+				}
 			}
 		}
 	}
 	
 	public void addImageJob(Job_Default _job,String _fileTag,String _colTag,boolean _visual)/*throws Exception*/{
-		if (microscopeCommander==null)
-	    	microscopeCommander = this.createMicroscopeCommander();
-			
-		
-		//_job.initialise(_fileTag, _colTag, _visual,microscopeCommander);
-		_job.initialise(_fileTag, _colTag, _visual, microscopeCommander,outputTable,outputTableProcessor);
-		JobList.add(_job);
+		try {
+			configureAndAddJob(_job, _fileTag, _colTag, "", _visual);
+		} catch (Exception ex) {
+			if (isTomlReloadMode() && activeTomlReloadCheck != null) {
+				activeTomlReloadCheck.addIssue("Could not initialise job for step '" + normaliseStepId(_colTag) + "': " + ex.getMessage());
+			}
+			else {
+				Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_job.getClass().getName());
+			}
+		}
 	}
 	
 	//extended for handling of additional experiment tag expTag:
 	public void addImageJob(Class<?> _JobClass, String _fileTag, String _colTag, String _expTag, boolean _visual)/*throws Exception*/{
-		if (microscopeCommander==null)
-	    	microscopeCommander = this.createMicroscopeCommander();
-		
 		Job_Default job;
 		if ((_JobClass==null)||(!Job_Default.class.isAssignableFrom(_JobClass)))
 			Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
 		else{
 			try{
 				job=(Job_Default)_JobClass.newInstance();    //  ();
-
-
-				
-				//
-				ParameterCollection jobParameters=job.createJobParameters();
-				int nParameters=jobParameters.getNumberOfParameters();
-				jobParameters.setUndefinedValuesFromDefaults();
-				if (nParameters>0) {
-					ParameterGuiManager pgManager=new ParameterGuiManager(jobParameters);
-					try{
-						pgManager.refineParametersViaDialog("Parameters for"+_JobClass.getName());
-					}catch(Exception _ex){
-						new WaitForUserDialog("error in parameter values");
-						throw new IncorrectFormatException();
-					}
-					
-					job.parseInputParameterValues(pgManager.getParameterCollection());
-				}
-				//
-				
-				//job.initialise(_fileTag, _colTag, _visual, microscopeCommander);
-				job.initialise(_fileTag, _colTag, _expTag, _visual, microscopeCommander,outputTable,outputTableProcessor);
-				JobList.add(job);
+				configureAndAddJob(job, _fileTag, _colTag, _expTag, _visual);
 			}catch (Exception ex){
-				Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+				if (isTomlReloadMode() && activeTomlReloadCheck != null) {
+					activeTomlReloadCheck.addIssue("Could not initialise job for step '" + normaliseStepId(_colTag) + "': " + ex.getMessage());
+				}
+				else {
+					Utils.generateErrorMessage("Can not initialise Job", "Can not initialise Job: "+_JobClass.getName());
+				}
 			}
 		}
 	}
@@ -461,11 +847,42 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
     	IJ.log("Microscope commander key: " + distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER));
     	MicroscopeCommanderInterface thisMicroscopeCommander=MicroscopeCommanderFactory.createMicroscopeCommander(microscopeCommanderMap.get(distributorParameters.getParameterStringValue(KEY_MICROSCOPE_COMMANDER)));
 		
-    	//setting distributor parameters
+     	//setting distributor parameters
 		ParameterCollection micParameters=thisMicroscopeCommander.createSettings();
 		int nParameters=micParameters.getNumberOfParameters();
 		micParameters.setUndefinedValuesFromDefaults();
-		if (nParameters>0) {
+		if (isTomlCreateMode() && activeTomlState != null) {
+			String savedCommanderClass = activeTomlState.getCommander().getCommanderClass();
+			if (savedCommanderClass == null || savedCommanderClass.isEmpty() || savedCommanderClass.equals(thisMicroscopeCommander.getClass().getName())) {
+				ParameterCollectionTomlAdapter.applyStringMap(
+						micParameters,
+						activeTomlState.getCommander().getParameters(),
+						true);
+			}
+		}
+		if (isTomlReloadMode() && activeTomlState != null) {
+			if (activeTomlReloadCheck != null) {
+				AutomicTomlReloadValidator.validateCommanderState(
+						thisMicroscopeCommander.getClass().getName(),
+						micParameters,
+						activeTomlState.getCommander(),
+						activeTomlReloadCheck);
+			}
+			ParameterCollectionTomlAdapter.applyStringMap(
+					micParameters,
+					activeTomlState.getCommander().getParameters(),
+					true);
+			if (nParameters>0) {
+				try{
+					thisMicroscopeCommander.parseSettings(micParameters);
+				}catch(Exception _ex){
+					if (activeTomlReloadCheck != null) {
+						activeTomlReloadCheck.addIssue("Could not parse microscope commander settings from TOML: " + _ex.getMessage());
+					}
+				}
+			}
+		}
+		else if (nParameters>0) {
 			ParameterGuiManager pgManager=new ParameterGuiManager(micParameters);
 			try{
 				pgManager.refineParametersViaDialog("Parameters of microscope commander");

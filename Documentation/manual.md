@@ -22,3 +22,15 @@
 	2. `AutoMicTools-Photoactivation_-x.x.x.jar` from [this page](https://git.embl.de/grp-almf/automictools-photoactivation/-/releases) (use the latest available version).
 	2. `reflections-0.9.12.jar` from [this page](https://javalibs.com/artifact/org.reflections/reflections)
 	3. `CommMicroscope-1.1.3.jar` from [this page](https://github.com/ssgpers/CommMicroscope/releases/)
+
+## TOML-backed configuration
+
+AutoMicTools also supports a TOML-backed configuration layer for creating and
+reloading runs.
+
+- `Current / unchanged` keeps the original AutoMicTools dialog flow
+- `TOML_create` shows the normal setup flow with TOML prefill and save-back
+- `TOML_reload` reuses a complete saved TOML without the setup dialogs
+
+See [toml_configuration.md](./toml_configuration.md) for the current TOML
+layout, reload rules, and the step/tag model used by the AutoMic addon.
