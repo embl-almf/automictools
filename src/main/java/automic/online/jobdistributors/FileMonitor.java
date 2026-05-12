@@ -2,6 +2,7 @@ package automic.online.jobdistributors;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.ClosedWatchServiceException;
 import java.nio.file.FileSystems;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
@@ -17,6 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import ij.IJ;
 
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 import static java.nio.file.StandardWatchEventKinds.*;
@@ -28,10 +30,11 @@ import static java.nio.file.StandardWatchEventKinds.*;
  */
 
 @SuppressWarnings("unchecked")
-abstract class FileMonitor {
+public abstract class FileMonitor {
 	private Path watchPath;
 	private Map<WatchKey,Path> keys;
-	private boolean monitoringActive=false;
+	private volatile boolean monitoringActive=false;
+	private volatile Thread monitorThread;
 	
 	private WatchService watcher;
 	
@@ -41,10 +44,13 @@ abstract class FileMonitor {
 	
 	public abstract void runOnFileRemove(File file);
 	
-	static final String ENTRY_CREATE_NAME=ENTRY_CREATE.name();
-	static final String ENTRY_MODIFY_NAME=ENTRY_MODIFY.name();
-	static final String ENTRY_DELETE_NAME=ENTRY_DELETE.name();
+	//static final String ENTRY_CREATE_NAME=ENTRY_CREATE.name();
+	//static final String ENTRY_MODIFY_NAME=ENTRY_MODIFY.name();
+	//static final String ENTRY_DELETE_NAME=ENTRY_DELETE.name();
 
+	static final long IGNORE_CHANGE_TIME_MS=1000;
+	Path last_created_or_modified_path=null;
+	long last_created_or_modified_time=0;
 	
 	/**
      * Register the given directory with the WatchService
@@ -73,6 +79,7 @@ abstract class FileMonitor {
 	
 	
 	public void startMonitoring() throws IOException,InterruptedException{
+		monitorThread=Thread.currentThread();
 		monitoringActive=true;
 		watcher=FileSystems.getDefault().newWatchService();
 		this.keys = new HashMap<WatchKey,Path>();
@@ -84,14 +91,20 @@ abstract class FileMonitor {
             WatchKey key;
             try {
             	key = watcher.poll(1, TimeUnit.SECONDS);
+            }catch (ClosedWatchServiceException e) {
+                break; // expected on shutdown
             }catch(InterruptedException x) {
-            	//TODO: log properly the issue in experiment logger
+            	IJ.log("Interrupted exception from file monitor");
             	continue;
             }
 
+            if (!monitoringActive) {
+                break;
+            }
+            
             Path dir = keys.get(key);
             if (dir == null) {
-                //System.err.println("WatchKey not recognized!!");
+            	IJ.log("Watschkey is not recognised");
             	//TODO: log properly the issue in experiment logger
                 continue;
             }
@@ -99,6 +112,7 @@ abstract class FileMonitor {
             for (WatchEvent<?> event: key.pollEvents()) {
                 WatchEvent.Kind<?> kind = event.kind();
                 if (kind == OVERFLOW) {
+                	IJ.log("[WARINNG]: Overlow event registed by FileMonitor");
                 	//TODO: log properly the issue in experiment logger
                 	continue;
                 }
@@ -111,25 +125,50 @@ abstract class FileMonitor {
                     if (Files.isDirectory(child, NOFOLLOW_LINKS)) {
                         registerAll(child);
                     }else {
-                    	/*switch (kind.name()) {
-                    		case ENTRY_CREATE_NAME: runOnNewFile(child.toFile());break;
-                    		case ENTRY_MODIFY_NAME: runOnChangedFile(child.toFile());break;
-                    		case ENTRY_DELETE_NAME: runOnFileRemove(child.toFile()); break;
-                    		default:{
-                    			//TODO: log properly the issue in experiment logger
+                    	if (kind == ENTRY_CREATE) {
+                    		last_created_or_modified_time=System.currentTimeMillis();
+                    		last_created_or_modified_path=child;
+                    	    runOnNewFile(child.toFile());
+                    	} else if (kind == ENTRY_MODIFY) {
+                    		if (checkIfTriggerModificationEvent(child)) {
+                    			runOnChangedFile(child.toFile());
+                    		}
+                       		last_created_or_modified_time=System.currentTimeMillis();
+                    		last_created_or_modified_path=child;
+
+
+                    	} else if (kind == ENTRY_DELETE) {
+                    	    runOnFileRemove(child.toFile());
+                    	}else {
+                    		//	//TODO: log properly the issue in experiment logger
+                    		continue;
                     		}
                     	}
-                    	*/
-                    }
-                } catch (IOException x) {
-                	//TODO: log properly the issue in experiment logger
+                    	
+                    
+                }catch (IOException x) {
+                	IJ.log("[WARINNG]: IOException in the Filemonitor");
                 }
             }
             key.reset();
             
 		}
 		
-		watcher.close();
+	}
+	
+	public boolean checkIfTriggerModificationEvent(Path currentPath) {
+		if (currentPath==null)
+			return false;
+		if (last_created_or_modified_path==null)
+			return true;
+		if (currentPath.compareTo(last_created_or_modified_path)!=0)
+			return true;
+		
+		if((System.currentTimeMillis()-last_created_or_modified_time)>IGNORE_CHANGE_TIME_MS){
+			return true;
+		}
+		return false;
+		
 	}
 	
 	public void setWatchPath(String _watchPath) {
@@ -140,7 +179,20 @@ abstract class FileMonitor {
 		return watchPath.toString(); 
 	}
 	
-	public void stopMonitoring() {
-		monitoringActive=false;
+	public void stopMonitoring()throws IOException{
+
+		monitoringActive = false;
+
+	    try {
+	        if (watcher != null) {
+	            watcher.close();
+	        }
+	    } catch (IOException ignored) {
+	    }
+
+	    Thread t = monitorThread;
+	    if (t != null) {
+	        t.interrupt();
+	    }
 	}
 }
