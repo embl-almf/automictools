@@ -795,9 +795,13 @@ public abstract class JobDistributor_Abstract extends RunJythonOnMonitoredFiles 
 			//curImgJob.doJob(0,outputTable,outputTableProcessor,imgFile,true);
 			curImgJob.doJob(0,imgFile,true);
 		}catch(Exception ex) { // catch any exceptions produced by running the job
-			this.microscopeCommander.submitJobPixels(imgFile, "", (Point3D)null);
+			//log and record the job exception first, so that a failure of the
+			//decision-file submission below can not mask it
 			IJ.log("Exception rased: "+ex.getMessage());
 			ewr.addRecord(imgFile.getName(), ex.getMessage());
+			//empty positions array: the commander writes a valid decision
+			//file without positions or ROIs (explicit "no action")
+			this.microscopeCommander.submitJobPixels(imgFile, "", new Point3D[0]);
 			except_cnt+=1;
 		}
 		SharedData=curImgJob.getSharedData();

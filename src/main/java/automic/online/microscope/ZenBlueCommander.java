@@ -163,6 +163,12 @@ public class ZenBlueCommander implements MicroscopeCommanderInterface{
 	@Override
 	public void submitJobPixels(File _sourceImageFile, String _jobNameToPerform, Point3D _position) 
 	throws Exception{
+		//null position delegates as an empty array: a null array element would
+		//crash the 4-argument method when reading the position coordinates
+		if(_position == null) {
+			submitJobPixels(_sourceImageFile, _jobNameToPerform, new Point3D[0],null);
+			return;
+		}
 		submitJobPixels(_sourceImageFile, _jobNameToPerform, new Point3D[] {_position},null);
 	}
 
