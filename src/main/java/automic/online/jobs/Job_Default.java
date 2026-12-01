@@ -35,11 +35,12 @@ public class Job_Default {
 	
 	
 	public static ImageJ ij2;
-	public static String watchTablePath;
+	//reference to the watch folder - needed to maintain logic for saving reference table.
+	public static String watchFolderPath;
 	
 	protected File newImgFile;
 	
-//	public static boolean saveOvl;
+	//public static boolean saveOvl;
 	DebugVisualiser DebugVis=null;
 	
 	private boolean processingSuccess;	//flag that determines whether last processing round was successful
@@ -504,8 +505,8 @@ public class Job_Default {
 	}
 
 	protected void recordSummaryDataset() throws Exception{
-		String folderToSaveTable=microscopeCommander.getSummarySaveFolder(watchTablePath, this.newImgFile.getAbsolutePath());
-		String tableFileName=microscopeCommander.getSummaryTableName(watchTablePath, this.newImgFile.getAbsolutePath());
+		String folderToSaveTable=microscopeCommander.getSummarySaveFolder(watchFolderPath, this.newImgFile.getAbsolutePath());
+		String tableFileName=microscopeCommander.getSummaryTableName(watchFolderPath, this.newImgFile.getAbsolutePath());
 		
 		recordSummaryDataset(folderToSaveTable, tableFileName);
 		
@@ -527,6 +528,10 @@ public class Job_Default {
 
 	public void setDebug(boolean debug) {
 		Debug = debug;
+	}
+	
+	public static String getWatchFolderPath() {
+	    return watchFolderPath;
 	}
 }
 

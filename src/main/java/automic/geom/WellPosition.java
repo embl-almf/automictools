@@ -4,6 +4,11 @@ public class WellPosition implements Comparable<WellPosition> {
 	private String well;
 	private Integer position;
 	
+	public WellPosition() {
+		well=null;
+		position=null;
+	}
+	
 	public WellPosition(String _well, int _position) {
 		well=_well;
 		position=_position;
@@ -16,6 +21,15 @@ public class WellPosition implements Comparable<WellPosition> {
 	
 	public int getPosition() {
 		return position;
+	}
+	
+	public void setWell(String _well) {
+		well=_well;
+		
+	}
+	
+	public void setPosition(Integer _position) {
+		position=_position;
 	}
 	
 	@Override

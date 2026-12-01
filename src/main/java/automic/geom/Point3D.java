@@ -9,7 +9,11 @@ public class Point3D {
 	private String scene = null;
 	private String microscopeJob = null;
 	
-	
+	public Point3D() {
+		x=null;
+		y=null;
+		z=null;
+	}
 	
 	public Point3D(Double _x, Double _y, Double _z) {
 		x=_x;
